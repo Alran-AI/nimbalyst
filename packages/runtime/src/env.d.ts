@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-/// <reference path="../../electron/src/renderer/electron.d.ts" />
+/// <reference path="./types/desktop-bridge.d.ts" />
 
 declare module '*.css?inline' {
   const content: string;

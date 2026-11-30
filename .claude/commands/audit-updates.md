@@ -9,7 +9,7 @@ Triage the repo's `pnpm audit` output and dependency drift, then produce a **pri
 ## Repo facts (don't re-derive)
 
 - Single root `pnpm-lock.yaml`; pnpm **workspaces**. Run `pnpm audit` from the repo root — it covers all workspaces. All pnpm settings (`overrides`, `patchedDependencies`, `allowBuilds`, `minimumReleaseAge`) live in the root `pnpm-workspace.yaml`.
-- Workspaces: `packages/electron`, `packages/runtime`, `packages/cli`, `packages/core`, `packages/collab-protocol`, `packages/collab-adapters`, `packages/ios`, `packages/android`, `packages/extension-sdk`, `packages/extensions/*`, `packages/marketplace`. Additional package.json files exist for `browser-extension` and `opencode-plugin`.
+- Workspaces: `packages/runtime`, `packages/cli`, `packages/core`, `packages/collab-protocol`, `packages/collab-adapters`, `packages/ios`, `packages/android`, `packages/extension-sdk`, `packages/extensions/*`, `packages/marketplace`. Additional package.json files exist for `browser-extension` and `opencode-plugin`.
 - **`minimumReleaseAge` is 72h (4320 minutes) in `pnpm-workspace.yaml`.** Versions younger than 3 days will not resolve at all; the 21-day cooldown below is a stricter policy on top of it. A fix that exists only in a version younger than 72h needs a scoped `minimumReleaseAgeExclude` entry with a reason, which is a decision for the user, not for this command.
 - **`allowBuilds` gates install scripts.** A newly-introduced package with an install script fails `pnpm install` until it is listed in `allowBuilds` as `true` or `false`. Treat that entry as the security decision it is (see principle 5).
 - The `overrides` block in `pnpm-workspace.yaml` pins some deps (e.g. `@anthropic-ai/claude-agent-sdk`). An override must be bumped in lockstep or the upgrade is silently neutered. Never revert `@anthropic-ai/claude-agent-sdk` below 0.2.113.
@@ -23,7 +23,7 @@ Triage the repo's `pnpm audit` output and dependency drift, then produce a **pri
 3. **Prefer transitive fixes via the dependency tree, not blanket `overrides`.** Reach for targeted version bumps first (`pnpm audit --fix` only adds `overrides` entries to `pnpm-workspace.yaml`, so review each one). Only propose an `overrides` entry when the vulnerable package is transitive and upstream hasn't released a fixed parent yet — and mark such overrides for later removal.
 4. **Never bulk-apply audit fixes unreviewed.** `pnpm audit --fix` writes overrides for every fixable advisory at once, including semver-major and brand-new releases, defeating both the cooldown and the minimal-move principles. Apply each fix deliberately.
 5. **Scrutinize install scripts.** New/changed `postinstall`/`preinstall`/`install` scripts are a primary supply-chain vector. For any newly-introduced package (not just bumped), note whether it runs install scripts.
-6. **Judge reachability, not just severity.** A "critical" in a build-only devDependency reachable only in CI is lower real risk than a "high" in a runtime path shipped to users. Weight: is it a runtime (`dependencies`) or dev/build-only dep? Is the vulnerable code path actually reachable in how Nimbalyst uses it? Is it in the Electron main process, the renderer, the runtime shipped to users, or a build tool?
+6. **Judge reachability, not just severity.** A "critical" in a build-only devDependency reachable only in CI is lower real risk than a "high" in a runtime path shipped to users. Weight: is it a runtime (`dependencies`) or dev/build-only dep? Is the vulnerable code path actually reachable in how Alran uses it? Is it in the Electron main process, the renderer, the runtime shipped to users, or a build tool?
 7. **Watch for new maintainers / typosquats / churn.** If a package changed ownership, was recently transferred, or a name looks like a typosquat of a popular package, flag it — don't silently trust it.
 8. **Pin what you resolve.** After fixing, the lockfile is the source of truth. Don't loosen version ranges in `package.json` in a way that lets a future `pnpm install` silently pull an un-vetted newer release.
 
@@ -42,7 +42,7 @@ Run these yourself — never ask the user to paste output.
    - `npm view <pkg> versions --json` and `npm view <pkg> time --json` to get publish dates.
    - Pick the newest version that clears the advisory AND is ≥21 days old AND is the smallest semver move that works. Record the publish date you're relying on.
    - If no such version exists (fix only in a <21-day release, or fix only in a major), flag it explicitly with the tradeoff.
-4. **Assess Nimbalyst-specific impact and reachability** for each — don't just restate the advisory. Note main-process / renderer / runtime / build-tool placement, and whether our code actually exercises the vulnerable path.
+4. **Assess Alran-specific impact and reachability** for each — don't just restate the advisory. Note main-process / renderer / runtime / build-tool placement, and whether our code actually exercises the vulnerable path.
 5. **Flag anything touching the AI SDKs** and route it to `/update-libs`.
 6. **Report using the format below.** Rank by real risk (reachability × severity), not raw severity.
 7. **STOP.** End the turn asking which items to apply. Do not modify anything.

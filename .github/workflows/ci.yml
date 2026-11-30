@@ -91,7 +91,7 @@ jobs:
             node_modules
             packages/*/node_modules
             packages/extensions/*/node_modules
-            packages/extensions/nimbalyst-memory/engine/node_modules
+            packages/extensions/alran-memory/engine/node_modules
             packages/extension-sdk-docs/examples/*/node_modules
           key: node-modules-pnpm-${{ runner.os }}-node24-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'patches/**') }}
 
@@ -109,13 +109,13 @@ jobs:
       # `prepare` scripts. The install step above is skipped on a node_modules cache hit
       # and the cache does not carry those dist dirs, so build them explicitly
       # or downstream vite builds fail with: Failed to resolve entry for
-      # package "@nimbalyst/tracker-core".
+      # package "@alran/tracker-core".
       - name: Build workspace deps
         if: needs.changes.outputs.docs-only != 'true'
         run: node scripts/run-validation.mjs workspace-deps
 
       # docsUiStoreBinding.test.tsx imports the built bundle entry
-      # (@nimbalyst/collab-bundle/docs-ui -> dist/docs-ui.js) on purpose: it
+      # (@alran/collab-bundle/docs-ui -> dist/docs-ui.js) on purpose: it
       # gates the store binding that only exists once the bundle is built. The
       # pre-push hook builds it inside typecheck:prepush before vitest; CI has
       # to build it explicitly or the import cannot resolve. This step also
@@ -189,7 +189,7 @@ jobs:
             node_modules
             packages/*/node_modules
             packages/extensions/*/node_modules
-            packages/extensions/nimbalyst-memory/engine/node_modules
+            packages/extensions/alran-memory/engine/node_modules
             packages/extension-sdk-docs/examples/*/node_modules
           key: node-modules-pnpm-${{ runner.os }}-node24-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'patches/**') }}
 
@@ -235,13 +235,13 @@ jobs:
       # as part of the runtime build; a hit still needs its Node declarations.
       - name: Build Node runtime on cache hit
         if: needs.changes.outputs.docs-only != 'true' && steps.cache-runtime-dist.outputs.cache-hit == 'true'
-        run: pnpm --filter @nimbalyst/runtime run build:node
+        run: pnpm --filter @alran/runtime run build:node
 
       # This consumes runtime's built Node exports, so it must run after runtime
       # rather than in the install's workspace prepare lifecycle.
       - name: Build Node package
         if: needs.changes.outputs.docs-only != 'true'
-        run: pnpm --filter @nimbalyst/node run build
+        run: pnpm --filter @alran/node run build
 
       - name: Typecheck every workspace from the shared inventory
         if: needs.changes.outputs.docs-only != 'true'
@@ -281,7 +281,7 @@ jobs:
             node_modules
             packages/*/node_modules
             packages/extensions/*/node_modules
-            packages/extensions/nimbalyst-memory/engine/node_modules
+            packages/extensions/alran-memory/engine/node_modules
             packages/extension-sdk-docs/examples/*/node_modules
           key: node-modules-pnpm-${{ runner.os }}-node24-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'patches/**') }}
 
@@ -296,7 +296,7 @@ jobs:
 
       # See the note in the Unit Tests job: a node_modules cache hit skips the
       # install that would have built these, and the transcript bundle pulls in
-      # runtime source that imports @nimbalyst/tracker-core.
+      # runtime source that imports @alran/tracker-core.
       - name: Build workspace deps
         if: needs.changes.outputs.docs-only != 'true'
         run: node scripts/run-validation.mjs workspace-deps
@@ -318,20 +318,6 @@ jobs:
           fi
           du -sh packages/ios/dist-transcript
 
-  # Note: the collaborative E2E specs in packages/electron/e2e/tracker/
-  # (tracker-sync-collab.spec.ts, tracker-content-collab.spec.ts) are not
-  # run in CI. They drive a real wrangler-dev TrackerRoom/DocumentRoom
-  # from the nimbalyst-collab sibling repo, which is a separate project
-  # and is not checked out here. The specs self-skip unless
-  # RUN_COLLAB_TESTS=1 is set.
-  #
-  # To run them locally:
-  #   1. Check out nimbalyst-collab as a sibling directory:
-  #        git clone <nimbalyst-collab-url> ../nimbalyst-collab
-  #        cd ../nimbalyst-collab && pnpm install
-  #   2. From stravu-editor, start the dev server (pnpm run dev).
-  #   3. RUN_COLLAB_TESTS=1 pnpm exec playwright test \
-  #        e2e/tracker/tracker-sync-collab.spec.ts
-  #
-  # Override the server location with COLLAB_SERVER_PATH (relative to
-  # the public repo root) if your nimbalyst-collab checkout is elsewhere.
+  # Note: the Playwright E2E suite lived in the removed Electron package and
+  # is gone with it. The web ADE (packages/web) ships its own browser E2E
+  # against the Ottili Platform collab service; wire it into CI there.

@@ -1,5 +1,5 @@
 {
-  "name": "@nimbalyst/android",
+  "name": "@alran/android",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     "android:test:unit": "./gradlew :app:testDebugUnitTest"
   },
   "dependencies": {
-    "@nimbalyst/runtime": "workspace:*",
+    "@alran/runtime": "workspace:*",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },
