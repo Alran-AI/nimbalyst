@@ -18,15 +18,15 @@ import {
   useRole,
   useInteractions,
 } from '@floating-ui/react';
-import { windowControlsClearance } from '@nimbalyst/runtime/ui/floating/windowControlsClearance';
-import type { FieldDefinition } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+import { windowControlsClearance } from '@alran/runtime/ui/floating/windowControlsClearance';
+import type { FieldDefinition } from '@alran/runtime/plugins/TrackerPlugin/models';
 import {
   opsForFieldType,
   OP_LABELS,
   UNARY_OPS,
   type TrackerFieldFilter,
   type TrackerFilterOp,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+} from '@alran/runtime/plugins/TrackerPlugin/models';
 
 export interface TrackerColumnFilterPopoverProps {
   /** Column being filtered. */

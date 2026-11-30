@@ -1,10 +1,10 @@
 ---
 name: analyze-sessions
-description: Audit recent AI coding sessions to find repeated mistakes, speed losses, and missed Nimbalyst tool usage — then propose harness improvements
+description: Audit recent AI coding sessions to find repeated mistakes, speed losses, and missed Alran tool usage — then propose harness improvements
 ---
 # /analyze-sessions Command
 
-Audit recent Nimbalyst AI coding sessions and propose improvements to the **agent harness**: the rules, memory, agent-mistakes log, and CLAUDE.md guidance that shape how future sessions behave. The goal is to make subsequent sessions get the right answer faster and avoid repeating known failures.
+Audit recent Alran AI coding sessions and propose improvements to the **agent harness**: the rules, memory, agent-mistakes log, and CLAUDE.md guidance that shape how future sessions behave. The goal is to make subsequent sessions get the right answer faster and avoid repeating known failures.
 
 **Read-only by default.** Produce a structured report, then use `PromptForUserInput` to let the user pick which suggested changes to apply.
 
@@ -49,24 +49,24 @@ Where did the agent burn turns or tokens without progress? Look for:
 - **Unnecessary planning** — the agent wrote a long plan for a one-line fix. Is there a heuristic for when to skip `/design`?
 - **Redundant verification** — the agent re-read or re-ran the same thing across multiple turns instead of trusting earlier output.
 
-### 3. Underused Nimbalyst tools
+### 3. Underused Alran tools
 
 The agent has a rich MCP toolset that frequently goes untouched when it would have helped. Check whether sessions used these where appropriate:
 
 | Tool | Should have been used when… |
 | --- | --- |
-| `mcp__nimbalyst-extension-dev__database_query` | Agent asked the user to share DB state, or hand-rolled a guess at row contents |
-| `mcp__nimbalyst-extension-dev__get_main_process_logs` / `get_renderer_debug_logs` | Agent asked the user to paste logs, or speculated about runtime behavior without checking |
-| `mcp__nimbalyst-extension-dev__renderer_eval` | Agent wanted to know runtime DOM/state and asked the user to inspect manually |
-| `mcp__nimbalyst-extension-dev__restart_nimbalyst` | Agent asked the user to restart after a main-process change (still requires explicit user approval, but the agent should at least offer) |
-| `mcp__nimbalyst-extension-dev__extension_build` / `extension_install` / `extension_reload` / `extension_test_run` | Agent was iterating on an extension and asked the user to rebuild/reinstall manually |
-| `mcp__nimbalyst-extension-dev__extension_test_ai_tool` / `extension_test_open_file` | Agent wrote an extension tool but never exercised it |
-| `mcp__nimbalyst-extension-dev__get_environment_info` | Agent made code changes without verifying dev-mode is running (CLAUDE.md says to check this first) |
-| `mcp__nimbalyst-mcp__capture_editor_screenshot` | Agent described a UI state in prose instead of showing it |
-| `mcp__nimbalyst-mcp__display_to_user` | Agent presented tabular numeric data as a markdown table instead of a chart |
-| `mcp__nimbalyst-mcp__developer_git_commit_proposal` | User said "propose a commit" / "commit this" and the agent ran `git commit` instead |
-| `mcp__nimbalyst-session-context__get_session_summary` | Agent re-derived context the prior session already produced |
-| `mcp__nimbalyst-mcp__AskUserQuestion` / `PromptForUserInput` | Agent buried a blocking question in chat instead of using the interactive widget |
+| `mcp__alran-extension-dev__database_query` | Agent asked the user to share DB state, or hand-rolled a guess at row contents |
+| `mcp__alran-extension-dev__get_main_process_logs` / `get_renderer_debug_logs` | Agent asked the user to paste logs, or speculated about runtime behavior without checking |
+| `mcp__alran-extension-dev__renderer_eval` | Agent wanted to know runtime DOM/state and asked the user to inspect manually |
+| `mcp__alran-extension-dev__restart_alran` | Agent asked the user to restart after a main-process change (still requires explicit user approval, but the agent should at least offer) |
+| `mcp__alran-extension-dev__extension_build` / `extension_install` / `extension_reload` / `extension_test_run` | Agent was iterating on an extension and asked the user to rebuild/reinstall manually |
+| `mcp__alran-extension-dev__extension_test_ai_tool` / `extension_test_open_file` | Agent wrote an extension tool but never exercised it |
+| `mcp__alran-extension-dev__get_environment_info` | Agent made code changes without verifying dev-mode is running (CLAUDE.md says to check this first) |
+| `mcp__alran-mcp__capture_editor_screenshot` | Agent described a UI state in prose instead of showing it |
+| `mcp__alran-mcp__display_to_user` | Agent presented tabular numeric data as a markdown table instead of a chart |
+| `mcp__alran-mcp__developer_git_commit_proposal` | User said "propose a commit" / "commit this" and the agent ran `git commit` instead |
+| `mcp__alran-session-context__get_session_summary` | Agent re-derived context the prior session already produced |
+| `mcp__alran-mcp__AskUserQuestion` / `PromptForUserInput` | Agent buried a blocking question in chat instead of using the interactive widget |
 
 These are *suggestions*, not commands the agent must run unprompted — but if a session would have been measurably faster with one of them, that's a harness gap.
 
@@ -75,9 +75,9 @@ These are *suggestions*, not commands the agent must run unprompted — but if a
 Resolve the inventory based on the argument (or lack thereof):
 
 **No argument (default)**:
-1. Call `mcp__nimbalyst-session-context__get_session_summary` with no `sessionId` to identify the **current** session. Note its `workstreamId` (or equivalent grouping field) if present.
+1. Call `mcp__alran-session-context__get_session_summary` with no `sessionId` to identify the **current** session. Note its `workstreamId` (or equivalent grouping field) if present.
 2. If the current session belongs to a workstream:
-   - Call `mcp__nimbalyst-session-context__get_workstream_overview` (and `get_workstream_edited_files` if useful) to enumerate every session in the workstream.
+   - Call `mcp__alran-session-context__get_workstream_overview` (and `get_workstream_edited_files` if useful) to enumerate every session in the workstream.
    - The inventory is **every session in that workstream**, current session included.
    - State in the report: "Workstream scope: `{workstreamName}` — {N} sessions".
 3. If the current session does **not** belong to a workstream:
@@ -86,7 +86,7 @@ Resolve the inventory based on the argument (or lack thereof):
    - For a single-session run, the bar for promoting a finding to "repeated mistake" obviously can't be met — re-label that section as "Patterns inside this session" (same correction repeated within the conversation, same tool misuse twice, etc.).
 
 **`<time-period>` argument (e.g. `1d`, `3d`, `1w`)**:
-- Call `mcp__nimbalyst-session-context__list_recent_sessions` with `includeArchived: false`, filter to sessions with activity inside the window. Cap at 30; note the cap in the report if hit.
+- Call `mcp__alran-session-context__list_recent_sessions` with `includeArchived: false`, filter to sessions with activity inside the window. Cap at 30; note the cap in the report if hit.
 
 **Bare number argument (e.g. `20`)**:
 - Call `list_recent_sessions` and take the most recent N. Honor the requested count exactly.
@@ -98,7 +98,7 @@ Resolve the inventory based on the argument (or lack thereof):
 
 ## Step 2 — Pull summaries
 
-For each session in the inventory, call `mcp__nimbalyst-session-context__get_session_summary` to get:
+For each session in the inventory, call `mcp__alran-session-context__get_session_summary` to get:
 - Title, phase, tags
 - Files edited
 - Last user prompt and last assistant response
@@ -116,7 +116,7 @@ Also read once, up front, for cross-referencing:
 For each session, jot a short note covering:
 - Did the user correct the agent? What correction? Is it already in the mistakes log or rules?
 - Were there obvious speed losses (multi-turn corrections, wide grep before a single read would have worked)?
-- Did the agent miss a Nimbalyst tool that would have helped?
+- Did the agent miss a Alran tool that would have helped?
 
 Then **aggregate across sessions** — a finding only counts as a "repeated mistake" or "pattern" when it shows up in more than one session.
 
@@ -143,7 +143,7 @@ Use this structure. Be terse; one or two sentences per finding. The first headin
     Hypothesis for faster path: {1 sentence}.
     Suggested action: {new heuristic in CLAUDE.md | new rule | update agent-mistakes | none — judgment call}.
 
-### Underused Nimbalyst tools — {N}
+### Underused Alran tools — {N}
 - **{tool name}** — {sessionIds}. Agent {did X manually / asked user for Y} when this tool would have provided it directly.
     Suggested action: {add to CLAUDE.md "Debugging with Log Access Tools"-style section | add to a rule file | nudge in agent-mistakes}.
 
@@ -158,7 +158,7 @@ If there are zero findings in every category, say so plainly and stop — don't 
 
 ## Step 5 — Ask which suggestions to apply
 
-Call `mcp__nimbalyst-mcp__PromptForUserInput` with one `multiSelect` field per non-empty action group. Pre-check every suggestion (`defaultChecked: true`). Skip the prompt entirely if no group has any items.
+Call `mcp__alran-mcp__PromptForUserInput` with one `multiSelect` field per non-empty action group. Pre-check every suggestion (`defaultChecked: true`). Skip the prompt entirely if no group has any items.
 
 ```
 PromptForUserInput({
@@ -241,7 +241,7 @@ Do **not**:
 ## Constraints
 
 - Read-only until the user confirms via the prompt.
-- Don't open or query the PGLite database directly — use `mcp__nimbalyst-extension-dev__database_query` if you need DB state for a finding (rare for this command).
+- Don't open or query the PGLite database directly — use `mcp__alran-extension-dev__database_query` if you need DB state for a finding (rare for this command).
 - Don't call `get_session_summary` more than `list_recent_sessions` returned. No expanding the scope mid-run.
 - Don't propose adding feature flags, env-var gates, or "safety toggles" — those are anti-patterns per the user's standing feedback (see `feedback_no_unrequested_feature_flags.md`).
 - When suggesting rule/memory edits, **read the existing file first** — almost every "missing rule" is actually a "rule needs one more bullet."

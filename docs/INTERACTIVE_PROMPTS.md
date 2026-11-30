@@ -1,6 +1,6 @@
 # Interactive Prompts
 
-Nimbalyst treats interactive prompts as durable transcript state, not transient UI state. If an agent asks the user a question, proposes a commit, or requests structured input, the prompt must survive remounts, session switches, and process restarts.
+Alran treats interactive prompts as durable transcript state, not transient UI state. If an agent asks the user a question, proposes a commit, or requests structured input, the prompt must survive remounts, session switches, and process restarts.
 
 This document describes the current architecture, with special attention to Codex. The important lesson from the recent `PromptForUserInput` failures is that prompt correlation must be centralized. Widget rendering, response persistence, and MCP waiters cannot each invent their own prompt id rules.
 

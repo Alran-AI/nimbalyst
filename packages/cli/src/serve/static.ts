@@ -1,9 +1,9 @@
-/** Serves the built `@nimbalyst/wiki-web` files, with `index.html` for every app route. */
+/** Serves the built `@alran/wiki-web` files, with `index.html` for every app route. */
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import * as path from 'node:path';
 import type { ServerResponse } from 'node:http';
-import { HTML_EMBED_SHELL_CSP, HTML_EMBED_SHELL_HTML } from '@nimbalyst/collab-protocol';
+import { HTML_EMBED_SHELL_CSP, HTML_EMBED_SHELL_HTML } from '@alran/collab-protocol';
 import { BASE_HEADERS } from './http.js';
 
 /** Where the browser app frames the HTML embed sandbox shell. */

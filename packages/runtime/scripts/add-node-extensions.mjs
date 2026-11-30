@@ -9,7 +9,7 @@
  * bundler -- Vite for the browser build, electron-vite for the desktop app --
  * and `tsc` does not rewrite specifiers on emit.
  *
- * `@nimbalyst/tracker-core` solves this the other way: its source writes
+ * `@alran/tracker-core` solves this the other way: its source writes
  * `./trackerRecord.js` directly, so its plain `tsc` output is Node-correct as
  * emitted. That is the better shape, and the right long-term fix here is to
  * match it. It is not what this script does, because the headless subset is 95

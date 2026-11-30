@@ -3,9 +3,9 @@
  * reads it. Pure over the session's placements and pages, so the desktop and
  * the web console read the same crumb from their own sessions.
  */
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { globalRegistry } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import { getRecordTitle } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { globalRegistry } from '@alran/runtime/plugins/TrackerPlugin/models';
+import { getRecordTitle } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
 import { pageTreeAncestorRefs, type PageTreeAncestor } from '../embed/pageTreeAncestors';
 
 type CrumbParentKind = 'page' | 'item';

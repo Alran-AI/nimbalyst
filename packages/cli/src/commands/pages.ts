@@ -1,5 +1,5 @@
 /**
- * `nim wiki ...` on the team wiki (routing in commands/wikiLocal.ts): the team's Nimbalyst Wiki from a shell, through the same
+ * `nim wiki ...` on the team wiki (routing in commands/wikiLocal.ts): the team's Alran Wiki from a shell, through the same
  * Pages tools a terminal agent calls on the sync server's `/mcp` (collab-protocol
  * `pageToolContract.ts`). One verb per tool; `status`, `bind`,
  * `create-project` and `pin` (target resolution and the repo binding) live in

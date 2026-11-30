@@ -10,7 +10,7 @@ import type { McpTool } from './toolMap.js';
 export const LIST_MARKS_TOOL = 'listMarks';
 
 const MOVED_NOTE =
-  'This local wiki was moved to a Nimbalyst Teams project; these marks come from the archive left behind and may be out of date. Ask the team wiki (nimbalyst-team) for current decisions.';
+  'This local wiki was moved to a Alran Teams project; these marks come from the archive left behind and may be out of date. Ask the team wiki (alran-team) for current decisions.';
 
 export function marksTool(context: LocalWikiContext): McpTool {
   return localTool(

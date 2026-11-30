@@ -5,7 +5,7 @@
  * inputs are revision metadata, the outputs are plain text (markdown for
  * markdown pages) for a diff viewer.
  */
-import type { DocRevisionMetadata } from '@nimbalyst/collab-protocol';
+import type { DocRevisionMetadata } from '@alran/collab-protocol';
 /**
  * `previous`: the selected revision against the one saved before it.
  * `current`: the selected revision against the page as it is now.

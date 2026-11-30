@@ -43,7 +43,7 @@ import { COLLAPSIBLE_TRANSFORMER } from '../../plugins/CollapsiblePlugin/Collaps
 import { INSERT_COLLAPSIBLE_COMMAND } from '../../plugins/CollapsiblePlugin/CollapsibleCommands';
 import { setExtensionContributions } from '../extensionContributionsStore';
 
-const NAME = '@nimbalyst/editor/collapsible';
+const NAME = '@alran/editor/collapsible';
 
 export const CollapsibleExtension = defineExtension({
   name: NAME,

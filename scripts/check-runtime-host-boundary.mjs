@@ -44,8 +44,8 @@ export const RUNTIME_FORBIDDEN_HOST_IMPORTS = [
     // Relative specifiers are resolved to absolute paths before this runs, so a
     // `../../../../../electron/src/main/...` escape shows up here.
     test: (id) => id.includes(`${path.sep}packages${path.sep}electron${path.sep}`)
-      || id === '@nimbalyst/electron'
-      || id.startsWith('@nimbalyst/electron/'),
+      || id === '@alran/electron'
+      || id.startsWith('@alran/electron/'),
   },
   {
     // Shipped code importing a test file would launder anything through the
@@ -191,9 +191,9 @@ export function checkRuntimeHostBoundary() {
  * The session-execution and personal-sync modules a headless host imports.
  *
  * A source scan cannot protect this. The regression that motivated it was a
- * single *type-only* import of the `@nimbalyst/extension-sdk` barrel in
+ * single *type-only* import of the `@alran/extension-sdk` barrel in
  * `ai/server/types.ts`: the barrel re-exports modules that import
- * `@nimbalyst/runtime`, closing a package cycle that pulled all 181 editor and
+ * `@alran/runtime`, closing a package cycle that pulled all 181 editor and
  * transcript components into the type graph. Nothing about that import line
  * looks wrong, and runtime imports that barrel in 25 other places where it is
  * entirely fine. Only the resulting closure distinguishes them.
@@ -247,7 +247,7 @@ export function checkHeadlessClosure() {
     problems.push(
       `${closure.tsx} .tsx files are reachable. A React component in this graph means a `
       + 'headless host cannot typecheck it. The usual cause is importing a barrel that '
-      + 're-exports back into @nimbalyst/runtime -- import the deep path instead.',
+      + 're-exports back into @alran/runtime -- import the deep path instead.',
     );
   }
   if (closure.electron > 0) {

@@ -1,6 +1,6 @@
 /**
  * Re-export useEditorLifecycle from the extension SDK.
- * The canonical implementation lives in @nimbalyst/extension-sdk.
+ * The canonical implementation lives in @alran/extension-sdk.
  * Runtime re-exports it so existing internal imports continue to work.
  */
 export {
@@ -8,4 +8,4 @@ export {
   type UseEditorLifecycleOptions,
   type UseEditorLifecycleResult,
   type DiffState,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';

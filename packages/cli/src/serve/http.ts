@@ -1,6 +1,6 @@
 /** Small request/response helpers for the wiki server; no framework. */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { LocalWikiError, type LocalWikiErrorCode } from '@nimbalyst/local-wiki';
+import { LocalWikiError, type LocalWikiErrorCode } from '@alran/local-wiki';
 
 const MAX_BODY_BYTES = 20 * 1024 * 1024;
 

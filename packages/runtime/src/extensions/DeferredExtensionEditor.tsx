@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentType } from "react";
-import type { EditorHostProps } from "@nimbalyst/extension-sdk";
+import type { EditorHostProps } from "@alran/extension-sdk";
 
 interface DeferredExtensionEditorOptions {
   extensionId: string;

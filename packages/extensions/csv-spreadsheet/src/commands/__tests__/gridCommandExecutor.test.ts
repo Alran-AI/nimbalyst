@@ -4,7 +4,7 @@ import { createGridOperations, FormulaViewState } from '../../utils/gridOperatio
 import { createFakeGrid, createMetaStore, gridColumn } from './fakeGrid';
 import { saveGridContent } from '../../editor/saveGrid';
 
-vi.mock('@nimbalyst/extension-sdk', () => ({ copyToClipboard: vi.fn(async () => undefined), readClipboard: vi.fn(async () => '') }));
+vi.mock('@alran/extension-sdk', () => ({ copyToClipboard: vi.fn(async () => undefined), readClipboard: vi.fn(async () => '') }));
 
 function sheet(csv: string, staleStore = false) {
   const { grid, parsed } = createFakeGrid(csv, 2, { staleStore });
@@ -15,7 +15,7 @@ function sheet(csv: string, staleStore = false) {
 }
 
 const CSV = [
-  '# nimbalyst: {"hasHeaders":true,"headerRowCount":1,"columnWidths":{"1":90}}',
+  '# alran: {"hasHeaders":true,"headerRowCount":1,"columnWidths":{"1":90}}',
   'Item,Qty,Total',
   'a,1,=B2*2',
   'b,2,=SUM(B2:B3)',
@@ -105,7 +105,7 @@ describe('grid command executor', () => {
   });
 
   it('runs commands in order against the state each one actually sees', async () => {
-    const { grid, ops, meta } = sheet('# nimbalyst: {"hasHeaders":true,"headerRowCount":1}\nName\nAlice\nBob');
+    const { grid, ops, meta } = sheet('# alran: {"hasHeaders":true,"headerRowCount":1}\nName\nAlice\nBob');
     // Issued together, as a menu click and a keystroke can be.
     await Promise.all([ops.deleteRow(0), ops.updateCell(0, 0, 'Alicia')]);
     expect(gridColumn(grid)).toEqual(['Alicia', 'Bob']);

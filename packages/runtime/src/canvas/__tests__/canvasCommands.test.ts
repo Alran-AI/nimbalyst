@@ -15,7 +15,7 @@ const node = (id: string, locked = false, group?: string) => ({
   y: 0,
   width: 10,
   height: 10,
-  "x-nimbalyst": { locked, group },
+  "x-alran": { locked, group },
 });
 const ctx = (
   selection = [node("a"), node("b"), node("c")]

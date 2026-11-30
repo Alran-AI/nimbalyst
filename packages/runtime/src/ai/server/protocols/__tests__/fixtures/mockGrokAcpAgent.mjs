@@ -120,10 +120,10 @@ class MockGrokAcpAgent {
       toolCall: {
         toolCallId: 'call-6e798cf0-803c-413f-82d5-ab4ada283d4d-0',
         kind: 'execute',
-        title: 'Execute `touch /private/tmp/nimbalyst-grok-acp-permission-probe`',
+        title: 'Execute `touch /private/tmp/alran-grok-acp-permission-probe`',
         rawInput: {
           variant: 'Bash',
-          command: 'touch /private/tmp/nimbalyst-grok-acp-permission-probe',
+          command: 'touch /private/tmp/alran-grok-acp-permission-probe',
           description: 'Create ACP permission probe file',
           is_background: false,
         },
@@ -157,7 +157,7 @@ class MockGrokAcpAgent {
         status: 'completed',
         content: [{
           type: 'diff',
-          path: '/private/tmp/nimbalyst-grok-acp-edit.XuwVSl/acp-edit.txt',
+          path: '/private/tmp/alran-grok-acp-edit.XuwVSl/acp-edit.txt',
           oldText: '',
           newText: 'alpha\n',
         }],
@@ -166,7 +166,7 @@ class MockGrokAcpAgent {
           EditsApplied: {
             old_string: '',
             new_string: 'alpha\n',
-            absolute_path: '/private/tmp/nimbalyst-grok-acp-edit.XuwVSl/acp-edit.txt',
+            absolute_path: '/private/tmp/alran-grok-acp-edit.XuwVSl/acp-edit.txt',
           },
         },
       },

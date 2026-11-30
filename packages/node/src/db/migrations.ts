@@ -1,5 +1,5 @@
 /**
- * Apply the Nimbalyst SQLite schema from the numbered migration files.
+ * Apply the Alran SQLite schema from the numbered migration files.
  *
  * The DDL is NOT restated here. It is read from
  * `packages/electron/src/main/database/sqlite/schemas/*.sql` -- the same files
@@ -39,19 +39,14 @@ export interface MigrationResult {
 const MIGRATION_FILE = /^(\d+)_(.+)\.sql$/;
 
 /**
- * The schema files live inside the Electron app package and nowhere else.
- *
- * That is a real limitation, not a convenience: a `@nimbalyst/node` installed
- * from a registry has no `packages/electron` to point at, so it must be handed
- * a `schemaDir` explicitly. Extracting the schema into a package both hosts
- * depend on -- the `tracker-core` treatment -- is the fix, and it is out of
- * scope for phase 0. Until then this resolves the in-repo copy and says plainly
- * what it looked for when it is not there.
+ * The SQLite schema ships colocated with this package (`src/db/schemas`), so a
+ * `@alran/node` installed from a registry finds it without any external
+ * reference. An explicit `schemaDir` in the config still wins.
  */
 export function resolveSchemaDir(explicit?: string): string {
   if (explicit) {
     if (!existsSync(explicit)) {
-      throw new Error(`[nimbalyst-node] configured schemaDir does not exist: ${explicit}`);
+      throw new Error(`[alran-node] configured schemaDir does not exist: ${explicit}`);
     }
     return explicit;
   }
@@ -59,8 +54,8 @@ export function resolveSchemaDir(explicit?: string): string {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [
     // From dist/db/ or src/db/ inside a monorepo checkout.
-    path.resolve(here, '../../../electron/src/main/database/sqlite/schemas'),
-    path.resolve(here, '../../../../electron/src/main/database/sqlite/schemas'),
+    path.resolve(here, '../../src/db/schemas'),
+    path.resolve(here, 'schemas'),
   ];
 
   for (const candidate of candidates) {
@@ -68,8 +63,8 @@ export function resolveSchemaDir(explicit?: string): string {
   }
 
   throw new Error(
-    '[nimbalyst-node] could not locate the SQLite schema directory. It currently ships only '
-    + `inside packages/electron; set "schemaDir" in your config file. Looked in:\n  `
+    '[alran-node] could not locate the SQLite schema directory. It ships with this '
+    + `package at src/db/schemas; set "schemaDir" in your config file to override. Looked in:\n  `
     + candidates.join('\n  '),
   );
 }
@@ -94,14 +89,14 @@ export function deriveMigrations(schemaDir: string): DerivedMigration[] {
   for (const migration of migrations) {
     if (seen.has(migration.version)) {
       throw new Error(
-        `[nimbalyst-node] duplicate migration version ${migration.version} in ${schemaDir}`,
+        `[alran-node] duplicate migration version ${migration.version} in ${schemaDir}`,
       );
     }
     seen.add(migration.version);
   }
 
   if (migrations.length === 0) {
-    throw new Error(`[nimbalyst-node] no NNNN_name.sql migrations found in ${schemaDir}`);
+    throw new Error(`[alran-node] no NNNN_name.sql migrations found in ${schemaDir}`);
   }
 
   return migrations;

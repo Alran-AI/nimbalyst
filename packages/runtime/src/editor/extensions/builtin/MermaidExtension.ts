@@ -26,7 +26,7 @@ import { MERMAID_TRANSFORMER } from '../../plugins/MermaidPlugin/MermaidTransfor
 import { INSERT_MERMAID_COMMAND } from '../../plugins/MermaidPlugin/MermaidCommands';
 import { setExtensionContributions } from '../extensionContributionsStore';
 
-const NAME = '@nimbalyst/editor/mermaid';
+const NAME = '@alran/editor/mermaid';
 
 export const MermaidExtension = defineExtension({
   name: NAME,

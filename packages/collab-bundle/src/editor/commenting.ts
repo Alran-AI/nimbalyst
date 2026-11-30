@@ -1,4 +1,4 @@
-import type { CommentCapabilities } from '@nimbalyst/runtime/editor/commenting/types';
+import type { CommentCapabilities } from '@alran/runtime/editor/commenting/types';
 
 import type {
   CollabEditorConnectionState,

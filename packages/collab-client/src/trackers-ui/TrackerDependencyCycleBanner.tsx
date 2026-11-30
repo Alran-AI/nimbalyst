@@ -11,14 +11,14 @@
  */
 
 import React, { useMemo, useState } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { getRecordTitle } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
-import { isLocalKeyReference, resolveDisplayIssueKey } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/localIssueKey';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { getRecordTitle } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import { isLocalKeyReference, resolveDisplayIssueKey } from '@alran/runtime/plugins/TrackerPlugin/models/localIssueKey';
 import {
   TRACKER_DEPENDENCY_CYCLE_MESSAGE,
   TRACKER_LOCAL_ISSUE_KEY_BRIEF_MESSAGE,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerLifecycle';
+} from '@alran/runtime/plugins/TrackerPlugin/models/trackerLifecycle';
 
 interface TrackerDependencyCycleBannerProps {
   /** Every open item the readiness model flagged as part of a cycle. */

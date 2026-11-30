@@ -1,10 +1,10 @@
-# Getting Started with Nimbalyst Extensions
+# Getting Started with Alran Extensions
 
-This guide walks you through creating your first Nimbalyst extension. By the end, you'll have a working extension that registers a custom editor for `.hello` files.
+This guide walks you through creating your first Alran extension. By the end, you'll have a working extension that registers a custom editor for `.hello` files.
 
-## Recommended: Create It From Inside Nimbalyst
+## Recommended: Create It From Inside Alran
 
-The intended workflow is to scaffold and iterate on extensions from inside Nimbalyst:
+The intended workflow is to scaffold and iterate on extensions from inside Alran:
 
 1. Enable Extension Dev Tools in Settings > Advanced
 2. Use `File > New Extension Project` or `Developer > New Extension Project`
@@ -32,13 +32,13 @@ npm init -y
 ## Step 2: Install Dependencies
 
 ```bash
-npm install --save-dev typescript vite @nimbalyst/extension-sdk
+npm install --save-dev typescript vite @alran/extension-sdk
 npm install react
 ```
 
 ## Step 3: Create the Manifest
 
-Create `manifest.json` - this tells Nimbalyst about your extension:
+Create `manifest.json` - this tells Alran about your extension:
 
 ```json
 {
@@ -76,7 +76,7 @@ Create `vite.config.ts`:
 
 ```typescript
 import { defineConfig } from 'vite';
-import { createExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+import { createExtensionConfig } from '@alran/extension-sdk/vite';
 
 export default defineConfig(
   createExtensionConfig({
@@ -112,7 +112,7 @@ Create `tsconfig.json`:
 Create `src/index.ts`:
 
 ```typescript
-import type { ExtensionContext } from '@nimbalyst/extension-sdk';
+import type { ExtensionContext } from '@alran/extension-sdk';
 import { HelloEditor } from './HelloEditor';
 
 // Export components that the manifest references
@@ -137,8 +137,8 @@ Create `src/HelloEditor.tsx`:
 
 ```tsx
 import React, { useRef, useReducer } from 'react';
-import { useEditorLifecycle } from '@nimbalyst/extension-sdk';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
+import { useEditorLifecycle } from '@alran/extension-sdk';
+import type { EditorHostProps } from '@alran/extension-sdk';
 
 export function HelloEditor({ host }: EditorHostProps) {
   const textRef = useRef('');
@@ -259,4 +259,4 @@ Ask Claude to reload the extension:
 
 > "Reload my hello-editor extension"
 
-This will rebuild and hot-reload without restarting Nimbalyst.
+This will rebuild and hot-reload without restarting Alran.

@@ -18,7 +18,7 @@ import {
   type PageSearchHit,
   type PageSearchRequest,
   type PageSearchResponse,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 import type { SharedDocument } from './types';
 
 /** The body search a section offers (`CollabDocsDataSource.searchPages`); absent when it has none. */

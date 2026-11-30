@@ -47,8 +47,8 @@ describe('shared large-text attachment staging', () => {
     const expectedParent = path.join(stagingRoot, 'large', 'session-a');
     expect(path.dirname(firstPath)).toBe(expectedParent);
     expect(path.dirname(secondPath)).toBe(expectedParent);
-    expect(path.basename(firstPath)).toMatch(/^nimbalyst-attachment-\d+-[a-f0-9]{16}-source\.txt$/);
-    expect(path.basename(secondPath)).toMatch(/^nimbalyst-attachment-\d+-[a-f0-9]{16}-source\.txt$/);
+    expect(path.basename(firstPath)).toMatch(/^alran-attachment-\d+-[a-f0-9]{16}-source\.txt$/);
+    expect(path.basename(secondPath)).toMatch(/^alran-attachment-\d+-[a-f0-9]{16}-source\.txt$/);
     expect(firstPath).not.toBe(secondPath);
     await expect(fs.readFile(firstPath, 'utf-8')).resolves.toBe(content);
     await expect(fs.readFile(secondPath, 'utf-8')).resolves.toBe(content);

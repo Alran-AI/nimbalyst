@@ -3,12 +3,12 @@ import type { ProjectGraphNode } from '../types';
 import { getFileDates } from './gitFileDates';
 import { enumerateFiles, readFileHeads } from './fileEnumeration';
 
-export const PLAN_ROOTS = ['nimbalyst-local/plans'];
+export const PLAN_ROOTS = ['alran-local/plans'];
 /** Ceiling, not a page size — see {@link enumerateFiles}. */
 const PLAN_SAFETY_MAX = 2000;
 
 /**
- * Scans `nimbalyst-local/plans/*.md` for plan documents.
+ * Scans `alran-local/plans/*.md` for plan documents.
  *
  * Plans use YAML frontmatter under a `planStatus:` key. We extract the title,
  * status, and progress in a tolerant way (regex on the head of the file) so we

@@ -25,7 +25,7 @@
  * (nothing in nim calls `doc.get(name, Class)`), so they are walked through
  * their item list, which every yjs type has. Nested types are real instances.
  */
-import { findThreadQuoteOffset, joinCommentTextBlocks } from '@nimbalyst/runtime/editor/commenting/quoteMatch';
+import { findThreadQuoteOffset, joinCommentTextBlocks } from '@alran/runtime/editor/commenting/quoteMatch';
 
 export type AnchorState = 'marked' | 'quote' | 'orphaned' | 'entity';
 

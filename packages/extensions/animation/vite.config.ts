@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
-import { createManifestValidationPlugin } from '@nimbalyst/extension-sdk/vite';
+import { createManifestValidationPlugin } from '@alran/extension-sdk/vite';
 
 export default defineConfig({
   plugins: [
@@ -20,7 +20,7 @@ export default defineConfig({
     },
     rollupOptions: {
       // Host-provided singletons must never be bundled -- see the pdf-viewer
-      // config's note on why pulling in @nimbalyst/runtime breaks the browser
+      // config's note on why pulling in @alran/runtime breaks the browser
       // build.
       external: [
         'react',
@@ -29,8 +29,8 @@ export default defineConfig({
         'react/jsx-dev-runtime',
         'lexical',
         /^@lexical\//,
-        /^@nimbalyst\/runtime/,
-        '@nimbalyst/editor-context',
+        /^@alran\/runtime/,
+        '@alran/editor-context',
         'yjs',
         /^y-protocols(\/.*)?$/,
       ],

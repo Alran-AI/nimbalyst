@@ -30,8 +30,8 @@ const PROJECT = { orgId: 'org_1', projectId: 'proj_1' };
 async function makeWiki(): Promise<OpenedWiki> {
   const project = realpathSync(mkdtempSync(path.join(tmpdir(), 'nim-publish-')));
   dirs.push(project);
-  mkdirSync(path.join(project, '.nimbalyst'), { recursive: true });
-  writeFileSync(path.join(project, '.nimbalyst', 'wiki.json'), JSON.stringify(PROJECT));
+  mkdirSync(path.join(project, '.alran'), { recursive: true });
+  writeFileSync(path.join(project, '.alran', 'wiki.json'), JSON.stringify(PROJECT));
   (await initLocalWiki(project)).wiki.close();
   const opened = await openLocalWiki(project);
   wikis.push(opened);
@@ -390,7 +390,7 @@ describe('publishLocalWikiToTeam', () => {
 
   it('--init creates the project in the one team the user administers, records the target, and publishes', async () => {
     const opened = await makeWiki();
-    rmSync(path.join(opened.projectRoot, '.nimbalyst', 'wiki.json'));
+    rmSync(path.join(opened.projectRoot, '.alran', 'wiki.json'));
     const server = fakeServer({ bound: false });
 
     const report = await initPublish(opened, { name: 'Acme docs' }, { call: server.call, ...noWait });
@@ -398,7 +398,7 @@ describe('publishLocalWikiToTeam', () => {
     expect(server.calls.find((c) => c.name === 'pages_create_project')!.args).toMatchObject({ orgId: 'org_1', name: 'Acme docs' });
     expect(readPublishTarget(opened.projectRoot)).toMatchObject({ ...PROJECT, publishedAt: expect.any(String) });
     // No origin remote to bind, so the checkout is pinned to the new project.
-    expect(JSON.parse(readFileSync(path.join(opened.projectRoot, '.nimbalyst', 'wiki.json'), 'utf8'))).toMatchObject(PROJECT);
+    expect(JSON.parse(readFileSync(path.join(opened.projectRoot, '.alran', 'wiki.json'), 'utf8'))).toMatchObject(PROJECT);
     expect(report).toMatchObject({ verified: true, created: 1 });
   });
 
@@ -534,7 +534,7 @@ describe('publishLocalWikiToTeam', () => {
 
   it('--init never creates a project when the recorded one is unreachable or the status is unexpected', async () => {
     const opened = await makeWiki();
-    rmSync(path.join(opened.projectRoot, '.nimbalyst', 'wiki.json'));
+    rmSync(path.join(opened.projectRoot, '.alran', 'wiki.json'));
     writePublishTarget(opened.projectRoot, PROJECT);
     const unbound = fakeServer({ bound: false });
     await expect(initPublish(opened, {}, { call: unbound.call, ...noWait })).rejects.toThrow(/not reachable.*rather than create another project/);

@@ -2,7 +2,7 @@
 
 ## Problem
 
-Nimbalyst has a unique AI-driven extension development loop: the agent writes code, builds, installs, hot-reloads, reads logs, and captures screenshots -- all without leaving the conversation. But the loop has a gap: there's no way to **interact with** or **assert against** a running extension programmatically.
+Alran has a unique AI-driven extension development loop: the agent writes code, builds, installs, hot-reloads, reads logs, and captures screenshots -- all without leaving the conversation. But the loop has a gap: there's no way to **interact with** or **assert against** a running extension programmatically.
 
 Today the agent can see the extension (screenshot) and read errors (logs), but it can't:
 - Click buttons, type into inputs, or simulate user interactions
@@ -15,8 +15,8 @@ This means the agent's "testing" is limited to visual inspection and log scannin
 ## Goals
 
 1. **Agent writes real Playwright scripts** -- full API, real selectors, real assertions, no bespoke action language
-2. **Tests run against the live running Nimbalyst instance** via CDP -- no separate Electron launch
-3. **Extensions can interact with the rest of Nimbalyst** -- tests are NOT scoped/sandboxed to the extension's DOM only
+2. **Tests run against the live running Alran instance** via CDP -- no separate Electron launch
+3. **Extensions can interact with the rest of Alran** -- tests are NOT scoped/sandboxed to the extension's DOM only
 4. **Tests can be ephemeral (agent runs and discards) or persistent (saved in extension project)**
 5. **Works with the existing reload loop** -- after `extension_reload`, the agent can immediately run tests
 
@@ -46,14 +46,14 @@ Playwright (Node.js subprocess)
   |
   | connectOverCDP("http://localhost:9222")
   v
-Running Nimbalyst Renderer (same instance the user sees)
+Running Alran Renderer (same instance the user sees)
   |
   | Full browser automation: click, type, assert, screenshot, evaluate
   v
-Extension's live DOM + rest of Nimbalyst
+Extension's live DOM + rest of Alran
 ```
 
-**Key insight:** This is ONE Nimbalyst process. Playwright connects to it as a remote client, like DevTools. The agent tests the exact same app state the user is looking at.
+**Key insight:** This is ONE Alran process. Playwright connects to it as a remote client, like DevTools. The agent tests the exact same app state the user is looking at.
 
 ### Enabling CDP in Dev Mode
 
@@ -105,7 +105,7 @@ The agent writes a Playwright script directly. The tool wraps it in a test harne
 ```typescript
 // Agent writes this:
 const script = `
-  const editor = page.locator('[data-extension-id="com.nimbalyst.kanban"]');
+  const editor = page.locator('[data-extension-id="com.alran.kanban"]');
 
   // Add a new card
   await editor.locator('.add-card-btn').click();
@@ -128,7 +128,7 @@ The tool wraps this into a full test file:
 import { test, expect } from '@playwright/test';
 
 test('extension test', async ({ page }) => {
-  // page is already connected to running Nimbalyst via CDP
+  // page is already connected to running Alran via CDP
   ${script}
 });
 ```
@@ -143,7 +143,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Kanban Extension', () => {
   test('adds a card', async ({ page }) => {
-    const board = page.locator('[data-extension-id="com.nimbalyst.kanban"]');
+    const board = page.locator('[data-extension-id="com.alran.kanban"]');
     await board.locator('.add-card-btn').click();
     await board.locator('.card-title-input').fill('Test task');
     await board.locator('.card-title-input').press('Enter');
@@ -151,7 +151,7 @@ test.describe('Kanban Extension', () => {
   });
 
   test('drags card between columns', async ({ page }) => {
-    const board = page.locator('[data-extension-id="com.nimbalyst.kanban"]');
+    const board = page.locator('[data-extension-id="com.alran.kanban"]');
     const card = board.locator('.card').first();
     const target = board.locator('.column[data-status="done"]');
     await card.dragTo(target);
@@ -177,10 +177,10 @@ export default defineConfig({
   testDir: '.', // dynamic -- tool passes the actual test file
   timeout: 30000,
   retries: 0,   // no retries -- agent handles failures directly
-  reporter: [['json', { outputFile: '/tmp/nimbalyst-ext-test-results.json' }]],
+  reporter: [['json', { outputFile: '/tmp/alran-ext-test-results.json' }]],
 
   use: {
-    // Connect to the running Nimbalyst instance via CDP
+    // Connect to the running Alran instance via CDP
     connectOptions: {
       wsEndpoint: 'http://localhost:9222',
     },
@@ -192,7 +192,7 @@ export default defineConfig({
 });
 ```
 
-**Note on CDP + Electron:** Playwright's `connectOverCDP` returns a `Browser` object. From there we get the existing `BrowserContext` and the already-open `Page` (the Nimbalyst renderer window). The test receives this `page` directly -- no navigation needed.
+**Note on CDP + Electron:** Playwright's `connectOverCDP` returns a `Browser` object. From there we get the existing `BrowserContext` and the already-open `Page` (the Alran renderer window). The test receives this `page` directly -- no navigation needed.
 
 A custom fixture handles the connection:
 
@@ -206,7 +206,7 @@ export const test = base.extend({
     const browser = await chromium.connectOverCDP('http://localhost:9222');
     const contexts = browser.contexts();
     const page = contexts[0]?.pages()[0];
-    if (!page) throw new Error('No Nimbalyst window found via CDP');
+    if (!page) throw new Error('No Alran window found via CDP');
     await use(page);
     // Don't close -- it's the user's running app
   },
@@ -219,7 +219,7 @@ Extensions import from this fixture instead of `@playwright/test`:
 
 ```typescript
 // In extension test files:
-import { test, expect } from '@nimbalyst/extension-test-fixture';
+import { test, expect } from '@alran/extension-test-fixture';
 // (or the tool auto-wraps inline scripts with the right imports)
 ```
 
@@ -262,9 +262,9 @@ await locator.screenshot({ path: 'component.png' });
 
 **Evaluate (escape hatch into renderer):**
 ```typescript
-// Access extension internals, Nimbalyst APIs, etc.
+// Access extension internals, Alran APIs, etc.
 const state = await page.evaluate(() => {
-  return document.querySelector('[data-extension-id="com.nimbalyst.kanban"]')
+  return document.querySelector('[data-extension-id="com.alran.kanban"]')
     .__reactFiber$.memoizedState;  // inspect React state
 });
 ```
@@ -289,7 +289,7 @@ The agent can use `page.evaluate()` to call extension tool handlers directly in 
 ```typescript
 const result = await page.evaluate(async () => {
   // Access the extension's tool bridge
-  const bridge = window.__nimbalyst_extension_tools__;
+  const bridge = window.__alran_extension_tools__;
   return await bridge.executeExtensionTool('excalidraw.get_elements', {});
 });
 expect(result.success).toBe(true);
@@ -336,7 +336,7 @@ Extensions need files open to test against. A helper tool:
 }
 ```
 
-This opens the file in Nimbalyst (creating a tab), waits for the extension editor to mount, and returns. The agent then runs Playwright scripts against it.
+This opens the file in Alran (creating a tab), waits for the extension editor to mount, and returns. The agent then runs Playwright scripts against it.
 
 ### Visual Regression via Playwright
 
@@ -344,7 +344,7 @@ Playwright has built-in screenshot comparison (`toHaveScreenshot`). The agent ca
 
 ```typescript
 test('kanban board visual regression', async ({ page }) => {
-  const board = page.locator('[data-extension-id="com.nimbalyst.kanban"]');
+  const board = page.locator('[data-extension-id="com.alran.kanban"]');
   await expect(board).toHaveScreenshot('kanban-initial.png', {
     maxDiffPixelRatio: 0.01,
   });
@@ -409,17 +409,17 @@ These are set by the host infrastructure (TabEditor, PanelRenderer), not by exte
 
 ```typescript
 // Target a specific extension's editor for a specific file
-page.locator('[data-extension-id="com.nimbalyst.csv"][data-file-path="/path/to/data.csv"]')
+page.locator('[data-extension-id="com.alran.csv"][data-file-path="/path/to/data.csv"]')
 ```
 
-But critically, the agent is NOT limited to these selectors. It can interact with any part of Nimbalyst -- the sidebar, the AI panel, other tabs, menus, etc. The data attributes are convenience, not a boundary.
+But critically, the agent is NOT limited to these selectors. It can interact with any part of Alran -- the sidebar, the AI panel, other tabs, menus, etc. The data attributes are convenience, not a boundary.
 
 ## Implementation Plan
 
 ### Phase 1: CDP + Script Runner
 
-1. **Enable CDP in dev mode** -- Add `--remote-debugging-port=9222` to Electron launch in dev mode only. Gate behind `NIMBALYST_DEV` or similar env var.
-2. **Create extension test fixture** -- `extension-test-fixture.ts` that `connectOverCDP` and provides the existing page. Publish as part of `@nimbalyst/extension-sdk` or a separate `@nimbalyst/extension-testing` package.
+1. **Enable CDP in dev mode** -- Add `--remote-debugging-port=9222` to Electron launch in dev mode only. Gate behind `ALRAN_DEV` or similar env var.
+2. **Create extension test fixture** -- `extension-test-fixture.ts` that `connectOverCDP` and provides the existing page. Publish as part of `@alran/extension-sdk` or a separate `@alran/extension-testing` package.
 3. **Create Playwright config for extension tests** -- `playwright-extension.config.ts` with CDP connection, JSON reporter, single worker.
 4. **Implement `extension_test_run` MCP tool** -- Accepts inline script or test file path. Writes temp file if inline, spawns `npx playwright test` with extension config, parses JSON results, returns structured output.
 5. **Implement `extension_test_open_file` MCP tool** -- Opens a file via IPC, waits for extension editor mount, returns.
@@ -429,11 +429,11 @@ But critically, the agent is NOT limited to these selectors. It can interact wit
 6. **Add `data-extension-id` and `data-file-path`** to custom editor containers in TabEditor.
 7. **Add `data-extension-id` and `data-panel`** to panel containers.
 8. **Implement `extension_test_ai_tool`** MCP tool for direct tool handler testing.
-9. **Expose `__nimbalyst_extension_tools__`** on window in dev mode for `page.evaluate()` access.
+9. **Expose `__alran_extension_tools__`** on window in dev mode for `page.evaluate()` access.
 
 ### Phase 3: Extension SDK Integration
 
-10. **Add testing utilities to `@nimbalyst/extension-sdk`** -- Re-export the fixture, provide helper locators (e.g., `extensionLocator(page, extensionId, filePath?)`), document patterns.
+10. **Add testing utilities to `@alran/extension-sdk`** -- Re-export the fixture, provide helper locators (e.g., `extensionLocator(page, extensionId, filePath?)`), document patterns.
 11. **Add test scaffold to `new-extension` template** -- Include a sample `.spec.ts` and `playwright.config.ts` in scaffolded extensions.
 12. **Document the testing workflow** in EXTENSION_ARCHITECTURE.md.
 
@@ -454,7 +454,7 @@ But critically, the agent is NOT limited to these selectors. It can interact wit
 
 ## Comparison with VS Code Extension Testing
 
-| Capability | VS Code | Nimbalyst (proposed) |
+| Capability | VS Code | Alran (proposed) |
 |---|---|---|
 | Test framework | `@vscode/test-electron` (launches separate instance) | Playwright via CDP (connects to running instance) |
 | API | Custom test API, limited DOM access | Full Playwright API |
@@ -463,8 +463,8 @@ But critically, the agent is NOT limited to these selectors. It can interact wit
 | AI tool testing | N/A | `extension_test_ai_tool` + `page.evaluate()` |
 | Agent-driven loop | Not feasible | MCP tool, agent writes and runs Playwright scripts in conversation |
 | Test execution overhead | ~5-10s (Electron launch) | ~1-2s (CDP connect, no launch) |
-| Scope | Extension host process only | Full app -- extension + Nimbalyst UI together |
+| Scope | Extension host process only | Full app -- extension + Alran UI together |
 | Persistent tests | Yes (standard test files) | Yes (same -- .spec.ts files in extension project) |
 | Ephemeral tests | No | Yes (inline scripts, agent iterates without saving) |
 
-The fundamental difference: VS Code tests launch an isolated sandbox. Nimbalyst tests drive the real app. Extensions can test their integration with the full Nimbalyst experience -- file tree, AI panel, tabs, menus, other extensions -- because Playwright sees everything.
+The fundamental difference: VS Code tests launch an isolated sandbox. Alran tests drive the real app. Extensions can test their integration with the full Alran experience -- file tree, AI panel, tabs, menus, other extensions -- because Playwright sees everything.

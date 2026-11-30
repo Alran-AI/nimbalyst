@@ -3,7 +3,7 @@ import { type ReadReceipt, type UnreadEntitySnapshot } from '../../../runtime/sr
 import { type CollabDocsCapability, type CollabHost, type CollabScope } from '../core/index';
 import { type ChangedSharedDoc } from './collabDiscovery';
 import type { CollabDocsDataSource } from './dataSource';
-import type { PageSearchRequest, PageSearchResponse } from '@nimbalyst/collab-protocol';
+import type { PageSearchRequest, PageSearchResponse } from '@alran/collab-protocol';
 import type { SharedDocument, SharedFolder, SharedItemPlacement, SharedParentKind, SharedTypePlacement } from './types';
 /** Where a page moves: its parent's kind and its order there (absent = no order). */
 export interface CollabPageMoveOptions {

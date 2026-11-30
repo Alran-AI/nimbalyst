@@ -1,7 +1,7 @@
 /** Small pieces shared across the roster, desk, feed and Hire dialog. */
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { MaterialSymbol, navigateToTrackerReference } from '@nimbalyst/extension-sdk';
+import { MaterialSymbol, navigateToTrackerReference } from '@alran/extension-sdk';
 import type { CrewEvidenceRef, CrewLevel, CrewMemberDefinition, CrewMemberStatus } from '../shared/types';
 
 /**

@@ -1,6 +1,6 @@
 # Window Routing and State Management
 
-This document explains how to correctly route operations to windows in Nimbalyst's Electron application.
+This document explains how to correctly route operations to windows in Alran's Electron application.
 
 ## Core Concepts
 

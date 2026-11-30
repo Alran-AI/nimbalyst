@@ -10,7 +10,7 @@
  * shape the MCP tools hand back.
  */
 
-import type { FieldType } from '@nimbalyst/tracker-schema';
+import type { FieldType } from '@alran/tracker-schema';
 
 /**
  * Comparison operators.

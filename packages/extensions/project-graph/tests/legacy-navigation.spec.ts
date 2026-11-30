@@ -1,4 +1,4 @@
-import { test, expect } from '@nimbalyst/extension-sdk/testing';
+import { test, expect } from '@alran/extension-sdk/testing';
 
 test('retained legacy canvas survives switching away while its sources load', async ({ page }) => {
   test.setTimeout(60000);

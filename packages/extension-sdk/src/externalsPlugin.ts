@@ -1,5 +1,5 @@
 /**
- * Vite/Rollup plugin that transforms external imports to window.__nimbalyst_extensions references.
+ * Vite/Rollup plugin that transforms external imports to window.__alran_extensions references.
  *
  * This plugin runs at BUILD TIME, transforming imports BEFORE minification.
  * This is more robust than runtime regex transformation because:
@@ -10,25 +10,25 @@
  * HOW IT WORKS:
  * Instead of marking modules as "external" (which keeps bare import statements that
  * blob URLs can't resolve), we resolve imports to virtual modules that access
- * window.__nimbalyst_extensions at runtime.
+ * window.__alran_extensions at runtime.
  *
  * Example:
  *   import React, { useState } from 'react'
  *   ->
  *   // Generated virtual module gets bundled inline:
- *   const __mod = window.__nimbalyst_extensions["react"];
+ *   const __mod = window.__alran_extensions["react"];
  *   export default __mod;
  *   export const useState = __mod.useState;
  *   // etc.
  *
  * The extension's code then imports from this virtual module, which after bundling
- * becomes direct property accesses on window.__nimbalyst_extensions.
+ * becomes direct property accesses on window.__alran_extensions.
  */
 
 import type { Plugin } from 'vite';
 
 /**
- * Map of external module names to their window.__nimbalyst_extensions keys.
+ * Map of external module names to their window.__alran_extensions keys.
  */
 const EXTERNALS_MAP: Record<string, string> = {
   // React
@@ -46,10 +46,10 @@ const EXTERNALS_MAP: Record<string, string> = {
   '@lexical/utils': '@lexical/utils',
   '@lexical/markdown': '@lexical/markdown',
 
-  // Nimbalyst runtime
-  '@nimbalyst/editor-context': '@nimbalyst/editor-context',
-  '@nimbalyst/runtime/ui/icons/MaterialSymbol': '@nimbalyst/runtime/ui/icons/MaterialSymbol',
-  '@nimbalyst/screenshot-service': '@nimbalyst/screenshot-service',
+  // Alran runtime
+  '@alran/editor-context': '@alran/editor-context',
+  '@alran/runtime/ui/icons/MaterialSymbol': '@alran/runtime/ui/icons/MaterialSymbol',
+  '@alran/screenshot-service': '@alran/screenshot-service',
 
   // Shared libraries
   'pdfjs-dist': 'pdfjs-dist',
@@ -58,7 +58,7 @@ const EXTERNALS_MAP: Record<string, string> = {
 
 /**
  * Check if a module ID matches any external pattern.
- * Returns the key to use in window.__nimbalyst_extensions or null if not external.
+ * Returns the key to use in window.__alran_extensions or null if not external.
  */
 function getExternalKey(id: string): string | null {
   // Direct match
@@ -66,11 +66,11 @@ function getExternalKey(id: string): string | null {
     return EXTERNALS_MAP[id];
   }
 
-  // Pattern match for @lexical/* and @nimbalyst/runtime/*
+  // Pattern match for @lexical/* and @alran/runtime/*
   if (id.startsWith('@lexical/')) {
     return id;
   }
-  if (id.startsWith('@nimbalyst/runtime')) {
+  if (id.startsWith('@alran/runtime')) {
     return id;
   }
 
@@ -85,13 +85,13 @@ function getExternalKey(id: string): string | null {
  *
  * The key insight: we DON'T mark these as external. Instead, we let Rollup
  * try to resolve them, fail, and then our resolveId catches them and returns
- * a virtual module. The virtual module's code accesses window.__nimbalyst_extensions.
+ * a virtual module. The virtual module's code accesses window.__alran_extensions.
  */
-export function nimbalystExternalsPlugin(): Plugin {
-  const virtualModulePrefix = '\0nimbalyst-external:';
+export function alranExternalsPlugin(): Plugin {
+  const virtualModulePrefix = '\0alran-external:';
 
   return {
-    name: 'nimbalyst-externals',
+    name: 'alran-externals',
     enforce: 'pre',
 
     resolveId(source, _importer, _options) {
@@ -109,25 +109,25 @@ export function nimbalystExternalsPlugin(): Plugin {
 
       const externalKey = id.slice(virtualModulePrefix.length);
 
-      // Generate a simple module that re-exports from window.__nimbalyst_extensions.
+      // Generate a simple module that re-exports from window.__alran_extensions.
       // We use a Proxy to handle ANY property access, making this future-proof.
       // The Proxy ensures that any named import will work without us having to
       // enumerate all possible exports.
       return `
 // Virtual module for: ${externalKey}
 // This gets the module from the host at runtime
-const __nimbalyst_mod__ = window.__nimbalyst_extensions?.["${externalKey}"];
+const __alran_mod__ = window.__alran_extensions?.["${externalKey}"];
 
-if (!__nimbalyst_mod__) {
+if (!__alran_mod__) {
   console.error('[Extension] Missing host dependency: ${externalKey}');
 }
 
 // Default export for: import X from '${externalKey}'
-export default __nimbalyst_mod__;
+export default __alran_mod__;
 
 // Create a proxy that allows any named export
 // This handles: import { anything } from '${externalKey}'
-const __proxy__ = new Proxy(__nimbalyst_mod__ || {}, {
+const __proxy__ = new Proxy(__alran_mod__ || {}, {
   get(target, prop) {
     if (prop in target) {
       return target[prop];
@@ -228,11 +228,11 @@ function generateCommonExports(externalKey: string): string {
       'BOLD_STAR', 'BOLD_UNDERSCORE', 'ITALIC_STAR', 'ITALIC_UNDERSCORE',
       'STRIKETHROUGH', 'HIGHLIGHT',
     ];
-  } else if (externalKey === '@nimbalyst/editor-context') {
+  } else if (externalKey === '@alran/editor-context') {
     exports = ['useDocumentPath'];
-  } else if (externalKey === '@nimbalyst/runtime/ui/icons/MaterialSymbol') {
+  } else if (externalKey === '@alran/runtime/ui/icons/MaterialSymbol') {
     exports = ['MaterialSymbol'];
-  } else if (externalKey === '@nimbalyst/runtime') {
+  } else if (externalKey === '@alran/runtime') {
     exports = [
       'MaterialSymbol', 'useDocumentPath', 'useEditorLifecycle', 'screenshotService',
       'useCollaborativeEditor', 'COLLAB_INIT_ORIGIN',
@@ -241,7 +241,7 @@ function generateCommonExports(externalKey: string): string {
       'TrackerReferenceChip', 'TrackerReferencePicker',
       'useResolvedTrackerReference', 'navigateToTrackerReference',
     ];
-  } else if (externalKey === '@nimbalyst/screenshot-service') {
+  } else if (externalKey === '@alran/screenshot-service') {
     exports = ['screenshotService'];
   } else if (externalKey === 'pdfjs-dist') {
     exports = ['getDocument', 'GlobalWorkerOptions', 'version'];
@@ -259,7 +259,7 @@ function generateCommonExports(externalKey: string): string {
     if (name === 'default') {
       return `// default export handled above`;
     }
-    return `export const ${name} = __nimbalyst_mod__?.${name};`;
+    return `export const ${name} = __alran_mod__?.${name};`;
   });
 
   return lines.join('\n');

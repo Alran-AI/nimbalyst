@@ -28,7 +28,7 @@ import {
   type FieldType,
   type LabeledItem,
   type TrackerDataModelRegistry,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 
 /** A field synthesized from a label's field-stored property. */
 export interface LabelFieldDefinition extends FieldDefinition {

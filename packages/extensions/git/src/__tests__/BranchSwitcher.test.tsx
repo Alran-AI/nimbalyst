@@ -72,7 +72,7 @@ describe('BranchSwitcher', () => {
     });
   });
 
-  it('opens the owning session for a branch in a Nimbalyst worktree and runs no git switch', async () => {
+  it('opens the owning session for a branch in a Alran worktree and runs no git switch', async () => {
     const opened = vi.fn();
     window.addEventListener(OPEN_WORKTREE_SESSION_EVENT, opened);
     renderSwitcher();

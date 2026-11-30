@@ -12,7 +12,7 @@ import { detectFileLayout, parseCSV } from "../../utils/csvParser";
 import { getYMeta } from "../metaBinding";
 import type { RevoGridElement } from "../../revogrid-types";
 
-vi.mock("@nimbalyst/extension-sdk", () => ({ copyToClipboard: vi.fn() }));
+vi.mock("@alran/extension-sdk", () => ({ copyToClipboard: vi.fn() }));
 
 function mountShared(initial: string) {
   const doc = new Y.Doc();
@@ -107,7 +107,7 @@ function mountShared(initial: string) {
 
 it("hydrates a shared sheet from parsed content even while React still holds the empty metadata", async () => {
   const initial =
-    '# nimbalyst: {"headerRowCount":37,"hasHeaders":true}\n' +
+    '# alran: {"headerRowCount":37,"hasHeaders":true}\n' +
     Array.from({ length: 38 }, (_, i) => `Row${i},${i}`).join("\n");
   const { doc, grid, handle, hydration, settle, teardown } = mountShared(initial);
   expect(getYMeta(doc).get("headerRowCount")).toBe(37);

@@ -14,7 +14,7 @@ automationStatus:
     time: "09:00"
   output:
     mode: new-file
-    location: nimbalyst-local/automations/codex-scout/
+    location: alran-local/automations/codex-scout/
     fileNameTemplate: "{{date}}-output.md"
   provider: openai-codex
   model: openai-codex:gpt-5.6-sol
@@ -40,7 +40,7 @@ function makeHarness(initial: Array<[string, string]> = []) {
         files.set(filePath, content);
       },
       fileExists: async (filePath: string) => files.has(filePath),
-      findFiles: async () => [...files.keys()].filter((p) => p.startsWith('/ws/p/nimbalyst-local/automations/') && p.endsWith('.md')),
+      findFiles: async () => [...files.keys()].filter((p) => p.startsWith('/ws/p/alran-local/automations/') && p.endsWith('.md')),
     },
   };
 }
@@ -56,7 +56,7 @@ describe('automation execution', () => {
   it('writes append output to the configured file name instead of always output.md', async () => {
     // #1351: fileNameTemplate was read only in new-file mode, so an append
     // automation silently logged to output.md whatever its frontmatter said.
-    const path = '/ws/p/nimbalyst-local/automations/poller.md';
+    const path = '/ws/p/alran-local/automations/poller.md';
     const harness = makeHarness([[path, `---
 automationStatus:
   id: poller
@@ -67,7 +67,7 @@ automationStatus:
     time: "09:00"
   output:
     mode: append
-    location: nimbalyst-local/automations/poller/
+    location: alran-local/automations/poller/
     fileNameTemplate: "{{id}}-log.md"
   runCount: 0
 ---
@@ -79,8 +79,8 @@ Poll.
     await activate({ services: { filesystem: harness.filesystem, ui: harness.ui, ai: { sendPrompt } }, subscriptions: disposables });
     await aiTools.find((t) => t.name === 'automations.run')!.handler({ id: 'poller' }, { workspacePath: '/ws/p' } as never);
 
-    expect(harness.files.get('/ws/p/nimbalyst-local/automations/poller/poller-log.md')).toContain('all quiet');
-    expect(harness.files.has('/ws/p/nimbalyst-local/automations/poller/output.md')).toBe(false);
+    expect(harness.files.get('/ws/p/alran-local/automations/poller/poller-log.md')).toContain('all quiet');
+    expect(harness.files.has('/ws/p/alran-local/automations/poller/output.md')).toBe(false);
   });
 
   it('keeps the report the agent wrote instead of overwriting it with the final message', async () => {
@@ -88,7 +88,7 @@ Poll.
     // text over the output path unconditionally. When the prompt told the agent
     // to Write its report to that same path, every run replaced a real report
     // with session narration ("Report written to <that same path>").
-    const path = '/ws/p/nimbalyst-local/automations/research.md';
+    const path = '/ws/p/alran-local/automations/research.md';
     const harness = makeHarness([[path, `---
 automationStatus:
   id: research
@@ -99,7 +99,7 @@ automationStatus:
     time: "09:00"
   output:
     mode: new-file
-    location: nimbalyst-local/automations/research/
+    location: alran-local/automations/research/
     fileNameTemplate: "{{date}}-research.md"
   runCount: 0
 ---
@@ -107,7 +107,7 @@ automationStatus:
 Write your report to the output directory.
 `]]);
     const today = new Date().toISOString().split('T')[0];
-    const outputPath = `/ws/p/nimbalyst-local/automations/research/${today}-research.md`;
+    const outputPath = `/ws/p/alran-local/automations/research/${today}-research.md`;
     const report = '# Product Research\n\n## TL;DR\n- Grok 4.6 released\n';
     const sendPrompt = vi.fn().mockImplementation(async () => {
       harness.files.set(outputPath, report);
@@ -121,7 +121,7 @@ Write your report to the output directory.
     expect(harness.ui.showWarning).toHaveBeenCalledWith(expect.stringContaining(outputPath));
 
     // The run is still recorded, and says the agent's file was kept.
-    const history = JSON.parse(harness.files.get('/ws/p/nimbalyst-local/automations/research/history.json')!);
+    const history = JSON.parse(harness.files.get('/ws/p/alran-local/automations/research/history.json')!);
     expect(history).toEqual([
       expect.objectContaining({ status: 'success', outputFile: outputPath, outputWrittenByAgent: true }),
     ]);
@@ -130,8 +130,8 @@ Write your report to the output directory.
   it('still overwrites its own previous output in replace mode when the agent wrote nothing', async () => {
     // The guard above must not freeze replace mode, whose whole contract is to
     // overwrite the same file every run.
-    const path = '/ws/p/nimbalyst-local/automations/status.md';
-    const outputPath = '/ws/p/nimbalyst-local/automations/status/latest.md';
+    const path = '/ws/p/alran-local/automations/status.md';
+    const outputPath = '/ws/p/alran-local/automations/status/latest.md';
     const harness = makeHarness([
       [path, `---
 automationStatus:
@@ -143,7 +143,7 @@ automationStatus:
     time: "09:00"
   output:
     mode: replace
-    location: nimbalyst-local/automations/status/
+    location: alran-local/automations/status/
     fileNameTemplate: latest.md
   runCount: 0
 ---
@@ -177,7 +177,7 @@ Report status.
     expect((result as { message: string }).message).toContain('DISABLED');
 
     // A colon in the title must not break the YAML the automation parses from.
-    const status = parseAutomationStatus(harness.files.get('/ws/p/nimbalyst-local/automations/quiet.md')!);
+    const status = parseAutomationStatus(harness.files.get('/ws/p/alran-local/automations/quiet.md')!);
     expect(status).toEqual(expect.objectContaining({ title: 'Quiet: poller', enabled: false }));
     expect(status?.output.fileNameTemplate).toBeUndefined();
   });
@@ -202,7 +202,7 @@ Report status.
     );
 
     expect((result as { message: string }).message).toContain('enabled');
-    const status = parseAutomationStatus(harness.files.get('/ws/p/nimbalyst-local/automations/digest.md')!);
+    const status = parseAutomationStatus(harness.files.get('/ws/p/alran-local/automations/digest.md')!);
     expect(status).toEqual(expect.objectContaining({ enabled: true }));
     expect(status?.output).toEqual(expect.objectContaining({
       location: 'reports/digest/',
@@ -213,7 +213,7 @@ Report status.
   it('starts the session in the project that owns the automation file, not the active project', async () => {
     // #1299: sendPrompt named no project, so main used whichever rail project
     // was active when the timer fired, while output still went to the owner.
-    const path = '/Users/me/project-b/nimbalyst-local/automations/codex-scout.md';
+    const path = '/Users/me/project-b/alran-local/automations/codex-scout.md';
     const files = new Map([[path, automationFile()]]);
     const sendPrompt = vi.fn().mockResolvedValue({ sessionId: 's1', response: 'done' });
     const ui = { showInfo: vi.fn(), showWarning: vi.fn(), showError: vi.fn() };
@@ -240,8 +240,8 @@ Report status.
   });
 
   describe('with several projects open in the window (#1299)', () => {
-    const fileA = '/ws/a/nimbalyst-local/automations/codex-scout.md';
-    const fileB = '/ws/b/nimbalyst-local/automations/codex-scout.md';
+    const fileA = '/ws/a/alran-local/automations/codex-scout.md';
+    const fileB = '/ws/b/alran-local/automations/codex-scout.md';
 
     function railHarness() {
       const files = new Map([[fileA, automationFile()], [fileB, automationFile()]]);
@@ -257,7 +257,7 @@ Report status.
         fileExists: async (filePath: string) => files.has(filePath),
         // Without a root the host searches only the window's first project.
         findFiles: async (_pattern: string, rootDir?: string) =>
-          [...files.keys()].filter((p) => p.startsWith(`${rootDir ?? '/ws/a'}/nimbalyst-local/automations/`) && p.endsWith('.md')),
+          [...files.keys()].filter((p) => p.startsWith(`${rootDir ?? '/ws/a'}/alran-local/automations/`) && p.endsWith('.md')),
         listProjectPaths: async () => ['/ws/a', '/ws/b'],
       };
       const ui = { showInfo: vi.fn(), showWarning: vi.fn(), showError: vi.fn() };
@@ -274,8 +274,8 @@ Report status.
 
       expect(result.success).toBe(true);
       expect(sendPrompt).toHaveBeenCalledWith(expect.objectContaining({ workspacePath: '/ws/b' }));
-      expect(files.has('/ws/b/nimbalyst-local/automations/codex-scout/history.json')).toBe(true);
-      expect([...files.keys()].some((p) => p.startsWith('/ws/b/nimbalyst-local/automations/codex-scout/') && p.endsWith('-output.md'))).toBe(true);
+      expect(files.has('/ws/b/alran-local/automations/codex-scout/history.json')).toBe(true);
+      expect([...files.keys()].some((p) => p.startsWith('/ws/b/alran-local/automations/codex-scout/') && p.endsWith('-output.md'))).toBe(true);
       expect([...files.keys()].some((p) => !p.startsWith('/ws/'))).toBe(false);
       expect(parseAutomationStatus(files.get(fileA)!)?.runCount).toBe(0);
     });
@@ -304,7 +304,7 @@ Report status.
   });
 
   it('records a Codex prompt rejection as an error while preserving the failure output', async () => {
-    const path = '/ws/p/nimbalyst-local/automations/codex-scout.md';
+    const path = '/ws/p/alran-local/automations/codex-scout.md';
     const files = new Map([[path, automationFile()]]);
     const sendPrompt = vi.fn().mockRejectedValue(
       new Error('API key not configured for provider openai-codex.'),
@@ -345,7 +345,7 @@ Report status.
       runCount: 0,
     }));
 
-    const history = JSON.parse(files.get('/ws/p/nimbalyst-local/automations/codex-scout/history.json')!);
+    const history = JSON.parse(files.get('/ws/p/alran-local/automations/codex-scout/history.json')!);
     expect(history).toEqual([
       expect.objectContaining({
         status: 'error',

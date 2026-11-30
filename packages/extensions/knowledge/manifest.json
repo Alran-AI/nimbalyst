@@ -1,9 +1,9 @@
 {
-  "id": "com.nimbalyst.knowledge",
+  "id": "com.alran.knowledge",
   "name": "Wiki",
   "version": "1.0.0",
   "description": "Write wiki pages: typed pages, named relations and a team writing guide",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "apiVersion": "1.0.0",
   "defaultEnabled": true,

@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useRef, useCallback, useState, forwardRef } from 'react';
-import { useEditorLifecycle, type EditorHostProps } from '@nimbalyst/extension-sdk';
+import { useEditorLifecycle, type EditorHostProps } from '@alran/extension-sdk';
 import type {
   ImageProject,
   ImageProjectV2,

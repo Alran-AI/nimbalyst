@@ -59,7 +59,7 @@ describe('DocumentLinkPlugin app actions', () => {
   it('intercepts action links and dispatches them instead of navigating', async () => {
     const send = vi.fn();
     vi.stubGlobal('electronAPI', { send });
-    renderActionLink('nimbalyst://action/open-project-manager');
+    renderActionLink('alran://action/open-project-manager');
 
     const link = await waitFor(() =>
       screen.getByRole('link', { name: 'Open projects' }),
@@ -70,7 +70,7 @@ describe('DocumentLinkPlugin app actions', () => {
     const clickWasNotCanceled = fireEvent.click(link);
     expect(send).toHaveBeenCalledWith(
       'app-action:dispatch',
-      'nimbalyst://action/open-project-manager',
+      'alran://action/open-project-manager',
     );
     expect(clickWasNotCanceled).toBe(false);
   });

@@ -89,7 +89,7 @@ const TOKEN_COUNT_ONLY_CAPABILITIES: AgentCapabilities = Object.freeze({
 });
 
 /**
- * Per-provider-type declarations for everything built in to Nimbalyst.
+ * Per-provider-type declarations for everything built in to Alran.
  *
  * Instances may narrow this further — `OpenAICodexProvider` reports
  * `compaction: 'unsupported'` when it is running the legacy SDK transport,

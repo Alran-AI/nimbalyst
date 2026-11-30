@@ -97,7 +97,7 @@ describe('AgentToolHooks', () => {
       );
 
       // No-op return lets the SDK classifier own the decision; compound-bash
-      // would otherwise have surfaced a Nimbalyst permission prompt for `cd`.
+      // would otherwise have surfaced a Alran permission prompt for `cd`.
       expect(result).toEqual({});
       expect(options.emit).not.toHaveBeenCalled();
       expect(options.logAgentMessage).not.toHaveBeenCalled();
@@ -320,7 +320,7 @@ describe('AgentToolHooks', () => {
       const logCall = (options.logAgentMessage as any).mock.calls[0];
       const persistedPayload = JSON.parse(logCall[3]);
       expect(persistedPayload).toMatchObject({
-        type: 'nimbalyst_tool_use',
+        type: 'alran_tool_use',
         name: 'ToolPermission',
         input: expect.objectContaining({
           toolName: 'Bash',
@@ -607,7 +607,7 @@ describe('AgentToolHooks', () => {
       await expect(resultPromise).resolves.toEqual({});
 
       const persisted = (options.logAgentMessage as any).mock.calls.map((call: any[]) => JSON.parse(call[3]));
-      const result = persisted.find((p: any) => p.type === 'nimbalyst_tool_result');
+      const result = persisted.find((p: any) => p.type === 'alran_tool_result');
       expect(result).toMatchObject({ tool_use_id: requestId });
       expect(JSON.parse(result.result)).toMatchObject({ decision: 'deny', cancelled: true });
     });

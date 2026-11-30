@@ -1,11 +1,11 @@
 ---
 name: review
-description: Review a design plan, an implementation, or a Nimbalyst session's work (read-only critique)
+description: Review a design plan, an implementation, or a Alran session's work (read-only critique)
 ---
 
 # Review
 
-Critically review whatever the user points you at. This is **not** the built-in PR review command and it is **not** `/review-pr` or `/review-branch` — it is a general-purpose reviewer for design plans and implementations, including work done inside another Nimbalyst session.
+Critically review whatever the user points you at. This is **not** the built-in PR review command and it is **not** `/review-pr` or `/review-branch` — it is a general-purpose reviewer for design plans and implementations, including work done inside another Alran session.
 
 ## What to review
 
@@ -19,9 +19,9 @@ The argument will be one of:
 
 | Argument shape | How to resolve |
 | --- | --- |
-| A path to a plan/design doc (`design/**/*.md`, `nimbalyst-local/plans/*.md`) | `Read` it. Check its frontmatter (`type`, `status`) — plan docs project into `fm:<type>:<path>` tracker items. |
-| A Nimbalyst session (name, id, or "the session that did X") | `mcp__nimbalyst-host__list_recent_sessions` to find it, then `get_session_summary` for what it did and `mcp__nimbalyst-host__get_session_edited_files` for what it changed. Use `get_workstream_overview` if it's part of a workstream. |
-| A tracker item (`NIM-123`) | `mcp__nimbalyst-trackers__tracker_get` with `id` (not `itemId`), then follow its linked sessions/files. |
+| A path to a plan/design doc (`design/**/*.md`, `alran-local/plans/*.md`) | `Read` it. Check its frontmatter (`type`, `status`) — plan docs project into `fm:<type>:<path>` tracker items. |
+| A Alran session (name, id, or "the session that did X") | `mcp__alran-host__list_recent_sessions` to find it, then `get_session_summary` for what it did and `mcp__alran-host__get_session_edited_files` for what it changed. Use `get_workstream_overview` if it's part of a workstream. |
+| A tracker item (`NIM-123`) | `mcp__alran-trackers__tracker_get` with `id` (not `itemId`), then follow its linked sessions/files. |
 | A file, directory, or module | `Read` / `Glob` it directly. |
 | Nothing | Ask what to review. Do not default to the branch diff — that's `/review-branch`. |
 

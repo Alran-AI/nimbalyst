@@ -30,7 +30,7 @@ import { getEditorTransformers } from '../../markdown';
 import { setExtensionContributions } from '../extensionContributionsStore';
 import '../../plugins/TabsPlugin/Tabs.css';
 
-const NAME = '@nimbalyst/editor/tabs';
+const NAME = '@alran/editor/tabs';
 
 export const TabsExtension = defineExtension({
   name: NAME,

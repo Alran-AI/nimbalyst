@@ -31,7 +31,7 @@ export interface OpenCodeAgentSummary {
   builtIn: boolean;
   /**
    * The model this role is configured to run. OpenCode resolves
-   * `input.model ?? agent.model ?? session model`, and Nimbalyst always sends an
+   * `input.model ?? agent.model ?? session model`, and Alran always sends an
    * explicit per-prompt model, so this is reported to the user rather than
    * applied silently -- see the role selector for how the conflict is surfaced.
    */

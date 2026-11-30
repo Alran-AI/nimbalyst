@@ -5,9 +5,9 @@
  * `seedTrackerBody`, which writes the other half.
  */
 import { decodeStateVector, encodeStateAsUpdate, encodeStateVector } from 'yjs';
-import type { TeamJwt, TeamMemberId } from '@nimbalyst/runtime/auth/jwtScopes';
-import { DocumentSyncProvider } from '@nimbalyst/runtime/sync/DocumentSync';
-import { lexicalYDocToMarkdown } from '@nimbalyst/runtime/sync/markdownYDoc';
+import type { TeamJwt, TeamMemberId } from '@alran/runtime/auth/jwtScopes';
+import { DocumentSyncProvider } from '@alran/runtime/sync/DocumentSync';
+import { lexicalYDocToMarkdown } from '@alran/runtime/sync/markdownYDoc';
 import type { TrackerBodyRoom } from './trackerBodyRoom';
 
 export interface BrowserDocumentRoomOptions {

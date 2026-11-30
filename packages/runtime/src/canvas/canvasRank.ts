@@ -32,7 +32,7 @@
  * position in that sorted array -- the numbers themselves carry no meaning,
  * only their relative order, which is exactly what the spec specifies.
  */
-export const CANVAS_NODE_RANK_FIELD = 'x-nimbalyst-z';
+export const CANVAS_NODE_RANK_FIELD = 'x-alran-z';
 
 /** ASCII-ascending digits, so string compare equals numeric compare. */
 const RANK_DIGITS =

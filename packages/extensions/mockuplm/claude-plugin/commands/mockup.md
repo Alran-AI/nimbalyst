@@ -14,22 +14,22 @@ First, determine if this is:
 
 1. **Parse the request** - Understand what UI/screen/feature the user wants to mock up
 
-2. **Check for style guide** - Look for `nimbalyst-local/existing-screens/style-guide.mockup.html`
+2. **Check for style guide** - Look for `alran-local/existing-screens/style-guide.mockup.html`
    - **If style guide DOES NOT EXIST**:
      - Use the Task tool to spawn a sub-agent that will:
        - Explore the codebase to understand the app's look and feel
        - Find the theme files, CSS variables, color palette, and typography
        - Identify common UI patterns, component styles, and spacing conventions
-       - Create `nimbalyst-local/existing-screens/style-guide.mockup.html` - a comprehensive visual reference
+       - Create `alran-local/existing-screens/style-guide.mockup.html` - a comprehensive visual reference
    - **If style guide EXISTS**:
      - Read it to understand the app's design system
 
-3. **Create mockup file** - Create `nimbalyst-local/mockups/[descriptive-name].mockup.html`
+3. **Create mockup file** - Create `alran-local/mockups/[descriptive-name].mockup.html`
 
 4. **Build the mockup** - Write HTML with inline CSS that matches the style guide
 
 5. **Verify visually** - Use the Task tool to spawn a sub-agent that will:
-   - Capture screenshot with `mcp__nimbalyst__capture_editor_screenshot`
+   - Capture screenshot with `mcp__alran__capture_editor_screenshot`
    - Analyze for layout issues or problems
    - Fix with Edit tool if needed
    - Re-capture and iterate until correct
@@ -38,14 +38,14 @@ First, determine if this is:
 
 ### Directory Structure
 
-- `nimbalyst-local/existing-screens/` - Cached replicas of existing UI screens
-- `nimbalyst-local/mockups/` - Modified copies showing proposed changes
+- `alran-local/existing-screens/` - Cached replicas of existing UI screens
+- `alran-local/mockups/` - Modified copies showing proposed changes
 
 ### Workflow
 
 1. **Identify the screen** - Determine which existing screen/component is being modified
 
-2. **Check for cached replica** - Look in `nimbalyst-local/existing-screens/` for `[screen-name].mockup.html`
+2. **Check for cached replica** - Look in `alran-local/existing-screens/` for `[screen-name].mockup.html`
 
 3. **If cached replica EXISTS**:
    - Use the Task tool to spawn a sub-agent that will:
@@ -56,10 +56,10 @@ First, determine if this is:
 4. **If cached replica DOES NOT EXIST**:
    - Ask the user if they can provide a screenshot of the current screen
    - Do deep code analysis to understand the exact styling used
-   - Create `nimbalyst-local/existing-screens/[screen-name].mockup.html` as a pixel-perfect replica
+   - Create `alran-local/existing-screens/[screen-name].mockup.html` as a pixel-perfect replica
    - Verify the replica visually with screenshot capture
 
-5. **Copy to mockups** - Copy the replica to `nimbalyst-local/mockups/[descriptive-name].mockup.html`
+5. **Copy to mockups** - Copy the replica to `alran-local/mockups/[descriptive-name].mockup.html`
 
 6. **Apply modifications** - Edit the copy to include the proposed changes
 
@@ -90,7 +90,7 @@ Use standalone HTML with inline CSS. No external dependencies.
 
 ## User Annotations
 
-The user can draw on mockups (circles, arrows, highlights). These annotations are NOT in the HTML source - you can only see them by capturing a screenshot with `mcp__nimbalyst__capture_editor_screenshot`.
+The user can draw on mockups (circles, arrows, highlights). These annotations are NOT in the HTML source - you can only see them by capturing a screenshot with `mcp__alran__capture_editor_screenshot`.
 
 When the user draws annotations:
 1. Capture a screenshot to see what they marked

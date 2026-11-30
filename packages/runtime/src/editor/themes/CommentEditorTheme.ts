@@ -10,7 +10,7 @@ import type {EditorThemeClasses} from 'lexical';
 
 import './CommentEditorTheme.css';
 
-import baseTheme from './NimbalystEditorTheme';
+import baseTheme from './AlranEditorTheme';
 
 const theme: EditorThemeClasses = {
   ...baseTheme,

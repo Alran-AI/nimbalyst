@@ -46,7 +46,7 @@ export interface CheckoutDeps {
 }
 
 function fail(message: string): never {
-  throw new Error(`[nimbalyst-node] ${message}`);
+  throw new Error(`[alran-node] ${message}`);
 }
 
 /**

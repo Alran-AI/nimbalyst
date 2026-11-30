@@ -228,7 +228,7 @@ describe('MarkdownCollabContentAdapter node set', () => {
           ($getRoot().getFirstDescendant() as RendererTrackerReferenceNode).insertAfter($createTextNode(' edited'));
         });
       });
-      expect(MarkdownCollabContentAdapter.exportToFile(doc)).toBe('[NIM-123](nimbalyst://NIM-123 "view=statements") edited');
+      expect(MarkdownCollabContentAdapter.exportToFile(doc)).toBe('[NIM-123](alran://NIM-123 "view=statements") edited');
       expect(warn).not.toHaveBeenCalled();
     } finally {
       warn.mockRestore();
@@ -242,8 +242,8 @@ describe('MarkdownCollabContentAdapter node set', () => {
     const title = view === 'chip' ? '' : ` "view=${view}"`;
     const expectedTitle = view === 'unknown' ? '' : title;
     // The written label survives the round trip; only the key-equal label is implicit.
-    const expected = `[label](nimbalyst://NIM-123${expectedTitle})`;
-    MarkdownCollabContentAdapter.seedFromFile(doc, `[label](nimbalyst://NIM-123${title})`);
+    const expected = `[label](alran://NIM-123${expectedTitle})`;
+    MarkdownCollabContentAdapter.seedFromFile(doc, `[label](alran://NIM-123${title})`);
     const markdown = MarkdownCollabContentAdapter.exportToFile(doc) as string;
     expect(markdown).toBe(expected);
     MarkdownCollabContentAdapter.seedFromFile(restored, markdown);
@@ -256,7 +256,7 @@ describe('MarkdownCollabContentAdapter node set', () => {
     const doc = rendererAuthoredSharedDoc('tracker-card-writer', 'tracker-reference', TrackerReferenceNode, () => $createTrackerReferenceNode('NIM-123', 'card'));
     const restored = new Y.Doc();
     const markdown = MarkdownCollabContentAdapter.exportToFile(doc) as string;
-    expect(markdown).toBe('[NIM-123](nimbalyst://NIM-123 "view=card")');
+    expect(markdown).toBe('[NIM-123](alran://NIM-123 "view=card")');
     MarkdownCollabContentAdapter.seedFromFile(restored, markdown);
     expect(MarkdownCollabContentAdapter.exportToFile(restored)).toBe(markdown);
     doc.destroy();
@@ -330,7 +330,7 @@ describe('MarkdownCollabContentAdapter node set', () => {
           ? exported
           : new TextDecoder('utf-8').decode(exported as Uint8Array);
 
-      expect(markdown).toContain('[NIM-2043](nimbalyst://NIM-2043)');
+      expect(markdown).toContain('[NIM-2043](alran://NIM-2043)');
       expect(
         warn.mock.calls.some((call) =>
           call.some((value) =>
@@ -344,7 +344,7 @@ describe('MarkdownCollabContentAdapter node set', () => {
   });
 
   it('exports renderer-authored document references without a headless node error', () => {
-    const target = 'nimbalyst://doc/shared-roadmap?orgId=org-123';
+    const target = 'alran://doc/shared-roadmap?orgId=org-123';
     const yDoc = rendererAuthoredSharedDoc(
       'document-reference-shared-doc-writer',
       'document-reference',
@@ -374,7 +374,7 @@ describe('MarkdownCollabContentAdapter node set', () => {
   });
 
   it('imports collaborative document links as document references headlessly', () => {
-    const target = 'nimbalyst://doc/shared-roadmap?orgId=org-123';
+    const target = 'alran://doc/shared-roadmap?orgId=org-123';
     const yDoc = new Y.Doc();
 
     MarkdownCollabContentAdapter.seedFromFile(

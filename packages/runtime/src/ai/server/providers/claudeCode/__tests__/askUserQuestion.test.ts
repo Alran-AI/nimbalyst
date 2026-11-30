@@ -211,7 +211,7 @@ describe('handleAskUserQuestionTool', () => {
       expect(deps.pendingAskUserQuestions.size).toBe(0);
       expect(deps.emit.mock.calls.map((c: any[]) => c[0])).not.toContain('askUserQuestion:pending');
       const cancelLog = deps.logAgentMessage.mock.calls.find((c: any[]) => {
-        try { return JSON.parse(c[1]).type === 'nimbalyst_tool_result'; } catch { return false; }
+        try { return JSON.parse(c[1]).type === 'alran_tool_result'; } catch { return false; }
       });
       expect(cancelLog).toBeDefined();
       expect(JSON.parse(cancelLog![1]).tool_use_id).toBe('tool-abort-mid-persist');
@@ -346,7 +346,7 @@ describe('handleAskUserQuestionTool', () => {
 
       const logCalls = deps.logAgentMessage.mock.calls;
       const cancelLog = logCalls.find((c: any[]) => {
-        try { return JSON.parse(c[1]).type === 'nimbalyst_tool_result'; } catch { return false; }
+        try { return JSON.parse(c[1]).type === 'alran_tool_result'; } catch { return false; }
       });
       expect(cancelLog).toBeDefined();
       const parsed = JSON.parse(cancelLog![1]);

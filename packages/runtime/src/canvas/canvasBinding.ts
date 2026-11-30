@@ -21,7 +21,7 @@ import type { Awareness } from 'y-protocols/awareness';
 import * as Y from 'yjs';
 
 import {
-  NIMBALYST_CANVAS_NAMESPACE,
+  ALRAN_CANVAS_NAMESPACE,
   type CanvasAnyNode,
   type CanvasDocument,
   type CanvasEdge,
@@ -82,7 +82,7 @@ export interface CanvasAwarenessState {
    *
    * Nested inside the hosting client's entry rather than given an awareness
    * client of its own, because that is what an agent actually is here: a
-   * session running inside somebody's Nimbalyst, on their behalf. It also makes
+   * session running inside somebody's Alran, on their behalf. It also makes
    * expiry structural -- when this client's entry goes, every session it was
    * running goes with it, and no card is left haloed by a process that died.
    */
@@ -423,7 +423,7 @@ function patchMapByIntent(
 }
 
 function boardMeta(document: CanvasDocument): Map<string, unknown> {
-  const meta = document[NIMBALYST_CANVAS_NAMESPACE]?.meta;
+  const meta = document[ALRAN_CANVAS_NAMESPACE]?.meta;
   return new Map(isRecord(meta) ? Object.entries(meta) : []);
 }
 
@@ -434,7 +434,7 @@ function extras(document: CanvasDocument): Map<string, unknown> {
     if (
       key !== 'nodes' &&
       key !== 'edges' &&
-      key !== NIMBALYST_CANVAS_NAMESPACE
+      key !== ALRAN_CANVAS_NAMESPACE
     ) {
       topLevel[key] = value;
     }
@@ -443,7 +443,7 @@ function extras(document: CanvasDocument): Map<string, unknown> {
     result.set(CANVAS_EXTRAS_TOP_LEVEL, topLevel);
   }
 
-  const namespace = document[NIMBALYST_CANVAS_NAMESPACE];
+  const namespace = document[ALRAN_CANVAS_NAMESPACE];
   if (isRecord(namespace)) {
     const rest: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(namespace)) {

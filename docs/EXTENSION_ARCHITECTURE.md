@@ -13,7 +13,7 @@ Extensions can contribute:
 
 ## Current Editor Types
 
-Nimbalyst supports diverse editor types beyond traditional text:
+Alran supports diverse editor types beyond traditional text:
 - **Lexical** (`.md`, `.txt`): Rich text markdown editing with tables, images, code blocks
 - **Monaco** (`.ts`, `.js`, `.json`, etc.): Full VS Code-style code editing with syntax highlighting, intellisense
 - **RevoGrid** (`.csv`): Spreadsheet-style editing with formulas, sorting, filtering
@@ -100,8 +100,8 @@ Direct UI actions (a dialog, a settings picker) may still use the on-screen proj
 The `useEditorLifecycle` hook replaces all manual `EditorHost` subscription boilerplate with a single hook call. **All new custom editors should use this hook.**
 
 ```typescript
-import { useEditorLifecycle } from '@nimbalyst/runtime';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
+import { useEditorLifecycle } from '@alran/runtime';
+import type { EditorHostProps } from '@alran/extension-sdk';
 
 function MyEditor({ host }: EditorHostProps) {
   const editorRef = useRef<MyEditorAPI>(null);
@@ -158,18 +158,18 @@ useEditorLifecycle(host, {
 
 ## Shared Editor Components
 
-Extensions can use the host's built-in editors instead of bundling their own. These are provided through the `@nimbalyst/runtime` externals system with zero bundle size impact.
+Extensions can use the host's built-in editors instead of bundling their own. These are provided through the `@alran/runtime` externals system with zero bundle size impact.
 
 ### Available Components
 
 | Component | Import | Use Case |
 | --- | --- | --- |
-| `MonacoEditor` | `import { MonacoEditor } from '@nimbalyst/runtime'` | Syntax-highlighted code editing with EditorHost integration |
-| `MarkdownEditor` | `import { MarkdownEditor } from '@nimbalyst/runtime'` | Full Nimbalyst rich text markdown editor (Lexical-based) with toolbar, image handling, and EditorHost integration |
+| `MonacoEditor` | `import { MonacoEditor } from '@alran/runtime'` | Syntax-highlighted code editing with EditorHost integration |
+| `MarkdownEditor` | `import { MarkdownEditor } from '@alran/runtime'` | Full Alran rich text markdown editor (Lexical-based) with toolbar, image handling, and EditorHost integration |
 
 Both components accept an `EditorHost` as their primary prop and handle all lifecycle integration (loading, saving, dirty state, file changes) automatically.
 
-The `MarkdownEditor` provided to extensions is pre-configured with Nimbalyst platform features:
+The `MarkdownEditor` provided to extensions is pre-configured with Alran platform features:
 - Toolbar enabled by default
 - Image double-click opens in default app
 - Image drag triggers native drag
@@ -180,8 +180,8 @@ The `MarkdownEditor` provided to extensions is pre-configured with Nimbalyst pla
 Use when your extension registers a custom editor that delegates to Monaco or Markdown:
 
 ```tsx
-import { MonacoEditor } from '@nimbalyst/runtime';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
+import { MonacoEditor } from '@alran/runtime';
+import type { EditorHostProps } from '@alran/extension-sdk';
 
 export const ConfigEditor = ({ host }: EditorHostProps) => {
   return <MonacoEditor host={host} fileName={host.fileName} />;
@@ -193,8 +193,8 @@ export const ConfigEditor = ({ host }: EditorHostProps) => {
 Use `createReadOnlyHost` from the SDK to embed an editor within a larger custom editor:
 
 ```tsx
-import { MonacoEditor } from '@nimbalyst/runtime';
-import { createReadOnlyHost } from '@nimbalyst/extension-sdk';
+import { MonacoEditor } from '@alran/runtime';
+import { createReadOnlyHost } from '@alran/extension-sdk';
 
 export const MyEditor = ({ host }: EditorHostProps) => {
   const [code, setCode] = useState('');
@@ -225,14 +225,14 @@ import type {
   MonacoEditorConfig,
   MarkdownEditorProps,
   MarkdownEditorConfig,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 ```
 
 ### Notes
 
 - These components are already loaded by the host -- extensions get a reference to the same instance, not a copy
 - Theme changes propagate automatically through `EditorHost.onThemeChanged`
-- The `MarkdownEditor` is a configured wrapper that includes Nimbalyst platform integrations. Extensions can override defaults via the `config` prop
+- The `MarkdownEditor` is a configured wrapper that includes Alran platform integrations. Extensions can override defaults via the `config` prop
 - Diff mode and collaboration are not available when using these editors in extensions (coupled to TabEditor internals)
 
 ## Extension Contract
@@ -252,20 +252,20 @@ contribution surfaces:
 | Surface | Call from | What it adds | Consumed by |
 | --- | --- | --- | --- |
 | `setExtensionContributions(source, contribution)` | `activate()` | Slash-picker entries, markdown transformers, dynamic picker options | Editor slash menu and markdown import/export |
-| `setExtensionLexicalExtension(source, lexicalExtension)` | `activate()` | A full Lexical extension (`nodes`, `dependencies`, `register()`, config overrides) | `NimbalystEditor` via `buildNimbalystRootExtension()` |
+| `setExtensionLexicalExtension(source, lexicalExtension)` | `activate()` | A full Lexical extension (`nodes`, `dependencies`, `register()`, config overrides) | `AlranEditor` via `buildAlranRootExtension()` |
 | `diffHandlerRegistry.register(handler)` | `activate()` | Diff behavior for a custom Lexical node type | DiffPlugin apply/approve/reject flows |
 | `setTranscriptMarkdownContributions(source, contribution)` | Usually a host component mounted after activation | Transcript markdown plugins, `react-markdown` component overrides, transcript-only styles | `MarkdownRenderer` inside the AI transcript |
 
 ### Import surface today
 
 These runtime contribution APIs are currently imported from
-`@nimbalyst/runtime`, not `@nimbalyst/extension-sdk`.
+`@alran/runtime`, not `@alran/extension-sdk`.
 
 That is a real API gap. The SDK does not yet re-export
 `setExtensionContributions`, `setExtensionLexicalExtension`,
 `diffHandlerRegistry`, or `setTranscriptMarkdownContributions`, and this
 docs pass does not change that. Prefer the top-level
-`@nimbalyst/runtime` imports shown below rather than deep private file
+`@alran/runtime` imports shown below rather than deep private file
 paths.
 
 ### Combined example
@@ -283,7 +283,7 @@ import {
   setExtensionContributions,
   setExtensionLexicalExtension,
   setTranscriptMarkdownContributions,
-} from '@nimbalyst/runtime';
+} from '@alran/runtime';
 import {
   $getSelection,
   $insertNodes,
@@ -293,7 +293,7 @@ import {
   defineExtension,
 } from 'lexical';
 
-const EXTENSION_ID = 'com.nimbalyst.mermaid-tools';
+const EXTENSION_ID = 'com.alran.mermaid-tools';
 const INSERT_MERMAID_COMMAND = createCommand('INSERT_MERMAID');
 
 const MermaidLexicalExtension = defineExtension({
@@ -427,7 +427,7 @@ This registry is consumed alongside the editor extension graph.
 Call it from your extension's `activate()` hook:
 
 ```ts
-import { setExtensionContributions } from '@nimbalyst/runtime';
+import { setExtensionContributions } from '@alran/runtime';
 
 setExtensionContributions('my-extension', {
   userCommands: [
@@ -470,7 +470,7 @@ result, or another `AnyLexicalExtensionArgument` such as a
 Call it from `activate()`:
 
 ```ts
-import { setExtensionLexicalExtension } from '@nimbalyst/runtime';
+import { setExtensionLexicalExtension } from '@alran/runtime';
 
 export async function activate(): Promise<void> {
   setExtensionLexicalExtension('my-extension', MyEmojiExtension);
@@ -480,11 +480,11 @@ export async function activate(): Promise<void> {
 How the editor consumes it:
 - `setExtensionLexicalExtension()` writes into the runtime
   `extensionLexicalExtensionsStore`
-- `NimbalystEditor` reads that store with
+- `AlranEditor` reads that store with
   `useExtensionLexicalExtensions()`
-- `buildNimbalystRootExtension()` appends those contributed extensions as
+- `buildAlranRootExtension()` appends those contributed extensions as
   `extensionDependencies`, after the built-in dependencies listed in
-  `NimbalystEditorExtensions.ts`
+  `AlranEditorExtensions.ts`
 
 Activation caveat: extension loading is async. Register Lexical
 extensions as early as possible in `activate()`. If a markdown editor
@@ -559,9 +559,9 @@ import { useEffect } from 'react';
 import {
   clearTranscriptMarkdownContributions,
   setTranscriptMarkdownContributions,
-} from '@nimbalyst/runtime';
+} from '@alran/runtime';
 
-const SOURCE = 'com.nimbalyst.math';
+const SOURCE = 'com.alran.math';
 
 export function TranscriptMathHost(): null {
   useEffect(() => {
@@ -584,7 +584,7 @@ export function TranscriptMathHost(): null {
 
 Desktop vs. mobile today:
 - Desktop uses these contributions fully. The Electron extension host
-  exposes the transcript registry on `@nimbalyst/runtime`, and host
+  exposes the transcript registry on `@alran/runtime`, and host
   components can register transcript contributions normally.
 - iOS and Android transcript bundles both use the shared runtime
   `AgentTranscriptPanel` / `MarkdownRenderer`, so the renderer code does
@@ -642,7 +642,7 @@ const finalResult = await handle.result;
 
 ### Types
 
-All types are exported from `@nimbalyst/extension-sdk`:
+All types are exported from `@alran/extension-sdk`:
 
 | Type | Description |
 |------|-------------|
@@ -656,7 +656,7 @@ All types are exported from `@nimbalyst/extension-sdk`:
 
 ## Backend Modules: Tool Callers and Owned AI Sessions
 
-A privileged backend module (`contributions.backendModules`) can start and drive AI agent sessions, learn which session called one of its MCP tools, and expose tools only to its own panel. Types live in `@nimbalyst/extension-sdk` (`packages/extension-sdk/src/types/backendSessions.ts`). Built-in extensions are auto-granted; others see the permissions in the first-use consent prompt.
+A privileged backend module (`contributions.backendModules`) can start and drive AI agent sessions, learn which session called one of its MCP tools, and expose tools only to its own panel. Types live in `@alran/extension-sdk` (`packages/extension-sdk/src/types/backendSessions.ts`). Built-in extensions are auto-granted; others see the permissions in the first-use consent prompt.
 
 ### Tool call context
 
@@ -680,7 +680,7 @@ Register a tool with `panelOnly: true` to reach it from the extension's own rend
 
 ### Tool audience
 
-Backend tools default to `audience: 'all'`: every session in the workspace lists them, so an enabled extension's tools cost context in sessions that never use them. Register a tool with `audience: 'owned-sessions'` to list it only to sessions this extension owns (`metadata.sessionOwner.extensionId`, inherited by spawned descendants). The filter runs per session in the extension endpoint's ListTools (`filterBackendToolsForSession` in `mcp/tools/backendToolHandler.ts`); a call from any other session, or from voice, gets `Unknown tool`, and voice never lists it. The extension's own panel can still call it. The `nimbalyst-<ext>` endpoint itself is still configured for every session; with only owned-session tools it lists nothing to the rest.
+Backend tools default to `audience: 'all'`: every session in the workspace lists them, so an enabled extension's tools cost context in sessions that never use them. Register a tool with `audience: 'owned-sessions'` to list it only to sessions this extension owns (`metadata.sessionOwner.extensionId`, inherited by spawned descendants). The filter runs per session in the extension endpoint's ListTools (`filterBackendToolsForSession` in `mcp/tools/backendToolHandler.ts`); a call from any other session, or from voice, gets `Unknown tool`, and voice never lists it. The extension's own panel can still call it. The `alran-<ext>` endpoint itself is still configured for every session; with only owned-session tools it lists nothing to the rest.
 
 ### Owned sessions (`ctx.services.sessions`)
 
@@ -730,7 +730,7 @@ Main broadcasts the badge with the module's workspace (`extension-panels:gutter-
 
 ## Backend Modules: Command Terminals (`ctx.services.terminals`)
 
-A backend module can run a command in a terminal tab that Nimbalyst owns. The tab in the bottom terminal panel is the command's log, so the extension needs no process supervisor, log store, or log viewer of its own, and the user can read, scroll, and type into the process like any terminal. Requires the `terminals` permission. Types: `packages/extension-sdk/src/types/backendTerminals.ts`.
+A backend module can run a command in a terminal tab that Alran owns. The tab in the bottom terminal panel is the command's log, so the extension needs no process supervisor, log store, or log viewer of its own, and the user can read, scroll, and type into the process like any terminal. Requires the `terminals` permission. Types: `packages/extension-sdk/src/types/backendTerminals.ts`.
 
 ```typescript
 const terminal = await ctx.services.terminals.createCommandTerminal({
@@ -780,9 +780,9 @@ Other contributions (custom editors, renderer AI tools, Claude plugin commands) 
 ## Extension Development
 
 When working on extensions in `packages/extensions/`:
-- Use `mcp__nimbalyst-extension-dev__extension_reload` to rebuild and reload extensions
-- Use `mcp__nimbalyst-extension-dev__extension_get_logs` to check for errors
-- Use `mcp__nimbalyst-extension-dev__extension_get_status` to verify extension state
+- Use `mcp__alran-extension-dev__extension_reload` to rebuild and reload extensions
+- Use `mcp__alran-extension-dev__extension_get_logs` to check for errors
+- Use `mcp__alran-extension-dev__extension_get_status` to verify extension state
 - **Never run a manual `pnpm run build` or `npm run build`** - always use the MCP tools for extension builds
 
 ## Marketplace Screenshots
@@ -810,20 +810,20 @@ Extensions can include screenshots for the in-app marketplace and marketing webs
 - `selector` (string) - CSS selector to capture a specific element (used with `fileToOpen`).
 - `alt` (string) - Alt text describing the screenshot.
 
-External extension developers should place their screenshots in a `screenshots/` directory and reference them via `src` and optionally `srcLight`. The `fileToOpen` and `selector` fields are used by Nimbalyst's internal Playwright-based screenshot pipeline and can be ignored by external developers.
+External extension developers should place their screenshots in a `screenshots/` directory and reference them via `src` and optionally `srcLight`. The `fileToOpen` and `selector` fields are used by Alran's internal Playwright-based screenshot pipeline and can be ignored by external developers.
 
 ## Testing Extensions
 
-Nimbalyst provides a Playwright-based testing system that runs against the live running app via CDP (Chrome DevTools Protocol). This enables both AI agents and human developers to test extensions without launching a separate Electron instance.
+Alran provides a Playwright-based testing system that runs against the live running app via CDP (Chrome DevTools Protocol). This enables both AI agents and human developers to test extensions without launching a separate Electron instance.
 
 ### Quick Start
 
 ```typescript
 // tests/basics.spec.ts
-import { test, expect, extensionEditor } from '@nimbalyst/extension-sdk/testing';
+import { test, expect, extensionEditor } from '@alran/extension-sdk/testing';
 
 test('editor loads data', async ({ page }) => {
-  const editor = extensionEditor(page, 'com.nimbalyst.my-extension');
+  const editor = extensionEditor(page, 'com.alran.my-extension');
   await expect(editor.locator('.header')).toBeVisible();
   await expect(editor.locator('.data-row')).toHaveCount(10);
 });
@@ -831,31 +831,31 @@ test('editor loads data', async ({ page }) => {
 
 ### How It Works
 
-1. Nimbalyst dev mode enables `--remote-debugging-port=9222`
-2. The `@nimbalyst/extension-sdk/testing` fixture connects to the running app via `chromium.connectOverCDP()`
+1. Alran dev mode enables `--remote-debugging-port=9222`
+2. The `@alran/extension-sdk/testing` fixture connects to the running app via `chromium.connectOverCDP()`
 3. The fixture uses `testInfo.file` to find the window whose `workspacePath` is an ancestor of the test file — this correctly targets the right window even when multiple projects are open
 4. Tests get the real `page` object — full Playwright API (locators, assertions, interactions, screenshots)
-5. Tests are NOT sandboxed — they can interact with the entire Nimbalyst UI, not just the extension
+5. Tests are NOT sandboxed — they can interact with the entire Alran UI, not just the extension
 
 ### Multi-Window Support
 
-When multiple Nimbalyst windows are open (e.g. different projects), the test fixture automatically finds the correct one by matching the test file's path against each window's workspace path. This means:
+When multiple Alran windows are open (e.g. different projects), the test fixture automatically finds the correct one by matching the test file's path against each window's workspace path. This means:
 
-- **Always use `@nimbalyst/extension-sdk/testing`** — never write your own CDP connection boilerplate
+- **Always use `@alran/extension-sdk/testing`** — never write your own CDP connection boilerplate
 - **Never hardcode workspace paths** — the fixture handles window matching automatically
-- **External extensions work too** — a test file at `/my-project/tests/foo.spec.ts` will match the Nimbalyst window open on `/my-project/`
+- **External extensions work too** — a test file at `/my-project/tests/foo.spec.ts` will match the Alran window open on `/my-project/`
 
-For test files that live outside any workspace (e.g. inline scripts created by `extension_test_run`), the fixture falls back to the first available Nimbalyst window. The `extension_test_run` MCP tool handles this by baking the workspace path into the generated test.
+For test files that live outside any workspace (e.g. inline scripts created by `extension_test_run`), the fixture falls back to the first available Alran window. The `extension_test_run` MCP tool handles this by baking the workspace path into the generated test.
 
 ### MCP Tools for Agent-Driven Testing
 
 | Tool | Description |
 | --- | --- |
-| `extension_test_run` | Run inline Playwright scripts or `.spec.ts` files. Inline scripts get a `page` already connected to the correct window. Test files should import from `@nimbalyst/extension-sdk/testing`. |
+| `extension_test_run` | Run inline Playwright scripts or `.spec.ts` files. Inline scripts get a `page` already connected to the correct window. Test files should import from `@alran/extension-sdk/testing`. |
 | `extension_test_open_file` | Visibly open and focus a file for Playwright UI testing; never use as an AI-tool prerequisite |
 | `extension_test_ai_tool` | Call extension tool handlers directly |
 
-**For agents writing test files**: import from `@nimbalyst/extension-sdk/testing` — `NODE_PATH` is set automatically so imports resolve even for external extension projects.
+**For agents writing test files**: import from `@alran/extension-sdk/testing` — `NODE_PATH` is set automatically so imports resolve even for external extension projects.
 
 ### Data Attributes for Targeting
 
@@ -869,16 +869,16 @@ The host infrastructure sets stable attributes on extension containers:
 Use the SDK helpers to scope locators:
 
 ```typescript
-import { extensionEditor, extensionPanel } from '@nimbalyst/extension-sdk/testing';
+import { extensionEditor, extensionPanel } from '@alran/extension-sdk/testing';
 
-const editor = extensionEditor(page, 'com.nimbalyst.csv', '/path/to/data.csv');
-const panel = extensionPanel(page, 'com.nimbalyst.git', 'git-log');
+const editor = extensionEditor(page, 'com.alran.csv', '/path/to/data.csv');
+const panel = extensionPanel(page, 'com.alran.git', 'git-log');
 ```
 
 ### Testing AI Tools
 
 ```typescript
-import { callExtensionTool } from '@nimbalyst/extension-sdk/testing';
+import { callExtensionTool } from '@alran/extension-sdk/testing';
 
 const result = await callExtensionTool(page, 'excalidraw.get_elements', {});
 expect(result.success).toBe(true);
@@ -886,7 +886,7 @@ expect(result.success).toBe(true);
 
 ### Playwright Extension Panel
 
-The Playwright extension panel in Nimbalyst supports multiple test configs. It auto-detects extension tests by scanning `packages/extensions/*/tests/*.spec.ts` and creates separate config profiles for each extension. The panel shows all discovered tests in a merged tree, grouped by config when multiple configs are active. A dropdown in the toolbar lets you select which config to run.
+The Playwright extension panel in Alran supports multiple test configs. It auto-detects extension tests by scanning `packages/extensions/*/tests/*.spec.ts` and creates separate config profiles for each extension. The panel shows all discovered tests in a merged tree, grouped by config when multiple configs are active. A dropdown in the toolbar lets you select which config to run.
 
 ### Design Document
 
@@ -894,7 +894,7 @@ See [extension-live-test-infrastructure.md](../design/Extensions/extension-live-
 
 ## Collaborative Editors
 
-Extension editors can participate in Nimbalyst's E2E-encrypted real-time collaboration ("Share to Team") by opting in via the manifest and wiring an SDK hook. The host owns the `DocumentSyncProvider` lifecycle, encryption, awareness transport, and connection-status UI. Extensions implement a small yJS binding that maps their editor state to/from a shared `Y.Doc`.
+Extension editors can participate in Alran's E2E-encrypted real-time collaboration ("Share to Team") by opting in via the manifest and wiring an SDK hook. The host owns the `DocumentSyncProvider` lifecycle, encryption, awareness transport, and connection-status UI. Extensions implement a small yJS binding that maps their editor state to/from a shared `Y.Doc`.
 
 **One client-side contract, no host-process code.** An editor adds collaboration with exactly three things, all client-side: (1) the manifest flag below, (2) one pure `CollabCodec` registered once in `activate()`, and (3) `useCollaborativeEditor(host, { codec, bind })`. There is **no main-process adapter to write** — the renderer already has every extension loaded, so the host seeds/reads a shared room headlessly (Share-to-Team without the editor open, re-upload, plain-text projection) by running the extension's own registered codec in the renderer. This is what makes **external, structured** editors (e.g. mindmap) "just work" for Share-to-Team; earlier they failed with "No collab content adapter is registered for document type 'X'" because a headless seed was attempted in the main process, which cannot load extension code. Every headless host feature — seeding, re-upload, export, the pre-migration backup sweep — now routes through a codec host, so a marketplace editor's documents are covered the same as a built-in's.
 
@@ -922,7 +922,7 @@ Extension editors can participate in Nimbalyst's E2E-encrypted real-time collabo
 A `CollabCodec` is the single, PURE thing an editor defines for collaboration: no React, no host imports, usable headlessly. `isEmpty` / `seedFromFile` / `exportToFile` are defined exactly once here, so the live seed (the editor) and every headless seed (the host) provably run the same code.
 
 ```typescript
-import type { CollabCodec } from '@nimbalyst/extension-sdk';
+import type { CollabCodec } from '@alran/extension-sdk';
 
 export const myCodec: CollabCodec = {
   documentType: 'mydoc',
@@ -952,7 +952,7 @@ export function activate(context) {
 When `collaboration.supported: true`, the host opens collab documents through `CollaborativeTabEditor`, populates `EditorHost.collaboration`, and routes to the extension component. Pass the **same codec** plus the one React-coupled piece (`bind`) to `useCollaborativeEditor`:
 
 ```typescript
-import { useCollaborativeEditor } from '@nimbalyst/extension-sdk';
+import { useCollaborativeEditor } from '@alran/extension-sdk';
 import { myCodec } from './collab/codec';
 import { MyBinding } from './collab/binding';
 

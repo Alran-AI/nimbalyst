@@ -5,7 +5,7 @@ import { RtlTranscriptHost } from '../../../../../../extensions/rtl-support/src/
 import { _resetTranscriptMarkdownContributionsForTests } from '../../contributions/TranscriptMarkdownContributions';
 import { MarkdownRenderer } from '../MarkdownRenderer';
 
-const RTL_SETTINGS_KEY = 'nimbalyst.rtl-support.settings';
+const RTL_SETTINGS_KEY = 'alran.rtl-support.settings';
 
 describe('MarkdownRenderer RTL contribution integration', () => {
   beforeEach(() => {

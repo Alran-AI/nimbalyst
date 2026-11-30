@@ -1,8 +1,8 @@
 import React from 'react';
-import { getTrackerTypeLabel } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerGrouping';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { getFieldByRole, getRecordStatus, getRecordTitle } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
-import { getStatusColor } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+import { getTrackerTypeLabel } from '@alran/runtime/plugins/TrackerPlugin/models/trackerGrouping';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { getFieldByRole, getRecordStatus, getRecordTitle } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import { getStatusColor } from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 import { TrackerSwatchBadge } from './primitives/TrackerSwatchBadge';
 
 export function TrackerStackedRow({ item, selected, showType, onOpen }: {

@@ -9,7 +9,7 @@ import type {
   BackendTerminalExit,
   BackendTerminalOutputChunk,
   CreateCommandTerminalOptions,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 import { RunManager, type RunManagerDeps } from '../runManager';
 import { createRunToolHandlers, targetFromConfigureParams } from '../runTools';
 
@@ -373,7 +373,7 @@ describe('external processes', () => {
     listenerPids.set(5173, 48213);
     await manager.snapshot();
 
-    await expect(manager.stop('web')).rejects.toThrow(/running outside Nimbalyst \(pid 48213\)/);
+    await expect(manager.stop('web')).rejects.toThrow(/running outside Alran \(pid 48213\)/);
     await expect(manager.stopExternal('web', 777)).rejects.toThrow(/not the process holding the port/);
     expect(externalStops).toEqual([]);
 

@@ -5,10 +5,10 @@ import { SANDBOX_ID, SLEEP_AFTER_SECONDS, SandboxManagement, type ProvisionReque
 export { ContainerProxy } from '@cloudflare/sandbox';
 
 export interface Env {
-  Sandbox: DurableObjectNamespace<NimbalystSandbox>;
+  Sandbox: DurableObjectNamespace<AlranSandbox>;
 }
 
-export class NimbalystSandbox extends Sandbox<Env> {
+export class AlranSandbox extends Sandbox<Env> {
   override sleepAfter = `${SLEEP_AFTER_SECONDS}s`;
   // Provisioning supplies a host allowlist; general internet access stays off.
   override enableInternet = false;
@@ -28,15 +28,15 @@ export class NimbalystSandbox extends Sandbox<Env> {
       await this.setSandboxName(SANDBOX_ID);
       await this.setKeepAlive(keepAlive);
       await this.setSleepAfter(SLEEP_AFTER_SECONDS);
-      const process = await this.processes.exec(['/usr/local/bin/nimbalyst-node', '--smoke'], { timeout: 30_000 });
+      const process = await this.processes.exec(['/usr/local/bin/alran-node', '--smoke'], { timeout: 30_000 });
       const result = await process.output({ encoding: 'utf8', maxBytes: 4096 });
       if (result.exitCode !== 0 || result.timedOut) throw new Error('The sandbox started, but the headless node runtime check failed.');
     },
     stop: () => this.stop('SIGTERM'),
     node: {
-      readRecord: () => this.ctx.storage.get<NodeRecord>('nimbalyst-node-process'),
-      writeRecord: record => this.ctx.storage.put('nimbalyst-node-process', record),
-      clearRecord: async () => { await this.ctx.storage.delete('nimbalyst-node-process'); },
+      readRecord: () => this.ctx.storage.get<NodeRecord>('alran-node-process'),
+      writeRecord: record => this.ctx.storage.put('alran-node-process', record),
+      clearRecord: async () => { await this.ctx.storage.delete('alran-node-process'); },
       setAllowedHosts: hosts => this.setAllowedHosts(hosts),
       mkdir: path => this.mkdir(path, { recursive: true }),
       writeFile: (path, content) => this.writeFile(path, content),
@@ -58,7 +58,7 @@ export class NimbalystSandbox extends Sandbox<Env> {
 
 }
 
-NimbalystSandbox.outbound = async (request: Request) => {
+AlranSandbox.outbound = async (request: Request) => {
   const response = await fetch(request);
   if (response.status !== 101 || !response.webSocket) return response;
   // The interception runtime emits these hop headers for the returned socket.

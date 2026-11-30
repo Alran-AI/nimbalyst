@@ -1,4 +1,4 @@
-import type { ActivityRef, Actor, ConversationSubscription, InboxDelivery, InboxUnavailableDelivery, InboxWatermark, InboxWireDelivery, PresenceDesiredStatus, TeamPresenceMember } from '@nimbalyst/collab-protocol';
+import type { ActivityRef, Actor, ConversationSubscription, InboxDelivery, InboxUnavailableDelivery, InboxWatermark, InboxWireDelivery, PresenceDesiredStatus, TeamPresenceMember } from '@alran/collab-protocol';
 import { type TeamJwt, type TeamMemberId } from '../auth/jwtScopes';
 export declare const DEFAULT_TEAM_INBOX_CONNECT_CONCURRENCY = 4;
 export interface TeamInboxOrgDescriptor {

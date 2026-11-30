@@ -22,7 +22,7 @@ export interface WorkspaceMapping {
 }
 
 function fail(message: string): never {
-  throw new Error(`[nimbalyst-node] ${message}`);
+  throw new Error(`[alran-node] ${message}`);
 }
 
 /** Trailing separators are not identity; `/repo` and `/repo/` are one project. */

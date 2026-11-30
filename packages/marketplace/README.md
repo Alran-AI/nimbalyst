@@ -1,4 +1,4 @@
-# Nimbalyst Extension Marketplace
+# Alran Extension Marketplace
 
 Cloudflare Worker that serves the extension registry and routes downloads to the CDN.
 
@@ -13,12 +13,12 @@ Electron App                         Cloudflare
     |                                    |
     |-- GET /screenshots/:id --> Worker (302 -> CDN)
     |                                    |
-    |                            cdn.extensions.nimbalyst.com (R2 public bucket)
+    |                            cdn.extensions.alran.dev (R2 public bucket)
     |                                    |
     |<--- .nimext zip, screenshots ------+
 ```
 
-The Worker never streams file bytes. Downloads and screenshots are served directly from the R2 public bucket (`cdn.extensions.nimbalyst.com`). The Worker only handles:
+The Worker never streams file bytes. Downloads and screenshots are served directly from the R2 public bucket (`cdn.extensions.alran.dev`). The Worker only handles:
 
 - **`/registry`** -- Reads `registry.json` from R2 and injects live download counts from KV before returning it. Cached via the Cloudflare Cache API for 5 minutes.
 - **`/dl/:id/:version`** -- Verifies the `.nimext` exists (HEAD), increments the KV download counter, then returns a 302 redirect to the CDN URL.
@@ -28,7 +28,7 @@ The Worker never streams file bytes. Downloads and screenshots are served direct
 ## R2 Bucket Layout
 
 ```
-nimbalyst-extensions/
+alran-extensions/
   registry.json                              # Generated registry
   extensions/{id}/{version}.nimext           # Extension packages
   screenshots/{id}/{filename}.png            # Extension screenshots
@@ -39,7 +39,7 @@ nimbalyst-extensions/
 A `.nimext` file is a zip containing:
 
 ```
-manifest.json        # Standard Nimbalyst extension manifest (required)
+manifest.json        # Standard Alran extension manifest (required)
 dist/                # Built extension bundle (JS, CSS, assets)
 screenshots/         # Screenshots captured by the pipeline
 README.md            # Optional
@@ -51,7 +51,7 @@ Extensions declare marketplace metadata in their `manifest.json`:
 
 ```json
 {
-  "id": "com.nimbalyst.csv-spreadsheet",
+  "id": "com.alran.csv-spreadsheet",
   "name": "CSV Spreadsheet",
   "version": "1.2.0",
   "marketplace": {
@@ -59,7 +59,7 @@ Extensions declare marketplace metadata in their `manifest.json`:
     "tags": ["csv", "spreadsheet", "data"],
     "icon": "table_chart",
     "featured": true,
-    "repositoryUrl": "https://github.com/nimbalyst/csv-spreadsheet",
+    "repositoryUrl": "https://github.com/alran/csv-spreadsheet",
     "changelog": "1.2.0: Added formula support",
     "screenshots": [
       {
@@ -97,7 +97,7 @@ Each line in `release-extensions.txt` is a path relative to `packages/marketplac
 
 ```text
 ../extensions/csv-spreadsheet
-../../../nimbalyst-mindmap|skip-build
+../../../alran-mindmap|skip-build
 ```
 
 ### Generate the registry
@@ -106,7 +106,7 @@ Each line in `release-extensions.txt` is a path relative to `packages/marketplac
 ./scripts/generate-registry.sh
 ```
 
-Reads each `.nimext` in `dist/`, extracts the manifest, and generates `dist/registry.json` with download URLs, screenshot URLs, and checksums pointing at `extensions.nimbalyst.com`.
+Reads each `.nimext` in `dist/`, extracts the manifest, and generates `dist/registry.json` with download URLs, screenshot URLs, and checksums pointing at `extensions.alran.dev`.
 
 ### Publish to R2
 
@@ -126,7 +126,7 @@ Uploads all `.nimext` files, screenshots, and `registry.json` to the R2 bucket u
 
 ### Capture marketplace screenshots
 
-Requires the Nimbalyst dev server running (`cd packages/electron && pnpm run dev`):
+Requires the Alran dev server running (`cd packages/electron && pnpm run dev`):
 
 ```bash
 cd packages/electron
@@ -149,15 +149,15 @@ The deploy script bumps the version in `package.json`, passes it to the Worker a
 
 ## Cloudflare account isolation
 
-This Worker deploys to the **Nimbalyst** Cloudflare account
+This Worker deploys to the **Alran** Cloudflare account
 (`454b0e55f2d7f9abc0d52d4217ecdc3c`). Every package script and shell script
 that shells out to wrangler sets:
 
 ```
-XDG_CONFIG_HOME="$HOME/.config/nimbalyst"
+XDG_CONFIG_HOME="$HOME/.config/alran"
 ```
 
-Wrangler reads its OAuth tokens from `~/.config/nimbalyst/.wrangler/`,
+Wrangler reads its OAuth tokens from `~/.config/alran/.wrangler/`,
 isolated from any other Cloudflare accounts on this machine. The same
 `XDG_CONFIG_HOME` is reused by `packages/collabv3` and
 `packages/collabv3-metrics` so one `pnpm run login` covers all three.
@@ -166,7 +166,7 @@ Always go through the package scripts (`pnpm run ...`). Running `wrangler` direc
 shell will use the default config dir and may pick a different account.
 
 ```bash
-pnpm run login        # one-time: sign in to the Nimbalyst account
+pnpm run login        # one-time: sign in to the Alran account
 pnpm run whoami       # sanity-check the active account
 pnpm run wrangler <subcommand>   # any unaliased wrangler command
 ```
@@ -178,10 +178,10 @@ These steps create the Cloudflare resources referenced in `wrangler.toml`.
 ### 1. Create the R2 bucket
 
 ```bash
-wrangler r2 bucket create nimbalyst-extensions
+wrangler r2 bucket create alran-extensions
 ```
 
-Then enable public access and attach the custom domain `cdn.extensions.nimbalyst.com` in the Cloudflare dashboard under R2 > nimbalyst-extensions > Settings > Public Access.
+Then enable public access and attach the custom domain `cdn.extensions.alran.dev` in the Cloudflare dashboard under R2 > alran-extensions > Settings > Public Access.
 
 ### 2. Create the KV namespace
 
@@ -193,18 +193,18 @@ Copy the output ID into `wrangler.toml` replacing the placeholder values for eac
 
 ### 3. Set up the custom domain
 
-In the Cloudflare dashboard, add a DNS record for `extensions.nimbalyst.com` and configure it as the Worker custom domain (already declared in `wrangler.toml` routes).
+In the Cloudflare dashboard, add a DNS record for `extensions.alran.dev` and configure it as the Worker custom domain (already declared in `wrangler.toml` routes).
 
 ### 4. Set up the CDN domain
 
-Add a DNS record for `cdn.extensions.nimbalyst.com` pointing at the R2 bucket's public access hostname. This is where `.nimext` files and screenshots are served directly without going through the Worker.
+Add a DNS record for `cdn.extensions.alran.dev` pointing at the R2 bucket's public access hostname. This is where `.nimext` files and screenshots are served directly without going through the Worker.
 
 ## How the Electron Client Uses This
 
 The client code is in `packages/electron/src/main/ipc/ExtensionMarketplaceHandlers.ts`.
 
-1. **Registry fetch** -- `net.fetch('https://extensions.nimbalyst.com/registry')`. Falls back to a bundled mock registry if the live endpoint is unreachable.
-2. **Install** -- Downloads the `.nimext` from the `downloadUrl` in the registry entry (which points to `/dl/:id/:version`, which 302s to CDN). Verifies the SHA-256 checksum. Extracts with `extract-zip` to `~/.nimbalyst/extensions/{id}/`.
+1. **Registry fetch** -- `net.fetch('https://extensions.alran.dev/registry')`. Falls back to a bundled mock registry if the live endpoint is unreachable.
+2. **Install** -- Downloads the `.nimext` from the `downloadUrl` in the registry entry (which points to `/dl/:id/:version`, which 302s to CDN). Verifies the SHA-256 checksum. Extracts with `extract-zip` to `~/.alran/extensions/{id}/`.
 3. **Screenshots** -- Displayed in the marketplace detail modal. URLs point to `/screenshots/:id/:filename` which 302s to CDN.
 
 The marketplace is gated behind an alpha feature flag (`marketplace` in `alphaFeatures.ts`) and requires users to accept a security warning before browsing.
@@ -214,7 +214,7 @@ The marketplace is gated behind an alpha feature flag (`marketplace` in `alphaFe
 Before publishing a new extension to the registry:
 
 1. **Check the manifest** -- Verify `id`, `name`, `version`, `description`, `author` are accurate. Check that `permissions` only requests what is needed (`filesystem`, `ai`, `network`).
-2. **Review the code** -- Extensions execute in the renderer process with access to the Nimbalyst extension API. Look for:
+2. **Review the code** -- Extensions execute in the renderer process with access to the Alran extension API. Look for:
   - Unexpected network calls (especially if `permissions.network` is not declared)
   - File system access outside the workspace (if `permissions.filesystem` is declared)
   - Malicious or obfuscated code in `dist/`

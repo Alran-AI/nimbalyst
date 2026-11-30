@@ -1,7 +1,7 @@
-import { type StatusCategory } from "@nimbalyst/tracker-core";
+import { type StatusCategory } from "@alran/tracker-core";
 import type { FieldOption } from "./TrackerDataModel.js";
-export { OPEN_CATEGORIES, READINESS_FILTER_FIELD, STATUS_CATEGORIES, STATUS_CATEGORY_FILTER_FIELD, STATUS_CATEGORY_LABELS, TERMINAL_CATEGORIES, isStatusCategory, statusScopeClause, } from "@nimbalyst/tracker-core";
-export type { StatusCategory } from "@nimbalyst/tracker-core";
+export { OPEN_CATEGORIES, READINESS_FILTER_FIELD, STATUS_CATEGORIES, STATUS_CATEGORY_FILTER_FIELD, STATUS_CATEGORY_LABELS, TERMINAL_CATEGORIES, isStatusCategory, statusScopeClause, } from "@alran/tracker-core";
+export type { StatusCategory } from "@alran/tracker-core";
 export declare function getWorkflowStatusFieldName(type: string): string;
 export declare function getWorkflowStatusOptions(type: string): FieldOption[];
 export declare function resolveStatusCategory(type: string, statusValue: string | null | undefined): StatusCategory;

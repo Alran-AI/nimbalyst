@@ -3,7 +3,7 @@
  * format FORMAT.md defines) resolved to the page it names. The editor hands
  * the href as written; it is relative to the linking page's file.
  */
-import type { LocalPage } from '@nimbalyst/local-wiki';
+import type { LocalPage } from '@alran/local-wiki';
 
 export type LinkTarget =
   | { kind: 'page'; id: string }

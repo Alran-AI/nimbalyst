@@ -12,7 +12,7 @@
  * fetches the asset and hands back a `blob:` URL) while Electron, which
  * registers no resolver, still falls through to the pass-through below.
  *
- * Relative paths and `.nimbalyst/assets/` hashes are deliberately not handled
+ * Relative paths and `.alran/assets/` hashes are deliberately not handled
  * here: they need the document path off the mounted DOM node, so they stay in
  * `ImageComponent`.
  */

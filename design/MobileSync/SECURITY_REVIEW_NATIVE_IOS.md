@@ -32,8 +32,8 @@ However, there are findings related to data-at-rest exposure in SQLite, determin
 ### H1: Decrypted Content Stored in Plaintext in SQLite Database
 
 **Files**:
-- `packages/ios/NimbalystNative/Sources/Database/DatabaseManager.swift` (schema columns)
-- `packages/ios/NimbalystNative/Sources/Sync/SyncManager.swift` (processServerSession, decryptServerMessage)
+- `packages/ios/AlranNative/Sources/Database/DatabaseManager.swift` (schema columns)
+- `packages/ios/AlranNative/Sources/Sync/SyncManager.swift` (processServerSession, decryptServerMessage)
 
 **Description**: The SQLite database stores `titleDecrypted` and `contentDecrypted` columns in plaintext alongside their encrypted counterparts. If an attacker gains access to the database file (device backup extraction, jailbreak, forensic imaging), all session content is available in plaintext.
 
@@ -51,7 +51,7 @@ However, there are findings related to data-at-rest exposure in SQLite, determin
 ### H2: Deterministic Encryption with Fixed IV Creates Linkability
 
 **Files**:
-- `packages/ios/NimbalystNative/Sources/Crypto/CryptoManager.swift` (`projectIdIvBase64`, `encryptDeterministic`)
+- `packages/ios/AlranNative/Sources/Crypto/CryptoManager.swift` (`projectIdIvBase64`, `encryptDeterministic`)
 - `packages/runtime/src/sync/CollabV3Sync.ts` (deterministic encrypt)
 - `packages/capacitor/src/contexts/CollabV3SyncContext.tsx` (deterministic encrypt)
 
@@ -142,7 +142,7 @@ All three implementations use identical parameters:
 - Algorithm: PBKDF2-HMAC-SHA256
 - Iterations: 100,000
 - Output: 256 bits
-- Salt: `"nimbalyst:{stytchUserId}"`
+- Salt: `"alran:{stytchUserId}"`
 - Test vector: `expectedKeyBase64 = "cVkuSqOYHOm1+QB5kTWOvRCHFzqKzjtsU+7XVBvX8fg="`
 
 Note: 100K iterations is acceptable given the seed is 256 bits of random entropy (not a user-chosen password).

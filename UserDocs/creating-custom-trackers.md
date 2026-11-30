@@ -2,14 +2,14 @@
 
 ## Overview
 
-Nimbalyst lets you track anything in your workspace using custom trackers. Want to track book characters, recipes, wine collections, or research papers? Just create a YAML file.
+Alran lets you track anything in your workspace using custom trackers. Want to track book characters, recipes, wine collections, or research papers? Just create a YAML file.
 
 Built-in trackers: Plans, Decisions, Bugs, Tasks, Ideas, Features, Automations
 Custom trackers: Anything you want
 
 ## Quick Start
 
-Create `.nimbalyst/trackers/character.yaml` in your workspace:
+Create `.alran/trackers/character.yaml` in your workspace:
 
 ```yaml
 type: character
@@ -45,11 +45,11 @@ roles:
   assignee: lead
 ```
 
-Restart Nimbalyst. Now type `#character` in any document.
+Restart Alran. Now type `#character` in any document.
 
 ## Schema Roles
 
-Roles tell Nimbalyst which of your fields serve standard purposes. This is how the product knows which field to use for kanban columns, priority sorting, assignee filtering, etc. -- without assuming your fields are named `status` or `priority`.
+Roles tell Alran which of your fields serve standard purposes. This is how the product knows which field to use for kanban columns, priority sorting, assignee filtering, etc. -- without assuming your fields are named `status` or `priority`.
 
 ```yaml
 roles:
@@ -64,7 +64,7 @@ roles:
   progress: completion     # Which field tracks progress (0-100)?
 ```
 
-All roles are optional. If a role isn't declared, Nimbalyst falls back to conventional names (`title`, `status`, `priority`, `owner`, etc.).
+All roles are optional. If a role isn't declared, Alran falls back to conventional names (`title`, `status`, `priority`, `owner`, etc.).
 
 ## Reference
 
@@ -202,7 +202,7 @@ tracker_list:
 
 ## Troubleshooting
 
-**Not loading**: Check `.nimbalyst/trackers/yourtype.yaml` location, verify YAML syntax, restart app
+**Not loading**: Check `.alran/trackers/yourtype.yaml` location, verify YAML syntax, restart app
 **No typeahead**: Set `modes.inline: true`
 **No status bar**: Set `modes.fullDocument: true`, use `trackerStatus:` frontmatter
 **Kanban columns wrong**: Declare `roles.workflowStatus` pointing to your status field

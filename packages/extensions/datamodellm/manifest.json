@@ -1,9 +1,9 @@
 {
-  "id": "com.nimbalyst.datamodellm",
+  "id": "com.alran.datamodellm",
   "name": "DatamodelLM",
   "version": "1.0.4",
   "description": "AI-assisted data modeling with visual entity-relationship diagrams",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "styles": "dist/index.css",
   "apiVersion": "1.0.0",
@@ -25,8 +25,8 @@
     "screenshots": [
       {
         "alt": "Visual entity-relationship diagram with User, Post, Comment, Tag, and Category models",
-        "src": "screenshots/com.nimbalyst.datamodellm-0-dark.png",
-        "srcLight": "screenshots/com.nimbalyst.datamodellm-0-light.png",
+        "src": "screenshots/com.alran.datamodellm-0-dark.png",
+        "srcLight": "screenshots/com.alran.datamodellm-0-light.png",
         "fileToOpen": "samples/demo.prisma"
       }
     ]
@@ -63,7 +63,7 @@
         "extension": ".prisma",
         "displayName": "Data Model",
         "icon": "database",
-        "defaultContent": "// @nimbalyst {\"viewport\":{\"x\":0,\"y\":0,\"zoom\":1},\"positions\":{},\"entityViewMode\":\"standard\"}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n"
+        "defaultContent": "// @alran {\"viewport\":{\"x\":0,\"y\":0,\"zoom\":1},\"positions\":{},\"entityViewMode\":\"standard\"}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n"
       }
     ],
     "claudePlugin": {

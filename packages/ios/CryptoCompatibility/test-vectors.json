@@ -2,7 +2,7 @@
   "_comment": "Test vectors for Swift CryptoKit AES-GCM compatibility with JS Web Crypto API",
   "keyDerivation": {
     "passphrase": "dGVzdC1lbmNyeXB0aW9uLWtleS1zZWVkLWZvci10ZXN0cw==",
-    "salt": "nimbalyst:user-test-12345",
+    "salt": "alran:user-test-12345",
     "iterations": 100000,
     "hash": "SHA-256",
     "keyLengthBits": 256,
@@ -11,7 +11,7 @@
   "testCases": [
     {
       "name": "simple_short_text",
-      "plaintext": "Hello, Nimbalyst!",
+      "plaintext": "Hello, Alran!",
       "iv": "AQIDBAUGBwgJCgsM",
       "encrypted": "07DfjrYjG0f1/3swnwWVpq6LsGZnw02+Kx4vzmu78YPm"
     },

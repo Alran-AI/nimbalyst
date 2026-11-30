@@ -5,15 +5,15 @@ import {
   registerExtensionTools,
   setEnsureEditorCallback,
   unregisterExtensionTools,
-} from '@nimbalyst/runtime/extensions/ExtensionAIToolsBridge';
-import type { LoadedExtension } from '@nimbalyst/runtime/extensions/types';
+} from '@alran/runtime/extensions/ExtensionAIToolsBridge';
+import type { LoadedExtension } from '@alran/runtime/extensions/types';
 import { gitLogTool } from '../gitLogTool';
 
 vi.mock('../../utils/gitOperations', () => ({
   getGitLog: vi.fn(async () => [{ hash: 'abc123', message: 'init', author: 'a', date: 'd' }]),
 }));
 
-const manifest = { id: 'com.nimbalyst.developer', name: 'Developer Tools', version: '0.0.0', main: 'index.js' };
+const manifest = { id: 'com.alran.developer', name: 'Developer Tools', version: '0.0.0', main: 'index.js' };
 
 function makeExtension(): LoadedExtension {
   return {
@@ -32,7 +32,7 @@ function makeExtension(): LoadedExtension {
 
 describe('git_log', () => {
   afterEach(() => {
-    unregisterExtensionTools('com.nimbalyst.developer');
+    unregisterExtensionTools('com.alran.developer');
     setEnsureEditorCallback(async () => {}, () => {});
   });
 

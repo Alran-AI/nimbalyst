@@ -11,7 +11,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 vi.mock('electron', async () => ({
-  app: { ...(await import('../../../../../../electron/test-stubs/privateUserData')).testApp, isPackaged: false },
+  app: { ...(await import('../../../../../test-stubs/privateUserData')).testApp, isPackaged: false },
 }));
 
 vi.mock('../claudeCode/cliPathResolver', () => ({
@@ -86,7 +86,7 @@ async function makeProvider(): Promise<ClaudeCodeProvider> {
 }
 
 async function drain(provider: ClaudeCodeProvider, message: string): Promise<void> {
-  const turn = provider.sendMessage(message, { mode: 'agent' } as never, 'nimbalyst-session-1', undefined, os.tmpdir());
+  const turn = provider.sendMessage(message, { mode: 'agent' } as never, 'alran-session-1', undefined, os.tmpdir());
   for await (const _chunk of turn) {
     // Only the provider's state matters here.
   }
@@ -206,7 +206,7 @@ describe('overlapping ClaudeCodeProvider turns', () => {
 
       // The consumer stops pulling right after `complete`, so the first turn's
       // grace timer is armed and its teardown has not run yet.
-      const firstTurn = provider.sendMessage('first', { mode: 'agent' } as never, 'nimbalyst-session-1', undefined, os.tmpdir());
+      const firstTurn = provider.sendMessage('first', { mode: 'agent' } as never, 'alran-session-1', undefined, os.tmpdir());
       const firstIterator = firstTurn[Symbol.asyncIterator]();
       for (;;) {
         const { value, done } = await firstIterator.next();

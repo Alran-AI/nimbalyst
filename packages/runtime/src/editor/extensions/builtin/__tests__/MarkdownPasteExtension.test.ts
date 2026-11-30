@@ -11,14 +11,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { rewriteClipboardHtmlImages } from '../MarkdownPasteExtension';
 import type { UploadedEditorAsset } from '../../../EditorConfig';
-import { buildNimbalystRootExtension } from '../../NimbalystEditorExtensions';
+import { buildAlranRootExtension } from '../../AlranEditorExtensions';
 import { createTransformers } from '../../../markdown';
 
 function createCollabEditor(
   onUploadAsset?: (file: File) => Promise<UploadedEditorAsset>,
 ): LexicalEditor & { dispose(): void } {
   return buildEditorFromExtensions(
-    buildNimbalystRootExtension({
+    buildAlranRootExtension({
       collaboration: true,
       extensionDependencies: [RichTextExtension],
       markdownTransformers: createTransformers(),

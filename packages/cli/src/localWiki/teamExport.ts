@@ -14,7 +14,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import yaml from 'js-yaml';
-import { findLinks, rewriteFileLinks, type LocalPage, type LocalWiki } from '@nimbalyst/local-wiki';
+import { findLinks, rewriteFileLinks, type LocalPage, type LocalWiki } from '@alran/local-wiki';
 import { buildTree, livePages } from './tree.js';
 import { isExportOptOut, stripIdentity } from '../staticExport/visibility.js';
 
@@ -36,18 +36,18 @@ export interface ImportPage {
 }
 
 /**
- * The extension that edits each editor page type in Nimbalyst, the `editorId`
+ * The extension that edits each editor page type in Alran, the `editorId`
  * a team document is registered with. Keys match `DEFAULT_EDITOR_TYPES` in
- * `@nimbalyst/local-wiki`; values are each extension's manifest id.
+ * `@alran/local-wiki`; values are each extension's manifest id.
  */
 export const EDITOR_IDS: Readonly<Record<string, string>> = {
-  excalidraw: 'com.nimbalyst.excalidraw',
-  mindmap: 'com.nimbalyst.mindmap',
-  datamodel: 'com.nimbalyst.datamodellm',
-  'mockup.html': 'com.nimbalyst.mockuplm',
-  csv: 'com.nimbalyst.csv-spreadsheet',
-  'calc.md': 'com.nimbalyst.calc-sheets',
-  canvas: 'com.nimbalyst.canvas',
+  excalidraw: 'com.alran.excalidraw',
+  mindmap: 'com.alran.mindmap',
+  datamodel: 'com.alran.datamodellm',
+  'mockup.html': 'com.alran.mockuplm',
+  csv: 'com.alran.csv-spreadsheet',
+  'calc.md': 'com.alran.calc-sheets',
+  canvas: 'com.alran.canvas',
   // A host-owned page type with no extension; desktop and the web console edit it.
   html: 'builtin.html',
 };
@@ -496,7 +496,7 @@ const BLOCK_LINK = /^([ \t]*)\[((?:[^[\]\\\n]|\\.)*)\]\([ \t]*(<[^<>\n]*>|[^\s()
 /** `key=value` pairs of an embed link's title, as `parseEmbedAttrs` in the runtime reads them. */
 const TITLE_ATTR = /([A-Za-z_][A-Za-z0-9_-]*)=(?:"[^"]*"|'[^']*'|\S+)/g;
 
-/** A team embed: the page's `nimbalyst://doc` link and the file extension its title names as `embedType`. */
+/** A team embed: the page's `alran://doc` link and the file extension its title names as `embedType`. */
 export interface TeamEmbed {
   uri: string;
   fileExtension: string;
@@ -505,7 +505,7 @@ export interface TeamEmbed {
 /**
  * Rewrites each embed (a link to an editor page alone on its line, outside
  * code fences) into the form a team page embeds, as the desktop's share
- * writes it (`rewriteEmbeddedDocumentLinks`): the page's `nimbalyst://doc`
+ * writes it (`rewriteEmbeddedDocumentLinks`): the page's `alran://doc`
  * link with `embedType` added to the title's size and other attributes. A
  * link opted out with `embed=false`, or to a page with no team embed, is left
  * for the link rewrites.
@@ -595,8 +595,8 @@ export function rewriteHtmlPageLinks(
   return { text, rewritten };
 }
 
-/** `NIMBALYST_CANVAS_NAMESPACE` in `packages/runtime/src/canvas/CanvasDocument.ts`, which nim does not bundle. */
-const CANVAS_NAMESPACE = 'x-nimbalyst';
+/** `ALRAN_CANVAS_NAMESPACE` in `packages/runtime/src/canvas/CanvasDocument.ts`, which nim does not bundle. */
+const CANVAS_NAMESPACE = 'x-alran';
 
 /**
  * A canvas card's file path as a wiki-relative path, by the desktop's rule
@@ -656,7 +656,7 @@ export function shareCanvasCards(
     const doc = localId ? teamDocument(localId) : undefined;
     if (!doc) return node;
     shared++;
-    const uri = `nimbalyst://doc/${encodeURIComponent(doc.orgId)}/${encodeURIComponent(doc.documentId)}`;
+    const uri = `alran://doc/${encodeURIComponent(doc.orgId)}/${encodeURIComponent(doc.documentId)}`;
     const fileReference = reference?.kind === 'file' ? reference : { kind: 'file', path: href };
     return { ...node, [CANVAS_NAMESPACE]: { ...extension, reference: { ...fileReference, sharedAs: { uri } } } };
   });

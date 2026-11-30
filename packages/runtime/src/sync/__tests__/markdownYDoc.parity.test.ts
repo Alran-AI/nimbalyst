@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * The headless writer (`markdownYDoc.ts`, shipped to the collab worker as
- * `@nimbalyst/markdown-ydoc`) against the path every body is written through
+ * `@alran/markdown-ydoc`) against the path every body is written through
  * today, `MarkdownCollabContentAdapter`, set up with the transformers a
  * desktop renderer has registered.
  *
@@ -32,7 +32,7 @@ import '../../editor/extensions/registerBuiltinExtensions';
 beforeAll(() => {
   registerReferenceNodeContributions();
   // What EmbedExtension publishes at load; importing it drags in Monaco.
-  setExtensionContributions('@nimbalyst/editor/embed', { markdownTransformers: [EMBED_TRANSFORMER] });
+  setExtensionContributions('@alran/editor/embed', { markdownTransformers: [EMBED_TRANSFORMER] });
 });
 
 const CORPUS = `---
@@ -64,11 +64,11 @@ Intro with **bold**, _italic_, ~~struck~~, \`code\`, ==marked== and a [link](htt
 
 ![Architecture](https://example.com/arch.png)
 
-See [NIM-42](nimbalyst://NIM-42) and [NIM-7](nimbalyst://NIM-7 "view=card").
+See [NIM-42](alran://NIM-42) and [NIM-7](alran://NIM-7 "view=card").
 
-Plan: [Roadmap](./plans/roadmap.md) and shared [Spec](nimbalyst://doc/abc123?orgId=org1).
+Plan: [Roadmap](./plans/roadmap.md) and shared [Spec](alran://doc/abc123?orgId=org1).
 
-- [Storage in [Flagship](https://flagship.dev) is **ours**.[GH](nimbalyst://cite/s1/answer/k1 "by='Greg Hinkle' quote='Say %22no%22 %5Bnow%5D%0Aplease'")]{decided by="Greg" on=2026-09-30 over="our own engine"}
+- [Storage in [Flagship](https://flagship.dev) is **ours**.[GH](alran://cite/s1/answer/k1 "by='Greg Hinkle' quote='Say %22no%22 %5Bnow%5D%0Aplease'")]{decided by="Greg" on=2026-09-30 over="our own engine"}
 - [Is it fast enough?]{open by="Spike 6"} See [Docs](https://x.dev "cite").
 
 [Board](./boards/flow.excalidraw "height=400")
@@ -98,7 +98,7 @@ options:
 | Name | Notes |
 | --- | --- |
 | **Alpha** | [docs](https://example.com) |
-| Beta | [NIM-9](nimbalyst://NIM-9) and [Spec](nimbalyst://doc/abc123?orgId=org1) |
+| Beta | [NIM-9](alran://NIM-9) and [Spec](alran://doc/abc123?orgId=org1) |
 
 Closing line.
 `;
@@ -177,7 +177,7 @@ describe('markdownYDoc parity with MarkdownCollabContentAdapter', () => {
     // Idempotent after one normalization pass.
     expect(lexicalYDocToMarkdown(markdownToLexicalYUpdate(exported))).toBe(exported);
     expect(exported).toContain('title: Parity corpus');
-    expect(exported).toContain('[NIM-7](nimbalyst://NIM-7 "view=card")');
+    expect(exported).toContain('[NIM-7](alran://NIM-7 "view=card")');
     expect(exported).toContain('```decision\nid: dec-1');
   });
 
@@ -185,8 +185,8 @@ describe('markdownYDoc parity with MarkdownCollabContentAdapter', () => {
     const markdown = [
       'Intro.',
       '',
-      '- [Storage in [Flagship](https://flagship.dev) is **ours**.[GH](nimbalyst://cite/s1/answer/k1 "by=\'Greg Hinkle\' quote=\'Say %22no%22 %5Bnow%5D%0Aplease\'")]{decided by="Greg" on=2026-09-30 over="our \\"own\\" engine"}',
-      '- [Is it fast enough?]{open by="Spike 6"} See [Docs](https://x.dev "cite").[AB](https://console.nimbalyst.com/app/cite/s2/prompt/p%2F1 "by=\'Ana B\' email=ana@example.com")',
+      '- [Storage in [Flagship](https://flagship.dev) is **ours**.[GH](alran://cite/s1/answer/k1 "by=\'Greg Hinkle\' quote=\'Say %22no%22 %5Bnow%5D%0Aplease\'")]{decided by="Greg" on=2026-09-30 over="our \\"own\\" engine"}',
+      '- [Is it fast enough?]{open by="Spike 6"} See [Docs](https://x.dev "cite").[AB](https://console.alran.dev/app/cite/s2/prompt/p%2F1 "by=\'Ana B\' email=ana@example.com")',
     ].join('\n');
     const update = markdownToLexicalYUpdate(markdown);
     expect(JSON.stringify(rootShape(docFromUpdate(update)))).toContain('"__type":"page-mark"');
@@ -195,7 +195,7 @@ describe('markdownYDoc parity with MarkdownCollabContentAdapter', () => {
   });
 
   it('keeps the written label of a console item link through the Y.Doc', () => {
-    const markdown = 'Sync runs on [the sync engine](https://console.nimbalyst.com/org/o/project/p/page/item/NIM-12 "rel=built-on") today.';
+    const markdown = 'Sync runs on [the sync engine](https://console.alran.dev/org/o/project/p/page/item/NIM-12 "rel=built-on") today.';
     const update = markdownToLexicalYUpdate(markdown);
     expect(JSON.stringify(rootShape(docFromUpdate(update)))).toContain('"__type":"tracker-reference"');
     expect(lexicalYDocToMarkdown(update)).toBe(markdown);

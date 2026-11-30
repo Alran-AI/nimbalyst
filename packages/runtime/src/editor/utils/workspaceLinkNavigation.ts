@@ -20,7 +20,7 @@ const WINDOWS_PATH_PATTERN = /^[a-zA-Z]:[\\/]/;
  * absolute URL) points at a file rather than an external resource: relative
  * paths (`./x`, `../x`, `docs/x.md`), absolute POSIX paths, and Windows
  * drive-letter paths. Scheme'd URLs (`https:`, `mailto:`, `collab-asset:`,
- * `nimbalyst:`…), in-page anchors, and protocol-relative URLs are external.
+ * `alran:`…), in-page anchors, and protocol-relative URLs are external.
  */
 export function isWorkspaceFileHref(rawHref: string | null | undefined): boolean {
   if (!rawHref) {

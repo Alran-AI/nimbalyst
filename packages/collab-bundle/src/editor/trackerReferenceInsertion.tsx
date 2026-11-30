@@ -14,16 +14,16 @@
 
 import React from 'react';
 
-import { registerExtensionEditorComponent } from '@nimbalyst/runtime/editor/extensions/extensionEditorComponentsStore';
-import { setExtensionContributions } from '@nimbalyst/runtime/editor/extensions/extensionContributionsStore';
+import { registerExtensionEditorComponent } from '@alran/runtime/editor/extensions/extensionEditorComponentsStore';
+import { setExtensionContributions } from '@alran/runtime/editor/extensions/extensionContributionsStore';
 import {
   TRACKER_REFERENCE_USER_COMMANDS,
   TrackerReferenceTypeahead,
-} from '@nimbalyst/runtime/plugins/TrackerLinkPlugin/TrackerReferenceTypeahead';
+} from '@alran/runtime/plugins/TrackerLinkPlugin/TrackerReferenceTypeahead';
 import {
   useTrackerReferenceResolver,
   type TrackerReferenceResolver,
-} from '@nimbalyst/collab-client/trackers-ui/references';
+} from '@alran/collab-client/trackers-ui/references';
 
 const SOURCE = 'browser-tracker-reference-insertion';
 

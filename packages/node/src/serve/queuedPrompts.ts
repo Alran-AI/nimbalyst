@@ -13,7 +13,7 @@
  * without a read-then-write race.
  */
 
-import type { EncryptedAttachment } from '@nimbalyst/runtime/sync/types';
+import type { EncryptedAttachment } from '@alran/runtime/sync/types';
 import type { Database as SqliteDatabase } from 'better-sqlite3';
 import { toIsoText } from '../store/columns.js';
 
@@ -24,7 +24,7 @@ export interface PendingPrompt {
   /** Epoch ms, from the sender. */
   createdAt: number;
   attachments?: EncryptedAttachment[];
-  options?: import("@nimbalyst/runtime/sync/types").RemoteTurnOptions;
+  options?: import("@alran/runtime/sync/types").RemoteTurnOptions;
 }
 
 export interface QueuedPromptStore {

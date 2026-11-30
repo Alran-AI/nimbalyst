@@ -175,5 +175,5 @@ test('the sampled panel is documented as a fraction that must be scaled', () => 
   // A raw count of a sampled event is wrong by 16/PANEL_BUCKETS.length. If the
   // bucket list changes, the scaling factor in POSTHOG_EVENTS.md changes too.
   const { sampled } = readLists();
-  assert.ok(sampled.has('nimbalyst_session_start'), 'session start is sampled, not full-volume');
+  assert.ok(sampled.has('alran_session_start'), 'session start is sampled, not full-volume');
 });

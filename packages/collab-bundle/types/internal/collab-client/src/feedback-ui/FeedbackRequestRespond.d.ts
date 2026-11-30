@@ -25,7 +25,7 @@
  * Draft answers live in this component. No parent holds a copy.
  */
 import React from 'react';
-import type { FeedbackAnswer } from '@nimbalyst/collab-protocol';
+import type { FeedbackAnswer } from '@alran/collab-protocol';
 import type { FeedbackRequestServiceState } from '../feedback/index';
 import type { FeedbackOptionPreviewRenderer } from './FeedbackRespondOptionCards';
 import type { FeedbackArtifactDetailRenderer } from './FeedbackArtifactDetailPopover';

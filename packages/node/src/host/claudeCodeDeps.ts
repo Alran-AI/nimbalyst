@@ -28,7 +28,7 @@
  * | `claudeLocalAllowRuleChecker`  | Same                                                      |
  */
 
-import { ClaudeCodeProvider } from '@nimbalyst/runtime/ai/server/providers/ClaudeCodeProvider';
+import { ClaudeCodeProvider } from '@alran/runtime/ai/server/providers/ClaudeCodeProvider';
 import { resolveClaudeBinary } from './nodeHost.js';
 
 export interface ClaudeCodeHostOptions {

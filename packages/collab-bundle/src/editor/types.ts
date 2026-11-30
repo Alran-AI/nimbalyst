@@ -5,15 +5,15 @@ import {
   asTeamMemberId,
   type TeamJwt,
   type TeamMemberId,
-} from '@nimbalyst/runtime/auth/jwtScopes';
+} from '@alran/runtime/auth/jwtScopes';
 import type {
   CommentMember,
   CommentMentionPayload,
   CommentReplyPayload,
-} from '@nimbalyst/runtime/editor/commenting/types';
-import type { TeamMemberSummary } from '@nimbalyst/collab-client/core';
-import type { TrackerReferenceResolver } from '@nimbalyst/collab-client/trackers-ui/references';
-import type { UploadedEditorAsset } from '@nimbalyst/runtime/editor/EditorConfig';
+} from '@alran/runtime/editor/commenting/types';
+import type { TeamMemberSummary } from '@alran/collab-client/core';
+import type { TrackerReferenceResolver } from '@alran/collab-client/trackers-ui/references';
+import type { UploadedEditorAsset } from '@alran/runtime/editor/EditorConfig';
 import type { Doc } from 'yjs';
 
 declare const teamOrgIdBrand: unique symbol;

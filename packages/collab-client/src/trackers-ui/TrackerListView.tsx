@@ -8,21 +8,21 @@
  */
 
 import React, { useCallback, useMemo, useSyncExternalStore } from 'react';
-import { globalRegistry } from '@nimbalyst/tracker-schema';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import type { TrackerGroupBy } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import { getTrackerTypeLabel } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerGrouping';
-import { getStatusColor, getTypeColor } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+import { globalRegistry } from '@alran/tracker-schema';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import type { TrackerGroupBy } from '@alran/runtime/plugins/TrackerPlugin/models';
+import { getTrackerTypeLabel } from '@alran/runtime/plugins/TrackerPlugin/models/trackerGrouping';
+import { getStatusColor, getTypeColor } from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 import {
   getFieldByRole,
   getRecordPriority,
   getRecordStatus,
   getRecordTitle,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
-import { UserAvatar } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/UserAvatar';
-import { groupTrackerItems } from '@nimbalyst/collab-client/trackers';
-import { collabOpenOptions, type CollabOpenOptions } from '@nimbalyst/collab-client/core';
+} from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import { UserAvatar } from '@alran/runtime/plugins/TrackerPlugin/components/UserAvatar';
+import { groupTrackerItems } from '@alran/collab-client/trackers';
+import { collabOpenOptions, type CollabOpenOptions } from '@alran/collab-client/core';
 import { TrackerSurfaceMessage } from './primitives/TrackerSurfaceMessage';
 import { TrackerSwatchBadge } from './primitives/TrackerSwatchBadge';
 import { NEUTRAL_SWATCH, PRIORITY_COLORS } from './board/trackerBoardTokens';

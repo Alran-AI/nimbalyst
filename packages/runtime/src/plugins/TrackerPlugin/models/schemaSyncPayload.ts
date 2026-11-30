@@ -19,7 +19,7 @@
  * ingesting a half-understood schema.
  */
 
-import type { DerivedTrackerTypeDeclaration, TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { DerivedTrackerTypeDeclaration, TrackerDataModel } from '@alran/tracker-schema';
 import {
   isTrackerSchemaPatch,
   validateLabelRegistry,
@@ -27,7 +27,7 @@ import {
   type LabelRegistry,
   type PredicateDefinition,
   type TrackerSchemaPatch,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 
 /**
  * Sidecar key carrying the DECLARED form of a derived type (`extends`) next to
@@ -82,7 +82,7 @@ export interface TrackerPredicateRegistryPayload {
 
 /**
  * Reserved `schemaType` carrying the project's LABEL REGISTRY
- * (`.nimbalyst/labels.yaml`: labels, field-stored properties, and claim
+ * (`.alran/labels.yaml`: labels, field-stored properties, and claim
  * property extensions). Same reasoning as `__predicates__` above, and the same
  * old-client tolerance: no top-level `type` + `fields[]`, so a client that
  * predates labels drops the envelope.

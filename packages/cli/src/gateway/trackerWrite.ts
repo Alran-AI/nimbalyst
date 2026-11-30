@@ -4,7 +4,7 @@
  * These stay in the CLI because identity lookup uses Node's git process and the
  * mutation transaction belongs to DirectGateway, not the pure tracker package.
  *   - `getCurrentIdentity` — copy of the git-config branch of
- *     packages/electron/src/main/services/TrackerIdentityService.ts. The app
+ *     the TrackerIdentityService in the host runtime. The app
  *     also checks Stytch auth first, but Stytch state only exists inside the
  *     running app; an offline CLI has no app session, so we resolve identity
  *     from git config (then anonymous), which is exactly the app's fallback.
@@ -15,13 +15,13 @@
  * drifted, so it is re-exported from the shared package rather than restated.
  */
 import { execSync } from 'child_process';
-import type { TrackerIdentity } from '@nimbalyst/tracker-core';
+import type { TrackerIdentity } from '@alran/tracker-core';
 export {
   appendActivity,
   humanOnlyStatusMessage,
   isHumanOnlyStatus,
-} from '@nimbalyst/tracker-core';
-export type { TrackerIdentity } from '@nimbalyst/tracker-core';
+} from '@alran/tracker-core';
+export type { TrackerIdentity } from '@alran/tracker-core';
 
 function getGitUserConfig(workspacePath?: string): { gitName: string | null; gitEmail: string | null } {
   const cwd = workspacePath || process.cwd();

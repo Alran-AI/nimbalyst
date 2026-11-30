@@ -1,20 +1,20 @@
 {
-  "name": "@nimbalyst/marketplace",
+  "name": "@alran/marketplace",
   "version": "0.1.1",
   "private": true,
   "scripts": {
     "status": "node ./scripts/marketplace-status.mjs",
     "status:check": "node ./scripts/marketplace-status.mjs --check",
-    "dev": "XDG_CONFIG_HOME=\"$HOME/.config/nimbalyst\" wrangler dev --local --ip 0.0.0.0",
-    "deploy": "XDG_CONFIG_HOME=\"$HOME/.config/nimbalyst\" wrangler deploy",
-    "deploy:production": "XDG_CONFIG_HOME=\"$HOME/.config/nimbalyst\" ./scripts/deploy.sh patch --env production",
-    "deploy:staging": "XDG_CONFIG_HOME=\"$HOME/.config/nimbalyst\" ./scripts/deploy.sh patch --env staging",
-    "publish-extensions": "XDG_CONFIG_HOME=\"$HOME/.config/nimbalyst\" ./scripts/publish-extensions.sh",
-    "login": "XDG_CONFIG_HOME=\"$HOME/.config/nimbalyst\" wrangler login",
-    "logout": "XDG_CONFIG_HOME=\"$HOME/.config/nimbalyst\" wrangler logout",
-    "whoami": "XDG_CONFIG_HOME=\"$HOME/.config/nimbalyst\" wrangler whoami",
-    "wrangler": "XDG_CONFIG_HOME=\"$HOME/.config/nimbalyst\" wrangler",
-    "types": "XDG_CONFIG_HOME=\"$HOME/.config/nimbalyst\" wrangler types"
+    "dev": "XDG_CONFIG_HOME=\"$HOME/.config/alran\" wrangler dev --local --ip 0.0.0.0",
+    "deploy": "XDG_CONFIG_HOME=\"$HOME/.config/alran\" wrangler deploy",
+    "deploy:production": "XDG_CONFIG_HOME=\"$HOME/.config/alran\" ./scripts/deploy.sh patch --env production",
+    "deploy:staging": "XDG_CONFIG_HOME=\"$HOME/.config/alran\" ./scripts/deploy.sh patch --env staging",
+    "publish-extensions": "XDG_CONFIG_HOME=\"$HOME/.config/alran\" ./scripts/publish-extensions.sh",
+    "login": "XDG_CONFIG_HOME=\"$HOME/.config/alran\" wrangler login",
+    "logout": "XDG_CONFIG_HOME=\"$HOME/.config/alran\" wrangler logout",
+    "whoami": "XDG_CONFIG_HOME=\"$HOME/.config/alran\" wrangler whoami",
+    "wrangler": "XDG_CONFIG_HOME=\"$HOME/.config/alran\" wrangler",
+    "types": "XDG_CONFIG_HOME=\"$HOME/.config/alran\" wrangler types"
   },
   "devDependencies": {
     "wrangler": "4.156.0",

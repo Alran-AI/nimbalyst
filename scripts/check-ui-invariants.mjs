@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const theme = 'packages/runtime/src/editor/themes/NimbalystTheme.css';
+const theme = 'packages/runtime/src/editor/themes/AlranTheme.css';
 const renderer = 'packages/electron/src/renderer/index.css';
 const projectGraph = 'packages/extensions/project-graph/src/styles.css';
 export const tokenChecks = [

@@ -2,8 +2,8 @@
  * Parses and serializes the body of a ```decision fence.
  *
  * The fence body is YAML, chosen so the block reads correctly on GitHub with no
- * Nimbalyst and so an agent can take the outcome off the raw file with no tool
- * call. YAML parsing lives here rather than in `@nimbalyst/collab-protocol`
+ * Alran and so an agent can take the outcome off the raw file with no tool
+ * call. YAML parsing lives here rather than in `@alran/collab-protocol`
  * because that package carries no runtime dependencies at all; it owns the
  * model and the pure logic, this owns the text.
  *
@@ -31,7 +31,7 @@ import {
   type DecisionSealedVote,
   type DecisionResolvedValue,
   type DecisionVote,
-} from "@nimbalyst/collab-protocol";
+} from "@alran/collab-protocol";
 
 /**
  * Key order for serialization. The question comes first because that is what a

@@ -11,7 +11,7 @@ export interface CanvasNavigationItem {
 export function readCanvasNavigation(
   document: CanvasDocument
 ): CanvasNavigationItem[] {
-  const raw = document['x-nimbalyst']?.navigation;
+  const raw = document['x-alran']?.navigation;
   if (!Array.isArray(raw)) return [];
   const nodes = new Map((document.nodes ?? []).map((node) => [node.id, node]));
   const seen = new Set<string>();

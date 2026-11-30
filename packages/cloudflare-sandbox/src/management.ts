@@ -47,15 +47,15 @@ export interface NodePort {
   listProcesses(): Promise<ProcessStatus[]>;
   setKeepAlive(value: boolean): Promise<void>;
 }
-export const BASELINE_ALLOWED_HOSTS = ['github.com', 'api.anthropic.com', 'platform.claude.com', 'console.anthropic.com', 'sync.nimbalyst.com'];
+export const BASELINE_ALLOWED_HOSTS = ['github.com', 'api.anthropic.com', 'platform.claude.com', 'console.anthropic.com', 'sync.alran.dev'];
 function homePath(value: unknown): string {
-  if (typeof value !== 'string' || !value.startsWith('/home/nimbalyst/')
+  if (typeof value !== 'string' || !value.startsWith('/home/alran/')
     || value.split('/').includes('..') || /[\x00-\x1f\x7f\\]/.test(value)) throw new Error('invalid-path');
   const path = value.split('/').filter(part => part && part !== '.').join('/');
-  if (path === 'home/nimbalyst') throw new Error('invalid-path');
+  if (path === 'home/alran') throw new Error('invalid-path');
   return `/${path}`;
 }
-const nodeCommand = (configPath: string): SandboxCommand => ['/usr/local/bin/nimbalyst-node', 'serve', '--config', configPath];
+const nodeCommand = (configPath: string): SandboxCommand => ['/usr/local/bin/alran-node', 'serve', '--config', configPath];
 const errorCode = (error: unknown) => error && typeof error === 'object' && 'code' in error ? error.code : undefined;
 
 /** Serialize lifecycle mutations on the sandbox DO, including across callers. */

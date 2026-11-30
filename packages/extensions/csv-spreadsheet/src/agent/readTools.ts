@@ -3,7 +3,7 @@
  * (shape, columns, filters and the user's selection).
  */
 
-import type { ExtensionAITool } from '@nimbalyst/extension-sdk';
+import type { ExtensionAITool } from '@alran/extension-sdk';
 import type { ColumnFilter, ColumnFilterState } from '../types';
 import { isFormulaText } from '../commands/sheetState';
 import { columnIndexToLetter } from '../utils/csvParser';

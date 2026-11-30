@@ -117,7 +117,7 @@ export function createDefaultAutomationStatus(
     },
     output: {
       mode: 'new-file',
-      location: `nimbalyst-local/automations/${id}/`,
+      location: `alran-local/automations/${id}/`,
       fileNameTemplate: '{{date}}-output.md',
     },
     runCount: 0,

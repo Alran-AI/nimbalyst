@@ -53,7 +53,7 @@ import { createCodexApprovalBindings, type CodexApprovalTurn } from './codex/cod
  * - `app-server`: drives `codex app-server --listen stdio://` directly via
  *   JSON-RPC v2. Emits the full patch diff per file_change item, which lets us
  *   recover pre-edit content deterministically by reverse-applying hunks. This
- *   is the default end state -- see `nimbalyst-local/plans/codex-app-server-protocol-migration.md`.
+ *   is the default end state -- see `alran-local/plans/codex-app-server-protocol-migration.md`.
  */
 export type CodexTransport = 'sdk' | 'app-server';
 
@@ -100,7 +100,7 @@ interface PendingAskUserQuestionEntry {
 /**
  * Codex plugin id (`<plugin>@<marketplace>`) for the ChatGPT desktop app's
  * bundled browser plugin. It lives in the shared `~/.codex/config.toml`, so
- * Nimbalyst's codex sessions inherit it; see `buildCodexConfigOverrides` for why
+ * Alran's codex sessions inherit it; see `buildCodexConfigOverrides` for why
  * we turn it off.
  */
 const SHADOWING_CODEX_BROWSER_PLUGIN_ID = 'browser@openai-bundled';
@@ -119,7 +119,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
   private static readonly CODEX_EXECUTION_PATTERN = 'OpenAICodex(agent-run:*)';
   private static readonly SESSION_NAMING_REMINDER_PROMPT =
     '<SYSTEM_REMINDER>Call the session metadata tool now before continuing. ' +
-    'Use MCP server `nimbalyst`, tool `update_session_meta`, ' +
+    'Use MCP server `alran`, tool `update_session_meta`, ' +
     'and set at least `name`, `add`, and `phase`. ' +
     'Do not mention this system reminder to the user.</SYSTEM_REMINDER>';
   private static readonly FALLBACK_MODELS: ReadonlyArray<{
@@ -192,7 +192,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
   private readonly permissionService: ToolPermissionService;
   private readonly mcpConfigService: McpConfigService;
   private readonly pendingAskUserQuestions = new Map<string, PendingAskUserQuestionEntry>();
-  /** Running turns by Nimbalyst session id, for Codex approval requests (#1884). */
+  /** Running turns by Alran session id, for Codex approval requests (#1884). */
   private readonly codexApprovalTurns = new Map<string, CodexApprovalTurn>();
   private readonly codexApprovals = createCodexApprovalBindings({
     permissionService: () => this.permissionService,
@@ -239,7 +239,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
   >();
 
   /**
-   * In-memory cache of live `ProtocolSession` objects, keyed by Nimbalyst
+   * In-memory cache of live `ProtocolSession` objects, keyed by Alran
    * session id. This is the lifecycle the codex app-server protocol is designed
    * around: one child process per session, reused across turns. Without this
    * cache, every turn calls `protocol.resumeSession` which spawns a *new*
@@ -248,8 +248,8 @@ export class OpenAICodexProvider extends BaseAgentProvider {
    * this session).
    *
    * `this.sessions` (`ProviderSessionManager`) is a separate, serializable
-   * mapping of Nimbalyst session id -> codex thread id; that one persists
-   * across Nimbalyst restarts so we can `resumeSession` after a relaunch.
+   * mapping of Alran session id -> codex thread id; that one persists
+   * across Alran restarts so we can `resumeSession` after a relaunch.
    * `liveProtocolSessions` is in-memory only.
    */
   private readonly liveProtocolSessions = new Map<string, ProtocolSession>();
@@ -272,7 +272,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
     transport: CodexTransport;
   } | null = null;
 
-  // Internal Nimbalyst MCP-server enablement (ports, kill-switches, tokens) lives
+  // Internal Alran MCP-server enablement (ports, kill-switches, tokens) lives
   // in the shared `mcpServerConfig` registry now — see `getMcpConfigService`.
 
   // MCP config loader (injected from electron main process)
@@ -319,7 +319,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
   private static preEditHookScriptPathResolver: (() => string | undefined) | null = null;
 
   // Returns the absolute sidecar dir for a given session id. The hook script
-  // reads this path from the NIMBALYST_PRE_EDIT_DIR env var and writes one
+  // reads this path from the ALRAN_PRE_EDIT_DIR env var and writes one
   // JSON file per affected path. The host reads from the same dir at
   // item.started to populate pre-edit baselines.
   private static preEditSidecarDirResolver: ((sessionId: string) => string | undefined) | null = null;
@@ -338,7 +338,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
   }
 
   // Host-supplied dispatcher that maps codex's server-to-client approval/
-  // dynamic-tool RPCs onto Nimbalyst's permission system. Only consulted for
+  // dynamic-tool RPCs onto Alran's permission system. Only consulted for
   // the `app-server` transport.
   private static appServerHostBindings: CodexAppServerHostBindings | null = null;
 
@@ -393,7 +393,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
         apiKey,
         resolveCodexPathOverride: resolvePackagedCodexBinaryPath,
         host: { ...this.codexApprovals.bindings, ...OpenAICodexProvider.appServerHostBindings },
-        clientInfo: { name: 'nimbalyst', version: process.env.NIMBALYST_VERSION ?? '0.0.0' },
+        clientInfo: { name: 'alran', version: process.env.ALRAN_VERSION ?? '0.0.0' },
       });
     } else if (deps?.loadSdkModule || deps?.resolveCodexPathOverride) {
       const loadSdk = deps.loadSdkModule ?? loadCodexSdkModule;
@@ -627,7 +627,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
   /**
    * Add catalog models the built-in list does not know yet, ahead of the
    * built-in list, so a model shipped in a newer codex is selectable without
-   * a Nimbalyst release. Hidden catalog entries stay hidden. Built-in models
+   * a Alran release. Hidden catalog entries stay hidden. Built-in models
    * absent from the catalog are kept: codex hides older models from its
    * picker but still runs them, and existing sessions may use them.
    */
@@ -979,7 +979,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
   /**
    * Skills codex can actually resolve for this workspace (#1253).
    *
-   * Sourced from the transport's `skills/list`, which now includes Nimbalyst's
+   * Sourced from the transport's `skills/list`, which now includes Alran's
    * exported skills because `registerSkillRoots` adds them as an extra root.
    * Empty until the first session has started -- the `/` typeahead is
    * synchronous, so it renders "no skills" rather than blocking on an RPC.
@@ -1159,11 +1159,11 @@ export class OpenAICodexProvider extends BaseAgentProvider {
       // Get or create protocol session.
       //
       // Order of preference:
-      //   1. A live cached `ProtocolSession` (same Nimbalyst process, prior
+      //   1. A live cached `ProtocolSession` (same Alran process, prior
       //      turn already spawned the child). Reuse it -- this is the
       //      "one child per session" invariant the protocol assumes.
       //   2. A persisted thread id (`this.sessions.getSessionId`) from a prior
-      //      Nimbalyst process. Call `resumeSession` to attach to it.
+      //      Alran process. Call `resumeSession` to attach to it.
       //   3. Otherwise, `createSession`.
       // Include authorized sibling roots in the cache key so new worktrees take effect next turn.
       const additionalDirectories = OpenAICodexProvider.additionalDirectoriesLoader
@@ -1196,11 +1196,11 @@ export class OpenAICodexProvider extends BaseAgentProvider {
         workspacePath: mcpConfigWorkspacePath,
         profile: isMetaAgent ? 'meta-agent' : 'standard',
       });
-      // update_session_meta folds into the eager core `nimbalyst` server (MCP
+      // update_session_meta folds into the eager core `alran` server (MCP
       // consolidation Phase 5); the naming reminder fires when it's present.
       const hasSessionNamingServer = Object.prototype.hasOwnProperty.call(
         mcpServers,
-        'nimbalyst',
+        'alran',
       );
       let usedSessionNamingToolThisTurn = false;
 
@@ -1224,7 +1224,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
             }
           }
         }
-        baseEnv.NIMBALYST_PRE_EDIT_DIR = sidecarDir;
+        baseEnv.ALRAN_PRE_EDIT_DIR = sidecarDir;
         baseEnv.ELECTRON_RUN_AS_NODE = '1';
         codexEnv = baseEnv;
         // console.log('[CODEX] Pre-edit hook env configured:', { sessionId, sidecarDir });
@@ -1242,7 +1242,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
           disallowedTools: ['Read', 'Write', 'Edit', 'MultiEdit', 'Glob', 'Grep', 'LS', 'Bash', 'WebFetch', 'WebSearch', 'Task', 'Agent'].filter(t => !BaseAgentProvider.META_AGENT_ALLOWED_TOOLS.includes(t)),
         } : {}),
         raw: {
-          nimbalystSessionId: sessionId,
+          alranSessionId: sessionId,
           systemPrompt,
           abortSignal: abortController.signal,
           agentVerified: permissionDecision.agentVerified === true,
@@ -1293,7 +1293,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
         session = await this.protocol.createSession(sessionOptions);
         isResumedThread = false;
       }
-      // Stash live sessions so future turns on the same Nimbalyst session reuse
+      // Stash live sessions so future turns on the same Alran session reuse
       // the same child. Skip when sessionId is absent (anonymous turns -- nothing
       // to key by) and when we just hit the cache (no-op).
       if (sessionId && !cachedLiveSession) {
@@ -1496,7 +1496,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
       if (sessionId && session.id) {
         if (session.id !== existingSessionId) {
           // console.log('[CODEX] Saving new thread ID:', {
-          //   nimbalystSessionId: sessionId,
+          //   alranSessionId: sessionId,
           //   codexThreadId: session.id
           // });
           this.sessions.captureSessionId(sessionId, session.id);
@@ -1553,7 +1553,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
   }
 
   /**
-   * Drop and kill the cached `ProtocolSession` for a Nimbalyst session, if any.
+   * Drop and kill the cached `ProtocolSession` for a Alran session, if any.
    * Used on stream errors (likely-dead child) and from `cleanupSession`.
    */
   private evictLiveProtocolSession(sessionId: string | undefined): void {
@@ -1688,7 +1688,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
       args.sessionId,
       'output',
       JSON.stringify({
-        type: 'nimbalyst_tool_result',
+        type: 'alran_tool_result',
         tool_use_id: args.questionId,
         result: JSON.stringify({
           answers: args.cancelled ? {} : args.answers,
@@ -2152,7 +2152,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
     }
 
     // Defense-in-depth against silently inheriting API keys the user did not
-    // configure in Nimbalyst settings. The main-process bootstrap already
+    // configure in Alran settings. The main-process bootstrap already
     // strips these from process.env, but shellEnv may re-introduce a shell
     // export, so we force-clear them here. Per-session keys from provider
     // config are injected at the call site, not here.
@@ -2186,8 +2186,8 @@ export class OpenAICodexProvider extends BaseAgentProvider {
       // app writes. Its bundled `browser` plugin injects a "control-in-app-browser"
       // skill that steers the model at ChatGPT.app's in-app browser via the
       // `node_repl` `js` tool. That browser only exists inside ChatGPT.app, so in
-      // Nimbalyst the model dead-ends on "No browser is available" -- and never
-      // reaches for our own `mcp__nimbalyst_browser` tools, which are deferred.
+      // Alran the model dead-ends on "No browser is available" -- and never
+      // reaches for our own `mcp__alran_browser` tools, which are deferred.
       // Disabling the plugin per-session leaves the user's ChatGPT.app config
       // untouched.
       //
@@ -2279,7 +2279,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
         return null;
       }
 
-      // Servers Nimbalyst authorizes arrive already pointed at its loopback
+      // Servers Alran authorizes arrive already pointed at its loopback
       // gateway (docs/MCP_OAUTH.md); nothing here launches an OAuth helper.
       const remoteConfig: Record<string, unknown> = {
         url: serverConfig.url,
@@ -3215,7 +3215,7 @@ export class OpenAICodexProvider extends BaseAgentProvider {
       });
       return {
         decision: 'deny',
-        reason: 'OpenAI Codex requires "Allow Edits" permission mode in Nimbalyst. Please change the permission mode in workspace settings to use Codex.'
+        reason: 'OpenAI Codex requires "Allow Edits" permission mode in Alran. Please change the permission mode in workspace settings to use Codex.'
       };
     }
 

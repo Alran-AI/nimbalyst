@@ -32,7 +32,7 @@ import { registerKanbanCommands } from '../../plugins/KanbanBoardPlugin/BoardCom
 import { registerBoardTransformCommands } from '../../plugins/KanbanBoardPlugin/BoardTransformCommands';
 import { setExtensionContributions } from '../extensionContributionsStore';
 
-const NAME = '@nimbalyst/editor/kanban-board';
+const NAME = '@alran/editor/kanban-board';
 
 function resetColumnVisualFeedback(): void {
   const allColumnContents = document.querySelectorAll('.kanban-column-content');

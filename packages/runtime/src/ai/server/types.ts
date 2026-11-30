@@ -4,10 +4,10 @@ import type { PermissionPromptHints } from './permissions/permissionPromptPolicy
  */
 
 import type { ToolDefinition } from '../tools/definitions';
-// Deep path, not the SDK barrel: `@nimbalyst/extension-sdk`'s index re-exports
-// modules that import `@nimbalyst/runtime`, which drags the whole editor tree
+// Deep path, not the SDK barrel: `@alran/extension-sdk`'s index re-exports
+// modules that import `@alran/runtime`, which drags the whole editor tree
 // into the type graph of anything that touches session execution.
-import type { EditorContextItem } from '@nimbalyst/extension-sdk/types/editor';
+import type { EditorContextItem } from '@alran/extension-sdk/types/editor';
 import type { EffortLevel, ThinkingMode } from './effortLevels';
 import type { ToolResult } from './protocols/ProtocolInterface';
 import { ModelIdentifier } from './ModelIdentifier';

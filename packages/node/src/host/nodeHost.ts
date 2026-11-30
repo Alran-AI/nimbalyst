@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import {
   setHostEnvironment,
   type HostEnvironment,
-} from '@nimbalyst/runtime/host/hostEnvironment';
+} from '@alran/runtime/host/hostEnvironment';
 
 const require = createRequire(import.meta.url);
 

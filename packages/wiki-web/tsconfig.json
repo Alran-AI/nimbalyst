@@ -14,7 +14,7 @@
     "resolveJsonModule": true,
     "jsx": "react-jsx",
     "paths": {
-      "@nimbalyst/runtime-source/*": ["../runtime/src/*"]
+      "@alran/runtime-source/*": ["../runtime/src/*"]
     }
   },
   "include": ["src/**/*"],

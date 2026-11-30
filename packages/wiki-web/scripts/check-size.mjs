@@ -1,5 +1,5 @@
 /**
- * Size budget for the `@nimbalyst/wiki-web` build.
+ * Size budget for the `@alran/wiki-web` build.
  *
  * Two numbers, both gzip:
  *  - eager: what `index.html` loads before the first paint (its script, the

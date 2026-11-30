@@ -9,7 +9,7 @@
  */
 
 import { useRef, type RefObject } from 'react';
-import type { EditorHost } from '@nimbalyst/extension-sdk';
+import type { EditorHost } from '@alran/extension-sdk';
 import type { RevoGridElement } from '../revogrid-types';
 import type { DiffState, NormalizedSelectionRange, SpreadsheetData } from '../types';
 import type { UseSpreadsheetMetadataResult } from '../hooks/useSpreadsheetMetadata';

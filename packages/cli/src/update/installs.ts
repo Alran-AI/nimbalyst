@@ -1,5 +1,5 @@
 /**
- * Where Nimbalyst Wiki is installed on this machine and which versions are
+ * Where Alran Wiki is installed on this machine and which versions are
  * there: the running `nim`, the Claude Code and Codex plugin installs, and the
  * browser app `nim wiki serve` would use. Shared by `nim update`,
  * `nim doctor` and the `versions` section of `wikiDoctor`.
@@ -24,7 +24,7 @@ import {
   type UnmanagedReason,
 } from '../mcp/updateCheck.js';
 
-export const TEAM_PLUGIN_NAME = 'nimbalyst-wiki-team';
+export const TEAM_PLUGIN_NAME = 'alran-wiki-team';
 const PLUGIN_NAMES = [PLUGIN_NAME, TEAM_PLUGIN_NAME] as const;
 export type WikiPluginName = (typeof PLUGIN_NAMES)[number];
 
@@ -110,14 +110,14 @@ export function findCodexPlugins(machine: MachineEnv): PluginRecord[] {
 }
 
 /**
- * The version of `@nimbalyst/cli` installed where `install` lives now. A pnpm
+ * The version of `@alran/cli` installed where `install` lives now. A pnpm
  * update installs into a new store directory, so a global pnpm install is read
  * through the global `node_modules` link rather than the old store path.
  */
 export function installedNpmVersion(install: NpmInstall): string | null {
   const parts = install.packageDir.split(path.sep);
   const store = parts.indexOf('.pnpm');
-  const packageDir = store > 0 ? path.join(parts.slice(0, store).join(path.sep) || path.sep, '@nimbalyst', 'cli') : install.packageDir;
+  const packageDir = store > 0 ? path.join(parts.slice(0, store).join(path.sep) || path.sep, '@alran', 'cli') : install.packageDir;
   return versionOf(readJson(path.join(packageDir, 'package.json')));
 }
 
@@ -132,9 +132,9 @@ export function describeInstall(install: RunningInstall): string {
       return `${install.manager} ${install.global ? 'global install' : 'project dependency'} (${install.packageDir})`;
     default:
       return {
-        app: 'the copy bundled with the Nimbalyst app, which updates with the app',
+        app: 'the copy bundled with the Alran app, which updates with the app',
         npx: 'npx, which fetches the latest version on each run',
-        checkout: 'a Nimbalyst source checkout',
+        checkout: 'a Alran source checkout',
         unknown: 'an install nim does not recognize',
       }[install.reason];
   }

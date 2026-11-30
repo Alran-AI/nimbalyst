@@ -6,7 +6,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
-import type { PanelHost, PanelPaneSide } from '@nimbalyst/extension-sdk';
+import type { PanelHost, PanelPaneSide } from '@alran/extension-sdk';
 import {
   clampPaneWidth,
   DESK_PANEL_WIDTH,

@@ -72,14 +72,14 @@ describe('TranscriptProjector', () => {
   // pending vs answered from this projected `result`.
   it('does not project a background acknowledgement as an interactive prompt result', () => {
     const ack =
-      'MCP tool "nimbalyst - AskUserQuestion (MCP)" is still running after 120s. '
+      'MCP tool "alran - AskUserQuestion (MCP)" is still running after 120s. '
       + 'It was moved to the background as task bq7x2k and keeps running.';
     const vm = TranscriptProjector.project([
       makeEvent({
         eventType: 'tool_call',
         providerToolCallId: 'ask-1',
         payload: {
-          toolName: 'mcp__nimbalyst__AskUserQuestion',
+          toolName: 'mcp__alran__AskUserQuestion',
           status: 'completed',
           arguments: { questions: [] },
           result: ack,

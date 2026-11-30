@@ -7,4 +7,4 @@
  * their context panes land — so a host that wants the badge and the list should
  * not have to pull the respond card's component graph to get it.
  */
-export * from '@nimbalyst/runtime/sync/TeamInboxSync';
+export * from '@alran/runtime/sync/TeamInboxSync';

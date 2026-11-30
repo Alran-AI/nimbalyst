@@ -19,7 +19,7 @@ import { INSERT_CHART_COMMAND } from '../../plugins/ChartPlugin/ChartCommands';
 import '../../plugins/ChartPlugin/chartBlockMenu';
 import { setExtensionContributions } from '../extensionContributionsStore';
 
-const NAME = '@nimbalyst/editor/chart';
+const NAME = '@alran/editor/chart';
 
 export const ChartExtension = defineExtension({
   name: NAME,

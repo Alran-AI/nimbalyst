@@ -85,7 +85,7 @@ async function withFileLock<T>(filePath: string, run: () => Promise<T>): Promise
 }
 
 /**
- * Refuses a path that resolves outside `<workspace>/nimbalyst-local/crew`,
+ * Refuses a path that resolves outside `<workspace>/alran-local/crew`,
  * for example through a symlinked member folder or definition file. Resolves
  * the deepest part of the path that exists (the target itself when present, so
  * a symlinked file is followed) and checks the result stays under the crew

@@ -6,9 +6,9 @@
  */
 
 import type { AIProviderType } from '../server/types';
-import type { EditorContextItem } from '@nimbalyst/extension-sdk';
+import type { EditorContextItem } from '@alran/extension-sdk';
 
-export type { EditorContextItem } from '@nimbalyst/extension-sdk';
+export type { EditorContextItem } from '@alran/extension-sdk';
 
 /**
  * Types of document context transitions that can occur between messages.
@@ -109,7 +109,7 @@ export interface PreparedDocumentContext {
 
 /**
  * Prompt additions to append to the user message.
- * These are the <NIMBALYST_SYSTEM_MESSAGE> blocks.
+ * These are the <ALRAN_SYSTEM_MESSAGE> blocks.
  */
 export interface UserMessageAdditions {
   /** Document context prompt (file path, cursor position, selection, content/diff, transitions) */

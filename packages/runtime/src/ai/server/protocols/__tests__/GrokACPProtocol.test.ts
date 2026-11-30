@@ -58,7 +58,7 @@ describe('GrokACPProtocol captured traffic', () => {
     const resultEvent = events.find((event) => event.type === 'tool_result');
     const result = resultEvent?.toolResult?.result as ToolResult;
     expect(result.changes).toEqual([{
-      path: '/private/tmp/nimbalyst-grok-acp-edit.XuwVSl/acp-edit.txt',
+      path: '/private/tmp/alran-grok-acp-edit.XuwVSl/acp-edit.txt',
       kind: 'update',
       beforeContent: '',
       afterContent: 'alpha\n',
@@ -175,7 +175,7 @@ describe('GrokACPProtocol captured traffic', () => {
       const turn = (async () => {
         for await (const event of protocol.sendMessage(resumed, {
           content: 'Run the captured permission turn',
-          sessionId: 'nimbalyst-session-1',
+          sessionId: 'alran-session-1',
         })) {
           events.push(event);
         }
@@ -185,7 +185,7 @@ describe('GrokACPProtocol captured traffic', () => {
       expect(request).toMatchObject({
         requestId: 'call-6e798cf0-803c-413f-82d5-ab4ada283d4d-0',
         sessionId: 'legacy-p-session',
-        nimbalystSessionId: 'nimbalyst-session-1',
+        alranSessionId: 'alran-session-1',
         toolName: 'Bash',
       });
       await new Promise((resolve) => setImmediate(resolve));
@@ -338,7 +338,7 @@ describe('GrokACPProtocol captured traffic', () => {
       const session = await protocol.createSession({ workspacePath: tempDir, mcpServers: {} });
       for await (const _event of protocol.sendMessage(session, {
         content: 'ASK_QUESTION please',
-        sessionId: 'nimbalyst-session-q',
+        sessionId: 'alran-session-q',
       })) { /* drain */ }
 
       // Routing is by the turn, not "the active session": the handler is an
@@ -346,7 +346,7 @@ describe('GrokACPProtocol captured traffic', () => {
       expect(seen).toHaveLength(1);
       expect(seen[0]).toMatchObject({
         toolCallId: 'call-question-0',
-        nimbalystSessionId: 'nimbalyst-session-q',
+        alranSessionId: 'alran-session-q',
         workspacePath: fs.realpathSync(tempDir),
         questions: [{ question: 'Choose one' }],
       });
@@ -376,7 +376,7 @@ describe('GrokACPProtocol captured traffic', () => {
       const events: ProtocolEvent[] = [];
       for await (const event of protocol.sendMessage(session, {
         content: 'Run the captured permission turn',
-        sessionId: 'nimbalyst-session-deny',
+        sessionId: 'alran-session-deny',
       })) {
         events.push(event);
       }

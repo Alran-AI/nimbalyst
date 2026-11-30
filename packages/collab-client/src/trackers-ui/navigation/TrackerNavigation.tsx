@@ -27,15 +27,15 @@
  */
 
 import React, { useMemo } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { TrackerDataModel } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import type { TrackerNavigationEntry } from '@nimbalyst/runtime/sync/trackerNavigation';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { TrackerDataModel } from '@alran/runtime/plugins/TrackerPlugin/models';
+import type { TrackerNavigationEntry } from '@alran/runtime/sync/trackerNavigation';
 import {
   buildTrackerNavigationTree,
   isPersonalTrackerModel,
   type SavedView,
   type TrackerNavigationTree,
-} from '@nimbalyst/collab-client/trackers';
+} from '@alran/collab-client/trackers';
 import { TrackerSavedViewsSection } from '../TrackerSavedViewsSection';
 import { useTrackerUICapabilities } from '../TrackersUIProvider';
 import { ALL_TRACKERS_NAV_MODEL, TrackerNavTypeRow } from './TrackerNavTypeRow';

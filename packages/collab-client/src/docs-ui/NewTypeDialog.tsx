@@ -8,7 +8,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import type { CollabTypeTreeResolver } from '../docs/collabTree';
 import type { CollabTypeLane } from '../docs/collabTypeResolver';
 import type { CollabDocsSession } from '../docs/session';

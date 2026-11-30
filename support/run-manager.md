@@ -1,4 +1,4 @@
-# Running your project's dev servers from Nimbalyst (Run Manager, alpha)
+# Running your project's dev servers from Alran (Run Manager, alpha)
 
 Run Manager keeps the long-running processes of a project (a dev server, an API, a worker, a watcher) in one place: you see whether each is up, start, stop or restart it with one click, and open its log. Agents get the same controls, so "restart the server and tell me if it came back" works without copying output around.
 
@@ -19,14 +19,14 @@ Click **Add run target** and fill in:
 
 - **Name**: what the row and the terminal tab are called.
 - **Command**: the command line, for example `pnpm run dev`. It runs through your login shell, so your PATH and version managers apply.
-- **Port** (optional): the port the process listens on. Nimbalyst uses it to tell when the target is ready, to link to `http://localhost:<port>`, and to notice a copy you started somewhere else.
+- **Port** (optional): the port the process listens on. Alran uses it to tell when the target is ready, to link to `http://localhost:<port>`, and to notice a copy you started somewhere else.
 - **Folder** (optional): a folder inside the project to run the command in.
 
 If the project has no targets yet and its `package.json` has a `dev`, `start`, `serve` or `watch` script, those are offered as one-click starting points. Nothing is written until you click **Add**.
 
 ## The run targets file
 
-Targets are saved in `.nimbalyst/run.json` in the project. Commit it so the team shares the same targets. Click the file name at the right of the Runs panel to edit it directly.
+Targets are saved in `.alran/run.json` in the project. Commit it so the team shares the same targets. Click the file name at the right of the Runs panel to edit it directly.
 
 ```json
 {
@@ -49,7 +49,7 @@ Targets are saved in `.nimbalyst/run.json` in the project. Commit it so the team
 | `env` | Extra environment variables. The file is committed, so do not put secrets here. |
 | `readyPattern` | Regular expression matched against the output to decide the target is ready, for a target without a port. |
 
-Nimbalyst reloads the file when it changes. A target with a mistake is skipped and the problem is shown at the top of the panel; the other targets still load.
+Alran reloads the file when it changes. A target with a mistake is skipped and the problem is shown at the top of the panel; the other targets still load.
 
 ## Start, stop, restart, logs
 
@@ -60,11 +60,11 @@ Nimbalyst reloads the file when it changes. A target with a mistake is skipped a
 - **Logs** opens the target's terminal tab. The **Runs** tab at the left of the terminal panel leads back.
 - A target that exits before it is ready, or exits with a non-zero code, is **crashed**; the exit code is shown.
 
-Nothing starts by itself. Nimbalyst stops every run when you quit, restart or update it, close the project, or turn the extension or developer mode off. At quit a run gets 2 seconds to exit before SIGKILL. If Nimbalyst crashes or is force-quit, runs are not stopped; a target with a port shows as **external** the next time.
+Nothing starts by itself. Alran stops every run when you quit, restart or update it, close the project, or turn the extension or developer mode off. At quit a run gets 2 seconds to exit before SIGKILL. If Alran crashes or is force-quit, runs are not stopped; a target with a port shows as **external** the next time.
 
 ## A process you started somewhere else
 
-If a target is not running in Nimbalyst but something is already listening on its port, the row shows **external** with that process's id. Nimbalyst will not start a second copy. You can stop the external process from the row; Nimbalyst asks first, since it did not start it. There is no log for it.
+If a target is not running in Alran but something is already listening on its port, the row shows **external** with that process's id. Alran will not start a second copy. You can stop the external process from the row; Alran asks first, since it did not start it. There is no log for it.
 
 ## Agent tools
 
@@ -76,7 +76,7 @@ If a target is not running in Nimbalyst but something is already listening on it
 | `run_logs` | Returns the log as plain text: the last N lines, or only what is new since an earlier call. |
 | `run_configure` | Adds, edits or removes a target. |
 
-Starting, stopping and reading a target that is already in `.nimbalyst/run.json` does not ask for permission. `run_configure` does, because it defines a command that will run.
+Starting, stopping and reading a target that is already in `.alran/run.json` does not ask for permission. `run_configure` does, because it defines a command that will run.
 
 ## Limits in this alpha
 

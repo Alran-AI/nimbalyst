@@ -145,7 +145,7 @@ describe('pending question navigation', () => {
     vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id));
   });
 
-  it.each(['AskUserQuestion', 'mcp__nimbalyst__PromptForUserInput', 'RequestUserInput'])(
+  it.each(['AskUserQuestion', 'mcp__alran__PromptForUserInput', 'RequestUserInput'])(
     'reveals %s inside its grouped row once and stays reachable after later output', toolName => {
       const messages = [makeMessage(0, { text: 'Before' }), question(1, toolName), makeMessage(2, { text: 'After' })];
       const { rerender, container } = render(view(messages));

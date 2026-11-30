@@ -10,7 +10,7 @@
   color: var(--nim-text);
 }
 
-.collab-bundle-editor > .nimbalyst-editor,
+.collab-bundle-editor > .alran-editor,
 .collab-bundle-editor .editor-shell,
 .collab-bundle-editor .editor-container {
   min-block-size: 0;

@@ -130,7 +130,7 @@ export const BUILTIN_FILE_CHANGE_FIDELITY: Readonly<Record<AIProviderType, FileC
     // typed `deleteToolCall` reports removals with the file's `prevContent`.
     'cursor-agent': 'structured',
 
-    // Nimbalyst performs Gemini's writes itself, so `GeminiAntigravityProvider`
+    // Alran performs Gemini's writes itself, so `GeminiAntigravityProvider`
     // emits a pre-edit baseline read microseconds before the write — a better
     // baseline than any `'structured'` provider's. It still declares
     // `'tool-args'`, and the distinction matters: Gemini's toolset is

@@ -1,4 +1,4 @@
-import type { TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { TrackerDataModel } from '@alran/tracker-schema';
 import type { CollabTypeTreeResolver } from './collabTree';
 
 type ResolvedItem = { itemId: string; title: string; sortKey: number | string };

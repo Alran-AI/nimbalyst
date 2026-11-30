@@ -1,7 +1,7 @@
 /**
- * Write a minimal Nimbalyst tracker database for the packed-tarball smoke test.
+ * Write a minimal Alran tracker database for the packed-tarball smoke test.
  *
- * Run from inside the scratch project that has `@nimbalyst/cli` installed, so
+ * Run from inside the scratch project that has `@alran/cli` installed, so
  * better-sqlite3 is required through the same node_modules the installed `nim`
  * will load it from:
  *
@@ -10,7 +10,7 @@
  * The point is not schema fidelity -- the unit tests cover that against the
  * real DDL. It is that `nim tracker list` and `nim tracker ready` have real
  * rows to convert, so the tracker record/readiness code that now lives in
- * `@nimbalyst/tracker-core` actually executes in the installed artifact. A
+ * `@alran/tracker-core` actually executes in the installed artifact. A
  * `--help` run does not reach it.
  */
 import { createRequire } from 'node:module';

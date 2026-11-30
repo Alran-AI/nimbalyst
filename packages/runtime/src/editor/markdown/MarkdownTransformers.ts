@@ -1,8 +1,8 @@
 /**
- * Nimbalyst markdown transformers.
+ * Alran markdown transformers.
  *
  * Transformer interface types come from upstream `@lexical/markdown`. The
- * remaining definitions in this file are either Nimbalyst-specific tweaks
+ * remaining definitions in this file are either Alran-specific tweaks
  * (HEADING/QUOTE/CODE/LINK with our regexes and CodeNode "plain"-language
  * marker) or thin re-exports of upstream text-format constants kept here for
  * backwards compatibility with existing transformer arrays.
@@ -315,7 +315,7 @@ export const LINK: TextMatchTransformer = {
   // so the captured value is unwrapped in `replace` before being passed to
   // `$createLinkNode`. Without this strip the LinkNode would carry an href
   // of `<https://...>` which browsers reject as malformed, and the editor
-  // would render the link text as unclickable raw text. See nimbalyst#86.
+  // would render the link text as unclickable raw text. See alran#86.
   importRegExp:
     /(?<!!)(?:\[(?!!\[)([^\]]+)\])(?:\(([^\s\)]+)(?:\s+"([^"]*)")?\))/,
   regExp:

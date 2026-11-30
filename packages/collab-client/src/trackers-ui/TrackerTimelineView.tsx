@@ -13,16 +13,16 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { FloatingPortal, flip, offset, shift, useFloating, type VirtualElement } from '@floating-ui/react';
-import { windowControlsClearance } from '@nimbalyst/runtime/ui/floating/windowControlsClearance';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
+import { windowControlsClearance } from '@alran/runtime/ui/floating/windowControlsClearance';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
 import {
   MANUAL_TRACKER_ORDERING,
   type TrackerGroupBy,
   type TrackerOrdering,
   type TrackerRelationshipLabelResolver,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import { getRecordStatus, getRecordTitle } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+} from '@alran/runtime/plugins/TrackerPlugin/models';
+import { getRecordStatus, getRecordTitle } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
 import {
   buildTrackerTimeline,
   resolveTodayFraction,
@@ -30,7 +30,7 @@ import {
   type TrackerTimelineBar,
   type TrackerTimelineDates,
   type TrackerTimelineFields,
-} from '@nimbalyst/collab-client/trackers';
+} from '@alran/collab-client/trackers';
 
 export interface TrackerTimelineViewProps {
   items: TrackerRecord[];

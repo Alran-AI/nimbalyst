@@ -1,22 +1,22 @@
 {
-  "name": "@nimbalyst/extension-sdk",
+  "name": "@alran/extension-sdk",
   "version": "0.8.0",
-  "description": "SDK for building Nimbalyst extensions",
+  "description": "SDK for building Alran extensions",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nimbalyst/nimbalyst.git",
+    "url": "https://github.com/Alran-AI/nimbalyst.git",
     "directory": "packages/extension-sdk"
   },
-  "homepage": "https://docs.nimbalyst.com/extensions",
+  "homepage": "https://docs.alran.dev/extensions",
   "bugs": {
-    "url": "https://github.com/nimbalyst/nimbalyst/issues"
+    "url": "https://github.com/Alran-AI/nimbalyst/issues"
   },
   "type": "module",
   "sideEffects": false,
   "browser": {
     "./dist/validate.js": "./dist/validate.browser.js"
   },
-  "nimbalyst": {
+  "alran": {
     "minAppVersion": "0.84.2"
   },
   "publishConfig": {
@@ -118,7 +118,7 @@
     "y-protocols": "^1.0.5"
   },
   "keywords": [
-    "nimbalyst",
+    "alran",
     "extension",
     "sdk",
     "plugin",

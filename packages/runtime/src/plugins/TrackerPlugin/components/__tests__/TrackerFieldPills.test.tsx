@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { TrackerFieldPills } from '../TrackerFieldPills';
-import { globalRegistry, emptyLabelRegistry, type FieldDefinition } from '@nimbalyst/tracker-schema';
+import { globalRegistry, emptyLabelRegistry, type FieldDefinition } from '@alran/tracker-schema';
 import { labelPropertyToFieldDefinition, unwrapLabelFieldValues } from '../trackerLabelFields';
 
 const statusField: FieldDefinition = {

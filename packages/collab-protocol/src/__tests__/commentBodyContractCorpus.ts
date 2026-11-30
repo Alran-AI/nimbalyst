@@ -8,7 +8,7 @@ import {
 } from "../comments.js";
 
 const trackerRef: ResourceRef = {
-  orgId: "org-nimbalyst",
+  orgId: "org-alran",
   kind: "tracker",
   sourceId: "itm-2212",
 };
@@ -22,10 +22,10 @@ const noHints: CommentDeliveryHints = {
 const byteLength = (text: string) =>
   new TextEncoder().encode(text).byteLength;
 
-const userToken = "[@Dana Okafor](nimbalyst://user/user-dana)";
+const userToken = "[@Dana Okafor](alran://user/user-dana)";
 const agentToken =
-  "[@Sync repro](nimbalyst://session/session-sync-repro)";
-const trackerToken = "[NIM-2212](nimbalyst://tracker/itm-2212)";
+  "[@Sync repro](alran://session/session-sync-repro)";
+const trackerToken = "[NIM-2212](alran://tracker/itm-2212)";
 const hugeId = "u".repeat(MAX_RICH_COMMENT_BODY_ENVELOPE_BYTES);
 
 export type CommentBodyContractCase = {
@@ -59,7 +59,7 @@ export const COMMENT_BODY_CONTRACT_CORPUS: CommentBodyContractCase[] = [
     name: "uses the legacy token fallback when entities are absent",
     body: {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: `${userToken} shipped it`,
     },
     resourceRefs: [],
@@ -75,7 +75,7 @@ export const COMMENT_BODY_CONTRACT_CORPUS: CommentBodyContractCase[] = [
     name: "places user, agent, and resource entities by UTF-8 byte offset",
     body: {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: `Lead ${userToken}; ask ${agentToken}; see ${trackerToken}.`,
       entities: [
         {
@@ -117,7 +117,7 @@ export const COMMENT_BODY_CONTRACT_CORPUS: CommentBodyContractCase[] = [
     name: "entities win when the token grammar names a different mention",
     body: {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: `${userToken} shipped it`,
       entities: [
         {
@@ -141,7 +141,7 @@ export const COMMENT_BODY_CONTRACT_CORPUS: CommentBodyContractCase[] = [
     name: "rejects entity offsets outside body text",
     body: {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: "text",
       entities: [
         {
@@ -165,7 +165,7 @@ export const COMMENT_BODY_CONTRACT_CORPUS: CommentBodyContractCase[] = [
     name: "rejects entity offsets inside a UTF-8 code point",
     body: {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: "🚀",
       entities: [
         {
@@ -189,7 +189,7 @@ export const COMMENT_BODY_CONTRACT_CORPUS: CommentBodyContractCase[] = [
     name: "rejects overlapping entities",
     body: {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: "abcd",
       entities: [
         {
@@ -219,7 +219,7 @@ export const COMMENT_BODY_CONTRACT_CORPUS: CommentBodyContractCase[] = [
     name: "rejects out-of-order entities",
     body: {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: "abcd",
       entities: [
         {
@@ -249,7 +249,7 @@ export const COMMENT_BODY_CONTRACT_CORPUS: CommentBodyContractCase[] = [
     name: "rejects a resource entity whose refIndex addresses no ref",
     body: {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: trackerToken,
       entities: [
         {
@@ -270,7 +270,7 @@ export const COMMENT_BODY_CONTRACT_CORPUS: CommentBodyContractCase[] = [
     name: "rejects a user entity absent from delivery hints",
     body: {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: userToken,
       entities: [
         {
@@ -291,7 +291,7 @@ export const COMMENT_BODY_CONTRACT_CORPUS: CommentBodyContractCase[] = [
     name: "rejects an agent entity absent from delivery hints",
     body: {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: agentToken,
       entities: [
         {
@@ -336,7 +336,7 @@ export const COMMENT_BODY_CONTRACT_CORPUS: CommentBodyContractCase[] = [
     name: "rejects text above the independent 32 KiB UTF-8 bound",
     body: {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: "a".repeat(MAX_RICH_COMMENT_TEXT_BYTES + 1),
     },
     resourceRefs: [],
@@ -349,7 +349,7 @@ export const COMMENT_BODY_CONTRACT_CORPUS: CommentBodyContractCase[] = [
     name: "rejects an encoded body above the independent 64 KiB envelope bound",
     body: {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: "x",
       entities: [
         {

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AntigravityServerManager } from '../AntigravityServerManager';
 
 // The server's `ModelDetails.maxTokens` is the CONTEXT WINDOW, while
-// `maxTokens` everywhere else in Nimbalyst means the output cap -- see
+// `maxTokens` everywhere else in Alran means the output cap -- see
 // `ModelDefinition` in modelConstants.ts, which carries `maxTokens: 8192`
 // alongside a separate `contextWindow`. Mapping one onto the other would hand
 // a future consumer a 1,048,576-token "output limit", and the field that

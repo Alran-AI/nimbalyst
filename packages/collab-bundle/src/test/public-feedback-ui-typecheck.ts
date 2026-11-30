@@ -3,7 +3,7 @@ import {
   FeedbackRequestRespond,
   type FeedbackRequestRespondProps,
   type FeedbackRequestServiceState,
-} from '@nimbalyst/collab-bundle/feedback-ui';
+} from '@alran/collab-bundle/feedback-ui';
 
 const component: React.FC<FeedbackRequestRespondProps> = FeedbackRequestRespond;
 const state = null as unknown as FeedbackRequestServiceState;

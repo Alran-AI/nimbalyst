@@ -13,7 +13,7 @@ export type ColumnRenderType = 'badge' | 'text' | 'date' | 'avatar' | 'progress'
 /**
  * How the structural `type` column presents an item's type: as the type's glyph,
  * or as its name. A workspace running dozens of custom types cannot tell them
- * apart by glyph alone, so the name has to be available (nimbalyst#1422).
+ * apart by glyph alone, so the name has to be available (alran#1422).
  */
 export type TypeColumnDisplay = 'icon' | 'label';
 export declare const DEFAULT_TYPE_COLUMN_DISPLAY: TypeColumnDisplay;
@@ -109,7 +109,7 @@ export declare function getTypeLabel(type: string): string;
  *
  * Future instants get their own labels rather than falling into the
  * `minutes < 1` branch, which used to render every future date as "Just now"
- * (nimbalyst#1156). For a calendar day use `formatRelativeCalendarDay`.
+ * (alran#1156). For a calendar day use `formatRelativeCalendarDay`.
  */
 export declare function formatRelativeDate(date: Date, now?: Date): string;
 /**

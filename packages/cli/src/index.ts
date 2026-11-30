@@ -1,5 +1,5 @@
 /**
- * nim — companion CLI for Nimbalyst trackers and agent interop.
+ * nim — companion CLI for Alran trackers and agent interop.
  *
  * Entry point: parse argv, dispatch the noun, translate thrown CliErrors into
  * stable exit codes. All command output goes to stdout; diagnostics to stderr.
@@ -40,7 +40,7 @@ const PAGES_HELP = `Wiki: one noun for the local wiki (files in this project, no
   list (ls), read, move and search use the local wiki when the project has one, else the team wiki;
   a collab:// uri, a console link or --repo/--org/--project means team. --team / --local force it.
 
-Team wiki (Nimbalyst Teams sign-in; server = NIM_SERVER, default https://sync.nimbalyst.com):
+Team wiki (Alran Teams sign-in; server = NIM_SERVER, default https://sync.alran.dev):
   nim login / nim logout / nim whoami
   nim wiki status                           (unbound, bound, or ambiguous, with your teams)
   nim wiki bind --org <id> --project <id>   (team admins: connect this repo's remote)
@@ -48,7 +48,7 @@ Team wiki (Nimbalyst Teams sign-in; server = NIM_SERVER, default https://sync.ni
   nim wiki team-create "<name>"              (a new team you administer; its first project is bound to this repo)
   nim wiki invite --org <id> <email>... [--role member|admin] [--project <id> --project-role editor|commenter|viewer]   (team admins)
   nim wiki invite-link --org <id> [--project <id>] [--role R] [--project-role R] [--expires-in SECONDS] [--max-uses N]
-  nim wiki pin --org <id> --project <id>    (writes .nimbalyst/wiki.json; one of the projects this repo resolves to)
+  nim wiki pin --org <id> --project <id>    (writes .alran/wiki.json; one of the projects this repo resolves to)
   nim wiki list                             (the page tree, with links)
   nim wiki read <uri|link>
   nim wiki search <query> [--limit n]       (page titles and text)
@@ -72,11 +72,11 @@ Team wiki (Nimbalyst Teams sign-in; server = NIM_SERVER, default https://sync.ni
   nim wiki update-item <id|KEY> [--title T] [--status S] [--field k=v ...] [--unset f ...]
                      [--body TXT | --body-file F] [--archive | --unarchive] [--expected-revision N]
   nim wiki comments --page <uri> [...] [--query TXT]   (citable comments)
-  Target flags: --repo <remote> (default: origin; ignores .nimbalyst/wiki.json),
-                --org <id> --project <id> (explicit project; ignores .nimbalyst/wiki.json)
+  Target flags: --repo <remote> (default: origin; ignores .alran/wiki.json),
+                --org <id> --project <id> (explicit project; ignores .alran/wiki.json)
 `;
 
-const help = () => `nim — Nimbalyst companion CLI (v${VERSION})
+const help = () => `nim — Alran companion CLI (v${VERSION})
 
 Usage:
   nim <noun> <verb> [--flags]
@@ -89,8 +89,8 @@ Nouns:
   workspace   list / show workspaces
   status      what nim is connected to (live or direct), schema, workspaces
   mcp         MCP server on stdio for agents: local wiki pages and typed pages (stdout is protocol only)
-  hook        the Nimbalyst Wiki plugin hooks: session-start, stop, session-inputs (stdin is the hook input)
-  update      update nim and the Nimbalyst Wiki plugins for Claude Code and Codex
+  hook        the Alran Wiki plugin hooks: session-start, stop, session-inputs (stdin is the hook input)
+  update      update nim and the Alran Wiki plugins for Claude Code and Codex
   doctor      which nim and browser app this is, how they were installed, and the installed plugins
 
 Update and versions:
@@ -98,7 +98,7 @@ Update and versions:
                      (--check: report only, exit 1 if anything is out of date)
   nim doctor [--versions] [--json]
   A terminal command prints one line on stderr when a newer nim is published (once a day at most;
-  NIMBALYST_WIKI_NO_UPDATE_CHECK=1 turns it off).
+  ALRAN_WIKI_NO_UPDATE_CHECK=1 turns it off).
 
 Tracker (read):
   nim tracker ready  [--type T] [--limit N | --all] [--json|--csv|-q]
@@ -135,7 +135,7 @@ Release (live mode for writes):
 
 ${PAGES_HELP}
 Local wiki (a folder of markdown pages in this project):
-  nim wiki init [--location <path>]          (default nimbalyst-local/wiki; saved in .nimbalyst/local-wiki.json)
+  nim wiki init [--location <path>]          (default alran-local/wiki; saved in .alran/local-wiki.json)
   nim wiki list [--json]                     (the page tree; also ls)
   nim wiki read <id|path|title> [--json]     (--json includes the version for write)
   nim wiki write <id|path|title> [--file F] [--expected-version V] [--create [--parent P]]
@@ -230,7 +230,7 @@ async function dispatch(args: ParsedArgs): Promise<number> {
       case 'mcp': {
         const pluginFlags = { root: flagStr(args, 'plugin-root'), agent: flagStr(args, 'plugin-agent') };
         if (pluginFlags.root || pluginFlags.agent) {
-          // The nimbalyst-wiki plugin's server; see mcp/pluginEntry.ts.
+          // The alran-wiki plugin's server; see mcp/pluginEntry.ts.
           const setup = pluginServerSetup(machineEnv(), process.cwd(), pluginFlags, VERSION);
           const check = setup.install.kind === 'plugin' ? startUpdateCheck({ install: setup.install }) : null;
           const pluginArgs = { ...args, flags: { ...args.flags, workspace: setup.workspace } };

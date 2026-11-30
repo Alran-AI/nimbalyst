@@ -7,7 +7,7 @@ import * as Y from 'yjs';
 
 import {
   CANVAS_NODE_RANK_FIELD,
-  NIMBALYST_CANVAS_NAMESPACE,
+  ALRAN_CANVAS_NAMESPACE,
   canvasRankBetween,
   isCanvasSpecNode,
   parseCanvasDocument,
@@ -33,7 +33,7 @@ function representativeBoard(): CanvasDocument {
         width: 400,
         height: 300,
         file: 'design/login.mockup.html',
-        [NIMBALYST_CANVAS_NAMESPACE]: {
+        [ALRAN_CANVAS_NAMESPACE]: {
           label: 'Login',
           locked: true,
           group: 'auth-flow',
@@ -41,7 +41,7 @@ function representativeBoard(): CanvasDocument {
             kind: 'file',
             path: 'design/login.mockup.html',
             sharedAs: {
-              uri: 'nimbalyst://doc/org-1/doc-1',
+              uri: 'alran://doc/org-1/doc-1',
               revisionId: 'revision-4',
               futureBindingField: true,
             },
@@ -57,11 +57,11 @@ function representativeBoard(): CanvasDocument {
         y: 20,
         width: 400,
         height: 300,
-        url: 'nimbalyst://doc/org-1/doc-2',
-        [NIMBALYST_CANVAS_NAMESPACE]: {
+        url: 'alran://doc/org-1/doc-2',
+        [ALRAN_CANVAS_NAMESPACE]: {
           reference: {
             kind: 'doc',
-            uri: 'nimbalyst://doc/org-1/doc-2',
+            uri: 'alran://doc/org-1/doc-2',
             revisionId: 'revision-7',
           },
         },
@@ -75,7 +75,7 @@ function representativeBoard(): CanvasDocument {
         height: 160,
         text: 'Review the empty state',
         color: '3',
-        [NIMBALYST_CANVAS_NAMESPACE]: {
+        [ALRAN_CANVAS_NAMESPACE]: {
           reference: {
             kind: 'native',
             nativeKind: 'sticky',
@@ -93,14 +93,14 @@ function representativeBoard(): CanvasDocument {
         toSide: 'left',
         toEnd: 'arrow',
         label: 'Continue',
-        [NIMBALYST_CANVAS_NAMESPACE]: {
+        [ALRAN_CANVAS_NAMESPACE]: {
           kind: 'flow',
           futureEdgeField: 9,
         },
         thirdPartyEdgeField: 'retained',
       },
     ],
-    [NIMBALYST_CANVAS_NAMESPACE]: {
+    [ALRAN_CANVAS_NAMESPACE]: {
       version: 1,
       meta: {
         name: 'Authentication flow',
@@ -149,7 +149,7 @@ describe('Project Canvas format and codec', () => {
           width: 320,
           height: 200,
           text: '',
-          [NIMBALYST_CANVAS_NAMESPACE]: {
+          [ALRAN_CANVAS_NAMESPACE]: {
             reference: { kind: 'native', nativeKind: 'text' },
           },
         },
@@ -161,7 +161,7 @@ describe('Project Canvas format and codec', () => {
           width: 360,
           height: 260,
           url: '',
-          [NIMBALYST_CANVAS_NAMESPACE]: {
+          [ALRAN_CANVAS_NAMESPACE]: {
             reference: { kind: 'native', nativeKind: 'image' },
           },
         },
@@ -212,7 +212,7 @@ describe('Project Canvas format and codec', () => {
   it('serializes canonically and idempotently without dropping foreign fields', () => {
     const source = serializeCanvasDocument(representativeBoard());
     const parsed = parseCanvasDocument(source);
-    expect(Object.keys(parsed.nodes![0][NIMBALYST_CANVAS_NAMESPACE]!)).toEqual([
+    expect(Object.keys(parsed.nodes![0][ALRAN_CANVAS_NAMESPACE]!)).toEqual([
       'reference', 'label', 'locked', 'group', 'futureNodeField',
     ]);
 
@@ -229,7 +229,7 @@ describe('Project Canvas format and codec', () => {
     expect(parsed.thirdPartyTopLevelField).toEqual({ retained: true });
     expect(parsed.nodes?.[0].thirdPartyNodeField).toEqual(['also', 'retained']);
     expect(
-      parsed.nodes?.[0][NIMBALYST_CANVAS_NAMESPACE]?.futureNodeField
+      parsed.nodes?.[0][ALRAN_CANVAS_NAMESPACE]?.futureNodeField
     ).toEqual({ retained: true });
     expect(parsed.edges?.[0].thirdPartyEdgeField).toBe('retained');
   });
@@ -349,15 +349,15 @@ describe('Project Canvas format and codec', () => {
     canvasCollabCodec.applyFromFile(yDoc, source);
     expect(canvasCollabCodec.exportToFile(yDoc)).toBe(source);
 
-    delete node[NIMBALYST_CANVAS_NAMESPACE]!.locked;
-    delete node[NIMBALYST_CANVAS_NAMESPACE]!.group;
+    delete node[ALRAN_CANVAS_NAMESPACE]!.locked;
+    delete node[ALRAN_CANVAS_NAMESPACE]!.group;
     node.__canvas_locked = true;
     node.__canvas_group = 'older-peer-group';
     canvasCollabCodec.applyFromFile(yDoc, serializeCanvasDocument(document));
     const recovered = parseCanvasDocument(canvasCollabCodec.exportToFile(yDoc) as string).nodes![0];
     expect(recovered.__canvas_locked).toBe(true);
     expect(recovered.__canvas_group).toBe('older-peer-group');
-    expect(recovered[NIMBALYST_CANVAS_NAMESPACE]).toMatchObject({ locked: true, group: 'older-peer-group' });
+    expect(recovered[ALRAN_CANVAS_NAMESPACE]).toMatchObject({ locked: true, group: 'older-peer-group' });
     yDoc.destroy();
   });
 
@@ -366,24 +366,24 @@ describe('Project Canvas format and codec', () => {
     const yDoc = new Y.Doc();
     canvasCollabCodec.seedFromFile(yDoc, serializeCanvasDocument(document));
     const fields = yDoc.getMap<Y.Map<unknown>>('nodes').get('local-file')!;
-    const namespace = fields.get(NIMBALYST_CANVAS_NAMESPACE);
+    const namespace = fields.get(ALRAN_CANVAS_NAMESPACE);
     const keys = new Set<string>();
     fields.observe(event => event.keysChanged.forEach(key => keys.add(key)));
-    document.nodes![0][NIMBALYST_CANVAS_NAMESPACE]!.locked = false;
-    document.nodes![0][NIMBALYST_CANVAS_NAMESPACE]!.group = 'new-group';
+    document.nodes![0][ALRAN_CANVAS_NAMESPACE]!.locked = false;
+    document.nodes![0][ALRAN_CANVAS_NAMESPACE]!.group = 'new-group';
     canvasCollabCodec.applyFromFile(yDoc, serializeCanvasDocument(document));
     expect(keys).toEqual(new Set(['__canvas_locked', '__canvas_group']));
-    expect(fields.get(NIMBALYST_CANVAS_NAMESPACE)).toBe(namespace);
+    expect(fields.get(ALRAN_CANVAS_NAMESPACE)).toBe(namespace);
     expect(canvasCollabCodec.exportToFile(yDoc)).toBe(serializeCanvasDocument(document));
-    delete document.nodes![0][NIMBALYST_CANVAS_NAMESPACE]!.locked;
-    delete document.nodes![0][NIMBALYST_CANVAS_NAMESPACE]!.group;
+    delete document.nodes![0][ALRAN_CANVAS_NAMESPACE]!.locked;
+    delete document.nodes![0][ALRAN_CANVAS_NAMESPACE]!.group;
     canvasCollabCodec.applyFromFile(yDoc, serializeCanvasDocument(document));
     expect(canvasCollabCodec.exportToFile(yDoc)).toBe(serializeCanvasDocument(document));
     fields.delete('__canvas_locked');
     fields.delete('__canvas_group');
-    fields.set(NIMBALYST_CANVAS_NAMESPACE, { ...document.nodes![0][NIMBALYST_CANVAS_NAMESPACE], locked: true, group: 'legacy' });
+    fields.set(ALRAN_CANVAS_NAMESPACE, { ...document.nodes![0][ALRAN_CANVAS_NAMESPACE], locked: true, group: 'legacy' });
     const legacy = parseCanvasDocument(canvasCollabCodec.exportToFile(yDoc) as string);
-    expect(legacy.nodes![0][NIMBALYST_CANVAS_NAMESPACE]).toMatchObject({ locked: true, group: 'legacy', futureNodeField: { retained: true } });
+    expect(legacy.nodes![0][ALRAN_CANVAS_NAMESPACE]).toMatchObject({ locked: true, group: 'legacy', futureNodeField: { retained: true } });
     canvasCollabCodec.applyFromFile(yDoc, serializeCanvasDocument(document));
     expect(canvasCollabCodec.exportToFile(yDoc)).toBe(serializeCanvasDocument(document));
     yDoc.destroy();
@@ -485,7 +485,7 @@ describe('Project Canvas format and codec', () => {
     };
 
     const canvas = convertMockupProjectToCanvas(project);
-    expect(canvas[NIMBALYST_CANVAS_NAMESPACE]?.meta).toEqual({
+    expect(canvas[ALRAN_CANVAS_NAMESPACE]?.meta).toEqual({
       name: project.name,
       description: project.description,
       viewport: project.viewport,
@@ -502,7 +502,7 @@ describe('Project Canvas format and codec', () => {
       width: 401,
       height: 300,
       file: 'cart.mockup.html',
-      [NIMBALYST_CANVAS_NAMESPACE]: {
+      [ALRAN_CANVAS_NAMESPACE]: {
         label: 'Cart',
         reference: { kind: 'file', path: 'cart.mockup.html' },
       },
@@ -513,7 +513,7 @@ describe('Project Canvas format and codec', () => {
         fromNode: 'cart',
         toNode: 'receipt',
         label: 'Buy',
-        [NIMBALYST_CANVAS_NAMESPACE]: {
+        [ALRAN_CANVAS_NAMESPACE]: {
           kind: 'flow',
           flow: { fromElementSelector: '#buy', trigger: 'click' },
         },
@@ -522,7 +522,7 @@ describe('Project Canvas format and codec', () => {
         id: 'retry',
         fromNode: 'receipt',
         toNode: 'cart',
-        [NIMBALYST_CANVAS_NAMESPACE]: {
+        [ALRAN_CANVAS_NAMESPACE]: {
           kind: 'flow',
           flow: { trigger: 'navigate' },
         },
@@ -539,9 +539,9 @@ describe('Project Canvas format and codec', () => {
       y: 0,
       width: 400,
       height: 300,
-      [NIMBALYST_CANVAS_NAMESPACE]: { label: 'only.mockup.html' },
+      [ALRAN_CANVAS_NAMESPACE]: { label: 'only.mockup.html' },
     });
-    expect(minimal[NIMBALYST_CANVAS_NAMESPACE]?.meta?.viewport).toEqual({
+    expect(minimal[ALRAN_CANVAS_NAMESPACE]?.meta?.viewport).toEqual({
       x: 0,
       y: 0,
       zoom: 1,

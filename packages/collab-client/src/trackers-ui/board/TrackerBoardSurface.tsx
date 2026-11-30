@@ -18,13 +18,13 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import type { TrackerIdentity } from '@nimbalyst/runtime/core/DocumentService';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import type { TrackerIdentity } from '@alran/runtime/core/DocumentService';
 import type {
   TrackerGroupBy,
   TrackerOrdering,
   TrackerRelationshipLabelResolver,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+} from '@alran/runtime/plugins/TrackerPlugin/models';
 import {
   buildTrackerBoardColumns,
   groupItemsIntoBoardColumns,
@@ -32,8 +32,8 @@ import {
   resolveBoardDrop,
   resolveBoardColumnWrite,
   type TrackerStatusScope,
-} from '@nimbalyst/collab-client/trackers';
-import { getStatusColor } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+} from '@alran/collab-client/trackers';
+import { getStatusColor } from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 import { TrackerSurfaceMessage } from '../primitives/TrackerSurfaceMessage';
 import { NEUTRAL_SWATCH } from './trackerBoardTokens';
 import { TrackerBoardCard } from './TrackerBoardCard';

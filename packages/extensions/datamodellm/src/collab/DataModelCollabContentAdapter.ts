@@ -11,7 +11,7 @@
  * together with the seed when the Y.Doc layout changes.
  */
 import * as Y from 'yjs';
-import type { CollabContentAdapter } from '@nimbalyst/extension-sdk';
+import type { CollabContentAdapter } from '@alran/extension-sdk';
 import { serializeToPrismaSchema } from '../prismaParser';
 import type {
   DataModelFile,

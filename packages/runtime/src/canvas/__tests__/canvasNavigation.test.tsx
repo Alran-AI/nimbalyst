@@ -20,10 +20,10 @@ function board(navigation: unknown): CanvasDocument {
       y: 0,
       width: 100,
       height: 100,
-      'x-nimbalyst': { label: id },
+      'x-alran': { label: id },
     })),
     edges: [],
-    'x-nimbalyst': { navigation },
+    'x-alran': { navigation },
   };
 }
 const navigation = [

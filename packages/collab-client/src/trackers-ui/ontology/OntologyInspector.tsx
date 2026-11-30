@@ -11,7 +11,7 @@
  * desktop settings tab mount the same component.
  */
 import { useMemo, useState } from 'react';
-import type { LabelRegistry, PredicateDefinition, TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { LabelRegistry, PredicateDefinition, TrackerDataModel } from '@alran/tracker-schema';
 import { buildDomainModel, suggestStructureRequest, type DomainGap } from './ontologyDomain';
 import { buildKnowledgeGraph, entityKind, ENTITY_TYPE } from './ontologyKnowledge';
 import { effectiveLabelRegistry } from './ontologyLabels';

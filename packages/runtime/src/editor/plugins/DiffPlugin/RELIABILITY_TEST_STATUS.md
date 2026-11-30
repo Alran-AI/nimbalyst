@@ -219,7 +219,7 @@ DIFF_TELEMETRY=true pnpm exec vitest run src/plugins/DiffPlugin/__tests__
 ### Enable Telemetry
 ```typescript
 // In code
-import { diffTelemetry } from '@nimbalyst/runtime/plugins/DiffPlugin/core/DiffTelemetry';
+import { diffTelemetry } from '@alran/runtime/plugins/DiffPlugin/core/DiffTelemetry';
 diffTelemetry.enable();
 
 // Via environment variable

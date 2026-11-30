@@ -14,7 +14,7 @@
  *
  * The package root re-exports `validateLabelRegistry` (the schema lane decodes
  * with it); everything else is imported from
- * `@nimbalyst/tracker-schema/labelRegistryAuthoring`.
+ * `@alran/tracker-schema/labelRegistryAuthoring`.
  */
 
 import {

@@ -324,10 +324,10 @@ export interface CellReplacement {
 }
 
 /**
- * Props for custom editor components (from Nimbalyst extension system)
+ * Props for custom editor components (from Alran extension system)
  * Re-exported from runtime for convenience
  */
-export type { EditorHost, EditorHostProps } from '@nimbalyst/extension-sdk';
+export type { EditorHost, EditorHostProps } from '@alran/extension-sdk';
 
 /**
  * Cell reference (for formulas)

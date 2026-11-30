@@ -1,6 +1,6 @@
 /**
- * Background service worker for Nimbalyst Web Clipper
- * Handles context menus, message routing, and sending clips to Nimbalyst
+ * Background service worker for Alran Web Clipper
+ * Handles context menus, message routing, and sending clips to Alran
  */
 
 /**
@@ -9,24 +9,24 @@
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: 'clip-page',
-    title: 'Clip page to Nimbalyst',
+    title: 'Clip page to Alran',
     contexts: ['page', 'selection'],
   });
 
   chrome.contextMenus.create({
     id: 'clip-selection',
-    title: 'Clip selection to Nimbalyst',
+    title: 'Clip selection to Alran',
     contexts: ['selection'],
   });
 
-  console.log('Nimbalyst Web Clipper installed');
+  console.log('Alran Web Clipper installed');
 });
 
 /**
- * Send clip to Nimbalyst via its local HTTP server.
+ * Send clip to Alran via its local HTTP server.
  * Tries ports 3456-3465 to find the running MCP server.
  */
-async function sendClipToNimbalyst(clipData) {
+async function sendClipToAlran(clipData) {
   const startPort = 3456;
   const maxAttempts = 10;
 
@@ -45,15 +45,15 @@ async function sendClipToNimbalyst(clipData) {
 
       clearTimeout(timeout);
 
-      // Any JSON response from /clip means we found Nimbalyst
+      // Any JSON response from /clip means we found Alran
       const result = await response.json().catch(() => null);
 
       if (response.ok) {
-        console.log(`Clip sent to Nimbalyst on port ${port}:`, result?.path);
+        console.log(`Clip sent to Alran on port ${port}:`, result?.path);
         return { success: true };
       } else {
         // Server responded but with an error
-        console.error(`Nimbalyst responded with error on port ${port}:`, result);
+        console.error(`Alran responded with error on port ${port}:`, result);
         return { success: false, error: result?.error || `Server error: ${response.status}` };
       }
     } catch {
@@ -61,8 +61,8 @@ async function sendClipToNimbalyst(clipData) {
     }
   }
 
-  console.error('Could not connect to Nimbalyst. Is it running?');
-  return { success: false, error: 'Could not connect to Nimbalyst. Is it running?' };
+  console.error('Could not connect to Alran. Is it running?');
+  return { success: false, error: 'Could not connect to Alran. Is it running?' };
 }
 
 /**
@@ -82,14 +82,14 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     const { markdown, metadata, selection } = response;
 
     if (info.menuItemId === 'clip-page') {
-      await sendClipToNimbalyst({
+      await sendClipToAlran({
         title: metadata.title,
         url: metadata.url,
         content: markdown,
         selection: null,
       });
     } else if (info.menuItemId === 'clip-selection') {
-      await sendClipToNimbalyst({
+      await sendClipToAlran({
         title: metadata.title,
         url: metadata.url,
         content: markdown,
@@ -106,7 +106,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
  */
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'clipPage') {
-    sendClipToNimbalyst(request.data)
+    sendClipToAlran(request.data)
       .then(sendResponse)
       .catch((error) => {
         console.error('Error clipping page:', error);
@@ -116,4 +116,4 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 });
 
-console.log('Nimbalyst Web Clipper background service worker loaded');
+console.log('Alran Web Clipper background service worker loaded');

@@ -26,7 +26,7 @@ describe('isWorkspaceFileHref', () => {
     expect(isWorkspaceFileHref('https://example.com/a.md')).toBe(false);
     expect(isWorkspaceFileHref('mailto:someone@example.com')).toBe(false);
     expect(isWorkspaceFileHref('collab-asset://org/doc/asset')).toBe(false);
-    expect(isWorkspaceFileHref('nimbalyst://NIM-123')).toBe(false);
+    expect(isWorkspaceFileHref('alran://NIM-123')).toBe(false);
     expect(isWorkspaceFileHref('#section')).toBe(false);
     expect(isWorkspaceFileHref('//example.com/a.md')).toBe(false);
     expect(isWorkspaceFileHref('')).toBe(false);

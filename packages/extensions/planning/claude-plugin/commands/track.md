@@ -22,7 +22,7 @@ Create a tracking item in the appropriate tracking document.
 
 Before creating a tracker item, **always check for custom tracker types** defined in the workspace:
 
-1. Look for YAML files in `.nimbalyst/trackers/*.yaml` in the workspace root
+1. Look for YAML files in `.alran/trackers/*.yaml` in the workspace root
 2. Each YAML file defines a custom tracker type with a `type:` field (e.g., `type: devblog-post`)
 3. The `type` field in the YAML is what goes after `#` in the tracker syntax (e.g., `#devblog-post[...]`)
 4. The `idPrefix` field determines the ID prefix (e.g., `dev` produces IDs like `dev_abc123`)
@@ -30,9 +30,9 @@ Before creating a tracker item, **always check for custom tracker types** define
 
 **If the user's requested type matches a custom tracker (even partially), use the custom type name exactly as defined in the YAML.**
 
-For example, if `.nimbalyst/trackers/devblog-post.yaml` exists with `type: devblog-post`, then:
+For example, if `.alran/trackers/devblog-post.yaml` exists with `type: devblog-post`, then:
 - `/track dev-blog Something` should use `#devblog-post`, NOT `#plan` or `#blog`
-- The file goes in `nimbalyst-local/tracker/devblog-posts.md`, NOT `plans.md`
+- The file goes in `alran-local/tracker/devblog-posts.md`, NOT `plans.md`
 
 ## Built-in Tracker Types
 
@@ -45,7 +45,7 @@ These are always available:
 
 ## Custom Tracker Types
 
-Defined in `.nimbalyst/trackers/*.yaml`. Common custom types:
+Defined in `.alran/trackers/*.yaml`. Common custom types:
 - **feature-requests.md**: User requests (`#feature-request`)
 - **tech-debt.md**: Technical debt (`#tech-debt`)
 - **devblog-posts.md**: Dev blog posts (`#devblog-post`)
@@ -61,7 +61,7 @@ The `[type]` and `[idPrefix]` come from the tracker YAML definition. The `[defau
 
 ## Execution Steps
 
-1. **Check `.nimbalyst/trackers/*.yaml`** for custom tracker types that match the user's request
+1. **Check `.alran/trackers/*.yaml`** for custom tracker types that match the user's request
 2. Parse the type from the command - match against custom types first, then built-in types
 3. Use the correct `type` name and `idPrefix` from the YAML definition
 4. Generate a unique ID using the prefix from the YAML (e.g., `dev_` for devblog-post)
@@ -70,7 +70,7 @@ The `[type]` and `[idPrefix]` come from the tracker YAML definition. The `[defau
    - "critical", "urgent", "blocking" -> high/critical
    - "nice to have", "minor", "low" -> low
    - Otherwise -> medium
-7. Add to `nimbalyst-local/tracker/[type]s.md` (pluralize the type name)
+7. Add to `alran-local/tracker/[type]s.md` (pluralize the type name)
 8. Confirm where the item was tracked
 
 ## CRITICAL: Do NOT Call tracker_create

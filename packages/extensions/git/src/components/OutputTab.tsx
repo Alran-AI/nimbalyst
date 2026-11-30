@@ -92,7 +92,7 @@ function EntryRow({ entry }: { entry: OperationLogEntry }) {
     'git-output-entry--success';
 
   return (
-    <div className={`git-output-entry ${borderClass}`} data-source={entry.source ?? 'nimbalyst'}>
+    <div className={`git-output-entry ${borderClass}`} data-source={entry.source ?? 'alran'}>
       <div className="git-output-entry-header">
         <span className="git-output-timestamp">{formatTime(entry.timestamp)}</span>
         {/* An agent's `git fetch` is indistinguishable from the user's without

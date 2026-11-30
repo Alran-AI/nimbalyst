@@ -5,7 +5,7 @@ import CommonCrypto
 
 /// Tests that Swift CryptoKit can correctly derive keys and decrypt data
 /// produced by the JavaScript Web Crypto API / node-forge implementations
-/// used in the Nimbalyst desktop and mobile apps.
+/// used in the Alran desktop and mobile apps.
 ///
 /// Wire format:
 ///   - Key derivation: PBKDF2-SHA256, 100k iterations, 256-bit output
@@ -21,7 +21,7 @@ final class CryptoCompatibilityTests: XCTestCase {
 
     // Key derivation inputs
     static let passphrase = "dGVzdC1lbmNyeXB0aW9uLWtleS1zZWVkLWZvci10ZXN0cw=="
-    static let salt = "nimbalyst:user-test-12345"
+    static let salt = "alran:user-test-12345"
     static let expectedKeyBase64 = "cVkuSqOYHOm1+QB5kTWOvRCHFzqKzjtsU+7XVBvX8fg="
 
     // MARK: - PBKDF2 Key Derivation
@@ -137,7 +137,7 @@ final class CryptoCompatibilityTests: XCTestCase {
             ivBase64: "AQIDBAUGBwgJCgsM",
             key: Self.derivedKey
         )
-        XCTAssertEqual(plaintext, "Hello, Nimbalyst!")
+        XCTAssertEqual(plaintext, "Hello, Alran!")
     }
 
     /// Test case 2: Unicode text with em-dash

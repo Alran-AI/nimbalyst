@@ -1,5 +1,5 @@
 /**
- * Configuration for a headless Nimbalyst node.
+ * Configuration for a headless Alran node.
  *
  * Every value comes from a config file whose path the caller states. Nothing is
  * read from `process.env`, and credentials especially are not: a user with an
@@ -16,7 +16,7 @@ import * as path from 'node:path';
 
 export interface NodeConfig {
   /**
-   * Where `nimbalyst.sqlite` lives. Relative paths resolve against the config
+   * Where `alran.sqlite` lives. Relative paths resolve against the config
    * file's own directory so a config file is portable with its data.
    */
   databasePath: string;
@@ -87,7 +87,7 @@ export interface NodeConfig {
  * rewrites atomically.
  */
 export interface NodeSyncConfig {
-  /** Collab server origin, e.g. `https://sync.nimbalyst.com`. */
+  /** Collab server origin, e.g. `https://sync.alran.dev`. */
   serverUrl: string;
   /** Path to `node-credential.json`. Relative paths resolve against the config file. */
   credentialPath: string;
@@ -115,7 +115,7 @@ export interface LoadedConfig extends NodeConfig {
 }
 
 function fail(message: string): never {
-  throw new Error(`[nimbalyst-node] ${message}`);
+  throw new Error(`[alran-node] ${message}`);
 }
 
 /** Validate before opening a database or registering provider dependencies. */

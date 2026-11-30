@@ -1,5 +1,5 @@
 /**
- * Vite configuration helpers for Nimbalyst extensions.
+ * Vite configuration helpers for Alran extensions.
  */
 import type { UserConfig, PluginOption, Plugin } from 'vite';
 import { existsSync, readFileSync } from 'fs';
@@ -15,7 +15,7 @@ import { ROLLUP_EXTERNALS } from './externals.js';
  *
  * @example
  * ```ts
- * import { createManifestValidationPlugin } from '@nimbalyst/extension-sdk/vite';
+ * import { createManifestValidationPlugin } from '@alran/extension-sdk/vite';
  *
  * export default defineConfig({
  *   plugins: [
@@ -31,7 +31,7 @@ export function createManifestValidationPlugin(): Plugin {
   let rootDir = process.cwd();
 
   return {
-    name: 'nimbalyst-manifest-validation',
+    name: 'alran-manifest-validation',
     configResolved(config) {
       outDir = config.build.outDir;
       rootDir = config.root;
@@ -63,7 +63,7 @@ export function createManifestValidationPlugin(): Plugin {
         }
 
         if (errors.length > 0) {
-          console.error('\n\x1b[31m[nimbalyst-extension] Build validation failed:\x1b[0m');
+          console.error('\n\x1b[31m[alran-extension] Build validation failed:\x1b[0m');
           errors.forEach((err) => console.error(`  - ${err}`));
           console.error('\nMake sure your vite.config.ts output filenames match manifest.json\n');
           process.exitCode = 1;
@@ -88,7 +88,7 @@ export interface ExtensionConfigOptions {
 
   /**
    * Additional externals to add beyond the required ones.
-   * Use this for libraries accessed via window.__nimbalyst_extensions
+   * Use this for libraries accessed via window.__alran_extensions
    */
   additionalExternals?: (string | RegExp)[];
 
@@ -110,7 +110,7 @@ export interface ExtensionConfigOptions {
 }
 
 /**
- * Creates a Vite configuration for building a Nimbalyst extension.
+ * Creates a Vite configuration for building a Alran extension.
  *
  * This sets up:
  * - Production mode and NODE_ENV for proper React JSX transform
@@ -121,7 +121,7 @@ export interface ExtensionConfigOptions {
  * @example
  * ```ts
  * // vite.config.ts
- * import { createExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+ * import { createExtensionConfig } from '@alran/extension-sdk/vite';
  *
  * export default createExtensionConfig({
  *   entry: './src/index.tsx',
@@ -206,7 +206,7 @@ export function createExtensionConfig(options: ExtensionConfigOptions): UserConf
  *
  * @example
  * ```ts
- * import { createExtensionConfig, mergeExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+ * import { createExtensionConfig, mergeExtensionConfig } from '@alran/extension-sdk/vite';
  *
  * const baseConfig = createExtensionConfig({ entry: './src/index.tsx' });
  *

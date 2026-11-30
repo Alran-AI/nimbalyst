@@ -4,13 +4,13 @@
  * counted, so the chart can say how many it could not place.
  */
 
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { getRecordTitle } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { getRecordTitle } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
 import {
   quadrantNumber,
   type QuadrantPin,
   type QuadrantPoint,
-} from '@nimbalyst/runtime/core/quadrantModel';
+} from '@alran/runtime/core/quadrantModel';
 
 export interface QuadrantQuery {
   xField: string;

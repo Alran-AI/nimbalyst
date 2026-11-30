@@ -32,7 +32,7 @@ export const INSERT_INLINE_COMMENT_COMMAND: LexicalCommand<{
 }> = createCommand('INSERT_INLINE_COMMENT_COMMAND');
 
 export const CommentsExtension = defineExtension({
-  name: '@nimbalyst/editor/comments',
+  name: '@alran/editor/comments',
   register: (editor) => {
     return editor.registerCommand(
       INSERT_INLINE_COMMENT_COMMAND,

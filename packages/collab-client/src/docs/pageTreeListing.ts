@@ -1,4 +1,4 @@
-import type { PageTreeNodeSummary } from '@nimbalyst/collab-protocol';
+import type { PageTreeNodeSummary } from '@alran/collab-protocol';
 
 /** Pagination is tied to the visible tree and query, never an authorization token. */
 export async function pageTreeListing(

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in contributing to Nimbalyst.
+Thanks for your interest in contributing to Alran.
 
 ## Scope
 

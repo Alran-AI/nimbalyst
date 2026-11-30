@@ -14,7 +14,7 @@
 import type {
   TeamClientMessage,
   TypePlacementNode,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 
 export interface TypePlacementCallbacks {
   /** Full placement list for this project (teamSync or typePlacementIndexSync). */

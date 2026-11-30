@@ -71,7 +71,7 @@ export default defineConfig(({ mode }) => ({
         index: resolve(__dirname, 'src/index.ts'),
         'ui/index': resolve(__dirname, 'src/ui/index.ts'),
       },
-      name: 'NimbalystRuntime',
+      name: 'AlranRuntime',
       formats: ['es']
     },
     rollupOptions: {
@@ -88,10 +88,10 @@ export default defineConfig(({ mode }) => ({
         'openai',
         'yjs',
         'y-websocket',
-        '@nimbalyst/extension-sdk',
-        /^@nimbalyst\/extension-sdk\//,
-        '@nimbalyst/collab-adapters',
-        /^@nimbalyst\/collab-adapters\//,
+        '@alran/extension-sdk',
+        /^@alran\/extension-sdk\//,
+        '@alran/collab-adapters',
+        /^@alran\/collab-adapters\//,
       ],
       output: {
         globals: {

@@ -23,4 +23,4 @@ export type {
   ProjectFileWriteReceipt,
   ProjectFileActor,
   EditorHostFileSystem,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';

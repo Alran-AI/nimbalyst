@@ -1,4 +1,4 @@
-import type { AIToolContext, ExtensionAITool, ExtensionToolResult } from '@nimbalyst/extension-sdk';
+import type { AIToolContext, ExtensionAITool, ExtensionToolResult } from '@alran/extension-sdk';
 import type {
   SpreadsheetCellSnapshot,
   SpreadsheetEditorAPI,

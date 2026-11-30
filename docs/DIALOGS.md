@@ -1,6 +1,6 @@
 # Dialog System
 
-Nimbalyst uses a centralized dialog management system via `DialogProvider`. All dialogs should be registered through this system rather than adding state directly to `App.tsx`.
+Alran uses a centralized dialog management system via `DialogProvider`. All dialogs should be registered through this system rather than adding state directly to `App.tsx`.
 
 ## Architecture
 

@@ -38,8 +38,8 @@ if (violations.length > 0) {
  * Neither vite dev nor vitest tree-shakes, so only the built artifact shows it.
  */
 const requiredOutput = [
-  { label: 'tracker reference node registration', pattern: '@nimbalyst/tracker-link' },
-  { label: 'document reference node registration', pattern: '@nimbalyst/document-link' },
+  { label: 'tracker reference node registration', pattern: '@alran/tracker-link' },
+  { label: 'document reference node registration', pattern: '@alran/document-link' },
 ];
 
 const missing = requiredOutput.flatMap(({ label, pattern }) => (

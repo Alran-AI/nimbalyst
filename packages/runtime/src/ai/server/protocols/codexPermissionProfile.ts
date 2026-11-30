@@ -5,17 +5,17 @@ export interface CodexPermissionProfile {
 }
 
 /**
- * Translate Nimbalyst's persisted project permission pair into Codex's native
+ * Translate Alran's persisted project permission pair into Codex's native
  * sandbox and approval controls.
  *
  * With `userApprovals` (the app-server transport, which routes approval
- * requests to Nimbalyst's permission prompt) every mode uses `on-request`.
+ * requests to Alran's permission prompt) every mode uses `on-request`.
  * Under `never`, Codex turns any request its policy raises into a silent
  * rejection; its built-in rules reject `rm -rf` that way even with
  * `danger-full-access` (#1884). The mode then decides who answers:
  * - `ask`: read-only sandbox, so every write and edit comes to the user.
  * - `allow-all`: workspace writes run; anything else comes to the user.
- * - `bypass-all`: full access; Nimbalyst accepts every request itself.
+ * - `bypass-all`: full access; Alran accepts every request itself.
  * - `bypass-all` + Agent-verified: Codex's automatic reviewer first, then
  *   the user for anything it passes on.
  *

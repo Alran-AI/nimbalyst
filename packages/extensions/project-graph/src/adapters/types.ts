@@ -1,4 +1,4 @@
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 import type { ProjectGraphEdge, ProjectGraphNode } from '../types';
 
 export interface AdapterResult {

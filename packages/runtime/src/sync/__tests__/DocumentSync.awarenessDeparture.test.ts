@@ -93,7 +93,7 @@ describe('DocumentSync awareness departure', () => {
     const departure = decodeAwareness(socket.sent[0]);
     expect(departure).toEqual({
       user: { name: 'Rowan Petrie', color: '#9B59B6' },
-      nimbalystDeparture: { version: 1 },
+      alranDeparture: { version: 1 },
     });
     // Old clients can still read the required user block and ignore the
     // additive marker. They degrade to their existing stale sweep.
@@ -122,7 +122,7 @@ describe('DocumentSync awareness departure', () => {
     });
     await broadcast({
       user: { name: 'Rowan Petrie', color: '#9B59B6' },
-      nimbalystDeparture: { version: 1 },
+      alranDeparture: { version: 1 },
     });
 
     expect(snapshots).toEqual([['member-dana'], []]);

@@ -1,7 +1,7 @@
 /**
  * Markdown <-> Lexical Y.Doc conversion for hosts with no editor: the collab
- * worker, the CLI, headless Nimbalyst. Published for them as
- * `@nimbalyst/markdown-ydoc`, a Worker-safe bundle with no React, DOM or CSS.
+ * worker, the CLI, headless Alran. Published for them as
+ * `@alran/markdown-ydoc`, a Worker-safe bundle with no React, DOM or CSS.
  *
  * Produces the same document `MarkdownCollabContentAdapter.applyFromFile`
  * does -- same headless bridge, same node classes, the built-in transformer

@@ -1,5 +1,5 @@
 /**
- * Nimbalyst - Main library entry point
+ * Alran - Main library entry point
  *
  * A rich text editor built with Meta's Lexical framework, featuring markdown support,
  * tables, and comprehensive editing capabilities.
@@ -15,7 +15,7 @@ import './index.css';
 import './extensions/registerBuiltinExtensions';
 
 // Main editor components
-export { NimbalystEditor, type NimbalystEditorProps } from './NimbalystEditor';
+export { AlranEditor, type AlranEditorProps } from './AlranEditor';
 export { default as Editor } from './Editor';
 
 // Configuration
@@ -96,7 +96,7 @@ export { ToolbarContext } from './context/ToolbarContext';
 export { RuntimeSettingsProvider, useRuntimeSettings } from './context/RuntimeSettingsContext';
 
 // Themes
-export { default as NimbalystEditorTheme } from './themes/NimbalystEditorTheme';
+export { default as AlranEditorTheme } from './themes/AlranEditorTheme';
 export { PRINT_STYLESHEET, wrapWithPrintStyles } from './themes/PrintTheme';
 
 // Unified Theme System Types
@@ -105,7 +105,7 @@ export type {
   BuiltInThemeId,
   ThemeColors,
   ExtendedThemeColors,
-  Theme as NimbalystTheme,
+  Theme as AlranTheme,
   // ThemeContribution is exported from runtime's extensions/types.ts
   ThemeChangeEvent,
   MonacoThemeContribution,
@@ -172,8 +172,8 @@ export {
 } from './extensions/extensionContributionsStore';
 export { useExtensionUserCommands } from './extensions/useExtensionUserCommands';
 
-// Lexical-extension contributions from Nimbalyst extensions. The
-// electron-side bridge writes here; `NimbalystEditor` reads from here
+// Lexical-extension contributions from Alran extensions. The
+// electron-side bridge writes here; `AlranEditor` reads from here
 // and includes the contributions in the editor's extension graph.
 export {
   setExtensionLexicalExtension,

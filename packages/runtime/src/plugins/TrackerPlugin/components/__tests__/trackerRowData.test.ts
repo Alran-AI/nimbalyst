@@ -13,7 +13,7 @@ import {
 } from '../../models/trackerOrdering';
 import { resolveColumnsForType } from '../trackerColumns';
 import { globalRegistry } from '../../models';
-import type { TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { TrackerDataModel } from '@alran/tracker-schema';
 import {
   withEffectiveUpdated,
   searchMatchesRecord,
@@ -345,7 +345,7 @@ describe('sortTrackerRecords by Updated', () => {
  * Sorting the cross-tracker "All" view by Due Date has to compare each record's own
  * due-date field. Without the column defs, every type that names it something other
  * than `dueDate` sorts as blank and lands in a block at one end -- which reads as a
- * plausible ordering rather than as a bug (nimbalyst#1129).
+ * plausible ordering rather than as a bug (alran#1129).
  */
 describe('sortTrackerRecords across tracker types', () => {
   const remapped: TrackerDataModel = {

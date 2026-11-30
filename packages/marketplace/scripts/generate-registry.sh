@@ -10,7 +10,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 INPUT_DIR="$SCRIPT_DIR/../dist"
 OUTPUT_FILE="$SCRIPT_DIR/../dist/registry.json"
-BASE_URL="https://extensions.nimbalyst.com"
+BASE_URL="https://extensions.alran.dev"
 
 # Parse optional args
 while [[ $# -gt 0 ]]; do

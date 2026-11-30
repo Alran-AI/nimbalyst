@@ -13,7 +13,7 @@ import { stageRemoteAttachments } from './remoteAttachments.js';
  *  1. The credential is refreshed BEFORE the socket opens. Opening first and
  *     discovering the credential is revoked costs a connection the server has
  *     to reject and buries the real cause under a WebSocket error.
- *  2. Both stores are decorated at `NimbalystNode.open`, not after. The
+ *  2. Both stores are decorated at `AlranNode.open`, not after. The
  *     repositories are module-level singletons; a write that lands between
  *     `open()` and a later `setStore` is persisted locally and never synced.
  *  3. `deviceAnnounce` is not sent from here. CollabV3Sync announces on open
@@ -23,26 +23,26 @@ import { stageRemoteAttachments } from './remoteAttachments.js';
 
 import { createRequire } from 'node:module';
 
-import { createCollabV3Sync } from '@nimbalyst/runtime/sync/CollabV3Sync';
+import { createCollabV3Sync } from '@alran/runtime/sync/CollabV3Sync';
 import {
   createMessageSyncHandler,
   createSyncedSessionStore,
-} from '@nimbalyst/runtime/sync/SyncedSessionStore';
+} from '@alran/runtime/sync/SyncedSessionStore';
 import {
   deriveEncryptionKey,
   personalSyncEncryptionSalt,
-} from '@nimbalyst/runtime/sync/encryptionKey';
-import { setSyncClientInfo } from '@nimbalyst/runtime/sync/syncClientInfo';
-import { nodeAccessTokenAsPersonalJwt } from '@nimbalyst/runtime/sync/nodeCredentialToken';
-import type { SyncConfig, SyncProvider } from '@nimbalyst/runtime/sync/types';
-import { AgentMessagesRepository } from '@nimbalyst/runtime/storage/repositories/AgentMessagesRepository';
+} from '@alran/runtime/sync/encryptionKey';
+import { setSyncClientInfo } from '@alran/runtime/sync/syncClientInfo';
+import { nodeAccessTokenAsPersonalJwt } from '@alran/runtime/sync/nodeCredentialToken';
+import type { SyncConfig, SyncProvider } from '@alran/runtime/sync/types';
+import { AgentMessagesRepository } from '@alran/runtime/storage/repositories/AgentMessagesRepository';
 import type {
   AIProviderType,
   AgentRole,
   SessionType,
-} from '@nimbalyst/runtime/ai/server/types';
+} from '@alran/runtime/ai/server/types';
 
-import { NimbalystNode } from '../NimbalystNode.js';
+import { AlranNode } from '../AlranNode.js';
 import { requireSyncSettings, type LoadedConfig } from '../config.js';
 import {
   CredentialRevokedError,
@@ -67,7 +67,7 @@ const require = createRequire(import.meta.url);
 /**
  * The branded personal-member-id type, reached through `SyncConfig`.
  *
- * `asPersonalMemberId` lives in `@nimbalyst/runtime/auth/jwtScopes`, which has
+ * `asPersonalMemberId` lives in `@alran/runtime/auth/jwtScopes`, which has
  * no `node` export condition -- its exports entry points at `dist/`, which a
  * Node consumer never builds, so importing it from here does not typecheck even
  * though the module IS emitted into `dist-node/`. Deriving the type off
@@ -106,7 +106,7 @@ export async function serve(options: ServeOptions): Promise<ServeResult> {
   const sync = requireSyncSettings(config);
 
   if (!config.resolvedWorkspacesPath) {
-    throw new Error('[nimbalyst-node] "workspacesPath" is required to run "serve"');
+    throw new Error('[alran-node] "workspacesPath" is required to run "serve"');
   }
   const workspacesPath = config.resolvedWorkspacesPath;
   const checkoutRoot = config.checkoutRoot ?? DEFAULT_CHECKOUT_ROOT;
@@ -211,7 +211,7 @@ export async function serve(options: ServeOptions): Promise<ServeResult> {
   const messageSync = createMessageSyncHandler(syncProvider);
   let transcripts: FlushableAgentMessagesStore | undefined;
 
-  const node = await NimbalystNode.open(config, {
+  const node = await AlranNode.open(config, {
     // Outermost, so `hostDeviceId` is in the payload the synced store publishes
     // from -- not stamped afterwards, where a failure leaves the session
     // permanently unattributed. See hostAttributionStore.ts.

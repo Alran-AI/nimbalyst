@@ -22,7 +22,7 @@ planStatus:
 
 ## Implementation Progress
 
-- [x] Scaffold `@nimbalyst/collab-adapters` package: interface, registry, exports, build config
+- [x] Scaffold `@alran/collab-adapters` package: interface, registry, exports, build config
 - [x] Extract `MarkdownCollabContentAdapter` from `CollabLocalOriginService` (toPlainText, applyFromFile, exportToFile, layoutVersion)
 - [x] Refactor `reuploadFromLocalOrigin` to dispatch through `getCollabContentAdapter(documentType)`
 - [x] Port `csv-spreadsheet` seed into `CsvCollabContentAdapter`
@@ -177,7 +177,7 @@ restoreRevisionSnapshot(yDoc, bytes) → Y.applyUpdateV2(yDoc, bytes)
 
 ## Where it lives
 
-A new package `@nimbalyst/collab-adapters` that is importable from:
+A new package `@alran/collab-adapters` that is importable from:
 
 - main process (`packages/electron/src/main/...`)
 - renderer (`packages/electron/src/renderer/...`)
@@ -270,7 +270,7 @@ the History dialog reuses re-upload's plumbing.
 1. **Extract** the markdown adapter from
    `CollabLocalOriginService`'s `withHeadlessMarkdownDocument` and
    `readSharedMarkdown` / `overwriteSharedMarkdown` into a
-   `MarkdownCollabContentAdapter` in `@nimbalyst/collab-adapters`.
+   `MarkdownCollabContentAdapter` in `@alran/collab-adapters`.
 2. **Refactor** `reuploadFromLocalOrigin` to look up the adapter by
    `binding.documentType` and dispatch. Markdown behaviour
    unchanged; non-markdown returns `unsupported` only when no
@@ -326,7 +326,7 @@ configured (Anthropic, OpenAI, local LM Studio, etc.). That is the
 same trust boundary as AI-on-local-files today; **it is not a
 regression of collab end-to-end encryption** because the
 encryption guarantee only ever covered "no plaintext on the
-Nimbalyst collab servers." It did not, and does not, cover content
+Alran collab servers." It did not, and does not, cover content
 the user themselves sends to an external AI provider.
 
 When AI-on-shared-docs ships, the UI must surface that boundary

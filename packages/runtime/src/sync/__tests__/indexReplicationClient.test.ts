@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import type { IndexPageResponseMessage } from '@nimbalyst/collab-protocol';
+import type { IndexPageResponseMessage } from '@alran/collab-protocol';
 import {
   bootstrapIndexMirror,
   createIndexReplicationMirror,

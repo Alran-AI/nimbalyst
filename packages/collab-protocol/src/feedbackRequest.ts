@@ -14,9 +14,9 @@ import type {
   StructuredInputFieldType,
 } from "./structuredInput.js";
 
-export type FeedbackRequestUrn = `nimbalyst://feedback-request/${string}`;
+export type FeedbackRequestUrn = `alran://feedback-request/${string}`;
 
-const FEEDBACK_REQUEST_URN_PREFIX = "nimbalyst://feedback-request/";
+const FEEDBACK_REQUEST_URN_PREFIX = "alran://feedback-request/";
 
 /** Maximum trimmed string length accepted for an incoming edit-text answer. */
 export const MAX_FEEDBACK_TEXT_ANSWER_LENGTH = 32 * 1024;

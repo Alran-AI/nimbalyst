@@ -1,13 +1,13 @@
 {
-  "id": "com.nimbalyst.sqlite-browser",
+  "id": "com.alran.sqlite-browser",
   "name": "SQLite Browser",
   "version": "1.0.3",
   "description": "Browse and query SQLite databases with AI assistance",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "apiVersion": "1.0.0",
   "marketplace": {
-    "changelog": "1.0.3: Browsing SQLite databases works again.\n1.0.2: Compatibility with the latest Nimbalyst runtime.\n1.0.1: More reliable AI edits and inline embeds for edited files.",
+    "changelog": "1.0.3: Browsing SQLite databases works again.\n1.0.2: Compatibility with the latest Alran runtime.\n1.0.1: More reliable AI edits and inline embeds for edited files.",
     "categories": ["data"],
     "tags": ["sqlite", "database", "sql", "query", "browser", "db"],
     "icon": "table_chart",
@@ -23,8 +23,8 @@
     "screenshots": [
       {
         "alt": "SQLite database browser showing tables, schema, and query results",
-        "src": "screenshots/com.nimbalyst.sqlite-browser-0-dark.png",
-        "srcLight": "screenshots/com.nimbalyst.sqlite-browser-0-light.png",
+        "src": "screenshots/com.alran.sqlite-browser-0-dark.png",
+        "srcLight": "screenshots/com.alran.sqlite-browser-0-light.png",
         "fileToOpen": "samples/demo.db"
       }
     ]

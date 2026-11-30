@@ -64,8 +64,8 @@ export type PayloadSlotKind =
   | 'codexItemResult'
   /** `update.rawOutput.<stdout | stderr | ...>` on the ACP transport. */
   | 'acpRawOutput'
-  /** Top-level `result` on Nimbalyst's own tool-result envelope. */
-  | 'nimbalystToolResult'
+  /** Top-level `result` on Alran's own tool-result envelope. */
+  | 'alranToolResult'
   /** Whole-file or command output on a headless-agent tool result. */
   | 'headlessAgentToolResult'
   /** `result`, and the written body in `args.content`, on a Gemini tool row. */
@@ -254,14 +254,14 @@ function collectCodexSlots(chunk: Record<string, unknown>, out: PayloadSlot[]): 
 }
 
 // ---------------------------------------------------------------------------
-// Nimbalyst's own envelope -- appears under BOTH claude-code and codex sources
+// Alran's own envelope -- appears under BOTH claude-code and codex sources
 // ---------------------------------------------------------------------------
 
-function collectNimbalystSlots(chunk: Record<string, unknown>, out: PayloadSlot[]): void {
-  if (chunk.type === 'nimbalyst_tool_result' && 'result' in chunk) {
-    out.push(makeSlot('nimbalystToolResult', 'result', chunk, 'result'));
+function collectAlranSlots(chunk: Record<string, unknown>, out: PayloadSlot[]): void {
+  if (chunk.type === 'alran_tool_result' && 'result' in chunk) {
+    out.push(makeSlot('alranToolResult', 'result', chunk, 'result'));
   }
-  // `nimbalyst_tool_use` is a tool CALL -- name and arguments. Never a slot.
+  // `alran_tool_use` is a tool CALL -- name and arguments. Never a slot.
 }
 
 /**
@@ -355,7 +355,7 @@ export function providerPayloadSlots(chunk: unknown, source: string): PayloadSlo
   if (!isPlainObject(chunk)) return [];
 
   const out: PayloadSlot[] = [];
-  collectNimbalystSlots(chunk, out);
+  collectAlranSlots(chunk, out);
 
   if (source.startsWith('claude-code')) {
     collectClaudeSlots(chunk, out);

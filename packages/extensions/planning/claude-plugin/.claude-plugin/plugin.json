@@ -1,10 +1,10 @@
 {
   "name": "planning",
   "version": "1.0.0",
-  "description": "Structured planning and tracking system for Nimbalyst",
+  "description": "Structured planning and tracking system for Alran",
   "author": {
-    "name": "Nimbalyst",
-    "url": "https://nimbalyst.com"
+    "name": "Alran",
+    "url": "https://alran.dev"
   },
   "keywords": ["planning", "tracking", "project-management", "yaml", "frontmatter"]
 }

@@ -15,7 +15,7 @@ import type {
   FieldDefinition,
   FieldOption,
   UrlFieldValue,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 import { normalizeRelationshipValue } from '../models/trackerRelationships';
 
 /** Which editor a cell renders when it enters edit mode. */

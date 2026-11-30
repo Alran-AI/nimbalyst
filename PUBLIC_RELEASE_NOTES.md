@@ -8,10 +8,10 @@ This release covers everything since v0.83.0.
 - Workstreams: a named folder in the session list that groups peer sessions.
 - Phase toggles in the agent session list can hide sessions by phase, such as Complete (#1639, contributed by @neemanjabu).
 - Collapse all and Expand all buttons in the agent session list close or open every parent session and workstream at once (#1969, contributed by @Yogitmeister).
-- Remote MCP servers that need OAuth are now signed in by Nimbalyst itself, so they no longer need Node.js or the `mcp-remote` helper. Existing sign-ins are imported once.
+- Remote MCP servers that need OAuth are now signed in by Alran itself, so they no longer need Node.js or the `mcp-remote` helper. Existing sign-ins are imported once.
 - Claude and Codex usage popovers show how much of each window has elapsed next to its reset time, plus a "Limit ratio" line while the window is running (#1975, contributed by @Yogitmeister).
 - `nim wiki publish` copies a local wiki into a team project for review, with a Commenter role (requires the updated sync server).
-- Run Manager (alpha, developer mode): a Runs panel that starts, stops and restarts a project's dev servers from named commands in `.nimbalyst/run.json`.
+- Run Manager (alpha, developer mode): a Runs panel that starts, stops and restarts a project's dev servers from named commands in `.alran/run.json`.
 - Databases too large to migrate to SQLite automatically now get a one-time prompt at launch with the size, the disk space needed and progress.
 - New Codex sessions default to GPT-6.2 Sol, and GPT-6.2 Sol and GPT-6.2 Astra are listed in the Codex model picker. The picker also lists models reported by the bundled Codex CLI.
 
@@ -29,13 +29,13 @@ This release covers everything since v0.83.0.
 - The chat picker lists parent sessions that have their own conversation (#1737, contributed by @AnthonyLenglet).
 - `tracker_get` reports archive state and comments (#1225, contributed by @Gerauddasp).
 - A lead session that is waiting on your answer is no longer woken by the idle wake (#1557, contributed by @stephane-camhaji-sx).
-- Nimbalyst runs on Electron 45 and requires macOS 13 Ventura or later. Macs on macOS 12 can keep using 0.84.2.
+- Alran runs on Electron 45 and requires macOS 13 Ventura or later. Macs on macOS 12 can keep using 0.84.2.
 
 ### Fixed
 
-- Launching Nimbalyst while it is already running no longer starts a second copy that shows a window for about five seconds and then disappears. The existing window comes back, or the Project Manager opens, even when only a hidden background window is left (#1188, #1189, #1992, contributed by @Knifiel).
+- Launching Alran while it is already running no longer starts a second copy that shows a window for about five seconds and then disappears. The existing window comes back, or the Project Manager opens, even when only a hidden background window is left (#1188, #1189, #1992, contributed by @Knifiel).
 - On Windows and Linux, closing the Project Manager with no project open and no other window visible now quits the app (#1189, contributed by @Knifiel).
-- If the database worker crashes again right after a restart, Nimbalyst tries again instead of leaving database actions failing (#1994, contributed by @Knifiel). When the worker exits unexpectedly it is restarted automatically, and agent messages not yet written are held and written afterwards (#1988).
+- If the database worker crashes again right after a restart, Alran tries again instead of leaving database actions failing (#1994, contributed by @Knifiel). When the worker exits unexpectedly it is restarted automatically, and agent messages not yet written are held and written afterwards (#1988).
 - Deleting a session now reaches your other devices even if its transcript was not open, sync was disconnected, or the app restarted before the delete was sent (#1901, contributed by @CaptainMittens).
 - An answer to a permission prompt or question given on another device, such as your phone, reaches the waiting desktop session in sessions with more than 50 messages (#2009, contributed by @CaptainMittens).
 - The @-mention file picker lists all recent files, and a file opened in a side-rail project is recorded under the project on screen (#303, contributed by @CaptainMittens).

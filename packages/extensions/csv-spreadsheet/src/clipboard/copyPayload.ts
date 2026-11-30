@@ -2,7 +2,7 @@
  * Copy payload and paste-source resolution.
  *
  * Other apps get what the user sees: `text/plain` is TSV of *display* values and
- * `text/html` is a formatted table. Nimbalyst also gets the raw cells (formulas
+ * `text/html` is a formatted table. Alran also gets the raw cells (formulas
  * included) plus where they were copied from, so an internal paste can keep
  * formulas and shift their relative refs. The internal JSON rides both as its
  * own MIME type and as an attribute on the HTML table, because the async
@@ -13,8 +13,8 @@ import type { CellCoord, CellRange } from '../keyboard/types';
 import { defaultHtmlParser, parseHtmlTable, serializeHtmlTable, type HtmlCellStyle, type HtmlDocumentParser } from './htmlTable';
 import { parseTsv, serializeTsv, type CellMatrix } from './tsv';
 
-export const INTERNAL_CLIPBOARD_MIME = 'web application/x-nimbalyst-sheet+json';
-const HTML_PAYLOAD_ATTR = 'data-nimbalyst-sheet';
+export const INTERNAL_CLIPBOARD_MIME = 'web application/x-alran-sheet+json';
+const HTML_PAYLOAD_ATTR = 'data-alran-sheet';
 
 export interface InternalClipboardPayload {
   readonly version: 1;

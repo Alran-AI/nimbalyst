@@ -14,7 +14,7 @@ for every PR that hasn't been looked at yet:
    bother with yet?
 
 For the ones worth a deep review, let me pick a subset and spawn isolated
-Nimbalyst sessions that run `/review-contribution <PR#>` against each — same
+Alran sessions that run `/review-contribution <PR#>` against each — same
 dispatch pattern as `/review-multiple-contributions`, throttled to N at a time.
 
 This command does **not** do the deep review itself. It's triage: fast,
@@ -243,7 +243,7 @@ requires `prUrl` even when only `priority`/`notes` are changing.
 This command is read-only toward GitHub itself (no comments, no status
 changes on PRs). Do not spawn any review sessions until I confirm.
 
-Use `mcp__nimbalyst-mcp__PromptForUserInput` with:
+Use `mcp__alran-mcp__PromptForUserInput` with:
 
 - **multiSelect field** — one row per PR recommended for deep review in Step
   4, ordered the same way as the report (priority tier, then size, then age).
@@ -265,7 +265,7 @@ For every PR the user selected, dispatch the same way
 itself, it delegates to isolated sessions running `/review-contribution`.
 
 1. Launch up to `concurrency` (from Step "Usage", default 3) sessions
-   immediately via `mcp__nimbalyst-meta-agent__spawn_session`:
+   immediately via `mcp__alran-meta-agent__spawn_session`:
    - `prompt`: exactly `/review-contribution <PR#>` — nothing else. No
      preamble, no "please run", no natural-language description of the
      command.
@@ -276,11 +276,11 @@ itself, it delegates to isolated sessions running `/review-contribution`.
    - `model`: the resolved model from Step "Usage", or omit + set
      `inheritModel: true` if none was given.
 2. On each completion notification, call
-   `mcp__nimbalyst-meta-agent__list_spawned_sessions`, move newly-terminal
+   `mcp__alran-meta-agent__list_spawned_sessions`, move newly-terminal
    sessions out of in-flight, and spawn the next queued PR while
    `in-flight.length < concurrency`.
 3. When the queue is empty and nothing is in-flight, fetch
-   `mcp__nimbalyst-meta-agent__get_session_result` for each spawned session
+   `mcp__alran-meta-agent__get_session_result` for each spawned session
    and print a summary table (PR / title / priority / verdict / blockers /
    session id) — same shape as `/review-multiple-contributions`'s summary.
 
@@ -309,7 +309,7 @@ board cross-references the review — this command does not duplicate either.
 
 ## Notes
 
-- The `github-pr` tracker schema lives at `.nimbalyst/trackers/github-pr.yaml`.
+- The `github-pr` tracker schema lives at `.alran/trackers/github-pr.yaml`.
   If it's not loaded, the user may need to switch workspaces or reload.
 - This replaces the old `/pull-prs` command — the GitHub sync step (Step 2)
   covers everything `/pull-prs` used to do.

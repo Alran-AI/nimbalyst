@@ -1,4 +1,4 @@
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 import type {
   GraphNodeTypeSchema,
   GraphViewDefinition,
@@ -13,7 +13,7 @@ const TRACKER_FALLBACK_COLOR = '#6b7280';
 /**
  * Per-workspace config for the project-graph extension.
  *
- * Lives at `.nimbalyst/project-graph.json` relative to the workspace root.
+ * Lives at `.alran/project-graph.json` relative to the workspace root.
  * Everything is optional; anything omitted falls back to the built-in defaults.
  *
  * Example:
@@ -87,7 +87,7 @@ export interface ResolvedProjectGraphConfig {
   configPath: string;
 }
 
-const CONFIG_RELATIVE_PATH = '.nimbalyst/project-graph.json';
+const CONFIG_RELATIVE_PATH = '.alran/project-graph.json';
 
 /**
  * Build a CSS custom-property name for a given type. Used to inject project
@@ -109,7 +109,7 @@ function isKnownCategory(id: string): id is NodeCategory {
 }
 
 /**
- * Load and merge `.nimbalyst/project-graph.json` from the workspace.
+ * Load and merge `.alran/project-graph.json` from the workspace.
  *
  * Built-ins are always present; the project config layers on top (overrides win
  * field-by-field). Unknown JSON shape => fall back to defaults silently rather

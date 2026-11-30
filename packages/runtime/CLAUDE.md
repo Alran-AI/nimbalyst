@@ -1,6 +1,6 @@
 # Runtime Package
 
-Core runtime logic for Nimbalyst — AI provider implementations and shared services that work across Electron and Capacitor (mobile) platforms.
+Core runtime logic for Alran — AI provider implementations and shared services that work across Electron and Capacitor (mobile) platforms.
 
 ## Package Placement
 
@@ -45,4 +45,4 @@ In Electron packaged apps, the Codex binary cannot be executed from within the a
 
 ## Package boundary
 
-Runtime never imports `electron` or reaches into `packages/electron` by relative path; `scripts/check-runtime-host-boundary.mjs` enforces it. Import deep paths (`@nimbalyst/runtime/ui/icons/MaterialSymbol`) rather than the package barrel, which pulls in the whole Lexical tree.
+Runtime never imports `electron` or reaches into `packages/electron` by relative path; `scripts/check-runtime-host-boundary.mjs` enforces it. Import deep paths (`@alran/runtime/ui/icons/MaterialSymbol`) rather than the package barrel, which pulls in the whole Lexical tree.

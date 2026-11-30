@@ -2,7 +2,7 @@
 /**
  * `nim wiki` over a local wiki folder, end to end through `main()` in a temp
  * git checkout, and the compatibility contract: a wiki written by
- * `@nimbalyst/local-wiki` directly (as the desktop app does) loads through `nim`
+ * `@alran/local-wiki` directly (as the desktop app does) loads through `nim`
  * with no file changed.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
-import { initWiki, openWiki } from '@nimbalyst/local-wiki';
+import { initWiki, openWiki } from '@alran/local-wiki';
 import { main } from '../../index.js';
 import { parseArgs } from '../../cli/parse.js';
 import { isLocalWikiCall } from '../wikiLocal.js';
@@ -89,10 +89,10 @@ describe('nim wiki over a local folder', () => {
 
     const init = await nim('wiki', 'init', ...ws, '--json');
     expect(init.code).toBe(0);
-    const wikiDir = path.join(repo, 'nimbalyst-local', 'wiki');
+    const wikiDir = path.join(repo, 'alran-local', 'wiki');
     expect(JSON.parse(init.out)).toMatchObject({ dir: wikiDir, created: true, gitignoreUpdated: true });
-    expect(readFileSync(path.join(repo, '.gitignore'), 'utf8')).toBe('nimbalyst-local/\n');
-    expect(JSON.parse(readFileSync(path.join(repo, '.nimbalyst', 'local-wiki.json'), 'utf8'))).toEqual({ location: 'nimbalyst-local/wiki' });
+    expect(readFileSync(path.join(repo, '.gitignore'), 'utf8')).toBe('alran-local/\n');
+    expect(JSON.parse(readFileSync(path.join(repo, '.alran', 'local-wiki.json'), 'utf8'))).toEqual({ location: 'alran-local/wiki' });
     // Again: nothing new, .gitignore untouched.
     expect(JSON.parse((await nim('wiki', 'init', ...ws, '--json')).out)).toMatchObject({ created: false, homeId: null, gitignoreUpdated: false });
 
@@ -189,9 +189,9 @@ describe('nim wiki over a local folder', () => {
 
   it('serves nim tracker for types placed in the wiki and leaves other types to the database', async () => {
     const project = scratch();
-    mkdirSync(path.join(project, '.nimbalyst', 'trackers'), { recursive: true });
-    writeFileSync(path.join(project, '.nimbalyst', 'trackers', 'competitor.yaml'), 'type: competitor\ndisplayName: Competitor\nstorage: pages\n');
-    writeFileSync(path.join(project, '.nimbalyst', 'trackers', 'customer.yaml'), 'type: customer\ndisplayName: Customer\n');
+    mkdirSync(path.join(project, '.alran', 'trackers'), { recursive: true });
+    writeFileSync(path.join(project, '.alran', 'trackers', 'competitor.yaml'), 'type: competitor\ndisplayName: Competitor\nstorage: pages\n');
+    writeFileSync(path.join(project, '.alran', 'trackers', 'customer.yaml'), 'type: customer\ndisplayName: Customer\n');
     const ws = ['--workspace', project];
     expect((await nim('wiki', 'init', ...ws)).code).toBe(0);
 
@@ -201,7 +201,7 @@ describe('nim wiki over a local folder', () => {
     const created = await nim('tracker', 'create', 'competitor', 'Acme', '--status', 'active', '--body', 'A rival.', '--json', ...ws);
     expect(created.code).toBe(0);
     const id = JSON.parse(created.out).id;
-    expect(readFileSync(path.join(project, 'nimbalyst-local', 'wiki', 'Acme.md'), 'utf8')).toMatch(/type: competitor[\s\S]*status: active[\s\S]*A rival\./);
+    expect(readFileSync(path.join(project, 'alran-local', 'wiki', 'Acme.md'), 'utf8')).toMatch(/type: competitor[\s\S]*status: active[\s\S]*A rival\./);
 
     expect((await nim('tracker', 'update', id, '--status', 'defunct', '--field', 'tier=a', ...ws)).code).toBe(0);
     const listed = JSON.parse((await nim('tracker', 'list', '--type', 'competitor', '--json', ...ws)).out);
@@ -216,16 +216,16 @@ describe('nim wiki over a local folder', () => {
 
   it('converts a table type to pages, keeping row ids', async () => {
     const project = scratch();
-    mkdirSync(path.join(project, '.nimbalyst', 'trackers'), { recursive: true });
-    writeFileSync(path.join(project, '.nimbalyst', 'trackers', 'partner.yaml'), 'type: partner\ndisplayNamePlural: Partners\nstorage: table\n');
+    mkdirSync(path.join(project, '.alran', 'trackers'), { recursive: true });
+    writeFileSync(path.join(project, '.alran', 'trackers', 'partner.yaml'), 'type: partner\ndisplayNamePlural: Partners\nstorage: table\n');
     const ws = ['--workspace', project];
     expect((await nim('wiki', 'init', ...ws)).code).toBe(0);
-    writeFileSync(path.join(project, 'nimbalyst-local', 'wiki', 'Partners.csv'), 'id,title,tier\nP1,Globex,gold\n');
+    writeFileSync(path.join(project, 'alran-local', 'wiki', 'Partners.csv'), 'id,title,tier\nP1,Globex,gold\n');
 
     expect((await nim('wiki', 'convert-type', 'partner', ...ws)).code).toBe(2);
     const converted = await nim('wiki', 'convert-type', 'partner', '--to', 'pages', '--json', ...ws);
     expect(converted.code).toBe(0);
     expect(JSON.parse(converted.out)).toEqual({ type: 'partner', storage: 'pages', converted: ['P1'] });
-    expect(readFileSync(path.join(project, 'nimbalyst-local', 'wiki', 'Globex.md'), 'utf8')).toBe('---\nid: P1\ntype: partner\norder: 2000\ntier: gold\n---\n');
+    expect(readFileSync(path.join(project, 'alran-local', 'wiki', 'Globex.md'), 'utf8')).toBe('---\nid: P1\ntype: partner\norder: 2000\ntier: gold\n---\n');
   });
 });

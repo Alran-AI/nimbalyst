@@ -268,7 +268,7 @@ describe('buildSdkOptions env-key hardening', () => {
     // "git status at the start of the conversation" block from the LIVE working
     // tree. An agentic session edits files, so that block differs on most turns
     // and invalidates the whole message prefix behind it: measured 62.8% full
-    // rewrite on resume turns vs 0.4% in-process. Nimbalyst supplies its own
+    // rewrite on resume turns vs 0.4% in-process. Alran supplies its own
     // frozen snapshot instead (see buildClaudeCodeSystemPrompt gitContext).
     delete process.env.CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS;
 
@@ -313,7 +313,7 @@ describe('buildSdkOptions env-key hardening', () => {
     expect(options.env!.ENABLE_TOOL_SEARCH).toBe('false');
   });
 
-  it('pre-allows Nimbalyst session-read tools so forked skills that cannot prompt still get them', async () => {
+  it('pre-allows Alran session-read tools so forked skills that cannot prompt still get them', async () => {
     // A forked command (e.g. /review) cannot show a permission prompt, so the
     // CLI denies any "ask" tool without calling canUseTool. Our auto-allow list
     // must therefore also be CLI allow rules.
@@ -321,8 +321,8 @@ describe('buildSdkOptions env-key hardening', () => {
 
     expect(options.allowedTools).toEqual(expect.arrayContaining([
       'TaskCreate',
-      'mcp__nimbalyst-host__get_session_summary',
-      'mcp__nimbalyst-host__get_session_result',
+      'mcp__alran-host__get_session_summary',
+      'mcp__alran-host__get_session_result',
     ]));
   });
 });

@@ -1,10 +1,10 @@
 # Dark Mode Support Guide
 
-This guide explains how to properly implement dark mode support for components in Nimbalyst.
+This guide explains how to properly implement dark mode support for components in Alran.
 
 ## Overview
 
-Nimbalyst uses a unified theming system with CSS variables. All themes (including dark themes) are applied via the `--nim-*` CSS variables, which are set dynamically by the theme system.
+Alran uses a unified theming system with CSS variables. All themes (including dark themes) are applied via the `--nim-*` CSS variables, which are set dynamically by the theme system.
 
 For detailed theming documentation, see **[packages/electron/THEMING.md](/packages/electron/THEMING.md)**.
 

@@ -69,7 +69,7 @@ jobs:
             node_modules
             packages/*/node_modules
             packages/extensions/*/node_modules
-            packages/extensions/nimbalyst-memory/engine/node_modules
+            packages/extensions/alran-memory/engine/node_modules
             packages/extension-sdk-docs/examples/*/node_modules
           key: node-modules-pnpm-ios-${{ runner.os }}-node24-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'patches/**') }}
 
@@ -81,13 +81,13 @@ jobs:
           cd ../..
           pnpm install --frozen-lockfile --ignore-scripts
 
-      # The editor bundle (vite.config.editor.ts) aliases @nimbalyst/runtime to
-      # source, and that source imports @nimbalyst/extension-sdk and
-      # @nimbalyst/tracker-core from their built dist. `--ignore-scripts` skips
+      # The editor bundle (vite.config.editor.ts) aliases @alran/runtime to
+      # source, and that source imports @alran/extension-sdk and
+      # @alran/tracker-core from their built dist. `--ignore-scripts` skips
       # the `prepare` builds, and a cache hit skips the install entirely, so
       # build them explicitly here (as ci.yml does) or the "Build Editor Web
       # Bundle" script phase fails with: Failed to resolve entry for package
-      # "@nimbalyst/extension-sdk".
+      # "@alran/extension-sdk".
       - name: Build workspace deps
         run: |
           cd ../..
@@ -98,11 +98,11 @@ jobs:
       - name: Build runtime Node publisher
         run: |
           cd ../..
-          pnpm --filter @nimbalyst/runtime run build:node
+          pnpm --filter @alran/runtime run build:node
 
       - name: Run macOS session index round-trip tests
         run: |
-          cd NimbalystNative
+          cd AlranNative
           swift test --filter SessionIndexRoundTripTests
 
       - name: Build transcript bundle
@@ -127,13 +127,13 @@ jobs:
 
       - name: Copy transcript to iOS Resources
         run: |
-          mkdir -p NimbalystApp/Resources/transcript-dist
-          cp dist-transcript/transcript.html NimbalystApp/Resources/transcript-dist/
-          cp -R dist-transcript/assets NimbalystApp/Resources/transcript-dist/
+          mkdir -p AlranApp/Resources/transcript-dist
+          cp dist-transcript/transcript.html AlranApp/Resources/transcript-dist/
+          cp -R dist-transcript/assets AlranApp/Resources/transcript-dist/
 
       - name: Regenerate Xcode project
         run: |
-          cd NimbalystApp
+          cd AlranApp
           xcodegen generate
 
       - name: Prepare iOS simulator
@@ -221,36 +221,36 @@ jobs:
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
           echo "IOS_SIMULATOR_DESTINATION=platform=iOS Simulator,id=$SIMULATOR_UDID" >> "$GITHUB_ENV"
 
-      - name: Build NimbalystNative package
+      - name: Build AlranNative package
         run: |
-          cd NimbalystNative
+          cd AlranNative
           xcodebuild build \
-            -scheme NimbalystNative \
+            -scheme AlranNative \
             -destination "$IOS_SIMULATOR_DESTINATION" \
             -skipPackagePluginValidation
 
-      - name: Run NimbalystNative tests
+      - name: Run AlranNative tests
         run: |
-          cd NimbalystNative
+          cd AlranNative
           xcodebuild test \
-            -scheme NimbalystNative \
+            -scheme AlranNative \
             -destination "$IOS_SIMULATOR_DESTINATION" \
             -skipPackagePluginValidation \
             -enableCodeCoverage YES
 
       - name: Build iOS app (simulator)
         run: |
-          cd NimbalystApp
+          cd AlranApp
           xcodebuild \
-            -project NimbalystApp.xcodeproj \
-            -scheme NimbalystApp \
+            -project AlranApp.xcodeproj \
+            -scheme AlranApp \
             -destination "$IOS_SIMULATOR_DESTINATION" \
             -configuration Debug \
             clean build
 
       - name: Verify transcript bundle in app
         run: |
-          APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "NimbalystApp.app" -type d | head -n 1)
+          APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "AlranApp.app" -type d | head -n 1)
           if [ -z "$APP_PATH" ]; then
             echo "Error: Could not find built app"
             exit 1

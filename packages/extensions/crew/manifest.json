@@ -1,9 +1,9 @@
 {
-  "id": "com.nimbalyst.crew",
+  "id": "com.alran.crew",
   "name": "Crew (Alpha)",
   "version": "0.1.0",
   "description": "Long-running agent crew members with a job, a schedule, a journal, and a way to reach you. Each member works in shifts inside its own sessions.",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "styles": "dist/index.css",
   "apiVersion": "1.0.0",

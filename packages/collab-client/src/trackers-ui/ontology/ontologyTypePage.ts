@@ -23,7 +23,7 @@ import {
   type EffectivePropertyStorage,
   type LabelDefinition,
   type LabelRegistry,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 import { buildLabelIndex, labelAncestors, labelName, narrowerLabels, propertyRange, type LabelIndex } from './ontologyLabels';
 import { isEmptyFieldValue, ontologyFieldValue, refTargets, type OntologyRecordLike } from './ontologyRecords';
 

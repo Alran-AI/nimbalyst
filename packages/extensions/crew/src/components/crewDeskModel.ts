@@ -70,7 +70,7 @@ export function describeTrigger(trigger: CrewShiftTrigger): string {
     case 'schedule': return 'Scheduled run';
     case 'self': return 'Its own wake-up';
     case 'child-session': return 'A delegated session reported back';
-    case 'launch-catchup': return 'Missed run while Nimbalyst was closed';
+    case 'launch-catchup': return 'Missed run while Alran was closed';
   }
 }
 

@@ -19,7 +19,7 @@ On this machine, those Gradle tasks passed when `JAVA_HOME` was set to `/Users/g
 - Room migration tests
 - WebSocket sync integration tests (scaffolded and gated — see "Sync verification (gated)" below)
 - emulator smoke tests for the native shell and transcript host
-- emulator verification for `nimbalyst://auth/callback` deep links and in-app pairing QR scans
+- emulator verification for `alran://auth/callback` deep links and in-app pairing QR scans
 - emulator verification for queued prompt submission and queue clearing
 - emulator verification for interactive widget responses in the transcript view
 - emulator verification for camera QR scanning across permission states
@@ -31,10 +31,10 @@ On this machine, those Gradle tasks passed when `JAVA_HOME` was set to `/Users/g
 
 ## Sync verification (gated)
 
-`app/src/test/java/com/nimbalyst/app/sync/SyncCollabIntegrationTest.kt` drives the
+`app/src/test/java/com/alran/app/sync/SyncCollabIntegrationTest.kt` drives the
 real `SyncManager` public API (index-room join + snapshot, session-room join,
 queued-prompt submit, session-control round-trip) against a LIVE
-`nimbalyst-collab` Durable-Object sync server.
+`alran-collab` Durable-Object sync server.
 
 These are plain JVM (Robolectric) tests, not instrumented tests, so the gating
 can read host environment variables and check for the sibling collab-server
@@ -42,27 +42,27 @@ checkout. They mirror the electron collab specs' `RUN_COLLAB_TESTS=1` /
 `COLLAB_SERVER_PATH` model (see `.github/workflows/ci.yml`, the
 `tracker-sync-collab.spec.ts` / `tracker-content-collab.spec.ts` gate).
 
-By default the `nimbalyst-collab` repo is NOT checked out next to this monorepo,
+By default the `alran-collab` repo is NOT checked out next to this monorepo,
 so every test in that class is reported as **SKIPPED** (via JUnit `assumeTrue`)
 and CI stays green. A test runs only when BOTH:
 
 1. `RUN_COLLAB_TESTS=1` is set, AND
 2. the collab-server directory exists — `COLLAB_SERVER_PATH` if set, otherwise
-   the sibling default `../nimbalyst-collab` (relative to the monorepo root).
+   the sibling default `../alran-collab` (relative to the monorepo root).
 
 ### Local run recipe
 
-1. Check out `nimbalyst-collab` as a sibling of this repo and install it:
+1. Check out `alran-collab` as a sibling of this repo and install it:
 
    ```bash
-   git clone <nimbalyst-collab-url> ../nimbalyst-collab
-   cd ../nimbalyst-collab && pnpm install
+   git clone <alran-collab-url> ../alran-collab
+   cd ../alran-collab && pnpm install
    ```
 
    (Use `COLLAB_SERVER_PATH` to point at a checkout elsewhere; an absolute path
    is used as-is, a relative one resolves from the monorepo root.)
 
-2. Start the collab dev server (in the `nimbalyst-collab` checkout). Note its
+2. Start the collab dev server (in the `alran-collab` checkout). Note its
    WebSocket URL/port and set `COLLAB_WS_URL` to match. The harness default is
    `ws://127.0.0.1:8787`, a placeholder — adjust it to the actual dev-server
    port.
@@ -73,7 +73,7 @@ and CI stays green. A test runs only when BOTH:
    | Env var | Purpose |
    | --- | --- |
    | `RUN_COLLAB_TESTS` | Must be `1` to un-skip the class. |
-   | `COLLAB_SERVER_PATH` | Optional override for the sibling repo path (default `../nimbalyst-collab`). |
+   | `COLLAB_SERVER_PATH` | Optional override for the sibling repo path (default `../alran-collab`). |
    | `COLLAB_WS_URL` | Collab server WebSocket base URL (default `ws://127.0.0.1:8787`). |
    | `COLLAB_AUTH_JWT` | Valid team-scoped session JWT the room auth accepts. |
    | `COLLAB_SESSION_TOKEN` | Stytch session token used for JWT refresh. |
@@ -89,7 +89,7 @@ and CI stays green. A test runs only when BOTH:
    COLLAB_WS_URL=ws://127.0.0.1:8787 \
    COLLAB_AUTH_JWT=... COLLAB_SESSION_TOKEN=... COLLAB_ENCRYPTION_SEED=... \
    COLLAB_AUTH_USER_ID=... COLLAB_ORG_ID=... \
-   ./gradlew :app:testDebugUnitTest --tests 'com.nimbalyst.app.sync.SyncCollabIntegrationTest'
+   ./gradlew :app:testDebugUnitTest --tests 'com.alran.app.sync.SyncCollabIntegrationTest'
    ```
 
 When un-gated, the tests await real `SyncManager` state transitions inside a

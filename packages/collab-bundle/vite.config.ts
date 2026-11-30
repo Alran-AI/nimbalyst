@@ -6,8 +6,8 @@ import { resolve } from 'node:path';
 const repoRoot = resolve(import.meta.dirname, '../..').replaceAll('\\', '/');
 const runtimeSource = fileURLToPath(new URL('../runtime/src', import.meta.url));
 const collabClientSource = fileURLToPath(new URL('../collab-client/src', import.meta.url));
-const emptyBrowserModule = '\0nimbalyst-empty-browser-module';
-const excludedDesktopPlugin = '\0nimbalyst-excluded-desktop-plugin';
+const emptyBrowserModule = '\0alran-empty-browser-module';
+const excludedDesktopPlugin = '\0alran-excluded-desktop-plugin';
 
 /**
  * Workarounds inherited from the existing iOS editor build.
@@ -158,38 +158,38 @@ export default defineConfig({
     ],
     alias: [
       {
-        find: '@nimbalyst/tracker-core',
+        find: '@alran/tracker-core',
         replacement: fileURLToPath(new URL('../tracker-core/src', import.meta.url)),
       },
       {
-        find: '@nimbalyst/tracker-engine',
+        find: '@alran/tracker-engine',
         replacement: fileURLToPath(new URL('../tracker-engine/src', import.meta.url)),
       },
       // The bare root resolves to the browser barrel: `trackers-ui` re-exports
       // it wholesale, and the full root carries authoring-only classifiers no
       // browser surface calls. See `tracker-schema/src/browser.ts`.
       {
-        find: /^@nimbalyst\/tracker-schema$/,
+        find: /^@alran\/tracker-schema$/,
         replacement: fileURLToPath(new URL('../tracker-schema/src/browser.ts', import.meta.url)),
       },
       {
-        find: '@nimbalyst/tracker-schema',
+        find: '@alran/tracker-schema',
         replacement: fileURLToPath(new URL('../tracker-schema/src', import.meta.url)),
       },
       {
-        find: /^@nimbalyst\/runtime\/(.+)$/,
+        find: /^@alran\/runtime\/(.+)$/,
         replacement: `${runtimeSource}/$1`,
       },
       {
-        find: '@nimbalyst/runtime',
+        find: '@alran/runtime',
         replacement: resolve(runtimeSource, 'index.ts'),
       },
       {
-        find: /^@nimbalyst\/collab-client\/(.+)$/,
+        find: /^@alran\/collab-client\/(.+)$/,
         replacement: `${collabClientSource}/$1/index.ts`,
       },
       {
-        find: '@nimbalyst/collab-client',
+        find: '@alran/collab-client',
         replacement: resolve(collabClientSource, 'core/index.ts'),
       },
     ],

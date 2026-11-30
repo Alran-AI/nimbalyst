@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * The worker's page edit (`applyMarkdownReplacementsToLexicalYUpdate`,
- * shipped as `@nimbalyst/markdown-ydoc`) runs with the headless transformer
+ * shipped as `@alran/markdown-ydoc`) runs with the headless transformer
  * set only, no extension transformer store. A body's marks, citations and
  * relation links must come back byte-identical after an edit elsewhere, and
  * the edit must be a delta that merges with a teammate's concurrent one.
@@ -27,7 +27,7 @@ const citation = formatCitationMarkdown(createHumanCitation({
   quote: 'Ship the "CLI" first.',
 }));
 const MARK = '[We ship the CLI first.]{decided by="Greg Hinkle" email=greg@example.com on=2026-10-01 over="desktop first"}';
-const REL_LINK = '[NIM-12](https://console.nimbalyst.com/org/o-1/project/p-1/page/item/NIM-12 "view=card rel=depends-on")';
+const REL_LINK = '[NIM-12](https://console.alran.dev/org/o-1/project/p-1/page/item/NIM-12 "view=card rel=depends-on")';
 
 const BODY = `# Plan
 

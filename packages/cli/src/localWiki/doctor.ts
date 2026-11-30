@@ -6,7 +6,7 @@
  */
 import { realpathSync } from 'node:fs';
 import * as path from 'node:path';
-import type { LocalPage, LocalWiki, WikiIssueCode } from '@nimbalyst/local-wiki';
+import type { LocalPage, LocalWiki, WikiIssueCode } from '@alran/local-wiki';
 import { checkoutFiles, defaultBranch, filesAt, newestCommits, pageClocks, pagePaths, pathsCover, repoRoot, resolveCommit, staleness, type PageClock } from './coverage.js';
 
 export const DOCTOR_DEFAULT_LIMIT = 20;

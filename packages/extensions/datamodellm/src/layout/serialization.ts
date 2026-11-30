@@ -24,7 +24,7 @@ export function createLayoutSerializer() {
       if (source === undefined || capturedSchema !== schemaKey(model))
         return serializeToPrismaSchema(model);
       const metadata =
-        '// @nimbalyst ' +
+        '// @alran ' +
         JSON.stringify({
           viewport: model.viewport,
           positions: Object.fromEntries(
@@ -32,7 +32,7 @@ export function createLayoutSerializer() {
           ),
           entityViewMode: model.entityViewMode,
         });
-      const existing = /^\/\/ @nimbalyst [^\r\n]*/m;
+      const existing = /^\/\/ @alran [^\r\n]*/m;
       if (existing.test(source))
         return source.replace(existing, () => metadata);
       return metadata + (source.includes('\r\n') ? '\r\n' : '\n') + source;

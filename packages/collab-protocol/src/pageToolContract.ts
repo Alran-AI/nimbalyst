@@ -109,7 +109,7 @@ export const PAGE_TOOL_REPO_ARG = {
 /** Picks the team project directly; wins over `repo` when the caller can access it. */
 export const PAGE_TOOL_PROJECT_ARG = {
   type: 'object',
-  description: 'The team project to act on, { orgId, projectId }, from .nimbalyst/wiki.json. Wins over the repo lookup when you can access it.',
+  description: 'The team project to act on, { orgId, projectId }, from .alran/wiki.json. Wins over the repo lookup when you can access it.',
   properties: { orgId: { type: 'string' }, projectId: { type: 'string' } },
   required: ['orgId', 'projectId'],
 } as const;
@@ -194,7 +194,7 @@ export const PAGE_TOOL_CONTRACT: readonly PageToolContract[] = [
     availability: 'remoteOnly',
     readOnly: true,
     description:
-      "Which team project this repository's pages belong to, and who you are signed in as. Returns state bound (use it), ambiguous (several projects: ask the user which, write { orgId, projectId } to .nimbalyst/wiki.json and pass it as `project`), or unbound (a team admin can bind it with pages_bind_repo or pages_create_project; anyone else should ask a team admin). An unbound result with no teams carries `next`: create a team with team_create, or in the browser at next.consoleLink. A bound result carries the Home page link and the guide page link when the project has one.",
+      "Which team project this repository's pages belong to, and who you are signed in as. Returns state bound (use it), ambiguous (several projects: ask the user which, write { orgId, projectId } to .alran/wiki.json and pass it as `project`), or unbound (a team admin can bind it with pages_bind_repo or pages_create_project; anyone else should ask a team admin). An unbound result with no teams carries `next`: create a team with team_create, or in the browser at next.consoleLink. A bound result carries the Home page link and the guide page link when the project has one.",
     inputSchema: { type: 'object', properties: {} },
   },
   {
@@ -231,7 +231,7 @@ export const PAGE_TOOL_CONTRACT: readonly PageToolContract[] = [
         repo: PAGE_TOOL_REPO_ARG,
         source: {
           type: 'object',
-          description: 'The local wiki: its stable id from .nimbalyst/local-wiki.json.',
+          description: 'The local wiki: its stable id from .alran/local-wiki.json.',
           properties: { wikiId: { type: 'string' } },
           required: ['wikiId'],
         },
@@ -259,7 +259,7 @@ export const PAGE_TOOL_CONTRACT: readonly PageToolContract[] = [
               underType: { type: 'boolean', description: 'A typed page that sits under its type (a table row) rather than under parentLocalId.' },
               documentType: { type: 'string', description: "The editor page's document type (e.g. 'excalidraw'), for an editorPage." },
               fileExtension: { type: 'string', description: "The editor page's file extension with its leading dot (e.g. '.excalidraw'), for an editorPage." },
-              editorId: { type: 'string', description: "The extension id of the editor that opens it (e.g. 'com.nimbalyst.excalidraw'), for an editorPage." },
+              editorId: { type: 'string', description: "The extension id of the editor that opens it (e.g. 'com.alran.excalidraw'), for an editorPage." },
               fields: { type: 'object', description: "A page's fields, or a typed page's field values." },
               body: { type: 'string', description: 'Markdown body, verbatim. Empty for an editorPage.' },
             },
@@ -297,7 +297,7 @@ export const PAGE_TOOL_CONTRACT: readonly PageToolContract[] = [
     availability: 'remoteOnly',
     readOnly: false,
     description:
-      "Create a Nimbalyst team for the signed-in user, who becomes its admin. Keys are server-managed, so teammates need nothing installed. With `repo`, the team's first project is bound to this repository in the same call (state bound); otherwise state created. Returns orgId, projectId, state and homeLink to open in the browser. A person can create at most 5 teams a day.",
+      "Create a Alran team for the signed-in user, who becomes its admin. Keys are server-managed, so teammates need nothing installed. With `repo`, the team's first project is bound to this repository in the same call (state bound); otherwise state created. Returns orgId, projectId, state and homeLink to open in the browser. A person can create at most 5 teams a day.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -765,7 +765,7 @@ export function remoteArgumentRefusal(name: string, args: Readonly<Record<string
   const tool = BY_NAME.get(name);
   if (!tool || !args) return null;
   for (const arg of tool.desktopOnlyArgs ?? []) {
-    if (args[arg] !== undefined) return `${name}: \`${arg}\` is only available in the Nimbalyst desktop app.`;
+    if (args[arg] !== undefined) return `${name}: \`${arg}\` is only available in the Alran desktop app.`;
   }
   for (const [arg, accepted] of Object.entries(tool.remoteAcceptedValues ?? {})) {
     const value = args[arg];

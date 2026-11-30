@@ -256,13 +256,13 @@ export function parseUrlCell(value: string | number | null): UrlCell | null {
   return null;
 }
 
-const TRACKER_URN_PREFIX = 'nimbalyst://';
+const TRACKER_URN_PREFIX = 'alran://';
 const TRACKER_KEY_PATTERN = /^[A-Za-z][A-Za-z0-9]*-\d+$/;
 
 /**
  * Resolve a cell value to a tracker reference key (`NIM-123`), or null.
  *
- * Accepts a bare key or a `nimbalyst://NIM-123` URN. The key is what the file
+ * Accepts a bare key or a `alran://NIM-123` URN. The key is what the file
  * stores, so a spreadsheet of tracker items stays readable in `git diff` and in
  * any other tool.
  */

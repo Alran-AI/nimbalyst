@@ -5,7 +5,7 @@ import { INTERNAL_MCP_TOOLS, metaAgentBlockedNativeTools } from '../toolPolicy';
 
 function createDeps(overrides?: Partial<Parameters<typeof resolveImmediateToolDecision>[0]>) {
   return {
-    internalMcpTools: ['mcp__nimbalyst-mcp__display_to_user', 'mcp__nimbalyst-mcp__capture_editor_screenshot'],
+    internalMcpTools: ['mcp__alran-mcp__display_to_user', 'mcp__alran-mcp__capture_editor_screenshot'],
     teamTools: ['TeamCreate', 'TeamDelete', 'TeamList'],
     trustChecker: vi.fn().mockReturnValue({ trusted: true, mode: 'ask' }),
     resolveTeamContext: vi.fn().mockResolvedValue(undefined),
@@ -45,7 +45,7 @@ describe('resolveImmediateToolDecision', () => {
   describe('Zod schema compliance: allow always includes updatedInput', () => {
     it('internal MCP tool returns updatedInput', async () => {
       const deps = createDeps();
-      const params = createParams({ toolName: 'mcp__nimbalyst-mcp__display_to_user', input: { chart: {} } });
+      const params = createParams({ toolName: 'mcp__alran-mcp__display_to_user', input: { chart: {} } });
       const result = await resolveImmediateToolDecision(deps, params);
       assertZodCompliantAllow(result);
       expect(result!.updatedInput).toEqual({ chart: {} });
@@ -128,27 +128,27 @@ describe('resolveImmediateToolDecision', () => {
     });
   });
 
-  // Regression coverage for nimbalyst#236. All 11 in-process tracker MCP
-  // tools registered by the `nimbalyst-mcp` server were missing from
+  // Regression coverage for alran#236. All 11 in-process tracker MCP
+  // tools registered by the `alran-mcp` server were missing from
   // `INTERNAL_MCP_TOOLS`. Without an entry,
   // `resolveImmediateToolDecision` returned null, the SDK fell through to
-  // the dialog handler which has no UI for nimbalyst-owned tools, the
+  // the dialog handler which has no UI for alran-owned tools, the
   // Promise never resolved, and the SDK surfaced "user cancelled MCP tool
   // call" so the kanban board appeared broken.
   describe('tracker MCP tools are in INTERNAL_MCP_TOOLS allowlist (#236)', () => {
-    // Tracker CRUD lives on the deferred `nimbalyst-trackers` server.
+    // Tracker CRUD lives on the deferred `alran-trackers` server.
     const expectedTrackerTools = [
-      'mcp__nimbalyst-trackers__tracker_list',
-      'mcp__nimbalyst-trackers__tracker_get',
-      'mcp__nimbalyst-trackers__tracker_list_types',
-      'mcp__nimbalyst-trackers__tracker_create',
-      'mcp__nimbalyst-trackers__tracker_update',
-      'mcp__nimbalyst-trackers__tracker_link_session',
-      'mcp__nimbalyst-trackers__tracker_unlink_session',
-      'mcp__nimbalyst-trackers__tracker_link_file',
-      'mcp__nimbalyst-trackers__tracker_add_comment',
-      'mcp__nimbalyst-trackers__tracker_define_type',
-      'mcp__nimbalyst-trackers__tracker_delete_type',
+      'mcp__alran-trackers__tracker_list',
+      'mcp__alran-trackers__tracker_get',
+      'mcp__alran-trackers__tracker_list_types',
+      'mcp__alran-trackers__tracker_create',
+      'mcp__alran-trackers__tracker_update',
+      'mcp__alran-trackers__tracker_link_session',
+      'mcp__alran-trackers__tracker_unlink_session',
+      'mcp__alran-trackers__tracker_link_file',
+      'mcp__alran-trackers__tracker_add_comment',
+      'mcp__alran-trackers__tracker_define_type',
+      'mcp__alran-trackers__tracker_delete_type',
     ];
 
     for (const toolName of expectedTrackerTools) {
@@ -174,13 +174,13 @@ describe('resolveImmediateToolDecision', () => {
       for (const tool of ['run_list', 'run_start', 'run_stop', 'run_restart', 'run_logs']) {
         const allowed = await resolveImmediateToolDecision(
           deps,
-          createParams({ toolName: `mcp__nimbalyst-run__${tool}`, input: { id: 'web' } })
+          createParams({ toolName: `mcp__alran-run__${tool}`, input: { id: 'web' } })
         );
         assertZodCompliantAllow(allowed);
       }
       const configure = await resolveImmediateToolDecision(
         deps,
-        createParams({ toolName: 'mcp__nimbalyst-run__run_configure', input: { id: 'web', command: 'x' } })
+        createParams({ toolName: 'mcp__alran-run__run_configure', input: { id: 'web', command: 'x' } })
       );
       expect(configure).toBeNull();
     });
@@ -230,10 +230,10 @@ describe('resolveImmediateToolDecision', () => {
 
     it('still auto-allows the core internal tools (regression guard)', async () => {
       // Make sure the tracker entries did not remove or break the core internal
-      // tools (now on the eager `nimbalyst` server).
-      expect(INTERNAL_MCP_TOOLS).toContain('mcp__nimbalyst__update_session_meta');
-      expect(INTERNAL_MCP_TOOLS).toContain('mcp__nimbalyst__display_to_user');
-      expect(INTERNAL_MCP_TOOLS).toContain('mcp__nimbalyst__capture_editor_screenshot');
+      // tools (now on the eager `alran` server).
+      expect(INTERNAL_MCP_TOOLS).toContain('mcp__alran__update_session_meta');
+      expect(INTERNAL_MCP_TOOLS).toContain('mcp__alran__display_to_user');
+      expect(INTERNAL_MCP_TOOLS).toContain('mcp__alran__capture_editor_screenshot');
     });
   });
 
@@ -253,7 +253,7 @@ describe('resolveImmediateToolDecision', () => {
       expect(await resolveImmediateToolDecision(deps, createParams({ toolName, options: hookAsk }))).toBeNull();
     });
 
-    it.each(['mcp__nimbalyst-mcp__display_to_user', 'TeamDelete', 'TeamCreate'])('does not auto-approve the internal tool %s', async (toolName) => {
+    it.each(['mcp__alran-mcp__display_to_user', 'TeamDelete', 'TeamCreate'])('does not auto-approve the internal tool %s', async (toolName) => {
       const deps = createDeps({ resolveTeamContext: vi.fn().mockResolvedValue('alpha') });
       expect(await resolveImmediateToolDecision(deps, createParams({ toolName, input: {}, options: hookAsk }))).toBeNull();
     });
@@ -279,7 +279,7 @@ describe('resolveImmediateToolDecision', () => {
 describe('metaAgentBlockedNativeTools (NIM-7668)', () => {
   it('blocks SDK built-ins missing from SDK_NATIVE_TOOLS, keeps the allowlist and host-handled tools open', () => {
     const blocked = metaAgentBlockedNativeTools(
-      ['TaskCreate', 'mcp__nimbalyst__update_session_meta'],
+      ['TaskCreate', 'mcp__alran__update_session_meta'],
       ['Read', 'PowerShell', 'LSP', 'TaskCreate', 'ScheduleWakeup'],
     );
     expect(blocked).toEqual(expect.arrayContaining(['Read', 'Bash', 'PowerShell', 'LSP']));

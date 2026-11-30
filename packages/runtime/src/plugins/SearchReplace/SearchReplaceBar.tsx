@@ -12,8 +12,8 @@ interface SearchReplaceBarProps {
   editor?: LexicalEditor;
 }
 
-const SEARCH_HISTORY_KEY = 'nimbalyst-search-history';
-const REPLACE_HISTORY_KEY = 'nimbalyst-replace-history';
+const SEARCH_HISTORY_KEY = 'alran-search-history';
+const REPLACE_HISTORY_KEY = 'alran-replace-history';
 const MAX_HISTORY_ITEMS = 10;
 
 function getHistory(key: string): string[] {

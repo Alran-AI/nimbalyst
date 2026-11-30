@@ -10,7 +10,7 @@ import {
   type FeedbackRequestReadModel,
   type FeedbackRequestServerMessage,
   type RichCommentBody,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 
 import type { TeamJwt } from '../auth/jwtScopes';
 import {

@@ -190,9 +190,9 @@ describe('OpenAICodexProvider MCP startup status', () => {
     provider.handleAppServerMcpStatus(statusEvent('home-assistant', 'ready'), 'sess-1');
     provider.handleAppServerMcpStatus(
       statusEvent(
-        'nimbalyst_dead',
+        'alran_dead',
         'failed',
-        'MCP client for `nimbalyst_dead` failed to start: HTTP 404: 404 Not Found, when send initialize request',
+        'MCP client for `alran_dead` failed to start: HTTP 404: 404 Not Found, when send initialize request',
       ),
       'sess-1',
     );
@@ -202,10 +202,10 @@ describe('OpenAICodexProvider MCP startup status', () => {
     expect(servers).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ name: 'home-assistant', status: 'connected' }),
-        expect.objectContaining({ name: 'nimbalyst_dead', status: 'failed' }),
+        expect.objectContaining({ name: 'alran_dead', status: 'failed' }),
       ]),
     );
-    const dead = servers.find((s) => s.name === 'nimbalyst_dead');
+    const dead = servers.find((s) => s.name === 'alran_dead');
     expect(dead?.error).toContain('404');
   });
 

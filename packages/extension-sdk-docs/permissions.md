@@ -3,7 +3,7 @@
 > **Status: evolving.** The capability catalog, the manifest shape for backend
 > modules, and the consent-prompt flow are all under active development and
 > are expected to change before the API is considered stable. Pin to specific
-> versions of `@nimbalyst/extension-sdk` and expect manifest migrations.
+> versions of `@alran/extension-sdk` and expect manifest migrations.
 
 Extensions can run code in three places, each with a different trust model:
 
@@ -33,7 +33,7 @@ What the system actually controls:
    trust domain as the app), so they skip the prompt.
 
 2. **Whether the module may call host-brokered services.** The catalog
-   permissions below all gate Nimbalyst-owned RPC -- the database, secrets,
+   permissions below all gate Alran-owned RPC -- the database, secrets,
    the workspace-file API, MCP registration. These are real per-call checks.
 
 In other words: granting a backend module is itself the consent to run native
@@ -42,7 +42,7 @@ the module is asking for beyond ambient Node access.
 
 ## Catalog of Host-Brokered Permissions
 
-The host (Nimbalyst core) owns the full catalog. Extensions reference ids;
+The host (Alran core) owns the full catalog. Extensions reference ids;
 they cannot register new ones. Each id corresponds to a main-process broker
 that consults the grant before serving the call.
 
@@ -50,8 +50,8 @@ that consults the grant before serving the call.
 | --- | --- | --- |
 | `workspace-files` | low | Read and write files inside the current workspace via the host file API |
 | `mcp-server-register` | elevated | Expose extension-defined MCP tools to the AI agent |
-| `nimbalyst-database-read` | high | Read Nimbalyst's local PGLite store (sessions, documents, trackers) |
-| `nimbalyst-database-write` | high | Modify Nimbalyst's local PGLite store |
+| `alran-database-read` | high | Read Alran's local PGLite store (sessions, documents, trackers) |
+| `alran-database-write` | high | Modify Alran's local PGLite store |
 | `secrets-read` | high | Read stored credentials, API keys, and other secrets |
 
 Database access is split into read and write so extensions can declare
@@ -155,14 +155,14 @@ enabling the module, not from listing those ids.
 ## Renderer-Side Catalog Declarations
 
 Panel and renderer code can also need brokered permissions (for example, the
-`host.data.query()` API requires `nimbalyst-database-read`). Declare those
+`host.data.query()` API requires `alran-database-read`). Declare those
 in a top-level `permissions.catalog` array on the manifest:
 
 ```json
 {
   "permissions": {
     "filesystem": true,
-    "catalog": ["nimbalyst-database-read"]
+    "catalog": ["alran-database-read"]
   }
 }
 ```
@@ -208,7 +208,7 @@ warning rather than a build failure, so older manifests continue to load
 while authors migrate.
 
 ```ts
-import { validateExtensionBundle } from '@nimbalyst/extension-sdk';
+import { validateExtensionBundle } from '@alran/extension-sdk';
 
 const result = await validateExtensionBundle('./dist');
 if (!result.valid) {
@@ -220,7 +220,7 @@ if (!result.valid) {
 For runtime validation (host loader refusing an invalid manifest), use:
 
 ```ts
-import { assertBackendModulesValid } from '@nimbalyst/extension-sdk';
+import { assertBackendModulesValid } from '@alran/extension-sdk';
 
 assertBackendModulesValid(manifest.id, manifest.contributions?.backendModules);
 ```
@@ -234,15 +234,15 @@ import type {
   BackendModuleEnablement,
   ExtensionPermissionId,
   PermissionRiskTier,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 type BackendModuleRuntime = 'utility-process' | 'worker-thread';
 type PermissionRiskTier = 'low' | 'elevated' | 'high';
 
 type ExtensionPermissionId =
   | 'workspace-files'
-  | 'nimbalyst-database-read'
-  | 'nimbalyst-database-write'
+  | 'alran-database-read'
+  | 'alran-database-write'
   | 'secrets-read'
   | 'mcp-server-register';
 
@@ -298,5 +298,5 @@ The following are known to be in flux:
   in tests — is still being designed.
 
 If you ship an extension that uses backend modules, treat the
-`@nimbalyst/extension-sdk` version as part of your manifest. Bumping it may
+`@alran/extension-sdk` version as part of your manifest. Bumping it may
 require small manifest changes during this period.

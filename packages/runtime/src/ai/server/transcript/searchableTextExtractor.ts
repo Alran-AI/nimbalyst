@@ -19,7 +19,7 @@
  * only a row nothing renders. Retention and search select on this column, so
  * a provider that files tool output under `meta` hides it from both.
  *
- * See plan: `nimbalyst-local/plans/canonical-transcript-deprecation.md`.
+ * See plan: `alran-local/plans/canonical-transcript-deprecation.md`.
  */
 
 import {
@@ -203,7 +203,7 @@ function extractClaudeCodeOutput(parsed: unknown, content: string): ExtractedSea
     return { searchableText: null, messageKind: 'system' };
   }
 
-  if (p.type === 'nimbalyst_tool_use' || p.type === 'nimbalyst_tool_result') {
+  if (p.type === 'alran_tool_use' || p.type === 'alran_tool_result') {
     return { searchableText: null, messageKind: 'tool' };
   }
 

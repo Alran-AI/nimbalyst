@@ -15,8 +15,8 @@
 import type { Database as SqliteDatabase } from 'better-sqlite3';
 import type {
   AgentMessagesStore,
-} from '@nimbalyst/runtime/storage/repositories/AgentMessagesRepository';
-import type { AgentMessage, CreateAgentMessageInput } from '@nimbalyst/runtime/ai/server/types';
+} from '@alran/runtime/storage/repositories/AgentMessagesRepository';
+import type { AgentMessage, CreateAgentMessageInput } from '@alran/runtime/ai/server/types';
 import { fromBool, parseJsonColumn, toBool, toIsoText } from './columns.js';
 
 type Row = Record<string, unknown>;

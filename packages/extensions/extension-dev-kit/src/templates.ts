@@ -18,7 +18,7 @@ const SDK_VERSION = '^0.1.0';
  * Generate CLAUDE.md content for a new extension project.
  *
  * This gives AI agents (Claude Code, etc.) the context they need to
- * understand, build, and iterate on a Nimbalyst extension.
+ * understand, build, and iterate on a Alran extension.
  */
 function generateClaudeMd(options: TemplateOptions & { template: string }): string {
   const { name, extensionId, filePatterns, template } = options;
@@ -35,9 +35,9 @@ function generateClaudeMd(options: TemplateOptions & { template: string }): stri
   const sections: string[] = [];
 
   // Header
-  sections.push(`# ${name} -- Nimbalyst Extension
+  sections.push(`# ${name} -- Alran Extension
 
-This is a **Nimbalyst extension** project. Nimbalyst is an extensible, AI-native workspace and code editor. Extensions add custom editors, AI tools, panels, themes, and more.
+This is a **Alran extension** project. Alran is an extensible, AI-native workspace and code editor. Extensions add custom editors, AI tools, panels, themes, and more.
 
 - **Extension ID**: \`${extensionId}\`
 - **Template**: \`${template}\`
@@ -47,11 +47,11 @@ This is a **Nimbalyst extension** project. Nimbalyst is an extensible, AI-native
 
 Use these docs in this order:
 
-1. **Bundled SDK docs in packaged Nimbalyst**
+1. **Bundled SDK docs in packaged Alran**
    - Cross-platform runtime path: \`path.join(process.resourcesPath, 'extension-sdk-docs')\`
-   - macOS example: \`/Applications/Nimbalyst.app/Contents/Resources/extension-sdk-docs\`
-   - Windows example: \`<Nimbalyst install dir>\\\\resources\\\\extension-sdk-docs\`
-2. **Monorepo source docs** (when developing inside the Nimbalyst repo)
+   - macOS example: \`/Applications/Alran.app/Contents/Resources/extension-sdk-docs\`
+   - Windows example: \`<Alran install dir>\\\\resources\\\\extension-sdk-docs\`
+2. **Monorepo source docs** (when developing inside the Alran repo)
    - \`packages/extension-sdk-docs/README.md\`
    - \`packages/extension-sdk-docs/getting-started.md\`
    - \`packages/extension-sdk-docs/custom-editors.md\`
@@ -60,27 +60,27 @@ Use these docs in this order:
    - \`packages/extension-sdk-docs/api-reference.md\`
    - \`packages/extension-sdk-docs/examples/\`
 3. **Hosted docs**
-   - \`https://docs.nimbalyst.com/extensions\`
+   - \`https://docs.alran.dev/extensions\`
 
 When examples are more helpful than prose, prefer the example projects in \`packages/extension-sdk-docs/examples/\` and the built-in extensions in \`packages/extensions/\`.`);
 
   // Build workflow
   sections.push(`## Build and Development Workflow
 
-Extensions are built with Vite and installed into the running Nimbalyst app using MCP tools. **Do not run \`npm run build\` manually** -- always use the MCP tools so the extension is installed in one step.
+Extensions are built with Vite and installed into the running Alran app using MCP tools. **Do not run \`npm run build\` manually** -- always use the MCP tools so the extension is installed in one step.
 
 | Action | MCP Tool |
 | --- | --- |
-| Build | \`mcp__nimbalyst-extension-dev__extension_build\` |
-| Install | \`mcp__nimbalyst-extension-dev__extension_install\` |
-| Build + reinstall (hot reload) | \`mcp__nimbalyst-extension-dev__extension_reload\` |
-| Check status | \`mcp__nimbalyst-extension-dev__extension_get_status\` |
-| Uninstall | \`mcp__nimbalyst-extension-dev__extension_uninstall\` |
+| Build | \`mcp__alran-extension-dev__extension_build\` |
+| Install | \`mcp__alran-extension-dev__extension_install\` |
+| Build + reinstall (hot reload) | \`mcp__alran-extension-dev__extension_reload\` |
+| Check status | \`mcp__alran-extension-dev__extension_get_status\` |
+| Uninstall | \`mcp__alran-extension-dev__extension_uninstall\` |
 
 **Typical iteration loop:**
 1. Edit source files
 2. Run \`extension_reload\` with \`extensionId: "${extensionId}"\` and \`path\` set to this project root
-3. Test in Nimbalyst immediately
+3. Test in Alran immediately
 
 **First-time setup:**
 1. \`npm install\` in this directory
@@ -89,20 +89,20 @@ Extensions are built with Vite and installed into the running Nimbalyst app usin
 
 ### After Installation
 
-- Tell the user the extension is now installed in Nimbalyst
-- Explain that installed extensions are available across all of their Nimbalyst projects, not just this workspace
+- Tell the user the extension is now installed in Alran
+- Explain that installed extensions are available across all of their Alran projects, not just this workspace
 - When possible, create a representative sample file for the extension and present it to the user for testing immediately after install or reload
 
 ### Debugging
 
 - Check extension load status: \`extension_get_status\` with \`extensionId: "${extensionId}"\`
-- Main process logs: \`mcp__nimbalyst-extension-dev__get_main_process_logs\` (filter by component: "EXTENSION")
-- Renderer logs: \`mcp__nimbalyst-extension-dev__get_renderer_debug_logs\`
-- Verify the result visually: \`mcp__nimbalyst__capture_editor_screenshot\`
+- Main process logs: \`mcp__alran-extension-dev__get_main_process_logs\` (filter by component: "EXTENSION")
+- Renderer logs: \`mcp__alran-extension-dev__get_renderer_debug_logs\`
+- Verify the result visually: \`mcp__alran__capture_editor_screenshot\`
 
 ### Testing with Playwright
 
-Run Playwright tests against the live running Nimbalyst instance using the \`extension_test_run\` MCP tool. Tests connect via CDP -- no separate Electron launch needed.
+Run Playwright tests against the live running Alran instance using the \`extension_test_run\` MCP tool. Tests connect via CDP -- no separate Electron launch needed.
 
 **Inline script (quick check):**
 \`\`\`
@@ -127,7 +127,7 @@ Tests use the full Playwright API -- locators, assertions, interactions, screens
 \`\`\`
 manifest.json      # Extension manifest -- declares capabilities, contributions, permissions
 package.json       # NPM package with build script
-vite.config.ts     # Vite build config (uses @nimbalyst/extension-sdk/vite helper)
+vite.config.ts     # Vite build config (uses @alran/extension-sdk/vite helper)
 tsconfig.json      # TypeScript config
 src/
   index.ts         # Entry point -- exports ${entryPointExports.join(', ')}${hasEditor ? `
@@ -141,7 +141,7 @@ dist/              # Build output (do not edit)
   // Manifest
   sections.push(`## Manifest (\`manifest.json\`)
 
-The manifest declares what the extension contributes to Nimbalyst. Key fields:
+The manifest declares what the extension contributes to Alran. Key fields:
 
 - **\`contributions.customEditors\`** -- Register editors for file patterns
 - **\`contributions.aiTools\`** -- List AI tool names (must match the \`name\` field in your tool definitions)
@@ -157,12 +157,12 @@ The manifest declares what the extension contributes to Nimbalyst. Key fields:
   if (hasEditor) {
     sections.push(`## useEditorLifecycle Hook
 
-Use the \`useEditorLifecycle\` hook from \`@nimbalyst/extension-sdk\` to handle all editor lifecycle concerns. It replaces manual \`useEffect\` subscriptions for loading, saving, file watching, echo detection, dirty state, diff mode, and theme tracking.
+Use the \`useEditorLifecycle\` hook from \`@alran/extension-sdk\` to handle all editor lifecycle concerns. It replaces manual \`useEffect\` subscriptions for loading, saving, file watching, echo detection, dirty state, diff mode, and theme tracking.
 
 \`\`\`typescript
 import { useRef } from 'react';
-import { useEditorLifecycle } from '@nimbalyst/extension-sdk';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
+import { useEditorLifecycle } from '@alran/extension-sdk';
+import type { EditorHostProps } from '@alran/extension-sdk';
 
 function MyEditor({ host }: EditorHostProps) {
   const dataRef = useRef<MyData>(defaultData);
@@ -199,7 +199,7 @@ The hook uses pull/push callbacks -- content **never** lives in React state:
 AI tools let Claude interact with your extension programmatically. Define tools in \`src/aiTools.ts\` (or \`src/index.ts\` for ai-tool template) and export them as \`aiTools\`.
 
 \`\`\`typescript
-import type { ExtensionAITool, ExtensionToolResult } from '@nimbalyst/extension-sdk';
+import type { ExtensionAITool, ExtensionToolResult } from '@alran/extension-sdk';
 
 export const aiTools: ExtensionAITool[] = [
   {
@@ -232,7 +232,7 @@ export const aiTools: ExtensionAITool[] = [
   // Claude Plugin (agent skills)
   sections.push(`## Claude Agent Skills (\`claudePlugin\`)
 
-Extensions can bundle **Claude Code skills** -- slash commands and agent context that enhance the AI agent's capabilities within Nimbalyst.
+Extensions can bundle **Claude Code skills** -- slash commands and agent context that enhance the AI agent's capabilities within Alran.
 
 ### Directory structure
 
@@ -309,7 +309,7 @@ Instructions for the agent, including which MCP tools to use and in what order.
   if (hasEditor) {
     sections.push(`## CSS Theming
 
-Use Nimbalyst's CSS custom properties for theme-consistent styling:
+Use Alran's CSS custom properties for theme-consistent styling:
 
 | Variable | Usage |
 | --- | --- |
@@ -330,8 +330,8 @@ Always use these variables instead of hardcoded colors so the extension works wi
   // SDK reference
   sections.push(`## SDK Reference
 
-The \`@nimbalyst/extension-sdk\` package provides types and the Vite build helper.
-The \`@nimbalyst/extension-sdk\` package also re-exports the \`useEditorLifecycle\` hook (provided by the host at runtime -- do not add \`@nimbalyst/runtime\` to package.json).
+The \`@alran/extension-sdk\` package provides types and the Vite build helper.
+The \`@alran/extension-sdk\` package also re-exports the \`useEditorLifecycle\` hook (provided by the host at runtime -- do not add \`@alran/runtime\` to package.json).
 
 Key imports:
 \`\`\`typescript
@@ -344,12 +344,12 @@ import type {
   ExtensionContext,      // Passed to activate()
   PanelHostProps,        // Props for panel components
   ExtensionStorage,      // Workspace and global key-value storage
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
-import { createExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+import { createExtensionConfig } from '@alran/extension-sdk/vite';
 
-// Hook (provided by host at runtime -- do NOT add @nimbalyst/runtime to dependencies)
-import { useEditorLifecycle } from '@nimbalyst/extension-sdk';
+// Hook (provided by host at runtime -- do NOT add @alran/runtime to dependencies)
+import { useEditorLifecycle } from '@alran/extension-sdk';
 \`\`\``);
 
   return sections.join('\n\n');
@@ -363,7 +363,7 @@ function generateAgentsMd(options: TemplateOptions & { template: string }): stri
 
   return `# AGENTS.md
 
-This is a Nimbalyst extension project. Read [CLAUDE.md](./CLAUDE.md) before making changes.
+This is a Alran extension project. Read [CLAUDE.md](./CLAUDE.md) before making changes.
 
 ## What This Project Is
 
@@ -377,10 +377,10 @@ This is a Nimbalyst extension project. Read [CLAUDE.md](./CLAUDE.md) before maki
 
 Use these docs in this order:
 
-1. Bundled SDK docs in packaged Nimbalyst:
+1. Bundled SDK docs in packaged Alran:
    - Runtime path: \`path.join(process.resourcesPath, 'extension-sdk-docs')\`
-   - macOS example: \`/Applications/Nimbalyst.app/Contents/Resources/extension-sdk-docs\`
-   - Windows example: \`<Nimbalyst install dir>\\\\resources\\\\extension-sdk-docs\`
+   - macOS example: \`/Applications/Alran.app/Contents/Resources/extension-sdk-docs\`
+   - Windows example: \`<Alran install dir>\\\\resources\\\\extension-sdk-docs\`
 2. Monorepo source docs when available:
    - \`packages/extension-sdk-docs/README.md\`
    - \`packages/extension-sdk-docs/getting-started.md\`
@@ -390,19 +390,19 @@ Use these docs in this order:
    - \`packages/extension-sdk-docs/api-reference.md\`
    - \`packages/extension-sdk-docs/examples/\`
 3. Hosted docs:
-   - \`https://docs.nimbalyst.com/extensions\`
+   - \`https://docs.alran.dev/extensions\`
 
 ## Required Workflow
 
 - Run \`npm install\` once before the first build
-- Build with \`mcp__nimbalyst-extension-dev__extension_build\`
-- Install with \`mcp__nimbalyst-extension-dev__extension_install\`
-- Iterate with \`mcp__nimbalyst-extension-dev__extension_reload\`
-- Check status with \`mcp__nimbalyst-extension-dev__extension_get_status\`
+- Build with \`mcp__alran-extension-dev__extension_build\`
+- Install with \`mcp__alran-extension-dev__extension_install\`
+- Iterate with \`mcp__alran-extension-dev__extension_reload\`
+- Check status with \`mcp__alran-extension-dev__extension_get_status\`
 - Use main and renderer log MCP tools for debugging
-- Do not restart Nimbalyst unless the user explicitly asks
+- Do not restart Alran unless the user explicitly asks
 - When possible, create a representative sample file and use it to verify the extension after install or reload
-- After a successful install, tell the user the extension is installed and available across all of their Nimbalyst projects
+- After a successful install, tell the user the extension is installed and available across all of their Alran projects
 
 ## Validation Checklist
 
@@ -410,7 +410,7 @@ Use these docs in this order:
 - Every \`customEditors[].component\` entry matches a key in the exported \`components\` object
 - Every tool name listed in \`contributions.aiTools\` has a matching exported handler
 - Custom editors use \`host.loadContent()\`, \`host.onSaveRequested()\`, \`host.onFileChanged()\`, and \`host.setDirty()\`
-- Styling uses Nimbalyst CSS variables such as \`--nim-bg\`, \`--nim-text\`, and \`--nim-border\`
+- Styling uses Alran CSS variables such as \`--nim-bg\`, \`--nim-text\`, and \`--nim-border\`
 
 ## When Unsure
 
@@ -429,13 +429,13 @@ function generateTestFile(options: TemplateOptions & { hasEditor: boolean }): st
     return `/**
  * Extension tests -- run via the extension_test_run MCP tool.
  *
- * These tests connect to the running Nimbalyst instance via CDP.
- * Make sure Nimbalyst is running in dev mode (npm run dev).
+ * These tests connect to the running Alran instance via CDP.
+ * Make sure Alran is running in dev mode (npm run dev).
  *
  * Usage:
  *   extension_test_run({ testFile: "<absolute-path>/tests/basics.spec.ts" })
  */
-import { test, expect, extensionEditor } from '@nimbalyst/extension-sdk/testing';
+import { test, expect, extensionEditor } from '@alran/extension-sdk/testing';
 
 test.describe('${options.name}', () => {
   test('editor renders for the target file', async ({ page }) => {
@@ -451,13 +451,13 @@ test.describe('${options.name}', () => {
   return `/**
  * Extension tests -- run via the extension_test_run MCP tool.
  *
- * These tests connect to the running Nimbalyst instance via CDP.
- * Make sure Nimbalyst is running in dev mode (npm run dev).
+ * These tests connect to the running Alran instance via CDP.
+ * Make sure Alran is running in dev mode (npm run dev).
  *
  * Usage:
  *   extension_test_run({ testFile: "<absolute-path>/tests/basics.spec.ts" })
  */
-import { test, expect } from '@nimbalyst/extension-sdk/testing';
+import { test, expect } from '@alran/extension-sdk/testing';
 
 test.describe('${options.name}', () => {
   test('extension is loaded', async ({ page }) => {
@@ -516,7 +516,7 @@ export function minimalTemplate(options: TemplateOptions): TemplateFiles {
           react: '^18.2.0',
         },
         devDependencies: {
-          '@nimbalyst/extension-sdk': SDK_VERSION,
+          '@alran/extension-sdk': SDK_VERSION,
           '@types/react': '^18.2.0',
           typescript: '^5.0.0',
           vite: '^7.1.12',
@@ -547,7 +547,7 @@ export function minimalTemplate(options: TemplateOptions): TemplateFiles {
     ),
 
     'vite.config.ts': `import { defineConfig } from 'vite';
-import { createExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+import { createExtensionConfig } from '@alran/extension-sdk/vite';
 
 export default defineConfig(createExtensionConfig({
   entry: './src/index.ts',
@@ -570,8 +570,8 @@ export function deactivate() {
 `,
 
     [`src/${componentName}.tsx`]: `import React, { useRef, useReducer } from 'react';
-import { useEditorLifecycle } from '@nimbalyst/extension-sdk';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
+import { useEditorLifecycle } from '@alran/extension-sdk';
+import type { EditorHostProps } from '@alran/extension-sdk';
 
 export function ${componentName}({ host }: EditorHostProps) {
   const textRef = useRef('');
@@ -699,7 +699,7 @@ export function customEditorTemplate(options: TemplateOptions): TemplateFiles {
           react: '^18.2.0',
         },
         devDependencies: {
-          '@nimbalyst/extension-sdk': SDK_VERSION,
+          '@alran/extension-sdk': SDK_VERSION,
           '@types/react': '^18.2.0',
           typescript: '^5.0.0',
           vite: '^7.1.12',
@@ -730,7 +730,7 @@ export function customEditorTemplate(options: TemplateOptions): TemplateFiles {
     ),
 
     'vite.config.ts': `import { defineConfig } from 'vite';
-import { createExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+import { createExtensionConfig } from '@alran/extension-sdk/vite';
 
 export default defineConfig(createExtensionConfig({
   entry: './src/index.ts',
@@ -757,8 +757,8 @@ export function deactivate() {
 `,
 
     [`src/${componentName}.tsx`]: `import React, { useRef, useReducer } from 'react';
-import { useEditorLifecycle } from '@nimbalyst/extension-sdk';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
+import { useEditorLifecycle } from '@alran/extension-sdk';
+import type { EditorHostProps } from '@alran/extension-sdk';
 
 export function ${componentName}({ host }: EditorHostProps) {
   const dataRef = useRef('');
@@ -815,7 +815,7 @@ export function ${componentName}({ host }: EditorHostProps) {
   AIToolContext,
   ExtensionAITool,
   ExtensionToolResult,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 async function loadActiveFile(context: AIToolContext): Promise<{
   filePath: string;
@@ -1005,7 +1005,7 @@ export function aiToolTemplate(options: TemplateOptions): TemplateFiles {
           build: 'vite build',
         },
         devDependencies: {
-          '@nimbalyst/extension-sdk': SDK_VERSION,
+          '@alran/extension-sdk': SDK_VERSION,
           typescript: '^5.0.0',
           vite: '^7.1.12',
         },
@@ -1034,7 +1034,7 @@ export function aiToolTemplate(options: TemplateOptions): TemplateFiles {
     ),
 
     'vite.config.ts': `import { defineConfig } from 'vite';
-import { createExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+import { createExtensionConfig } from '@alran/extension-sdk/vite';
 
 export default defineConfig(createExtensionConfig({
   entry: './src/index.ts',
@@ -1045,7 +1045,7 @@ export default defineConfig(createExtensionConfig({
   AIToolContext,
   ExtensionAITool,
   ExtensionToolResult,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 async function loadActiveFile(context: AIToolContext): Promise<{
   filePath: string;
@@ -1184,14 +1184,14 @@ export function starterTemplate(options: TemplateOptions): TemplateFiles {
 
     'README.md': `# ${name}
 
-This is a neutral Nimbalyst extension starter scaffold.
+This is a neutral Alran extension starter scaffold.
 
 ## What To Do Next
 
 1. Describe the extension you want to Claude in plain language.
 2. Ask Claude to update \`manifest.json\`, add the right contributions and permissions, and create any editor, panel, or AI tool code you need.
 3. Run \`npm install\` once dependencies are finalized.
-4. Ask Claude to build and install the extension in Nimbalyst.
+4. Ask Claude to build and install the extension in Alran.
 
 ## Current Defaults
 
@@ -1224,7 +1224,7 @@ This is a neutral Nimbalyst extension starter scaffold.
           build: 'vite build',
         },
         devDependencies: {
-          '@nimbalyst/extension-sdk': SDK_VERSION,
+          '@alran/extension-sdk': SDK_VERSION,
           typescript: '^5.0.0',
           vite: '^7.1.12',
         },
@@ -1253,7 +1253,7 @@ This is a neutral Nimbalyst extension starter scaffold.
     ),
 
     'vite.config.ts': `import { defineConfig } from 'vite';
-import { createExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+import { createExtensionConfig } from '@alran/extension-sdk/vite';
 
 export default defineConfig(createExtensionConfig({
   entry: './src/index.ts',

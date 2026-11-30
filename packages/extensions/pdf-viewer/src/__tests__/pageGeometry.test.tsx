@@ -9,7 +9,7 @@ let resize: () => void;
 let containerWidth = 1000;
 
 beforeAll(() => {
-  (window as any).__nimbalyst_extensions = {
+  (window as any).__alran_extensions = {
     virtua: { VList: ({ children }: { children: ReactNode }) => <div>{children}</div> },
     'pdfjs-dist': {
       getDocument,

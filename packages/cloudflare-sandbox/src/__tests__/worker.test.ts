@@ -30,7 +30,7 @@ vi.mock('cloudflare:workers', () => ({
   },
 }));
 
-import worker, { NimbalystSandbox, SandboxManager } from '../index';
+import worker, { AlranSandbox, SandboxManager } from '../index';
 
 describe('private Worker entrypoints', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -44,7 +44,7 @@ describe('private Worker entrypoints', () => {
     vi.stubGlobal('Response', class {
       constructor(public body: unknown, init: ResponseInit) { Object.assign(this, init); }
     });
-    const result = await NimbalystSandbox.outbound!(new Request('https://sync.nimbalyst.com/'), {} as never, {} as never);
+    const result = await AlranSandbox.outbound!(new Request('https://sync.alran.dev/'), {} as never, {} as never);
     expect(result.headers.has('upgrade')).toBe(false);
     expect(result.headers.has('connection')).toBe(false);
     expect(result.headers.get('sec-websocket-protocol')).toBe('sync');
@@ -57,7 +57,7 @@ describe('private Worker entrypoints', () => {
     for (const status of [200, 401, 403, 502]) {
       const upstream = new Response('body', { status });
       vi.stubGlobal('fetch', vi.fn(async () => upstream));
-      expect(await NimbalystSandbox.outbound!(new Request('https://sync.nimbalyst.com/'), {} as never, {} as never)).toBe(upstream);
+      expect(await AlranSandbox.outbound!(new Request('https://sync.alran.dev/'), {} as never, {} as never)).toBe(upstream);
     }
   });
   it('routes node RPC requests to the personal sandbox without exposing HTTP', async () => {
@@ -70,19 +70,19 @@ describe('private Worker entrypoints', () => {
     };
     const getByName = vi.fn(() => sandbox);
     const manager = new SandboxManager({} as never, { Sandbox: { getByName } } as never);
-    const provision = { files: [{ path: '/home/nimbalyst/config', content: 'secret' }], allowedHosts: [] };
+    const provision = { files: [{ path: '/home/alran/config', content: 'secret' }], allowedHosts: [] };
     expect(await manager.provision(provision)).toEqual(response);
-    expect(await manager.startNode({ configPath: '/home/nimbalyst/config' })).toEqual(response);
+    expect(await manager.startNode({ configPath: '/home/alran/config' })).toEqual(response);
     expect(await manager.nodeStatus()).toEqual(response);
     expect(await manager.stopNode({ discardEphemeralData: true })).toEqual(response);
     expect(sandbox.managedProvision).toHaveBeenCalledWith(provision);
-    expect(sandbox.managedStartNode).toHaveBeenCalledWith({ configPath: '/home/nimbalyst/config' });
+    expect(sandbox.managedStartNode).toHaveBeenCalledWith({ configPath: '/home/alran/config' });
     expect(sandbox.managedStopNode).toHaveBeenCalledWith({ discardEphemeralData: true });
     expect(getByName.mock.calls).toEqual(Array.from({ length: 4 }, () => ['personal']));
   });
   it('has no HTTP management route and enforces the management runtime policy', async () => {
     expect((await worker.fetch()).status).toBe(404);
-    const sandbox = new NimbalystSandbox({} as never, {} as never);
+    const sandbox = new AlranSandbox({} as never, {} as never);
     expect(sandbox.enableInternet).toBe(false);
     expect(sandbox.interceptHttps).toBe(true);
     expect(sandbox.allowedHosts).toEqual([]);
@@ -92,7 +92,7 @@ describe('private Worker entrypoints', () => {
     await sandbox.managedWake();
     expect(sandbox.setKeepAlive).toHaveBeenCalledWith(false);
     expect(sandbox.setSleepAfter).toHaveBeenCalledWith(300);
-    expect(sandbox.exec).toHaveBeenCalledWith(['/usr/local/bin/nimbalyst-node', '--smoke'], { timeout: 30_000 });
+    expect(sandbox.exec).toHaveBeenCalledWith(['/usr/local/bin/alran-node', '--smoke'], { timeout: 30_000 });
     expect(sandbox.setSandboxName).toHaveBeenCalledWith('personal');
 
     // A container that is up is not a runtime that works, so the smoke result is

@@ -28,7 +28,7 @@ function expectRefusal(fn, pattern) {
 // shell wrapper and its `$(dirname "$0")` resolution, not just the script.
 function seedRepo(t) {
   const { repo, git } = makeScratchRepo(t, 'nim-commit-safety-');
-  writeFile(repo, '.gitignore', 'agent-mistakes.md\nnimbalyst-local/\n*.log\n');
+  writeFile(repo, '.gitignore', 'agent-mistakes.md\nalran-local/\n*.log\n');
   commitFiles(repo, git, 'seed', ['.gitignore', 'src/app.ts']);
   git(['config', 'core.hooksPath', HOOKS_DIR]);
   git(['config', SIZE_LIMIT_CONFIG_KEY, 'true']);
@@ -50,19 +50,19 @@ test('parseNameStatus handles renames and plain entries', () => {
 
 test('evaluateStagedCommit flags forbidden paths, force-added ignored paths, and oversized commits', () => {
   const entries = [
-    { status: 'A', path: 'nimbalyst-local/plans/x.md' },
+    { status: 'A', path: 'alran-local/plans/x.md' },
     { status: 'M', path: '.claude/agent-mistakes.md' },
     { status: 'A', path: 'debug.log' },
     { status: 'M', path: 'tracked-fixture.log' },
-    { status: 'D', path: 'nimbalyst-local/old.md' },
+    { status: 'D', path: 'alran-local/old.md' },
   ];
   const result = evaluateStagedCommit({ entries, ignoredAdded: ['debug.log'], env: {} });
   assert.equal(result.ok, false);
-  assert.deepEqual(result.forbidden.map(({ path }) => path), ['nimbalyst-local/plans/x.md', '.claude/agent-mistakes.md', 'debug.log']);
+  assert.deepEqual(result.forbidden.map(({ path }) => path), ['alran-local/plans/x.md', '.claude/agent-mistakes.md', 'debug.log']);
 
   const many = Array.from({ length: LARGE_COMMIT_FILE_LIMIT + 1 }, (_, i) => ({ status: 'A', path: `f${i}.ts` }));
   assert.equal(evaluateStagedCommit({ entries: many, ignoredAdded: [], env: {} }).tooLarge, true);
-  assert.equal(evaluateStagedCommit({ entries: many, ignoredAdded: [], env: { NIMBALYST_LARGE_COMMIT: '1' } }).ok, true);
+  assert.equal(evaluateStagedCommit({ entries: many, ignoredAdded: [], env: { ALRAN_LARGE_COMMIT: '1' } }).ok, true);
   assert.equal(evaluateStagedCommit({ entries: many, ignoredAdded: [], env: {}, sizeLimitEnforced: false }).ok, true);
   assert.equal(evaluateStagedCommit({ entries: many.slice(1), ignoredAdded: [], env: {} }).ok, true);
 });
@@ -78,26 +78,26 @@ test('a contributor clone without the opt-in can merge a wide main into its bran
   git(['merge', '-q', '--no-ff', '-m', 'Merge main into feat/thing', 'main']);
   assert.equal(git(['log', '-1', '--format=%s']).trim(), 'Merge main into feat/thing');
 
-  writeFile(repo, 'nimbalyst-local/x.md');
-  git(['add', '-f', 'nimbalyst-local/x.md']);
-  expectRefusal(() => git(['commit', '-q', '-m', 'leak']), /nimbalyst-local\/x\.md/);
+  writeFile(repo, 'alran-local/x.md');
+  git(['add', '-f', 'alran-local/x.md']);
+  expectRefusal(() => git(['commit', '-q', '-m', 'leak']), /alran-local\/x\.md/);
 });
 
-test('refuses force-added nimbalyst-local, agent-mistakes.md, and gitignored paths with a restore command', (t) => {
+test('refuses force-added alran-local, agent-mistakes.md, and gitignored paths with a restore command', (t) => {
   const { repo, git } = seedRepo(t);
-  writeFile(repo, 'nimbalyst-local/plans/secret plan.md');
+  writeFile(repo, 'alran-local/plans/secret plan.md');
   writeFile(repo, 'docs/agent-mistakes.md');
   writeFile(repo, 'build.log');
   writeFile(repo, 'src/ok.ts');
-  git(['add', '-f', '--', 'nimbalyst-local/plans/secret plan.md', 'docs/agent-mistakes.md', 'build.log', 'src/ok.ts']);
+  git(['add', '-f', '--', 'alran-local/plans/secret plan.md', 'docs/agent-mistakes.md', 'build.log', 'src/ok.ts']);
 
-  expectRefusal(() => runCheck(repo), /nimbalyst-local\/plans\/secret plan\.md/);
+  expectRefusal(() => runCheck(repo), /alran-local\/plans\/secret plan\.md/);
   expectRefusal(() => runCheck(repo), /docs\/agent-mistakes\.md/);
   expectRefusal(() => runCheck(repo), /build\.log {2}\(matches a \.gitignore rule/);
-  expectRefusal(() => runCheck(repo), /git restore --staged -- docs\/agent-mistakes\.md 'nimbalyst-local\/plans\/secret plan\.md' build\.log/);
+  expectRefusal(() => runCheck(repo), /git restore --staged -- docs\/agent-mistakes\.md 'alran-local\/plans\/secret plan\.md' build\.log/);
   expectRefusal(() => git(['commit', '-q', '-m', 'leak']), /refusing to commit/);
 
-  git(['restore', '--staged', '--', 'nimbalyst-local/plans/secret plan.md', 'docs/agent-mistakes.md', 'build.log']);
+  git(['restore', '--staged', '--', 'alran-local/plans/secret plan.md', 'docs/agent-mistakes.md', 'build.log']);
   assert.equal(runCheck(repo), '');
   git(['commit', '-q', '-m', 'clean']);
   assert.equal(git(['log', '--format=%s', '-1']).trim(), 'clean');
@@ -115,18 +115,18 @@ test('unstaging a tracked agent-mistakes.md (a deletion) is allowed', (t) => {
   git(['commit', '-q', '-m', 'stop tracking the log']);
 });
 
-test('an opted-in clone refuses a commit over the file limit unless NIMBALYST_LARGE_COMMIT=1', (t) => {
+test('an opted-in clone refuses a commit over the file limit unless ALRAN_LARGE_COMMIT=1', (t) => {
   const { repo, git } = seedRepo(t);
   const files = wideFiles('gen').map((file) => writeFile(repo, file));
   git(['add', '--', ...files]);
   expectRefusal(() => runCheck(repo), new RegExp(`touches ${LARGE_COMMIT_FILE_LIMIT + 1} files; the limit is ${LARGE_COMMIT_FILE_LIMIT}`));
-  expectRefusal(() => git(['commit', '-q', '-m', 'huge']), /NIMBALYST_LARGE_COMMIT=1/);
-  assert.equal(runCheck(repo, { NIMBALYST_LARGE_COMMIT: '1' }), '');
-  git(['commit', '-q', '-m', 'huge but intended'], { env: sandboxEnv({ NIMBALYST_LARGE_COMMIT: '1' }) });
+  expectRefusal(() => git(['commit', '-q', '-m', 'huge']), /ALRAN_LARGE_COMMIT=1/);
+  assert.equal(runCheck(repo, { ALRAN_LARGE_COMMIT: '1' }), '');
+  git(['commit', '-q', '-m', 'huge but intended'], { env: sandboxEnv({ ALRAN_LARGE_COMMIT: '1' }) });
   assert.equal(git(['log', '--format=%s', '-1']).trim(), 'huge but intended');
 });
 
-test('a normal --no-ff merge passes while a merge that drags in nimbalyst-local or 2,800 files is refused', (t) => {
+test('a normal --no-ff merge passes while a merge that drags in alran-local or 2,800 files is refused', (t) => {
   const { repo, git } = seedRepo(t);
   assertInSandbox(repo, git);
   const mainTip = git(['rev-parse', 'HEAD']).trim();
@@ -145,11 +145,11 @@ test('a normal --no-ff merge passes while a merge that drags in nimbalyst-local 
   // via pre-commit; both read the same index.
   git(['checkout', '-q', '-b', 'poisoned']);
   git(['config', 'core.hooksPath', '/nonexistent-hooks']);
-  commitFiles(repo, git, 'leak local files', ['nimbalyst-local/CURRENT_FOCUS.md'], { force: true });
+  commitFiles(repo, git, 'leak local files', ['alran-local/CURRENT_FOCUS.md'], { force: true });
   git(['config', 'core.hooksPath', HOOKS_DIR]);
   git(['checkout', '-q', 'main']);
   const cleanTip = git(['rev-parse', 'HEAD']).trim();
-  expectRefusal(() => git(['merge', '--no-ff', '-q', '-m', 'bad merge', 'poisoned']), /nimbalyst-local\/CURRENT_FOCUS\.md/);
+  expectRefusal(() => git(['merge', '--no-ff', '-q', '-m', 'bad merge', 'poisoned']), /alran-local\/CURRENT_FOCUS\.md/);
   // Git leaves the refused merge in progress for inspection; main must not have moved.
   assert.equal(git(['rev-parse', 'HEAD']).trim(), cleanTip);
   git(['merge', '--abort']);
@@ -167,8 +167,8 @@ test('the commit hooks run the shared script and let a commit through when node 
   // A GUI git client without node on PATH must still be able to commit;
   // pre-push re-applies the policy before anything leaves the machine.
   const { repo, git } = seedRepo(t);
-  writeFile(repo, 'nimbalyst-local/x.md');
-  git(['add', '-f', 'nimbalyst-local/x.md']);
+  writeFile(repo, 'alran-local/x.md');
+  git(['add', '-f', 'alran-local/x.md']);
   for (const hook of ['pre-commit', 'pre-merge-commit']) {
     const output = execFileSync('/bin/sh', [path.join(HOOKS_DIR, hook)], { cwd: repo, encoding: 'utf8', env: sandboxEnv({ PATH: '/nonexistent-bin' }) });
     assert.match(output, /WARNING: node is not on PATH/);

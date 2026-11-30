@@ -1,12 +1,12 @@
 # Changelog
 
-All notable changes to `@nimbalyst/extension-sdk` are documented here.
+All notable changes to `@alran/extension-sdk` are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-The SDK is versioned independently of the Nimbalyst app. Each release declares its minimum compatible app version under the `nimbalyst.minAppVersion` field of `package.json`.
+The SDK is versioned independently of the Alran app. Each release declares its minimum compatible app version under the `alran.minAppVersion` field of `package.json`.
 
-| SDK version | Minimum Nimbalyst app version |
+| SDK version | Minimum Alran app version |
 | --- | --- |
 | 0.8.0 | 0.84.2 |
 | 0.7.2 | 0.79.0 |
@@ -26,13 +26,13 @@ The SDK is versioned independently of the Nimbalyst app. Each release declares i
 
 ## [0.8.0] - 2026-11-23
 
-Requires Nimbalyst 0.84.2. The project fields below take effect from the next app release after 0.84.3; on earlier apps `host.workspacePath` is undefined and an unnamed call still uses the on-screen project.
+Requires Alran 0.84.2. The project fields below take effect from the next app release after 0.84.3; on earlier apps `host.workspacePath` is undefined and an unnamed call still uses the on-screen project.
 
 ### Added
 
 - `EditorHost.workspacePath`: the local project the editor's tab is open in. For a shared document `workspaceId` is a collaboration scope key, not a path.
 - `filesystem.findFiles(pattern, rootDir)` searches a given project, and `filesystem.listProjectPaths()` lists the projects this window runs background work for, each project in exactly one window.
-- `ctx.services.terminals.createCommandTerminal()` lets a backend module run a command in a terminal tab Nimbalyst owns and follow its output, read its log as plain text, stop its process group, and reveal the tab. Requires the new `terminals` permission.
+- `ctx.services.terminals.createCommandTerminal()` lets a backend module run a command in a terminal tab Alran owns and follow its output, read its log as plain text, stop its process group, and reveal the tab. Requires the new `terminals` permission.
 - Manifest field `requiresDeveloperMode` hides an extension's panels and keeps its backend modules stopped while Developer Mode is off.
 - Gutter badge tones `success` and `error`, in `host.setGutterBadge` and `ctx.services.panels.setGutterBadge`. Bottom-placement panels now show their gutter badge.
 
@@ -44,7 +44,7 @@ Requires Nimbalyst 0.84.2. The project fields below take effect from the next ap
 
 ## [0.7.2] - 2026-11-10
 
-Requires Nimbalyst 0.79.0. The new APIs are optional; hosts that lack them omit them.
+Requires Alran 0.79.0. The new APIs are optional; hosts that lack them omit them.
 
 ### Added
 
@@ -57,7 +57,7 @@ Requires Nimbalyst 0.79.0. The new APIs are optional; hosts that lack them omit 
 
 ## [0.7.1] - 2026-10-16
 
-Requires Nimbalyst 0.79.0.
+Requires Alran 0.79.0.
 
 ### Changed
 
@@ -65,7 +65,7 @@ Requires Nimbalyst 0.79.0.
 
 ## [0.7.0] - 2026-10-09
 
-Requires Nimbalyst 0.79.0.
+Requires Alran 0.79.0.
 
 ### Added
 
@@ -81,7 +81,7 @@ Requires Nimbalyst 0.79.0.
 
 ## [0.6.0] - 2026-09-14
 
-Requires Nimbalyst 0.78.0, available on the alpha channel at publication, for the complete host API including native screenshots.
+Requires Alran 0.78.0, available on the alpha channel at publication, for the complete host API including native screenshots.
 
 ### Added
 
@@ -104,7 +104,7 @@ Requires Nimbalyst 0.78.0, available on the alpha channel at publication, for th
 
 ## [0.5.0]
 
-Still runs on Nimbalyst 0.70.0: a host that declares no capabilities is treated as fully capable, so an extension written against this release keeps working on older desktop builds.
+Still runs on Alran 0.70.0: a host that declares no capabilities is treated as fully capable, so an extension written against this release keeps working on older desktop builds.
 
 ### Added
 
@@ -121,12 +121,12 @@ Still runs on Nimbalyst 0.70.0: a host that declares no capabilities is treated 
 ### Added
 
 - `applyTextDiff()` and `replaceYText()` reduce a whole-string replacement to one contiguous `Y.Text` edit, so a binding no longer has to hand-write the prefix/suffix diff.
-- `@nimbalyst/extension-sdk/collab` is a React-free entry point for the collaborative-document helpers, for codecs and codec tests that have no React installed.
+- `@alran/extension-sdk/collab` is a React-free entry point for the collaborative-document helpers, for codecs and codec tests that have no React installed.
 - `host.onFindRequested()` routes the app's Find command (Cmd+F) to a custom editor's own find UI.
 
 ## [0.3.0]
 
-Requires Nimbalyst 0.70.0 for the new host-provided selection, filesystem, and visibility APIs.
+Requires Alran 0.70.0 for the new host-provided selection, filesystem, and visibility APIs.
 
 ### Added
 
@@ -140,7 +140,7 @@ Requires Nimbalyst 0.70.0 for the new host-provided selection, filesystem, and v
 
 ### Added
 
-- Host-provided tracker reference chips and pickers let extensions persist stable item keys while using Nimbalyst's live metadata and navigation.
+- Host-provided tracker reference chips and pickers let extensions persist stable item keys while using Alran's live metadata and navigation.
 
 ## [0.2.1]
 
@@ -156,14 +156,14 @@ Requires Nimbalyst 0.70.0 for the new host-provided selection, filesystem, and v
 
 ## [0.2.0]
 
-Adds opt-in collaborative editing for custom editors. Backwards-compatible: extensions built against 0.2.0 continue to work on older Nimbalyst hosts -- the collaboration hook detects the absence of `host.collaboration` and reports `isCollaborative: false` so the editor falls back to local-only editing.
+Adds opt-in collaborative editing for custom editors. Backwards-compatible: extensions built against 0.2.0 continue to work on older Alran hosts -- the collaboration hook detects the absence of `host.collaboration` and reports `isCollaborative: false` so the editor falls back to local-only editing.
 
 ### Added
 
 - `useCollaborativeEditor(host, options)` hook for wiring a custom editor to a shared Y.Doc through `host.collaboration`. Handles binding lifecycle, awareness, status, and the empty-doc seed path.
 - `CollaborationContext` type on `EditorHost.collaboration` exposing the Y.Doc, awareness, doc id, local user info, and connection status.
 - Manifest field `contributions.customEditors[].collaboration = { supported: boolean, awarenessFields?: string[] }` so extensions declare collab support and the awareness shape they publish.
-- `yjs` and `y-protocols` declared as optional peer dependencies, externalized by the host so a single Y.Doc instance is shared with the rest of Nimbalyst (mismatched copies fragment the document).
+- `yjs` and `y-protocols` declared as optional peer dependencies, externalized by the host so a single Y.Doc instance is shared with the rest of Alran (mismatched copies fragment the document).
 
 ### Notes
 
@@ -178,7 +178,7 @@ First release published via GitHub Actions Trusted Publishing (OIDC). No API cha
 
 ## [0.1.0] - Initial release
 
-Initial public release of the Nimbalyst extension SDK.
+Initial public release of the Alran extension SDK.
 
 ### Added
 
@@ -189,11 +189,11 @@ Initial public release of the Nimbalyst extension SDK.
 - `PanelContribution`, `PanelExport`, `PanelHost` for non-file-based panels
 - `SettingsPanelContribution`, `SettingsPanelProps` for extension settings panels
 - `ThemeContribution` and `ThemeColors` for custom theme extensions
-- `createExtensionConfig` Vite helper at `@nimbalyst/extension-sdk/vite`
+- `createExtensionConfig` Vite helper at `@alran/extension-sdk/vite`
 - `createManifestValidationPlugin` Vite plugin to validate build output against `manifest.json`
 - `mergeExtensionConfig` for extending the base Vite config
-- Tailwind preset at `@nimbalyst/extension-sdk/tailwind`
-- Testing utilities at `@nimbalyst/extension-sdk/testing`
+- Tailwind preset at `@alran/extension-sdk/tailwind`
+- Testing utilities at `@alran/extension-sdk/testing`
 - `ROLLUP_EXTERNALS`, `REQUIRED_EXTERNALS`, `EXTERNAL_PATTERNS` constants for the externals system
 - `MaterialSymbol` re-export, `createReadOnlyHost`, `clipboard`, and document-path utilities
 

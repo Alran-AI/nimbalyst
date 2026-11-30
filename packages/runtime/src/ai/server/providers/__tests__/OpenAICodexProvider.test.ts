@@ -146,7 +146,7 @@ describe('OpenAICodexProvider', () => {
       );
       const content = JSON.parse(logSpy.mock.calls[0][2] as string);
       expect(content).toMatchObject({
-        type: 'nimbalyst_tool_result',
+        type: 'alran_tool_result',
         tool_use_id: 'call_answer',
         is_error: false,
       });
@@ -170,7 +170,7 @@ describe('OpenAICodexProvider', () => {
       await vi.waitFor(() => expect(logSpy).toHaveBeenCalledTimes(1));
       const content = JSON.parse(logSpy.mock.calls[0][2] as string);
       expect(content).toMatchObject({
-        type: 'nimbalyst_tool_result',
+        type: 'alran_tool_result',
         tool_use_id: 'call_cancel',
         is_error: true,
       });
@@ -751,7 +751,7 @@ describe('OpenAICodexProvider', () => {
   });
 
   it('does not append unsupported-attachment hints for text documents', async () => {
-    const tmpFile = path.join(os.tmpdir(), `nimbalyst-codex-provider-doc-${Date.now()}.txt`);
+    const tmpFile = path.join(os.tmpdir(), `alran-codex-provider-doc-${Date.now()}.txt`);
     await fs.writeFile(tmpFile, 'provider attachment body', 'utf-8');
 
     const createSession = vi.fn(async () => ({
@@ -1036,7 +1036,7 @@ describe('OpenAICodexProvider', () => {
         url: 'https://mcp.example.com',
         headers: {
           Authorization: 'Bearer abc123',
-          'X-Tenant': 'nimbalyst',
+          'X-Tenant': 'alran',
         },
       },
       'Customer.io': {
@@ -1120,15 +1120,15 @@ describe('OpenAICodexProvider', () => {
     expect(mcpServers).toBeDefined();
     expect(Object.keys(mcpServers)).toEqual(
       expect.arrayContaining([
-        // The legacy monolith `nimbalyst-mcp` is retired; every tool now lives on
+        // The legacy monolith `alran-mcp` is retired; every tool now lives on
         // a split endpoint of the unified server: core (update_session_meta +
         // glue) / host (settings + session-context + meta-agent) / trackers /
         // situational, plus the standalone extension-dev server.
-        'nimbalyst',
-        'nimbalyst-host',
-        'nimbalyst-trackers',
-        'nimbalyst-situational',
-        'nimbalyst-extension-dev',
+        'alran',
+        'alran-host',
+        'alran-trackers',
+        'alran-situational',
+        'alran-extension-dev',
         'custom_stdio',
         'customer_io',
         'custom_http',
@@ -1138,16 +1138,16 @@ describe('OpenAICodexProvider', () => {
       ])
     );
 
-    expect(mcpServers['nimbalyst-mcp']).toBeUndefined();
-    // update_session_meta rides on the eager core `nimbalyst` (/mcp/core) on the
+    expect(mcpServers['alran-mcp']).toBeUndefined();
+    // update_session_meta rides on the eager core `alran` (/mcp/core) on the
     // unified port (41001).
-    expect(mcpServers['nimbalyst'].url).toContain('http://127.0.0.1:41001/mcp/core');
-    expect(mcpServers['nimbalyst'].url).toContain('sessionId=session-mcp');
-    expect(mcpServers['nimbalyst'].url).toContain(`workspacePath=${encodeURIComponent(workspacePath)}`);
-    expect(mcpServers['nimbalyst-host'].url).toContain('http://127.0.0.1:41001/mcp/host');
-    expect(mcpServers['nimbalyst-situational'].url).toContain('http://127.0.0.1:41001/mcp/situational');
-    expect(mcpServers['nimbalyst-extension-dev'].url).toContain('http://127.0.0.1:41003/mcp');
-    expect(mcpServers['nimbalyst-extension-dev'].url).toContain(`workspacePath=${encodeURIComponent(workspacePath)}`);
+    expect(mcpServers['alran'].url).toContain('http://127.0.0.1:41001/mcp/core');
+    expect(mcpServers['alran'].url).toContain('sessionId=session-mcp');
+    expect(mcpServers['alran'].url).toContain(`workspacePath=${encodeURIComponent(workspacePath)}`);
+    expect(mcpServers['alran-host'].url).toContain('http://127.0.0.1:41001/mcp/host');
+    expect(mcpServers['alran-situational'].url).toContain('http://127.0.0.1:41001/mcp/situational');
+    expect(mcpServers['alran-extension-dev'].url).toContain('http://127.0.0.1:41003/mcp');
+    expect(mcpServers['alran-extension-dev'].url).toContain(`workspacePath=${encodeURIComponent(workspacePath)}`);
 
     expect(mcpServers.custom_stdio).toEqual({
       command: 'npx',
@@ -1163,7 +1163,7 @@ describe('OpenAICodexProvider', () => {
       url: 'https://mcp.example.com',
       http_headers: {
         Authorization: 'Bearer abc123',
-        'X-Tenant': 'nimbalyst',
+        'X-Tenant': 'alran',
       },
     });
     expect(mcpServers.Customer_io).toEqual({
@@ -1172,7 +1172,7 @@ describe('OpenAICodexProvider', () => {
     expect(mcpServers.Customer_io_2).toEqual({
       url: 'https://mcp.customer.io/alternate',
     });
-    // In the app, Nimbalyst points OAuth servers at its own gateway before
+    // In the app, Alran points OAuth servers at its own gateway before
     // they get here. A config arriving unconverted is handed to Codex as plain
     // Streamable HTTP; no OAuth helper is launched and no client secret is
     // emitted into the Codex config or a command line.
@@ -1193,7 +1193,7 @@ describe('OpenAICodexProvider', () => {
           item: {
             id: 'tool-1',
             type: 'mcp_tool_call',
-            server: 'nimbalyst',
+            server: 'alran',
             tool: 'readFile',
             arguments: { path: 'README.md' },
             status: 'completed',
@@ -1243,7 +1243,7 @@ describe('OpenAICodexProvider', () => {
       chunks.push(chunk);
     }
 
-    expect(chunks.some((chunk) => chunk.type === 'tool_call' && chunk.toolCall?.name === 'mcp__nimbalyst__readFile')).toBe(true);
+    expect(chunks.some((chunk) => chunk.type === 'tool_call' && chunk.toolCall?.name === 'mcp__alran__readFile')).toBe(true);
     expect(chunks.some((chunk) => chunk.type === 'complete')).toBe(true);
   });
 
@@ -1363,13 +1363,13 @@ describe('OpenAICodexProvider', () => {
 
     expect(startThread).toHaveBeenCalledWith(expect.objectContaining({
       allowedTools: expect.arrayContaining([
-        // Meta-agent orchestration + session-context fold onto `nimbalyst-host`;
-        // update_session_meta onto the eager core `nimbalyst`.
-        'mcp__nimbalyst-host__create_session',
-        'mcp__nimbalyst-host__get_session_result',
-        'mcp__nimbalyst-host__notify_user',
-        'mcp__nimbalyst__update_session_meta',
-        'mcp__nimbalyst-host__get_workstream_overview',
+        // Meta-agent orchestration + session-context fold onto `alran-host`;
+        // update_session_meta onto the eager core `alran`.
+        'mcp__alran-host__create_session',
+        'mcp__alran-host__get_session_result',
+        'mcp__alran-host__notify_user',
+        'mcp__alran__update_session_meta',
+        'mcp__alran-host__get_workstream_overview',
         'TaskCreate',
         'TodoWrite',
       ]),
@@ -1452,7 +1452,7 @@ describe('OpenAICodexProvider', () => {
           type: 'tool_call',
           toolCall: {
             id: 'call_blocked',
-            name: 'mcp__nimbalyst-mcp__PromptForUserInput',
+            name: 'mcp__alran-mcp__PromptForUserInput',
             arguments: {
               title: 'Blocked prompt',
               fields: [],
@@ -1498,7 +1498,7 @@ describe('OpenAICodexProvider', () => {
     });
   });
 
-  it('reuses the same live ProtocolSession across consecutive turns on one Nimbalyst session', async () => {
+  it('reuses the same live ProtocolSession across consecutive turns on one Alran session', async () => {
     // Mock protocol -- the cache lives at the provider layer, so we want to
     // pin down its create/resume/reuse behavior without depending on the SDK
     // loader path. The bug we're protecting against: every turn calling

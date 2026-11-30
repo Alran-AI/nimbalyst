@@ -5,7 +5,7 @@
  * a commit newer than the page's own last change.
  *
  * The page's last change is its file's last commit when git tracks it. A wiki
- * git does not track (the private one under the gitignored `nimbalyst-local/`)
+ * git does not track (the private one under the gitignored `alran-local/`)
  * falls back to the file mtime, which a checkout or copy resets, so every
  * result says which clock it used.
  *
@@ -15,7 +15,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import * as path from 'node:path';
-import type { LocalPage, LocalWiki } from '@nimbalyst/local-wiki';
+import type { LocalPage, LocalWiki } from '@alran/local-wiki';
 import { usageError } from '../cli/exitCodes.js';
 
 export interface CoveredPage {
@@ -298,7 +298,7 @@ export function pageClocks(wikiDir: string, pages: LocalPage[], deadline?: numbe
   if (top) {
     wikiRel = path.relative(realish(top), realish(wikiDir)).split(path.sep).join('/');
     const folder = wikiRel || '.';
-    // A wiki git ignores (the private one under nimbalyst-local/) has no history to walk.
+    // A wiki git ignores (the private one under alran-local/) has no history to walk.
     if (entries(git(top, ['ls-files', '-z', '--', folder], deadline)).length > 0) {
       history = newestCommits(top, [folder], { deadline });
       boundaries = shallowBoundaries(top, deadline);

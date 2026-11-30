@@ -15,7 +15,7 @@ const PR_NUMBER = 7;
 // record describing that branch, so the script runs against real git only.
 function makeWorld(t, { prFiles = ['src/feature.ts', 'src/feature.test.ts'], prCommits = 1 } = {}) {
   const { repo: seed, git: seedGit } = makeScratchRepo(t, 'nim-land-pr-seed-');
-  writeFile(seed, '.gitignore', 'nimbalyst-local/\n');
+  writeFile(seed, '.gitignore', 'alran-local/\n');
   writeFile(seed, 'CHANGELOG.md', '# Changelog\n\n## [Unreleased]\n\n- base entry\n');
   commitFiles(seed, seedGit, 'base', ['.gitignore', 'CHANGELOG.md', 'src/app.ts']);
 
@@ -69,7 +69,7 @@ function assertRemoteUntouched({ origin, originMain, prHead }) {
 
 test('parseArgs accepts a number or a PR URL and the flags', () => {
   assert.deepEqual(parseArgs(['42']), { prNumber: 42, dryRun: false, verify: false });
-  assert.deepEqual(parseArgs(['https://github.com/nimbalyst/nimbalyst/pull/1591', '--dry-run']), { prNumber: 1591, dryRun: true, verify: false });
+  assert.deepEqual(parseArgs(['https://github.com/Alran-AI/nimbalyst/pull/1591', '--dry-run']), { prNumber: 1591, dryRun: true, verify: false });
   assert.equal(parseArgs(['--verify']).prNumber, undefined);
 });
 
@@ -78,7 +78,7 @@ test('evaluatePreview refuses forbidden paths and file counts beyond the PR plus
   assert.equal(evaluatePreview({ previewPaths: Array.from({ length: 2 + LANDING_FILE_MARGIN }, (_, i) => `f${i}`), changedFiles: 2 }).ok, true);
   const over = evaluatePreview({ previewPaths: Array.from({ length: 3 + LANDING_FILE_MARGIN }, (_, i) => `f${i}`), changedFiles: 2 });
   assert.match(over.problems[0], /would touch 8 files but the PR changes 2/);
-  assert.match(evaluatePreview({ previewPaths: ['nimbalyst-local/x.md'], changedFiles: 1 }).problems[0], /forbidden paths/);
+  assert.match(evaluatePreview({ previewPaths: ['alran-local/x.md'], changedFiles: 1 }).problems[0], /forbidden paths/);
   const huge = evaluatePreview({ previewPaths: Array.from({ length: LARGE_COMMIT_FILE_LIMIT + 1 }, (_, i) => `f${i}`), changedFiles: LARGE_COMMIT_FILE_LIMIT + 1 });
   assert.match(huge.problems[0], /commit-safety limit/);
 });
@@ -113,15 +113,15 @@ test('refuses when the merge would touch more files than the PR reports, and nev
   assertRemoteUntouched(world);
 });
 
-test('refuses a PR that carries nimbalyst-local or contains a merge commit', (t) => {
+test('refuses a PR that carries alran-local or contains a merge commit', (t) => {
   const world = makeWorld(t);
   const { contributor, contribGit, git } = world;
 
   // Contributor merges main into the branch (the 2026-10-10 shape) and force-adds a local file.
-  commitFiles(contributor, contribGit, 'local leak', ['nimbalyst-local/notes.md'], { force: true });
+  commitFiles(contributor, contribGit, 'local leak', ['alran-local/notes.md'], { force: true });
   contribGit(['push', '-q', 'origin', `HEAD:refs/pull/${PR_NUMBER}/head`]);
   const leakHead = contribGit(['rev-parse', 'HEAD']).trim();
-  assert.throws(() => world.land({ headRefOid: leakHead, changedFiles: 3 }), /forbidden paths: nimbalyst-local\/notes\.md/);
+  assert.throws(() => world.land({ headRefOid: leakHead, changedFiles: 3 }), /forbidden paths: alran-local\/notes\.md/);
 
   contribGit(['checkout', '-q', 'main']);
   commitFiles(contributor, contribGit, 'main moved', ['src/other.ts']);

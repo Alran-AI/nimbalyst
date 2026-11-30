@@ -1,16 +1,16 @@
 /**
- * RTL Support — Nimbalyst Extension
+ * RTL Support — Alran Extension
  * Entry point
  *
  * issue #237: automatic RTL/LTR direction detection for agent responses,
  * user prompts, and markdown content.
  *
- * Architecture (official Nimbalyst APIs):
+ * Architecture (official Alran APIs):
  *  - hostComponent: RtlTranscriptHost — rehype direction and inline isolation
  *  - inputRtl: applies RTL to user input fields
  *  - settings: configuration service + localStorage + settingsPanel UI
  *
- * @nimbalyst/runtime is external and provided by the host.
+ * @alran/runtime is external and provided by the host.
  */
 
 import './styles.css';
@@ -93,7 +93,7 @@ function registerKeyboardShortcut(): void {
   const handler = (e: KeyboardEvent) => {
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'R' || e.key === 'r')) {
       e.preventDefault();
-      const api = (globalThis as Record<string, unknown>).nimbalystRtlSupport as {
+      const api = (globalThis as Record<string, unknown>).alranRtlSupport as {
         toggle: () => boolean;
       } | undefined;
       if (api) {
@@ -133,7 +133,7 @@ function registerRuntimeApi(): void {
     },
   };
 
-  (globalThis as Record<string, unknown>)['nimbalystRtlSupport'] = api;
+  (globalThis as Record<string, unknown>)['alranRtlSupport'] = api;
 }
 
 export function deactivate(): void {
@@ -145,5 +145,5 @@ export function deactivate(): void {
   }
 
   stopInputRtl();
-  delete (globalThis as Record<string, unknown>).nimbalystRtlSupport;
+  delete (globalThis as Record<string, unknown>).alranRtlSupport;
 }

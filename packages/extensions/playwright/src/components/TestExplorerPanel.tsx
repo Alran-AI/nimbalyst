@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PanelHostProps } from '@nimbalyst/extension-sdk';
+import type { PanelHostProps } from '@alran/extension-sdk';
 import type { TestConfig, TestNode } from '../types';
 import { TestRunner, setRunner } from '../testRunner';
 import { HistoryStore, setHistoryStore } from '../historyStore';
@@ -33,7 +33,7 @@ async function detectExtensionTests(host: PanelHostProps['host']): Promise<TestC
       { timeout: 5000 },
     );
     if (result.success && result.stdout.trim()) {
-      // Found extension tests — build per-extension configs with NIMBALYST_EXT_TEST_DIR
+      // Found extension tests — build per-extension configs with ALRAN_EXT_TEST_DIR
       const lines = result.stdout.trim().split('\n');
       const testDirs = new Set<string>();
       for (const line of lines) {
@@ -43,7 +43,7 @@ async function detectExtensionTests(host: PanelHostProps['host']): Promise<TestC
       }
 
       // Create one config per extension that has tests
-      // NIMBALYST_EXT_TEST_DIR must be absolute — the playwright config resolves
+      // ALRAN_EXT_TEST_DIR must be absolute — the playwright config resolves
       // it relative to its own directory (packages/electron/), not workspace root.
       const configs: TestConfig[] = [];
       for (const dir of testDirs) {
@@ -56,7 +56,7 @@ async function detectExtensionTests(host: PanelHostProps['host']): Promise<TestC
           id: `ext-${extName}`,
           label: `${extName}`,
           configPath: EXTENSION_TEST_CONFIG.configPath,
-          env: { NIMBALYST_EXT_TEST_DIR: absoluteDir },
+          env: { ALRAN_EXT_TEST_DIR: absoluteDir },
         });
       }
       return configs;

@@ -17,7 +17,7 @@ import type {
   CommentAnchor,
   EntityCommentAnchor,
   MountedCommentAnchorAdapter,
-} from "@nimbalyst/extension-sdk";
+} from "@alran/extension-sdk";
 import {
   numberUnresolvedPins,
   type MockupPinSnapshot,

@@ -4,8 +4,8 @@ This repository is licensed under the [MIT License](./LICENSE).
 
 ## Collaboration sync server
 
-The Nimbalyst collaboration sync server (the Cloudflare Worker that powers
-`wss://sync.nimbalyst.com`) is a separate project.
+The Alran collaboration sync server (the Cloudflare Worker that powers
+`wss://sync.alran.dev`) is a separate project.
 
 
 ## Third-party dependencies
@@ -15,5 +15,5 @@ their respective authors.
 
 ## Contact
 
-- General licensing questions: `legal@nimbalyst.com`
+- General licensing questions: `legal@alran.dev`
 - Security reports: see [SECURITY.md](./SECURITY.md)

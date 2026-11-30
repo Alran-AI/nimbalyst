@@ -3,8 +3,8 @@
  * (tracker items) and, for a typed page with no placement of its own, its
  * type. Crumbs on pages, typed pages and type pages all read it.
  */
-import { getSharedDocumentDisplayName, pageDisplayName } from '@nimbalyst/collab-client/docs';
-import type { SharedParentKind } from '@nimbalyst/collab-client/docs';
+import { getSharedDocumentDisplayName, pageDisplayName } from '@alran/collab-client/docs';
+import type { SharedParentKind } from '@alran/collab-client/docs';
 
 export interface PageTreeAncestorsInput {
   documents: ReadonlyArray<{ documentId: string; title: string; documentType?: string; parentFolderId?: string | null; parentKind?: SharedParentKind }>;

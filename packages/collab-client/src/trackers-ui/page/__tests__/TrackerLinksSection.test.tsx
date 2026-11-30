@@ -6,7 +6,7 @@
  */
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { globalRegistry, type TrackerDataModel } from '@nimbalyst/tracker-schema';
+import { globalRegistry, type TrackerDataModel } from '@alran/tracker-schema';
 import { TrackerLinksSection } from '../TrackerLinksSection';
 import type { PageLinksSource, TrackerPageLink } from '../pageLinks';
 

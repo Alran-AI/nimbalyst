@@ -12,7 +12,7 @@
  * row the server could not read), so the fields already known are kept.
  */
 
-import { normalizePageFields, type TeamClientMessage } from '@nimbalyst/collab-protocol';
+import { normalizePageFields, type TeamClientMessage } from '@alran/collab-protocol';
 import type { DocIndexEntry, EncryptedDocIndexEntry } from './teamSyncTypes';
 
 /** The readable entry, or throws when the title is pre-cutover ciphertext. */

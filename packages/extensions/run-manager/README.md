@@ -2,9 +2,9 @@
 
 Built-in, developer-mode extension for a project's long-running processes: dev servers, workers, watchers. User documentation is in [support/run-manager.md](../../../support/run-manager.md).
 
-- Extension id: `com.nimbalyst.run`. The last segment names the agent tools: `run_list`, `run_start`, `run_stop`, `run_restart`, `run_logs`, `run_configure` (served as `mcp__nimbalyst-run__run_*`).
+- Extension id: `com.alran.run`. The last segment names the agent tools: `run_list`, `run_start`, `run_stop`, `run_restart`, `run_logs`, `run_configure` (served as `mcp__alran-run__run_*`).
 - `requiresDeveloperMode: true`: the panel, its gutter button and the tools exist only while developer mode is on.
-- Run targets come from the project's committed `.nimbalyst/run.json`.
+- Run targets come from the project's committed `.alran/run.json`.
 
 ## Layout
 
@@ -12,7 +12,7 @@ Built-in, developer-mode extension for a project's long-running processes: dev s
 | --- | --- |
 | `src/backend.ts` | Backend module entry: reads and watches the config, publishes the gutter badge, registers the tools. |
 | `src/backend/runManager.ts` | State per target, start, readiness, stop, external-process detection. No I/O of its own; everything comes in as dependencies. |
-| `src/backend/runConfig.ts` | Parser and editor for `.nimbalyst/run.json`. |
+| `src/backend/runConfig.ts` | Parser and editor for `.alran/run.json`. |
 | `src/backend/runStatus.ts` | Status state machine and what counts as a clean exit. |
 | `src/backend/probes.ts` | Port probe, listener lookup (`lsof`, `netstat`), stopping an external process. |
 | `src/backend/suggestions.ts` | Targets suggested from `package.json` scripts. |

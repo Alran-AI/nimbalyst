@@ -234,7 +234,7 @@ export interface AIProvider extends EventEmitter {
  * instances forward their flush calls into this single queue.
  *
  * See `AgentMessageWriteQueue` for design details and the plan at
- * `nimbalyst-local/plans/agent-message-write-coalescing.md`.
+ * `alran-local/plans/agent-message-write-coalescing.md`.
  */
 const sharedAgentMessageQueue = new AgentMessageWriteQueue();
 

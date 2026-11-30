@@ -2,7 +2,7 @@
 /**
  * The host side of the HTML embed bridge trusts nothing the frame sends. A
  * navigate href reaches the app's openers only when it is a web URL, a
- * nimbalyst: link, or a relative path; anything a browser would run or load
+ * alran: link, or a relative path; anything a browser would run or load
  * as a scheme (javascript:, data:, file:, obfuscated variants) is refused.
  */
 
@@ -17,10 +17,10 @@ import {
 } from '../htmlEmbedProtocol';
 
 describe('classifyEmbedHref', () => {
-  it('accepts web, nimbalyst and relative links', () => {
+  it('accepts web, alran and relative links', () => {
     expect(classifyEmbedHref('https://example.com/a?b=1')).toEqual({ kind: 'web', href: 'https://example.com/a?b=1' });
     expect(classifyEmbedHref('http://example.com')).toEqual({ kind: 'web', href: 'http://example.com' });
-    expect(classifyEmbedHref('nimbalyst://NIM-123')).toEqual({ kind: 'nimbalyst', href: 'nimbalyst://NIM-123' });
+    expect(classifyEmbedHref('alran://NIM-123')).toEqual({ kind: 'alran', href: 'alran://NIM-123' });
     expect(classifyEmbedHref('Modules/Sync.md')).toEqual({ kind: 'relative', href: 'Modules/Sync.md' });
     expect(classifyEmbedHref('../Home.md#top')).toEqual({ kind: 'relative', href: '../Home.md#top' });
     expect(classifyEmbedHref('/docs/plan.md')).toEqual({ kind: 'relative', href: '/docs/plan.md' });

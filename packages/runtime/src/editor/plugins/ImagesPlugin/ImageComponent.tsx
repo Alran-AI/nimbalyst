@@ -383,9 +383,9 @@ export default function ImageComponent({
         return;
       }
 
-      // Handle .nimbalyst/assets/ paths via asset service
-      if (src.includes('.nimbalyst/assets/') && typeof window !== 'undefined' && (window as any).electronAPI) {
-        const match = src.match(/\.nimbalyst\/assets\/([a-f0-9]+)\./);
+      // Handle .alran/assets/ paths via asset service
+      if (src.includes('.alran/assets/') && typeof window !== 'undefined' && (window as any).electronAPI) {
+        const match = src.match(/\.alran\/assets\/([a-f0-9]+)\./);
         if (match) {
           const hash = match[1];
           try {

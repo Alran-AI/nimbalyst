@@ -33,7 +33,7 @@ const IGNORED_DIRS = [
   '.vitest-mf',
   'coverage',
   'node_modules',
-  'nimbalyst-local',
+  'alran-local',
 ];
 
 /**
@@ -44,11 +44,11 @@ const IGNORED_DIRS = [
  * run read back as STALE.
  */
 /**
- * Root-level archives of the local-only directory (`nimbalyst-local.zip`). They
+ * Root-level archives of the local-only directory (`alran-local.zip`). They
  * are untracked, never test inputs, and can run to hundreds of megabytes; every
  * fingerprint reads each dirty path in full, twice per push.
  */
-const LOCAL_ARCHIVE = /^nimbalyst-local\.[\w.]+$/;
+const LOCAL_ARCHIVE = /^alran-local\.[\w.]+$/;
 
 const isIgnored = (repoPath) =>
   LOCAL_ARCHIVE.test(repoPath) ||

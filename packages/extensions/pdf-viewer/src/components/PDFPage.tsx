@@ -2,7 +2,7 @@ import { useRef, useEffect, useState } from 'react';
 import type { PDFDocumentProxy, PDFViewport } from '../hooks/usePDFDocument';
 
 // Get PDF.js from host for TextLayer class
-const pdfjsLib = (window as any).__nimbalyst_extensions['pdfjs-dist'];
+const pdfjsLib = (window as any).__alran_extensions['pdfjs-dist'];
 
 interface PDFPageProps {
   document: PDFDocumentProxy | null;

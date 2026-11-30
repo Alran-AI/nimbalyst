@@ -1,10 +1,10 @@
-# Nimbalyst local wiki format, version 1
+# Alran local wiki format, version 1
 
-A local wiki is a folder of ordinary files. The desktop app, `nim`, `nim mcp` and `nim wiki serve` all read and write it through `@nimbalyst/local-wiki`, but nothing here needs that library: a person, a text editor, git or an agent can read and edit the files directly. This document is the contract. Files written by any version of the format must keep loading in later versions.
+A local wiki is a folder of ordinary files. The desktop app, `nim`, `nim mcp` and `nim wiki serve` all read and write it through `@alran/local-wiki`, but nothing here needs that library: a person, a text editor, git or an agent can read and edit the files directly. This document is the contract. Files written by any version of the format must keep loading in later versions.
 
 ## Root
 
-The wiki root is the folder that holds `.nimbalyst-wiki.yaml`:
+The wiki root is the folder that holds `.alran-wiki.yaml`:
 
 ```yaml
 formatVersion: 1
@@ -17,7 +17,7 @@ tables:
 - `tables` is optional and holds the position of each table type among its siblings (see Order). Unknown keys are preserved.
 - `wikiId` is optional: a ULID naming this wiki, written the first time a tool needs one (moving the wiki to a team project keys its copies on it, so a re-run resumes instead of duplicating). It travels with the folder; a writer never changes it. A copy of the folder made to start a separate wiki should drop it.
 
-Names starting with `.` and `node_modules` are not part of the tree at any level; the one exception is an editor page's sidecar (`.<file>.wiki.yaml`, see Editor pages), which is read with its file. `.trash/` at the root holds deleted items, and `.nimbalyst-wiki.lock` is the write lock (see Writes and concurrency). Temporary files written during an atomic write are dot-prefixed and so are ignored.
+Names starting with `.` and `node_modules` are not part of the tree at any level; the one exception is an editor page's sidecar (`.<file>.wiki.yaml`, see Editor pages), which is read with its file. `.trash/` at the root holds deleted items, and `.alran-wiki.lock` is the write lock (see Writes and concurrency). Temporary files written during an atomic write are dot-prefixed and so are ignored.
 
 ## Pages
 
@@ -81,7 +81,7 @@ The file name follows the title. To turn a title into a file name stem:
 
 Clash rule: within one folder, two pages clash when their stems are equal after NFC normalization and lowercasing, so the tree works on case-insensitive file systems. A page folder's name counts like its `.md` stem. A new or renamed page whose stem clashes takes the first free ` (2)`, ` (3)`, ... suffix. In a folder whose page has no `Name.md` (a bare folder or a README page), `README` and `index` count as taken, so a child cannot become its parent's body by accident. A case-only rename of a page (`Acme` to `ACME`) is allowed and goes through a temporary name.
 
-When the title cannot be read back from the file name (characters were replaced, or a clash suffix was added), the title is stored as `title` in frontmatter. The page's title is `title` when the file name is still derived from it (exactly, or with a clash suffix); otherwise the file name wins. A file renamed outside Nimbalyst therefore takes its new name as its title.
+When the title cannot be read back from the file name (characters were replaced, or a clash suffix was added), the title is stored as `title` in frontmatter. The page's title is `title` when the file name is still derived from it (exactly, or with a clash suffix); otherwise the file name wins. A file renamed outside Alran therefore takes its new name as its title.
 
 Readers report (but do not fix) names that differ only by case in one folder, which can only happen on a case-sensitive file system and will collide when the folder is checked out on macOS or Windows.
 
@@ -136,7 +136,7 @@ A link between pages is a relative markdown link whose title carries the target 
 
 ## Type definitions
 
-Types stay in the project's `.nimbalyst/trackers/<type>.yaml`, the same files the app already uses. The format adds one key:
+Types stay in the project's `.alran/trackers/<type>.yaml`, the same files the app already uses. The format adds one key:
 
 ```yaml
 type: partner
@@ -159,7 +159,7 @@ tableView:
 - **A type is a wiki type only when it declares `storage:`.** Its items live in the wiki. A type without the key (bugs, tasks, any app-database type) keeps its items in the app; the wiki still reads its definition so a page can link to such items, but tools must not create its items as files. Placing a type in the wiki writes `storage: pages` (or `table`) into its YAML. A typed page whose type lacks the key is still read, with `pages` storage.
 - The app's other type keys (`icon`, `color`, `modes`, `idPrefix`) are optional on a wiki type. The app fills them in when they are missing, and a type may set them.
 - `tableView.defaultColumns` lists the fields shown as columns in the type's table, in order. A field that is not listed and has no role (such as `roles.title`) is not a column until someone adds it. Set it on every wiki type; `nim wiki serve` shows a type's own fields when it has no `tableView`, but other readers may not.
-- **Reserved field names.** Nimbalyst's tracker model keeps these keys for an item's own metadata, so a field with one of these names saves to the file but never shows in a table or page header: `id`, `type`, `typeTags`, `issueNumber`, `issueKey`, `localKey`, `source`, `sourceRef`, `archived`, `archivedAt`, `syncStatus`, `content`, `module`, `lineNumber`, `workspace`, `lastIndexed`, `created`, `updated`, `authorIdentity`, `lastModifiedBy`, `createdByAgent`, `linkedSessions`, `linkedCommitSha`, `linkedCommits`, `linkedPullRequests`, `linkedIssues`, `documentId`, `activity`, `comments`, `origin`, `triagedAt`, `triagedBy`, `derivedSignals`, `assigneeId`, `reporterId`, `customFields`. Readers report a wiki type that defines one (`reserved-field`) and keep reading its values; rename the field (for example `activity` to `activityLevel`).
+- **Reserved field names.** Alran's tracker model keeps these keys for an item's own metadata, so a field with one of these names saves to the file but never shows in a table or page header: `id`, `type`, `typeTags`, `issueNumber`, `issueKey`, `localKey`, `source`, `sourceRef`, `archived`, `archivedAt`, `syncStatus`, `content`, `module`, `lineNumber`, `workspace`, `lastIndexed`, `created`, `updated`, `authorIdentity`, `lastModifiedBy`, `createdByAgent`, `linkedSessions`, `linkedCommitSha`, `linkedCommits`, `linkedPullRequests`, `linkedIssues`, `documentId`, `activity`, `comments`, `origin`, `triagedAt`, `triagedBy`, `derivedSignals`, `assigneeId`, `reporterId`, `customFields`. Readers report a wiki type that defines one (`reserved-field`) and keep reading its values; rename the field (for example `activity` to `activityLevel`).
 - `*.patch.yaml` files and backups are not type definitions. `extends` is resolved one level deep: the parent's fields, then the child's.
 
 ## Table types
@@ -213,7 +213,7 @@ For an editor page, `entries` names `file` and `sidecar` instead of `md`, and th
 ## Writes and concurrency
 
 - Every file write is atomic: write a dot-prefixed temp file beside the target, then rename over it. A file that must not replace one another writer may have made (a new table CSV) is created with an exclusive open instead; if it exists, the writer reads and uses it.
-- **Write lock.** Every writer (the desktop app, `nim`, any other tool that changes the wiki) holds `.nimbalyst-wiki.lock` in the root for the whole of each change, repairs included, and re-reads the files it is about to change after taking it. To take the lock, create the file with an exclusive open (`O_CREAT|O_EXCL`) and write one JSON line: `{"pid":123,"host":"name","acquiredAt":1760000000000,"token":"<random>"}`. If it exists, wait and retry (the library waits up to 10 seconds, then fails the change). While holding it, touch its mtime every few seconds. Release by deleting it, only if it still holds your token. A lock is abandoned, and may be taken over, when its `host` is this machine and its `pid` is not running, or when its mtime is more than 30 seconds old. Take over by renaming it to a unique dot-prefixed name, checking the renamed file is the one you judged abandoned (same token), deleting it, and creating your own. Reading never takes the lock.
+- **Write lock.** Every writer (the desktop app, `nim`, any other tool that changes the wiki) holds `.alran-wiki.lock` in the root for the whole of each change, repairs included, and re-reads the files it is about to change after taking it. To take the lock, create the file with an exclusive open (`O_CREAT|O_EXCL`) and write one JSON line: `{"pid":123,"host":"name","acquiredAt":1760000000000,"token":"<random>"}`. If it exists, wait and retry (the library waits up to 10 seconds, then fails the change). While holding it, touch its mtime every few seconds. Release by deleting it, only if it still holds your token. A lock is abandoned, and may be taken over, when its `host` is this machine and its `pid` is not running, or when its mtime is more than 30 seconds old. Take over by renaming it to a unique dot-prefixed name, checking the renamed file is the one you judged abandoned (same token), deleting it, and creating your own. Reading never takes the lock.
 - A page body's version is a hash of the body without frontmatter (an editor page: of the whole file), so a field change does not conflict with a body edit. A body write names the version it was based on; under the lock, the writer re-reads the file and rejects the write if the version moved, and the caller re-reads. Of two writers starting from the same version, one succeeds and the other gets the conflict.
 - Moving a page is two renames (the file, then its folder). A crash between them leaves the folder as a bare folder page beside the moved file; nothing is lost, and the user can move the folder back.
 

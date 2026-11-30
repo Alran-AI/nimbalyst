@@ -2,7 +2,7 @@
  * Coerce a value read out of a boolean database column to a strict primitive
  * boolean.
  *
- * Nimbalyst runs over both PGLite and better-sqlite3. PGLite hands back real
+ * Alran runs over both PGLite and better-sqlite3. PGLite hands back real
  * booleans; SQLite stores the same flags as `INTEGER` and hands back 0/1. A
  * `row.flag ?? false` mapping only guards null/undefined, so the number leaks
  * into records typed `boolean` and every strict comparison (`=== false`,

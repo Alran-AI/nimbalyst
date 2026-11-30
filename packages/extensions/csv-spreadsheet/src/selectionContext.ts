@@ -1,4 +1,4 @@
-import type { EditorContextItem } from '@nimbalyst/extension-sdk';
+import type { EditorContextItem } from '@alran/extension-sdk';
 import type { NormalizedSelectionRange } from './types';
 import { columnIndexToLetter } from './utils/csvParser';
 import { createRowIndexMapping, logicalRowsForSelection, type RowIndexMapping } from './filter/rowIndexMapping';

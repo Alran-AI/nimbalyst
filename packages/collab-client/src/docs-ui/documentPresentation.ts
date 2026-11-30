@@ -1,5 +1,5 @@
-import type { CollabDocumentTypeDescriptor } from '@nimbalyst/collab-client/core';
-import type { SharedDocument } from '@nimbalyst/collab-client/docs';
+import type { CollabDocumentTypeDescriptor } from '@alran/collab-client/core';
+import type { SharedDocument } from '@alran/collab-client/docs';
 
 export interface SharedDocumentTypePresentation {
   state: 'ready' | 'unsupported';

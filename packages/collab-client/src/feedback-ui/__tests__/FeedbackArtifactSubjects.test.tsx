@@ -11,7 +11,7 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import type { FeedbackArtifact } from '@nimbalyst/collab-protocol';
+import type { FeedbackArtifact } from '@alran/collab-protocol';
 
 import { FeedbackArtifactSubjects } from '../FeedbackArtifactSubjects';
 import {
@@ -22,7 +22,7 @@ import {
 const MOCKUP: FeedbackArtifact = {
   ref: { orgId: 'org-1', kind: 'document', sourceId: 'doc-share-popover' },
   label: 'Share popover, team-first',
-  context: 'nimbalyst-local / mockups',
+  context: 'alran-local / mockups',
 };
 
 describe('FeedbackArtifactSubjects previews', () => {

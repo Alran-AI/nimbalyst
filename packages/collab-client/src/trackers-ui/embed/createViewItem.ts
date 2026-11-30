@@ -1,5 +1,5 @@
-import { buildTrackerCreatePayload, formatTrackerValidationErrors } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerCreatePayload';
-import { globalRegistry } from '@nimbalyst/tracker-schema';
+import { buildTrackerCreatePayload, formatTrackerValidationErrors } from '@alran/runtime/plugins/TrackerPlugin/models/trackerCreatePayload';
+import { globalRegistry } from '@alran/tracker-schema';
 import type { SavedViewDefinition, TrackerDataSource } from '../../trackers';
 
 export async function createViewItem(dataSource: TrackerDataSource, definition: SavedViewDefinition, title: string, groupFields: Record<string, unknown> = {}, requestId: string = crypto.randomUUID()): Promise<void> {

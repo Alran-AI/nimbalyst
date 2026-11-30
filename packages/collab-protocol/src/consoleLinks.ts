@@ -2,13 +2,13 @@
  * Console links: the https URLs page content uses to point at a page, a typed
  * page, a type, a placed view or a human citation.
  *
- *   team scope   https://console.nimbalyst.com/org/<orgId>/project/<teamProjectId>/document/<documentId>
+ *   team scope   https://console.alran.dev/org/<orgId>/project/<teamProjectId>/document/<documentId>
  *                                                                              /document/<documentId>?comment=<commentId>
  *                                                                              /page/item/<KEY or itemId>
  *                                                                              /page/type/<typeId>
  *                                                                              /view/type/<typeId>
  *                                                                              /view/marks[?kind=decided|open]
- *   local scope  https://console.nimbalyst.com/app/page/<personalPageId>
+ *   local scope  https://console.alran.dev/app/page/<personalPageId>
  *                                              /app/item/<KEY or itemId>
  *                                              /app/type/<typeId>
  *                                              /app/view/...            (same view tail as above)
@@ -21,8 +21,8 @@
  * parse to the same targets; nothing builds them any more. Local
  * links name things only one person's desktop holds (Personal pages, sessions,
  * personal typed pages); they carry opaque ids, never a filesystem or
- * workspace path, and the console answers them with an "Open in Nimbalyst"
- * page that hands the same path to the app as `nimbalyst://console/...`.
+ * workspace path, and the console answers them with an "Open in Alran"
+ * page that hands the same path to the app as `alran://console/...`.
  *
  * A citation of a comment on a team page (`?comment=`) is its own target, not
  * a page link: the console opens the page at the thread, and the page links
@@ -37,7 +37,7 @@
  * process and the web console.
  */
 
-export const CONSOLE_LINK_ORIGIN = 'https://console.nimbalyst.com';
+export const CONSOLE_LINK_ORIGIN = 'https://console.alran.dev';
 
 /** A team project as the console addresses it: org id and team project id. */
 export interface ConsoleTeamScope {
@@ -58,7 +58,7 @@ export type ConsoleViewTarget =
 export type ConsoleCitationInputKind = 'prompt' | 'answer' | 'comment';
 
 /**
- * The agent a cited session ran in when it is not a Nimbalyst session: a
+ * The agent a cited session ran in when it is not a Alran session: a
  * terminal Claude Code session, whose transcript stays on the author's machine.
  */
 export type ConsoleCitationAgent = 'claude-code';
@@ -69,7 +69,7 @@ export type ConsoleLinkTarget =
   | { kind: 'item'; scope: ConsoleLinkScope; itemRef: string }
   | { kind: 'type'; scope: ConsoleLinkScope; typeId: string }
   | { kind: 'view'; scope: ConsoleLinkScope; view: ConsoleViewTarget }
-  /** `agent` absent: a Nimbalyst session. `claude-code`: `sessionId` is the Claude Code session id. */
+  /** `agent` absent: a Alran session. `claude-code`: `sessionId` is the Claude Code session id. */
   | { kind: 'citation'; agent?: ConsoleCitationAgent; sessionId: string; inputKind: ConsoleCitationInputKind; key: string }
   /** A comment on a team page, cited: anyone on the team can open it, unlike a session citation. */
   | { kind: 'commentCitation'; scope: ConsoleTeamScope; pageId: string; commentId: string };
@@ -79,7 +79,7 @@ export interface ConsoleLinkParseOptions {
   origins?: readonly string[];
 }
 
-const DEEP_LINK_PREFIX = 'nimbalyst://console';
+const DEEP_LINK_PREFIX = 'alran://console';
 const LOCAL_SEGMENT = 'app';
 const CITATION_KINDS: readonly ConsoleCitationInputKind[] = ['prompt', 'answer', 'comment'];
 /** A terminal session's citable inputs: what the person typed, never comments. */
@@ -276,7 +276,7 @@ export function parseConsoleFeedbackRequestLink(
 
 /**
  * The app deep link for a console link: same path and query under
- * `nimbalyst://console`. The console's "Open in Nimbalyst" page navigates to
+ * `alran://console`. The console's "Open in Alran" page navigates to
  * it; the desktop maps it back with `consoleLinkFromDeepLink` and opens it
  * exactly as it opens a clicked console link.
  */
@@ -291,7 +291,7 @@ export function consoleLinkDeepLink(href: string): string | null {
   return `${DEEP_LINK_PREFIX}${url.pathname}${url.search}`;
 }
 
-/** The console link a `nimbalyst://console/...` deep link carries, or null. */
+/** The console link a `alran://console/...` deep link carries, or null. */
 export function consoleLinkFromDeepLink(deepLink: string): string | null {
   if (!deepLink.startsWith(`${DEEP_LINK_PREFIX}/`)) return null;
   const href = `${CONSOLE_LINK_ORIGIN}${deepLink.slice(DEEP_LINK_PREFIX.length)}`;

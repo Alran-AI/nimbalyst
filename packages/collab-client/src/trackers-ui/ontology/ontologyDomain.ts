@@ -12,7 +12,7 @@
  * Pure and host-agnostic, like the rest of this directory: desktop settings and
  * the web console's Tracker setup screen render the same model.
  */
-import type { FieldDefinition, TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { FieldDefinition, TrackerDataModel } from '@alran/tracker-schema';
 import { summarizeTypes, SPARSE_FILL_RATE, type OntologyInput, type TypeSummary } from './ontologyAnalysis';
 import { buildCategoryDetail } from './ontologyDomainDetail';
 import {

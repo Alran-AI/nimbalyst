@@ -14,7 +14,7 @@
  * A zone is named after its hub: the label with the most declared
  * relationships inside it (then the most pages).
  */
-import type { LabelRegistry } from '@nimbalyst/tracker-schema';
+import type { LabelRegistry } from '@alran/tracker-schema';
 import { propertyRange } from '../ontologyLabels';
 
 export const MIN_ZONE_SIZE = 3;

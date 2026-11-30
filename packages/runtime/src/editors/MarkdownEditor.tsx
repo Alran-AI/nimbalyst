@@ -16,7 +16,7 @@
 
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import {
-  NimbalystEditor,
+  AlranEditor,
   type EditorConfig,
   type ConfigTheme,
   type UploadedEditorAsset,
@@ -358,7 +358,7 @@ export function MarkdownEditor({
     host.openHistory();
   }, [host]);
 
-  // Build config for NimbalystEditor
+  // Build config for AlranEditor
   // Note: We use config.theme directly in dependencies because host.theme is a getter
   // that reads from a ref, so it won't trigger re-computation when the ref changes.
   const editorConfig = useMemo(
@@ -472,8 +472,8 @@ export function MarkdownEditor({
     );
   }
 
-  // Render NimbalystEditor with EditorHost integration
-  return <NimbalystEditor config={editorConfig} />;
+  // Render AlranEditor with EditorHost integration
+  return <AlranEditor config={editorConfig} />;
 }
 
 export default MarkdownEditor;

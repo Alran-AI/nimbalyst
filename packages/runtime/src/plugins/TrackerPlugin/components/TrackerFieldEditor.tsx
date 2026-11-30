@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import type { FieldDefinition, UrlFieldValue } from '@nimbalyst/tracker-schema';
+import type { FieldDefinition, UrlFieldValue } from '@alran/tracker-schema';
 import { CustomSelect } from './CustomSelect';
 import { UserAvatar } from './UserAvatar';
 import { getInitials, stringToColor } from './trackerColumns';
@@ -85,7 +85,7 @@ function formatFieldLabel(name: string): string {
  *
  * Parses through `parseDate` rather than `new Date`: a `date` field holds a
  * calendar day (`YYYY-MM-DD`), and bare `new Date` reads that as UTC midnight,
- * which renders as the previous day anywhere west of Greenwich (nimbalyst#1135).
+ * which renders as the previous day anywhere west of Greenwich (alran#1135).
  */
 export function formatDateTimeDisplay(value: any): { display: string; title: string } {
   if (!value) return { display: '--', title: '' };

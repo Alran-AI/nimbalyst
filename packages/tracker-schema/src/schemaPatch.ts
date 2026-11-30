@@ -104,7 +104,7 @@ export function isTrackerSchemaPatch(value: unknown): value is TrackerSchemaPatc
 }
 
 /**
- * Parse a patch YAML document (`.nimbalyst/trackers/<type>.patch.yaml`). Throws
+ * Parse a patch YAML document (`.alran/trackers/<type>.patch.yaml`). Throws
  * on an empty document or a missing/invalid `type`. Structural validation of the
  * field/option ops is deferred to {@link resolveTrackerSchemaPatch}, which runs
  * against the live seed.

@@ -320,7 +320,7 @@ const TRIGGER_LABEL: Record<CrewShiftTrigger, string> = {
   schedule: 'your schedule',
   self: 'a wake you scheduled',
   'child-session': 'a session you delegated',
-  'launch-catchup': 'a schedule missed while Nimbalyst was closed',
+  'launch-catchup': 'a schedule missed while Alran was closed',
 };
 
 export interface ShiftWake {
@@ -362,7 +362,7 @@ export function buildShiftPrompt(input: ShiftPromptInput): string {
       '',
       `This is the first shift of chapter ${chapterIndex}. Your earlier conversation is not in context; your notes and recent journal are below.`,
       '',
-      `## Your notes (nimbalyst-local/crew/${input.member.slug}/notes.md, revision ${notesRevision})`,
+      `## Your notes (alran-local/crew/${input.member.slug}/notes.md, revision ${notesRevision})`,
       notes.trim() || '(empty)',
       '',
       '## Recent journal',

@@ -1,5 +1,5 @@
 {
-  "id": "com.nimbalyst.example-theme",
+  "id": "com.alran.example-theme",
   "name": "Example Theme",
   "version": "1.0.0",
   "description": "Manifest-only example theme extension. Demonstrates contributions.themes wiring and the no-JS theme-extension shape.",

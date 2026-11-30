@@ -1,7 +1,7 @@
 ---
 planStatus:
-  planId: plan-nimbalyst-team
-  title: "Nimbalyst Team: Collaborative AI Workspace"
+  planId: plan-alran-team
+  title: "Alran Team: Collaborative AI Workspace"
   status: in-development
   planType: system-design
   priority: high
@@ -20,7 +20,7 @@ planStatus:
   updated: "2026-02-26T00:00:00.000Z"
   progress: 75
 ---
-# Nimbalyst Team
+# Alran Team
 
 A set of features that lets teams work together with AI. The system is built on a zero-trust architecture where the server never sees plaintext content -- all collaboration is end-to-end encrypted, with the server acting as a dumb encrypted relay between clients.
 
@@ -100,7 +100,7 @@ A Linear-like experience for tracking bugs, tasks, ideas, architecture decisions
 
 ### 5. Navigation & UX
 
-How collaborative features fit into Nimbalyst's existing navigation architecture. The bottom panel was too constrained for the Linear-style tracker experience. A dedicated Tracker mode and Collab mode have been implemented.
+How collaborative features fit into Alran's existing navigation architecture. The bottom panel was too constrained for the Linear-style tracker experience. A dedicated Tracker mode and Collab mode have been implemented.
 
 **Implementation status:** TrackerMode is built with `TrackerMainView` (list view with search/filter, inline add), `KanbanBoard` (tracker item kanban by status), `TrackerItemDetail` (detail panel with field editing), and `TrackerSidebar` (type selection). CollabMode is built with `CollabMode.tsx` and `CollabSidebar.tsx` for shared document browsing. Both modes are wired into the `NavigationGutter` and `WindowModeTypes`. The TrackerBottomPanel has been simplified now that the full-screen mode exists. Still needs: saved filter views, assignee filters, linked document opening from tracker items.
 

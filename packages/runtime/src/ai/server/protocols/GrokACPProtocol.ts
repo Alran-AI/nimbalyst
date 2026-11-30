@@ -62,8 +62,8 @@ export interface GrokACPPermissionRequest {
   requestId: string;
   /** Provider-side ACP session id. */
   sessionId: string;
-  /** Host session id used by Nimbalyst's permission persistence/UI. */
-  nimbalystSessionId?: string;
+  /** Host session id used by Alran's permission persistence/UI. */
+  alranSessionId?: string;
   workspacePath: string;
   permissionsPath?: string;
   toolName: string;
@@ -92,7 +92,7 @@ export interface GrokAskUserQuestionRequest extends Record<string, unknown> {
    * session" — is what routes the prompt to the transcript that asked.
    * Absent when no turn is active for the ACP session (nothing to answer into).
    */
-  nimbalystSessionId?: string;
+  alranSessionId?: string;
   workspacePath?: string;
   /** Aborts when the turn is cancelled, so a pending question can settle. */
   signal?: AbortSignal;
@@ -145,7 +145,7 @@ interface GrokSessionState {
 
 interface ActiveTurnState {
   sessionId: string;
-  nimbalystSessionId?: string;
+  alranSessionId?: string;
   workspacePath: string;
   permissionsPath?: string;
   signal: AbortSignal;
@@ -343,7 +343,7 @@ export class GrokACPProtocol implements AgentProtocol {
     const signal = message.abortSignal ?? new AbortController().signal;
     const turn: ActiveTurnState = {
       sessionId: session.id,
-      nimbalystSessionId: message.sessionId,
+      alranSessionId: message.sessionId,
       workspacePath,
       permissionsPath: typeof raw.options.raw?.permissionsPath === 'string'
         ? raw.options.raw.permissionsPath
@@ -531,7 +531,7 @@ export class GrokACPProtocol implements AgentProtocol {
     try {
       const response = await connection.initialize({
         protocolVersion: 1,
-        clientInfo: { name: 'nimbalyst', version: '1.0.0' },
+        clientInfo: { name: 'alran', version: '1.0.0' },
         clientCapabilities: {},
       });
       this.initializeMeta = response._meta ?? null;
@@ -607,7 +607,7 @@ export class GrokACPProtocol implements AgentProtocol {
     const decision = await this.onPermissionRequest({
       requestId: params.toolCall.toolCallId,
       sessionId: params.sessionId,
-      nimbalystSessionId: turn.nimbalystSessionId,
+      alranSessionId: turn.alranSessionId,
       workspacePath: turn.workspacePath,
       permissionsPath: turn.permissionsPath,
       toolName,
@@ -655,7 +655,7 @@ export class GrokACPProtocol implements AgentProtocol {
     }
     return this.onAskUserQuestion({
       ...request,
-      nimbalystSessionId: turn?.nimbalystSessionId,
+      alranSessionId: turn?.alranSessionId,
       workspacePath: turn?.workspacePath,
       signal: turn?.signal,
     });
@@ -687,7 +687,7 @@ export class GrokACPProtocol implements AgentProtocol {
       prompt.push({
         type: 'resource',
         resource: {
-          uri: 'nimbalyst://system-instructions',
+          uri: 'alran://system-instructions',
           text: systemPrompt,
           mimeType: 'text/plain',
         },
@@ -711,7 +711,7 @@ export class GrokACPProtocol implements AgentProtocol {
     const message = error instanceof Error ? error.message : String(error);
     if (isMissingAgentStdioSubcommand(message)) {
       return 'This version of the Grok CLI does not support `grok agent stdio`, '
-        + 'which Nimbalyst needs to talk to it. Upgrade Grok, then try again:\n\n'
+        + 'which Alran needs to talk to it. Upgrade Grok, then try again:\n\n'
         + '  curl -fsSL https://x.ai/cli/install.sh | bash';
     }
     if (/not authenticated|not logged in|unauthorized|sign in/i.test(message)) {

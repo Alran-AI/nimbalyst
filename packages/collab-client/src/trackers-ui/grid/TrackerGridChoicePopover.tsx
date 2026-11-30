@@ -29,7 +29,7 @@ import {
 import {
   TrackerFieldChoiceList,
   type TrackerFieldChoice,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/components/TrackerFieldChoiceList';
+} from '@alran/runtime/plugins/TrackerPlugin/components/TrackerFieldChoiceList';
 
 export interface TrackerGridChoicePopoverProps {
   anchor: Element;

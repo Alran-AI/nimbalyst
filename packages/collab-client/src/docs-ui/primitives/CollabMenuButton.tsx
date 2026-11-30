@@ -1,6 +1,6 @@
 /** One row of a shared-docs context menu: icon, label, an optional faint trailing note. */
 import React from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 
 export const CollabMenuButton: React.FC<{
   icon: string;

@@ -15,7 +15,7 @@ $ARGUMENTS
 The user pastes a message from Discord, Twitter, Reddit, GitHub Discussions, email, or another social channel. Your job is to:
 
 1. Figure out what they're asking for or complaining about
-2. Determine whether Nimbalyst already supports it
+2. Determine whether Alran already supports it
 3. If yes -- draft a friendly, copy-paste-ready response explaining how
 4. If no -- decide whether it's a good idea, then ask the user how to proceed using `AskUserQuestion`
 
@@ -23,7 +23,7 @@ The user pastes a message from Discord, Twitter, Reddit, GitHub Discussions, ema
 
 ### Step 1: Read the response log
 
-Before drafting anything, read `nimbalyst-local/social/social-response.jsonl` if it exists. Each line is a previously-approved response. Skim the last 20-30 entries for:
+Before drafting anything, read `alran-local/social/social-response.jsonl` if it exists. Each line is a previously-approved response. Skim the last 20-30 entries for:
 - **Tone calibration** -- how does the user actually phrase replies?
 - **Recurring requests** -- has someone asked something similar before? What did we tell them?
 - **Stock answers** -- if a feature comes up repeatedly (e.g. "how do I switch themes"), reuse and refine the prior wording.
@@ -39,11 +39,11 @@ Read the pasted message. Extract:
 
 If the message is too vague, note that and recommend asking them a clarifying question before responding.
 
-### Step 3: Check whether Nimbalyst already supports this
+### Step 3: Check whether Alran already supports this
 
 Investigate before drafting. Common moves:
 
-- **Read `docs/FEATURE_INVENTORY.md`** -- the canonical list of what Nimbalyst can do
+- **Read `docs/FEATURE_INVENTORY.md`** -- the canonical list of what Alran can do
 - **Search the docs**: `docs/`, `packages/*/CLAUDE.md`, and any topic-specific doc listed in the root `CLAUDE.md`
 - **Search the codebase** with `Grep`/`Glob` for the feature, setting, or behavior they're describing
 - **Check existing trackers** with `tracker_list({ search: "..." })` -- this may already be a known idea, in-progress work, or a logged decision (including a decision NOT to build it)
@@ -64,7 +64,7 @@ Draft a response that:
 #### Path B -- It doesn't exist yet
 
 First, form a quick opinion on whether it's a good idea. Consider:
-- **Does it fit the product?** Nimbalyst is an extensible AI-native workspace and code editor. Random unrelated features don't.
+- **Does it fit the product?** Alran is an extensible AI-native workspace and code editor. Random unrelated features don't.
 - **Strategic focus alignment** -- look at the user's auto-memory `MEMORY.md` for the current week's focus. Features adjacent to that focus are more attractive.
 - **Is this likely a one-person ask, or something many users would want?**
 - **Is there an existing tracker decision against this?** If so, reference the reasoning.
@@ -123,7 +123,7 @@ AskUserQuestion with:
   - "Skip -- don't log"     - label: "Skip"
 ```
 
-- **Log it**: Append one line to `nimbalyst-local/social/social-response.jsonl`. Create the directory and file if they don't exist. The line is a single JSON object with these fields:
+- **Log it**: Append one line to `alran-local/social/social-response.jsonl`. Create the directory and file if they don't exist. The line is a single JSON object with these fields:
 
   ```json
   {
@@ -151,7 +151,7 @@ AskUserQuestion with:
 
 - **Skip**: Do nothing. Don't write to the log.
 
-Per global rules, `nimbalyst-local/` is never committed -- this log stays local to the user's machine.
+Per global rules, `alran-local/` is never committed -- this log stays local to the user's machine.
 
 ## Rules
 

@@ -2,14 +2,14 @@
 
 ## What Was Built
 
-A complete Chrome browser extension for clipping web content into Nimbalyst projects. The extension supports:
+A complete Chrome browser extension for clipping web content into Alran projects. The extension supports:
 
 1. **Simple page clipping**: Convert any web page to markdown
 2. **Selection clipping**: Clip only selected text
 3. **AI-powered extraction**: Use AI to extract and transform content
 4. **Context menu integration**: Right-click anywhere to clip
 5. **Smart content detection**: Automatically finds main article content
-6. **Image handling**: Preserves images as URLs for Nimbalyst to download
+6. **Image handling**: Preserves images as URLs for Alran to download
 
 ## Package Structure
 
@@ -65,7 +65,7 @@ packages/browser-extension/
 **Features**:
 - Context menu creation and handling
 - Base64 encoding of content (UTF-8 safe)
-- Protocol URL generation (`nimbalyst://clip?...`)
+- Protocol URL generation (`alran://clip?...`)
 - Size limit handling (>1.5MB falls back to URL-only)
 - Message routing between components
 - Tab management (opens protocol URL, closes tab)
@@ -75,8 +75,8 @@ packages/browser-extension/
 2. Listens for menu clicks or popup messages
 3. Requests content from content script
 4. Encodes content as base64
-5. Generates `nimbalyst://` protocol URL
-6. Opens URL to trigger Nimbalyst
+5. Generates `alran://` protocol URL
+6. Opens URL to trigger Alran
 
 ### 3. Popup UI (popup.html/js/css)
 
@@ -148,25 +148,25 @@ Chrome is deprecating Manifest V2:
 
 ### Why Custom Protocol?
 
-`nimbalyst://` custom protocol provides:
+`alran://` custom protocol provides:
 - OS-level integration
-- Auto-launch of Nimbalyst app
+- Auto-launch of Alran app
 - No HTTP server needed
 - Secure (local only)
 - Works with bookmarklets too
 
 ## What's NOT Implemented (Yet)
 
-The extension package is complete, but the Nimbalyst app integration is not implemented:
+The extension package is complete, but the Alran app integration is not implemented:
 
-1. **Protocol handler registration** - Nimbalyst needs to register `nimbalyst://` handler
-2. **Clip processing** - Nimbalyst needs to parse protocol URLs and create files
-3. **Image downloading** - Nimbalyst needs to download images from URLs
-4. **Tracker type** - `.nimbalyst/trackers/web-clipping.yaml` definition
+1. **Protocol handler registration** - Alran needs to register `alran://` handler
+2. **Clip processing** - Alran needs to parse protocol URLs and create files
+3. **Image downloading** - Alran needs to download images from URLs
+4. **Tracker type** - `.alran/trackers/web-clipping.yaml` definition
 5. **AI integration** - Process `aiPrompt` parameter with AI
 6. **Project selection** - Handle multiple open projects
 
-See the main plan document for these Nimbalyst-side implementation details.
+See the main plan document for these Alran-side implementation details.
 
 ## Testing Status
 
@@ -176,14 +176,14 @@ See the main plan document for these Nimbalyst-side implementation details.
 - Files structure is correct
 
 **Integration testing**: ⏸️ Pending
-- Requires Nimbalyst protocol handler
+- Requires Alran protocol handler
 - Need to test on various websites
 - Need to verify markdown quality
 - Need to test AI extraction flow
 
 **Recommended testing approach**:
 1. Load extension in Chrome
-2. Implement Nimbalyst protocol handler
+2. Implement Alran protocol handler
 3. Test basic clipping on Wikipedia
 4. Test on progressively complex sites
 5. Test AI extraction
@@ -206,31 +206,31 @@ See `DEVELOPMENT.md` for detailed testing checklist.
    - Click "Load unpacked"
    - Select `packages/browser-extension/dist`
 
-3. **Try it out** (will fail at Nimbalyst step until protocol handler is implemented):
+3. **Try it out** (will fail at Alran step until protocol handler is implemented):
    - Navigate to any web page
    - Click extension icon
    - Click "Clip Page"
-   - Browser tries to open `nimbalyst://clip?...` URL
-   - (Currently fails because Nimbalyst doesn't handle it yet)
+   - Browser tries to open `alran://clip?...` URL
+   - (Currently fails because Alran doesn't handle it yet)
 
 ## Next Steps
 
 To complete the full feature:
 
-1. **Nimbalyst protocol handler** (main app):
-   - Register `nimbalyst://` protocol in Electron
+1. **Alran protocol handler** (main app):
+   - Register `alran://` protocol in Electron
    - Parse protocol URLs
    - Decode base64 content
    - Create markdown files with frontmatter
 
 2. **Tracker integration** (main app):
    - Create web-clipping tracker type definition
-   - Store clips in `.nimbalyst/web-clippings/`
+   - Store clips in `.alran/web-clippings/`
    - Display in TrackerBottomPanel
 
 3. **Image downloader** (main app):
    - Extract image URLs from markdown
-   - Download to `.nimbalyst/assets/`
+   - Download to `.alran/assets/`
    - Update markdown with local paths
 
 4. **AI integration** (main app):
@@ -239,7 +239,7 @@ To complete the full feature:
    - Save processed result
 
 5. **Icons** (extension):
-   - Replace placeholder icon.svg with actual Nimbalyst logo
+   - Replace placeholder icon.svg with actual Alran logo
    - Generate PNG files in required sizes (16, 32, 48, 128)
 
 6. **Testing** (both):
@@ -317,9 +317,9 @@ From the plan's acceptance criteria (extension side only):
 - ✅ Extension can clip current web page to markdown
 - ✅ Extension can send AI extraction prompts
 - ✅ Metadata (URL, title, timestamp) is captured
-- ⏸️ Web clippings appear in tracker system (needs Nimbalyst implementation)
+- ⏸️ Web clippings appear in tracker system (needs Alran implementation)
 - ⏸️ Extension works reliably across common websites (needs testing)
-- ⏸️ Images are downloaded and stored (needs Nimbalyst implementation)
+- ⏸️ Images are downloaded and stored (needs Alran implementation)
 
 ## Conclusion
 
@@ -332,4 +332,4 @@ The browser extension package is **complete and ready for integration testing**.
 - Protocol URL generation
 - Size handling
 
-The next phase is implementing the Nimbalyst-side integration to receive and process clips.
+The next phase is implementing the Alran-side integration to receive and process clips.

@@ -21,8 +21,8 @@ import {
   COLLAB_ASSET_HEADER_MIME,
   COLLAB_ASSET_HEADER_WIRE_FORMAT,
   COLLAB_ASSET_WIRE_FORMAT_PLAINTEXT,
-} from '@nimbalyst/runtime/sync/collabAssetFormat';
-import { parseCollabAssetUri } from '@nimbalyst/runtime/editor/utils/collabAssetUri';
+} from '@alran/runtime/sync/collabAssetFormat';
+import { parseCollabAssetUri } from '@alran/runtime/editor/utils/collabAssetUri';
 
 import type { TeamJwt } from './types';
 

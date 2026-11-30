@@ -162,7 +162,7 @@ describe('CodexACPRawParser', () => {
         content: envelope({
           sessionUpdate: 'tool_call',
           toolCallId: 'tool-3',
-          title: 'nimbalyst-session-naming.update_session_meta',
+          title: 'alran-session-naming.update_session_meta',
           rawInput: { name: 'My session' },
         }),
       });
@@ -171,8 +171,8 @@ describe('CodexACPRawParser', () => {
 
       expect(descriptors[0]).toMatchObject({
         type: 'tool_call_started',
-        toolName: 'mcp__nimbalyst-session-naming__update_session_meta',
-        mcpServer: 'nimbalyst-session-naming',
+        toolName: 'mcp__alran-session-naming__update_session_meta',
+        mcpServer: 'alran-session-naming',
         mcpTool: 'update_session_meta',
       });
     });

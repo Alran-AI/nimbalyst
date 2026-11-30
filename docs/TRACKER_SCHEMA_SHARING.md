@@ -1,6 +1,6 @@
 # Tracker schema sharing
 
-**A tracker is personal or it is the team's; if it is the team's, the server owns it — schema and items together — and `.nimbalyst/trackers/*.yaml` is the local copy.**
+**A tracker is personal or it is the team's; if it is the team's, the server owns it — schema and items together — and `.alran/trackers/*.yaml` is the local copy.**
 
 This is the reference for the sharing behavior that is implemented today. Sections marked as planned describe work that is not yet enforced by the product.
 
@@ -124,9 +124,9 @@ What the server does **not** enforce is the constraint-level half of the client 
 
 Renaming a project's issue-key prefix is admin-only on the same reasoning: it is one prefix per project, it changes every future issue key, and it releases the old prefix for another project to claim. The automatic first claim a fresh room makes on any member's first sync is not gated — requiring an admin there would leave a project unable to mint keys until one happened to connect.
 
-## `.nimbalyst/trackers/*.yaml`
+## `.alran/trackers/*.yaml`
 
-The `.nimbalyst/` directory is gitignored by default, so tracker YAML files are normally machine-local working files rather than a schema distribution channel.
+The `.alran/` directory is gitignored by default, so tracker YAML files are normally machine-local working files rather than a schema distribution channel.
 
 For a personal tracker, the YAML is the local authority. For a team tracker, the server definition is authoritative and the YAML is a writable local projection. The app writes the server definition to the file and records that projected model as a baseline. A later file-watcher event loads the edit locally, diffs it against that baseline, and marks the database mirror `pending` so the schema outbox sends it to the team. This is the #1178 correction: an intentional edit no longer silently evaporates.
 

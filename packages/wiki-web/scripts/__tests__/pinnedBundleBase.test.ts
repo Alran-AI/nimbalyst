@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { PINNED_EXTENSIONS, pinnedExtensionManifestDefine, pinnedExtensionUrlDefine } from '@nimbalyst/web-editors/pinned';
+import { PINNED_EXTENSIONS, pinnedExtensionManifestDefine, pinnedExtensionUrlDefine } from '@alran/web-editors/pinned';
 
 const roots: string[] = [];
 afterEach(() => {
@@ -24,7 +24,7 @@ describe('pinned editor mount path', () => {
       vi.stubGlobal(pinnedExtensionUrlDefine(pin.slug), pin.slug === 'mindmap' ? (mounted ? `/${relative}` : file) : null);
       vi.stubGlobal(pinnedExtensionManifestDefine(pin.slug), pin.slug === 'mindmap' ? { id: 'mindmap' } : null);
     }
-    const { loadPinnedExtensionBundle } = await import('@nimbalyst/web-editors/bundles');
+    const { loadPinnedExtensionBundle } = await import('@alran/web-editors/bundles');
     const pending = loadPinnedExtensionBundle('mindmap', mounted ? `${root}/` : undefined);
     expect(await pending).toMatchObject({ loaded: 'mounted editor' });
     expect(loadPinnedExtensionBundle('mindmap', mounted ? `${root}/` : undefined)).toBe(pending);

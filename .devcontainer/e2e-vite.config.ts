@@ -35,7 +35,7 @@ export default defineConfig({
       const toPosix = (p: string) => p.replace(/\\/g, '/');
       const targets: Array<{ src: string; dest: string; overwrite?: boolean }> = [];
       const icon = resolve(electronDir, 'icon.png');
-      const logo = resolve(electronDir, 'nimbalyst-logo.png');
+      const logo = resolve(electronDir, 'alran-logo.png');
       const esModuleShims = resolve(__dirname, '../node_modules/es-module-shims/dist/es-module-shims.js');
       const prismCore = resolve(__dirname, '../node_modules/prismjs/prism.js');
 
@@ -64,7 +64,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@nimbalyst/runtime': runtimeSrcDir
+      '@alran/runtime': runtimeSrcDir
     },
     dedupe: [
       'react',
@@ -83,7 +83,7 @@ export default defineConfig({
       '@lexical/text',
       '@lexical/utils',
       '@lexical/react',
-      '@nimbalyst/runtime'
+      '@alran/runtime'
     ]
   },
   define: {

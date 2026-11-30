@@ -3,11 +3,11 @@ import {
   useFloating, offset, flip, shift, FloatingPortal,
   useDismiss, useInteractions, autoUpdate,
 } from '@floating-ui/react';
-import type { PanelHostProps } from '@nimbalyst/extension-sdk';
+import type { PanelHostProps } from '@alran/extension-sdk';
 import {
   GIT_SHOW_OUTPUT_REQUEST_EVENT,
   type GitShowOutputRequestDetail,
-} from '@nimbalyst/extension-sdk/git-operation-log';
+} from '@alran/extension-sdk/git-operation-log';
 import { CommitHoverCard } from './CommitHoverCard';
 import { CommitContextMenu } from './CommitContextMenu';
 import { CommitDetailContent, type CommitDetail } from './CommitDetailContent';
@@ -153,8 +153,8 @@ export function GitLogPanel({ host }: PanelHostProps) {
       if (repoChoiceDirtyRef.current) return;
       setSelectedRepo(host.storage.get<string>('selectedRepo') ?? null);
     };
-    window.addEventListener('nimbalyst:extension-storage-hydrated', hydrateSelectedRepo);
-    return () => window.removeEventListener('nimbalyst:extension-storage-hydrated', hydrateSelectedRepo);
+    window.addEventListener('alran:extension-storage-hydrated', hydrateSelectedRepo);
+    return () => window.removeEventListener('alran:extension-storage-hydrated', hydrateSelectedRepo);
   }, [host.storage]);
 
   const chooseRepo = useCallback((next: string) => {
@@ -338,8 +338,8 @@ export function GitLogPanel({ host }: PanelHostProps) {
       }
     };
     hydrateFileMaskStorage();
-    window.addEventListener('nimbalyst:extension-storage-hydrated', hydrateFileMaskStorage);
-    return () => window.removeEventListener('nimbalyst:extension-storage-hydrated', hydrateFileMaskStorage);
+    window.addEventListener('alran:extension-storage-hydrated', hydrateFileMaskStorage);
+    return () => window.removeEventListener('alran:extension-storage-hydrated', hydrateFileMaskStorage);
   }, [host.storage]);
   const updateFileMaskEnabled = useCallback((enabled: boolean) => {
     fileMaskEnabledDirtyRef.current = true;

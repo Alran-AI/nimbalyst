@@ -1,5 +1,5 @@
 {
-  "name": "@nimbalyst/extension-error-test",
+  "name": "@alran/extension-error-test",
   "version": "1.0.0",
   "description": "Extension for testing error handling and the error console",
   "main": "dist/index.js",
@@ -9,7 +9,7 @@
     "dev": "vite build --watch"
   },
   "devDependencies": {
-    "@nimbalyst/extension-sdk": "workspace:*",
+    "@alran/extension-sdk": "workspace:*",
     "typescript": "^6.0.3",
     "vite": "^7.1.12"
   },

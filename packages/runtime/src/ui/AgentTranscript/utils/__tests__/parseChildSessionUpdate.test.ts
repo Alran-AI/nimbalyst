@@ -17,7 +17,7 @@ describe('child report presentation', () => {
   it('preserves Windows paths literally and handles CRLF and system suffix', () => {
     const paths = ['C:\\Users\\Jane Doe\\x.md', 'packages\\.claude\\settings.json', 'docs\\_drafts\\текст.md'];
     const text = report('Files modified:\n' + paths.map(p => '- ' + p).join('\n')).replace(/\n/g, '\r\n');
-    expect(parseChildSessionUpdate(text + '\n<NIMBALYST_SYSTEM_MESSAGE>context</NIMBALYST_SYSTEM_MESSAGE>')!.segments[0].report!.files).toEqual(paths);
+    expect(parseChildSessionUpdate(text + '\n<ALRAN_SYSTEM_MESSAGE>context</ALRAN_SYSTEM_MESSAGE>')!.segments[0].report!.files).toEqual(paths);
   });
 
   it('leaves ambiguous or malformed lists visible', () => {
@@ -92,8 +92,8 @@ describe('child report presentation', () => {
       [single, undefined],
       [single, 'human'],
       ['  \n' + single, 'agent'],
-      ['<NIMBALYST_SYSTEM_MESSAGE>ctx</NIMBALYST_SYSTEM_MESSAGE>\n' + single, 'agent'],
-      ['<NIMBALYST_SYSTEM_MESSAGE>ctx</NIMBALYST_SYSTEM_MESSAGE>\nPlain text', 'agent'],
+      ['<ALRAN_SYSTEM_MESSAGE>ctx</ALRAN_SYSTEM_MESSAGE>\n' + single, 'agent'],
+      ['<ALRAN_SYSTEM_MESSAGE>ctx</ALRAN_SYSTEM_MESSAGE>\nPlain text', 'agent'],
       ['[08:12 · session: Worker (child)]\n' + single, 'agent'],
       ['Please look at this:\n' + single, 'agent'],
       ['x'.repeat(100_000), 'agent'],
@@ -102,6 +102,6 @@ describe('child report presentation', () => {
       expect(isStandaloneChildSessionUpdate(text, actor)).toBe(parseChildSessionUpdate(text, actor)?.kind === 'single');
     }
     expect(isStandaloneChildSessionUpdate(single, 'agent')).toBe(true);
-    expect(isStandaloneChildSessionUpdate('<NIMBALYST_SYSTEM_MESSAGE>ctx</NIMBALYST_SYSTEM_MESSAGE>\n' + single)).toBe(true);
+    expect(isStandaloneChildSessionUpdate('<ALRAN_SYSTEM_MESSAGE>ctx</ALRAN_SYSTEM_MESSAGE>\n' + single)).toBe(true);
   });
 });

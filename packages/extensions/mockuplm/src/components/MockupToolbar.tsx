@@ -7,7 +7,7 @@
  * owns the state; this component only reports intent.
  */
 
-import type { MockupSelection } from "@nimbalyst/runtime";
+import type { MockupSelection } from "@alran/runtime";
 import type { MockupTheme } from "../utils/themeEngine";
 
 export interface MockupToolbarProps {

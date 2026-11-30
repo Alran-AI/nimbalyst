@@ -1,6 +1,6 @@
 # Extension Theming Guide
 
-This document explains how to create custom themes for Nimbalyst using the extension system.
+This document explains how to create custom themes for Alran using the extension system.
 
 ## Overview
 
@@ -158,16 +158,16 @@ If you're writing CSS in your extension, you can reference these variables:
 
 ## Tailwind CSS Integration
 
-If your extension uses Tailwind CSS, you can use the Nimbalyst preset from the extension SDK:
+If your extension uses Tailwind CSS, you can use the Alran preset from the extension SDK:
 
-### Using the Nimbalyst Tailwind Preset
+### Using the Alran Tailwind Preset
 
 ```typescript
 // tailwind.config.ts
-import { nimbalystPreset } from '@nimbalyst/extension-sdk/tailwind';
+import { alranPreset } from '@alran/extension-sdk/tailwind';
 
 export default {
-  presets: [nimbalystPreset],
+  presets: [alranPreset],
   content: ['./src/**/*.{ts,tsx}'],
 };
 ```

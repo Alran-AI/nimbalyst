@@ -5,7 +5,7 @@
  * It provides AI tools that deliberately trigger various error conditions.
  */
 
-import type { ExtensionAITool, AIToolContext, ExtensionToolResult } from '@nimbalyst/extension-sdk';
+import type { ExtensionAITool, AIToolContext, ExtensionToolResult } from '@alran/extension-sdk';
 
 /**
  * Tool that throws an error - tests error propagation

@@ -9,7 +9,7 @@
  * This asserts it over a corpus that exercises the shapes headless conversion
  * has historically dropped -- lists, links, images, code fences, rules.
  *
- * See `nimbalyst-local/plans/collab-conversion-off-main.md`.
+ * See `alran-local/plans/collab-conversion-off-main.md`.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
@@ -18,7 +18,7 @@ import {
   clearCollabContentAdapters,
   handleCollabConversionRequest,
   registerCollabContentAdapter,
-} from '@nimbalyst/collab-adapters';
+} from '@alran/collab-adapters';
 
 import { MarkdownCollabContentAdapter } from '../MarkdownCollabContentAdapter';
 // Side-effect: populate the transformer set so the headless editor sees the

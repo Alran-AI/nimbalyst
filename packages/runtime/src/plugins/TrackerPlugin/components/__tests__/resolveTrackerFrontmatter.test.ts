@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { resolveTrackerFrontmatter } from '../TrackerTable';
 
-// Regression coverage for nimbalyst#67. `detectTrackerFromFrontmatter` in
+// Regression coverage for alran#67. `detectTrackerFromFrontmatter` in
 // `frontmatterUtils.ts` already classifies docs with an `automationStatus`
 // nested block as tracker type `automation`, but `resolveTrackerFrontmatter`
 // in `TrackerTable.tsx` was checking only `trackerStatus.type` and not the

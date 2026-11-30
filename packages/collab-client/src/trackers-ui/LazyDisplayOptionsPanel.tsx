@@ -1,14 +1,14 @@
 import { lazy, Suspense, type ComponentProps, type JSX } from 'react';
 
 type DisplayOptionsPanelComponent =
-  typeof import('@nimbalyst/runtime/plugins/TrackerPlugin/components/DisplayOptionsPanel').DisplayOptionsPanel;
+  typeof import('@alran/runtime/plugins/TrackerPlugin/components/DisplayOptionsPanel').DisplayOptionsPanel;
 
 export type LazyDisplayOptionsPanelProps =
   ComponentProps<DisplayOptionsPanelComponent>;
 
 const loadDisplayOptionsPanel = () =>
   import(
-    '@nimbalyst/runtime/plugins/TrackerPlugin/components/DisplayOptionsPanel'
+    '@alran/runtime/plugins/TrackerPlugin/components/DisplayOptionsPanel'
   );
 const DisplayOptionsPanelImpl = lazy(() =>
   loadDisplayOptionsPanel().then((module) => ({

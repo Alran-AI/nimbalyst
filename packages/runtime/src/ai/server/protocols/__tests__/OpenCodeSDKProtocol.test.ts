@@ -511,7 +511,7 @@ describe('OpenCodeSDKProtocol', () => {
     for await (const _chunk of provider.sendMessage(
       'load workflows',
       undefined,
-      'nimbalyst-session-commands',
+      'alran-session-commands',
       undefined,
       workspacePath,
     )) {
@@ -523,7 +523,7 @@ describe('OpenCodeSDKProtocol', () => {
     for await (const _chunk of provider.sendMessage(
       'second turn',
       undefined,
-      'nimbalyst-session-commands',
+      'alran-session-commands',
       undefined,
       workspacePath,
     )) {
@@ -574,13 +574,13 @@ describe('OpenCodeSDKProtocol', () => {
     for await (const _chunk of provider.sendMessage(
       'start session',
       undefined,
-      'nimbalyst-session-compact',
+      'alran-session-compact',
       undefined,
       workspacePath,
     )) {
       // drain
     }
-    await provider.compactSession('nimbalyst-session-compact');
+    await provider.compactSession('alran-session-compact');
 
     expect(summarizeFn).toHaveBeenCalledWith({
       path: { id: 'oc-session-1' },
@@ -598,7 +598,7 @@ describe('OpenCodeSDKProtocol', () => {
     const provider = new OpenCodeProvider({ protocol: new OpenCodeSDKProtocol(loadSdkModule) });
     await provider.initialize({ model: 'opencode:openai/gpt-5' });
 
-    await provider.compactSession('nimbalyst-session-restored', {
+    await provider.compactSession('alran-session-restored', {
       workspacePath,
       providerSessionId: 'oc-session-restored',
     });
@@ -641,7 +641,7 @@ describe('OpenCodeSDKProtocol', () => {
       for await (const _chunk of provider.sendMessage(
         turn,
         undefined,
-        'nimbalyst-session-destroy',
+        'alran-session-destroy',
         undefined,
         tmpdir(),
       )) {
@@ -722,7 +722,7 @@ describe('OpenCodeSDKProtocol', () => {
     const promptBody = (promptFn.mock.calls[0] as unknown as Array<{ body: Record<string, unknown> }>)[0].body;
     expect(promptBody.agent).toBe('plan');
     // Model precedence: OpenCode resolves input.model ?? agent.model ?? session
-    // model, and Nimbalyst keeps sending its own model so the picker still
+    // model, and Alran keeps sending its own model so the picker still
     // describes what runs (#730). The role does not displace it.
     expect(promptBody.model).toEqual({ providerID: 'anthropic', modelID: 'claude-sonnet-4-5' });
   });
@@ -771,7 +771,7 @@ describe('OpenCodeSDKProtocol', () => {
       { type: 'session.idle', properties: { sessionID: 'oc-session-1' } },
     ];
 
-    const tmpFile = join(tmpdir(), `nimbalyst-opencode-paste-${Date.now()}.txt`);
+    const tmpFile = join(tmpdir(), `alran-opencode-paste-${Date.now()}.txt`);
     await fs.writeFile(tmpFile, 'pasted body content', 'utf-8');
 
     const attachment: ChatAttachment = {
@@ -812,7 +812,7 @@ describe('OpenCodeSDKProtocol', () => {
       { type: 'session.idle', properties: { sessionID: 'oc-session-1' } },
     ];
 
-    const tmpFile = join(tmpdir(), `nimbalyst-opencode-paste-${Date.now()}.png`);
+    const tmpFile = join(tmpdir(), `alran-opencode-paste-${Date.now()}.png`);
     const pngBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
     await fs.writeFile(tmpFile, pngBytes);
 
@@ -968,7 +968,7 @@ describe('OpenCodeSDKProtocol', () => {
     const attachment: ChatAttachment = {
       id: 'att-missing',
       filename: 'missing.txt',
-      filepath: join(tmpdir(), `nimbalyst-opencode-missing-${Date.now()}.txt`),
+      filepath: join(tmpdir(), `alran-opencode-missing-${Date.now()}.txt`),
       mimeType: 'text/plain',
       size: 0,
       type: 'document',

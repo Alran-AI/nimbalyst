@@ -18,8 +18,8 @@ import {
   encodeTrackerSchemaPatchPayload,
   TRACKER_LABEL_REGISTRY_SCHEMA_TYPE,
   TRACKER_PREDICATE_REGISTRY_SCHEMA_TYPE,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models/schemaSyncPayload';
-import { globalRegistry, type TrackerDataModel } from '@nimbalyst/tracker-schema';
+} from '@alran/runtime/plugins/TrackerPlugin/models/schemaSyncPayload';
+import { globalRegistry, type TrackerDataModel } from '@alran/tracker-schema';
 import { BrowserTrackerSchemaStore, resolveBrowserTrackerSchema } from '../browser/BrowserTrackerSchemaStore';
 
 const seed = {

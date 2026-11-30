@@ -1,4 +1,4 @@
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 
 /**
  * Returns a map of "file path → first-add epoch ms" by walking the git history
@@ -12,7 +12,7 @@ import type { PanelHost } from '@nimbalyst/extension-sdk';
  *
  * For files that git doesn't know about (gitignored, untracked, brand new),
  * `getFileDates` falls back to filesystem mtime via `stat`. That's the right
- * answer for `nimbalyst-local/plans/*.md` which are intentionally outside git.
+ * answer for `alran-local/plans/*.md` which are intentionally outside git.
  */
 
 const inflight = new Map<string, Promise<Map<string, number>>>();
@@ -87,7 +87,7 @@ export async function getFileDates(host: PanelHost, paths: ReadonlyArray<string>
   // `-c`; whichever matches the platform runs and the other fails silently.
   // macOS `stat -f` does NOT process `\t` inside single-quoted format strings,
   // so we use a multi-char sentinel between path and timestamp.
-  const SEP = '<:NIMBALYST:>';
+  const SEP = '<:ALRAN:>';
   const CHUNK = 400;
   for (let i = 0; i < missing.length; i += CHUNK) {
     const slice = missing.slice(i, i + CHUNK);

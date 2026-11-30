@@ -84,7 +84,7 @@ export function createCompoundPartPreApprovalCheck(
  * every PreToolUse hook's decision and applied its own allow rules (which
  * already match each sub-command independently). A command that a user's
  * PreToolUse hook allowed therefore never gets here. It used to run inside
- * Nimbalyst's own PreToolUse hook, where it prompted in parallel with, and
+ * Alran's own PreToolUse hook, where it prompted in parallel with, and
  * regardless of, the user's hooks.
  *
  * Sub-commands approved this session or in settings pass silently; each
@@ -165,7 +165,7 @@ export async function handleToolPermissionWithService(
     await deps.logAgentMessage(
       sessionId,
       JSON.stringify({
-        type: 'nimbalyst_tool_use',
+        type: 'alran_tool_use',
         id: requestId,
         name: 'ToolPermission',
         input: {
@@ -284,7 +284,7 @@ export async function handleToolPermissionFallback(
     await deps.logAgentMessage(
       sessionId,
       JSON.stringify({
-        type: 'nimbalyst_tool_use',
+        type: 'alran_tool_use',
         id: requestId,
         name: 'ToolPermission',
         input: {

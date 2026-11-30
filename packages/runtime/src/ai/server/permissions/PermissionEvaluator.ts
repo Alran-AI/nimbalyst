@@ -148,7 +148,7 @@ export class PermissionEvaluator {
   }
 
   /**
-   * Check if a tool is an internal Nimbalyst MCP tool that should always be allowed
+   * Check if a tool is an internal Alran MCP tool that should always be allowed
    *
    * These tools are either:
    * - Read-only (e.g., screenshot capture)
@@ -160,18 +160,18 @@ export class PermissionEvaluator {
    */
   isInternalMcpTool(toolName: string): boolean {
     const internalMcpTools = [
-      // Eager core (`nimbalyst`).
-      'mcp__nimbalyst__update_session_meta',
-      'mcp__nimbalyst__capture_editor_screenshot',
-      'mcp__nimbalyst__display_to_user',
-      'mcp__nimbalyst__get_session_edited_files',
-      'mcp__nimbalyst__developer_git_commit_proposal',
+      // Eager core (`alran`).
+      'mcp__alran__update_session_meta',
+      'mcp__alran__capture_editor_screenshot',
+      'mcp__alran__display_to_user',
+      'mcp__alran__get_session_edited_files',
+      'mcp__alran__developer_git_commit_proposal',
       // git_log is served by the built-in Developer Tools extension, so it
       // carries the extension prefix (not core). Read-only → safe to auto-allow.
-      'mcp__nimbalyst-developer__developer_git_log',
-      // Situational (`nimbalyst-situational`) — voice.
-      'mcp__nimbalyst-situational__voice_agent_speak',
-      'mcp__nimbalyst-situational__voice_agent_stop',
+      'mcp__alran-developer__developer_git_log',
+      // Situational (`alran-situational`) — voice.
+      'mcp__alran-situational__voice_agent_speak',
+      'mcp__alran-situational__voice_agent_stop',
     ];
     return internalMcpTools.includes(toolName);
   }

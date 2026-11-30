@@ -1,6 +1,6 @@
 /**
  * What the last verified publish put in the team project
- * (`.nimbalyst/local-wiki-publish.json`): each local page's team ids, a hash
+ * (`.alran/local-wiki-publish.json`): each local page's team ids, a hash
  * of what was sent, and a hash of the team body read back right after the
  * write. The server keeps no list of what an import created, so this is how a
  * later publish knows which team pages came from a local page that is gone,
@@ -49,7 +49,7 @@ export interface PublishManifest {
 }
 
 export function publishManifestPath(root: string): string {
-  return path.join(root, '.nimbalyst', 'local-wiki-publish.json');
+  return path.join(root, '.alran', 'local-wiki-publish.json');
 }
 
 export function hashText(text: string): string {

@@ -3,13 +3,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 
-import type { AwarenessState } from '@nimbalyst/runtime/sync/documentSyncTypes';
+import type { AwarenessState } from '@alran/runtime/sync/documentSyncTypes';
 import {
   CollabPresenceSurface,
   resolveCollabEditorUser,
 } from '../presence';
-import { asTeamMemberId } from '@nimbalyst/runtime/auth/jwtScopes';
-import { createExtensionAwarenessBridge } from '@nimbalyst/runtime/sync/extensionAwarenessBridge';
+import { asTeamMemberId } from '@alran/runtime/auth/jwtScopes';
+import { createExtensionAwarenessBridge } from '@alran/runtime/sync/extensionAwarenessBridge';
 import type { Awareness } from 'y-protocols/awareness';
 
 class FakeAwarenessSurface {
@@ -120,7 +120,7 @@ describe('collaboration presence surface', () => {
     surface.setLocalAwareness({
       user: { name: 'Local Member', color: '#3366ff' },
     });
-    expect(delegate.localStates[0].user.nimbalystPresence).toMatchObject({
+    expect(delegate.localStates[0].user.alranPresence).toMatchObject({
       version: 1,
       updatedAt: 10_000,
     });
@@ -131,7 +131,7 @@ describe('collaboration presence surface', () => {
         user: {
           name: 'Remote Member',
           color: '#16A34A',
-          nimbalystPresence: { version: 1, updatedAt: 10_000 },
+          alranPresence: { version: 1, updatedAt: 10_000 },
         },
         cursor: { anchor: '{}', head: '{}' },
       },
@@ -145,7 +145,7 @@ describe('collaboration presence surface', () => {
 
     await vi.advanceTimersByTimeAsync(1_000);
     expect(delegate.sentStates).toHaveLength(1);
-    expect(delegate.sentStates[0].user.nimbalystPresence).toMatchObject({
+    expect(delegate.sentStates[0].user.alranPresence).toMatchObject({
       version: 1,
       updatedAt: 11_000,
     });
@@ -246,7 +246,7 @@ describe('cross-host extension awareness', () => {
     async sendAwareness(state: AwarenessState): Promise<void> { this.room.publish(this.userId, state); }
 
     sendAwarenessDeparture(user: AwarenessState['user']): boolean {
-      this.room.publish(this.userId, { user, nimbalystDeparture: { version: 1 } });
+      this.room.publish(this.userId, { user, alranDeparture: { version: 1 } });
       return true;
     }
 
@@ -256,7 +256,7 @@ describe('cross-host extension awareness', () => {
     }
 
     receive(fromUserId: string, state: AwarenessState): void {
-      if (state.nimbalystDeparture?.version === 1) this.remote.delete(fromUserId);
+      if (state.alranDeparture?.version === 1) this.remote.delete(fromUserId);
       else this.remote.set(fromUserId, state);
       for (const listener of this.listeners) listener(new Map(this.remote));
     }

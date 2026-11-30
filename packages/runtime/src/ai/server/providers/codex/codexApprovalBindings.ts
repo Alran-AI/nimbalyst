@@ -1,5 +1,5 @@
 /**
- * Routes Codex app-server approval requests to Nimbalyst's tool-permission
+ * Routes Codex app-server approval requests to Alran's tool-permission
  * flow (#1884). Before this, no host binding existed and every request was
  * declined without the user seeing it.
  *
@@ -40,7 +40,7 @@ export interface CodexApprovalTurn {
 
 export interface CodexApprovalBindingDeps {
   permissionService: () => ToolPermissionService;
-  turnFor: (nimbalystSessionId: string) => CodexApprovalTurn | undefined;
+  turnFor: (alranSessionId: string) => CodexApprovalTurn | undefined;
   logAgentMessage: (sessionId: string, content: string) => Promise<void>;
 }
 
@@ -66,7 +66,7 @@ export function createCodexApprovalBindings(deps: CodexApprovalBindingDeps): {
   let requestCounter = 0;
 
   async function ask(context: CodexApprovalContext, prompt: PromptRequest): Promise<AnswerOrRefusal> {
-    const sessionId = context.nimbalystSessionId;
+    const sessionId = context.alranSessionId;
     const turn = sessionId ? deps.turnFor(sessionId) : undefined;
     if (!sessionId || !turn) {
       console.error('[CODEX] approval request outside an active turn; refusing', { sessionId, toolName: prompt.toolName });
@@ -78,7 +78,7 @@ export function createCodexApprovalBindings(deps: CodexApprovalBindingDeps): {
     cardsByRequestId.set(requestId, {
       sessionId,
       card: JSON.stringify({
-        type: 'nimbalyst_tool_use',
+        type: 'alran_tool_use',
         id: requestId,
         name: 'ToolPermission',
         input: {

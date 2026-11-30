@@ -1,9 +1,9 @@
 {
-  "id": "com.nimbalyst.animation",
+  "id": "com.alran.animation",
   "name": "Animation",
   "version": "1.1.1",
   "description": "Author step-based animations for technical explainer diagrams",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.mjs",
   "styles": "dist/style.css",
   "apiVersion": "1.0.0",
@@ -27,8 +27,8 @@
     "screenshots": [
       {
         "alt": "Animation editor showing a cache-aside read path, with the step strip and timeline below the stage",
-        "src": "screenshots/com.nimbalyst.animation-0-dark.png",
-        "srcLight": "screenshots/com.nimbalyst.animation-0-light.png",
+        "src": "screenshots/com.alran.animation-0-dark.png",
+        "srcLight": "screenshots/com.alran.animation-0-light.png",
         "fileToOpen": "samples/demo.anim.json"
       }
     ]

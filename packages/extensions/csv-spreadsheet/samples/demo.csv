@@ -1,4 +1,4 @@
-# nimbalyst: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":0}
+# alran: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":0}
 Product,Category,Q1 Revenue,Q2 Revenue,Q3 Revenue,Q4 Revenue,YoY Growth
 Cloud Platform,Infrastructure,1250000,1380000,1520000,1690000,18.2
 AI Assistant,AI/ML,890000,1120000,1450000,1780000,42.5

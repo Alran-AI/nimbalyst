@@ -35,15 +35,15 @@ describe('openUrl', () => {
   it('opens console pages and refuses every other origin', async () => {
     const opened: string[] = [];
     const openUrl = tools({ openUrl: (url) => opened.push(url) }).get('openUrl')!;
-    const home = 'https://console.nimbalyst.com/org/o1/project/p1/document/d1';
+    const home = 'https://console.alran.dev/org/o1/project/p1/document/d1';
     expect((await openUrl.call({ url: home })).isError).toBeUndefined();
     for (const url of [
-      'http://console.nimbalyst.com/org/o1',
-      'https://console.nimbalyst.com.evil.test/org/o1',
-      'https://evil.test/?https://console.nimbalyst.com/',
-      'https://user@console.nimbalyst.com/org/o1',
-      'https://console.nimbalyst.com:8443/org/o1',
-      'https://console.nimbalyst.com/org/o1?a=1&calc',
+      'http://console.alran.dev/org/o1',
+      'https://console.alran.dev.evil.test/org/o1',
+      'https://evil.test/?https://console.alran.dev/',
+      'https://user@console.alran.dev/org/o1',
+      'https://console.alran.dev:8443/org/o1',
+      'https://console.alran.dev/org/o1?a=1&calc',
       'file:///etc/passwd',
       'javascript:alert(1)',
       '',
@@ -62,7 +62,7 @@ describe('teamSignIn', () => {
     let logins = 0;
     const deviceLogin = (async (server: string, onPrompt: (code: string, uri: string, complete?: string) => void) => {
       logins++;
-      onPrompt('ABCD-EFGH', 'https://console.nimbalyst.com/device', 'https://console.nimbalyst.com/device?code=ABCD-EFGH');
+      onPrompt('ABCD-EFGH', 'https://console.alran.dev/device', 'https://console.alran.dev/device?code=ABCD-EFGH');
       await new Promise<void>((resolve) => (approve = resolve));
       const creds = { accessToken: 'at', refreshToken: 'rt' };
       await saveCredentials(server, creds);
@@ -71,8 +71,8 @@ describe('teamSignIn', () => {
     const signIn = tools({ openUrl: (url) => opened.push(url), deviceLogin, userInfo: async () => ({ sub: 'u1', email: 'kim@example.com' }), pollWaitMs: 10 }).get('teamSignIn')!;
 
     const first = JSON.parse(text(await signIn.call({})));
-    expect(first).toMatchObject({ state: 'pending', userCode: 'ABCD-EFGH', verificationUrl: 'https://console.nimbalyst.com/device?code=ABCD-EFGH' });
-    expect(opened).toEqual(['https://console.nimbalyst.com/device?code=ABCD-EFGH']);
+    expect(first).toMatchObject({ state: 'pending', userCode: 'ABCD-EFGH', verificationUrl: 'https://console.alran.dev/device?code=ABCD-EFGH' });
+    expect(opened).toEqual(['https://console.alran.dev/device?code=ABCD-EFGH']);
     expect(JSON.parse(text(await signIn.call({})))).toMatchObject({ state: 'pending', userCode: 'ABCD-EFGH' });
 
     approve();
@@ -96,8 +96,8 @@ describe('teamSignIn', () => {
         codeRequests.push(url);
         return json({
           device_code: `dev-${codeRequests.length}`, user_code: `CODE-000${codeRequests.length}`,
-          verification_uri: 'https://console.nimbalyst.com/connect/device',
-          verification_uri_complete: `https://console.nimbalyst.com/connect/device?user_code=CODE-000${codeRequests.length}`,
+          verification_uri: 'https://console.alran.dev/connect/device',
+          verification_uri_complete: `https://console.alran.dev/connect/device?user_code=CODE-000${codeRequests.length}`,
           interval: 0, expires_in: 900,
         });
       }

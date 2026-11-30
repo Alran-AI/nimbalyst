@@ -1,6 +1,6 @@
 # Editor E2E Testing Guide
 
-This document defines the conventions and patterns for building consistent E2E test coverage across all editor types in Nimbalyst.
+This document defines the conventions and patterns for building consistent E2E test coverage across all editor types in Alran.
 
 ## Directory Structure
 
@@ -118,7 +118,7 @@ test.beforeEach(async () => {
   // Launch with appropriate env (include release channel for extensions)
   electronApp = await launchElectronApp({
     workspace: workspaceDir,
-    // env: { NIMBALYST_RELEASE_CHANNEL: 'alpha' }  // For CSV/Excalidraw
+    // env: { ALRAN_RELEASE_CHANNEL: 'alpha' }  // For CSV/Excalidraw
   });
   page = await electronApp.firstWindow();
   await page.waitForLoadState('domcontentloaded');
@@ -344,7 +344,7 @@ test('rejecting diff reverts to original and clears indicators', async () => {
 
 - **File extension**: `.csv`
 - **Editor selector**: `revo-grid`
-- **Requires**: `env: { NIMBALYST_RELEASE_CHANNEL: 'alpha' }`
+- **Requires**: `env: { ALRAN_RELEASE_CHANNEL: 'alpha' }`
 - **Edit action**: Double-click cell, clear input, type, press Enter
 
 ```typescript
@@ -360,7 +360,7 @@ await page.keyboard.press('Enter');
 
 - **File extension**: `.excalidraw`
 - **Editor selector**: `.excalidraw`
-- **Requires**: `env: { NIMBALYST_RELEASE_CHANNEL: 'alpha' }`
+- **Requires**: `env: { ALRAN_RELEASE_CHANNEL: 'alpha' }`
 - **Edit action**: Use Excalidraw API via page.evaluate()
 
 ```typescript

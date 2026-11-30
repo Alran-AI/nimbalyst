@@ -47,7 +47,7 @@
 import type {
   CommentAnchor,
   EntityCommentAnchor,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 import { toCanvasCoordinate } from './CanvasDocument';
 

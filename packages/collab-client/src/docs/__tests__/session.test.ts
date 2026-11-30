@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { store } from '@nimbalyst/runtime/store';
-import { asTeamMemberId } from '@nimbalyst/runtime/auth/jwtScopes';
+import { store } from '@alran/runtime/store';
+import { asTeamMemberId } from '@alran/runtime/auth/jwtScopes';
 import {
   CollabScopeResolutionError,
   createPersonalCollabScope,
@@ -9,7 +9,7 @@ import {
   type CollabHost,
   type CollabPersonalStateRow,
   type CollabScope,
-} from '@nimbalyst/collab-client/core';
+} from '@alran/collab-client/core';
 import {
   activeCollabScopeAtom,
   applyRemoteDocReceiptAtom,

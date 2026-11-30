@@ -8,54 +8,54 @@
  * via `permissionMode: 'plan'`. No manual tool filtering is needed.
  */
 
-// Internal Nimbalyst MCP tools that are auto-allowed (no permission prompt):
+// Internal Alran MCP tools that are auto-allowed (no permission prompt):
 // they are display-only or confirm within their own widget, and the SDK's
 // canUseTool path otherwise falls through to a dialog handler that has no UI for
-// nimbalyst-owned tools — the Promise never resolves and the SDK surfaces "user
+// alran-owned tools — the Promise never resolves and the SDK surfaces "user
 // cancelled MCP tool call" (issue #236, the kanban board appearing broken).
 // Tool names follow the consolidated topology (mcp__<server>__<tool>).
 export const INTERNAL_MCP_TOOLS: readonly string[] = [
-  // Core (`nimbalyst`); some schemas defer through ToolSearch.
-  'mcp__nimbalyst__update_session_meta',
-  'mcp__nimbalyst__capture_editor_screenshot',
-  'mcp__nimbalyst__display_to_user',
-  'mcp__nimbalyst__get_session_edited_files',
-  'mcp__nimbalyst__developer_git_commit_proposal',
+  // Core (`alran`); some schemas defer through ToolSearch.
+  'mcp__alran__update_session_meta',
+  'mcp__alran__capture_editor_screenshot',
+  'mcp__alran__display_to_user',
+  'mcp__alran__get_session_edited_files',
+  'mcp__alran__developer_git_commit_proposal',
   // git_log is served by the built-in Developer Tools extension, so it carries
   // the extension prefix (not core). Read-only → safe to auto-allow.
-  'mcp__nimbalyst-developer__developer_git_log',
-  // Situational (`nimbalyst-situational`) — voice.
-  'mcp__nimbalyst-situational__voice_agent_speak',
-  'mcp__nimbalyst-situational__voice_agent_stop',
-  // Trackers (`nimbalyst-trackers`).
-  'mcp__nimbalyst-trackers__tracker_list',
-  'mcp__nimbalyst-trackers__tracker_ready',
-  'mcp__nimbalyst-trackers__work_radar',
-  'mcp__nimbalyst-trackers__tracker_get',
-  'mcp__nimbalyst-trackers__tracker_list_types',
-  'mcp__nimbalyst-trackers__tracker_create',
-  'mcp__nimbalyst-trackers__tracker_update',
-  'mcp__nimbalyst-trackers__tracker_link_session',
-  'mcp__nimbalyst-trackers__tracker_unlink_session',
-  'mcp__nimbalyst-trackers__tracker_link_file',
-  'mcp__nimbalyst-trackers__tracker_add_comment',
-  'mcp__nimbalyst-trackers__tracker_define_type',
-  'mcp__nimbalyst-trackers__tracker_delete_type',
-  // Host (`nimbalyst-host`) — session-context reads.
-  'mcp__nimbalyst-host__get_session_summary',
-  'mcp__nimbalyst-host__get_session_result',
-  'mcp__nimbalyst-host__get_workstream_overview',
-  'mcp__nimbalyst-host__list_recent_sessions',
-  'mcp__nimbalyst-host__get_workstream_edited_files',
-  // Run Manager (built-in developer-mode extension, server `nimbalyst-run`).
-  // These act only on targets already in the project's `.nimbalyst/run.json`.
+  'mcp__alran-developer__developer_git_log',
+  // Situational (`alran-situational`) — voice.
+  'mcp__alran-situational__voice_agent_speak',
+  'mcp__alran-situational__voice_agent_stop',
+  // Trackers (`alran-trackers`).
+  'mcp__alran-trackers__tracker_list',
+  'mcp__alran-trackers__tracker_ready',
+  'mcp__alran-trackers__work_radar',
+  'mcp__alran-trackers__tracker_get',
+  'mcp__alran-trackers__tracker_list_types',
+  'mcp__alran-trackers__tracker_create',
+  'mcp__alran-trackers__tracker_update',
+  'mcp__alran-trackers__tracker_link_session',
+  'mcp__alran-trackers__tracker_unlink_session',
+  'mcp__alran-trackers__tracker_link_file',
+  'mcp__alran-trackers__tracker_add_comment',
+  'mcp__alran-trackers__tracker_define_type',
+  'mcp__alran-trackers__tracker_delete_type',
+  // Host (`alran-host`) — session-context reads.
+  'mcp__alran-host__get_session_summary',
+  'mcp__alran-host__get_session_result',
+  'mcp__alran-host__get_workstream_overview',
+  'mcp__alran-host__list_recent_sessions',
+  'mcp__alran-host__get_workstream_edited_files',
+  // Run Manager (built-in developer-mode extension, server `alran-run`).
+  // These act only on targets already in the project's `.alran/run.json`.
   // `run_configure` is deliberately absent: it defines a command that will
   // execute, so it stays on the normal permission path.
-  'mcp__nimbalyst-run__run_list',
-  'mcp__nimbalyst-run__run_start',
-  'mcp__nimbalyst-run__run_stop',
-  'mcp__nimbalyst-run__run_restart',
-  'mcp__nimbalyst-run__run_logs',
+  'mcp__alran-run__run_list',
+  'mcp__alran-run__run_start',
+  'mcp__alran-run__run_stop',
+  'mcp__alran-run__run_restart',
+  'mcp__alran-run__run_logs',
 ];
 
 export const TEAM_TOOLS: readonly string[] = [
@@ -72,7 +72,7 @@ export const TEAM_TOOLS: readonly string[] = [
 ];
 
 /**
- * SDK-native tools that are executed by the Claude Code SDK itself (not by Nimbalyst).
+ * SDK-native tools that are executed by the Claude Code SDK itself (not by Alran).
  * AskUserQuestion is included because we handle it in canUseTool (user input, not local execution).
  * This list is the single source of truth — used for tool_use logging and tool_result logging.
  */
@@ -102,12 +102,12 @@ export const SDK_NATIVE_TOOLS: readonly string[] = [
 ];
 
 /**
- * Tools the CLI emits as tool_use but Nimbalyst services handle as a side effect
+ * Tools the CLI emits as tool_use but Alran services handle as a side effect
  * inside this provider (see the `tool_use` switch). Their tool_result from the CLI
  * is informational only -- routing them through `this.toolHandler` would throw
  * "Unknown tool", so we treat them like SDK_NATIVE_TOOLS for the warn/route check.
  */
-export const NIMBALYST_HANDLED_TOOLS: readonly string[] = [
+export const ALRAN_HANDLED_TOOLS: readonly string[] = [
   'ScheduleWakeup',
 ];
 
@@ -120,6 +120,6 @@ export function metaAgentBlockedNativeTools(
   allowedTools: readonly string[],
   sdkBuiltinTools: readonly string[],
 ): string[] {
-  const open = new Set([...allowedTools, ...NIMBALYST_HANDLED_TOOLS]);
+  const open = new Set([...allowedTools, ...ALRAN_HANDLED_TOOLS]);
   return [...new Set([...SDK_NATIVE_TOOLS, ...sdkBuiltinTools])].filter(t => !open.has(t));
 }

@@ -89,7 +89,7 @@ import { setExtensionContributions } from '../extensionContributionsStore';
 
 export { $rescanForEmbedUpgrade };
 
-const NAME = '@nimbalyst/editor/embed';
+const NAME = '@alran/editor/embed';
 
 /**
  * Trailing window for collapsing a burst of remote collaboration

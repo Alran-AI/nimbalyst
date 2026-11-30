@@ -4,7 +4,7 @@
  * source's create input. The page body rides as `description`, which that
  * data source writes into the item's body room before the item goes out.
  */
-import { buildTrackerCreatePayload, formatTrackerValidationErrors } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerCreatePayload';
+import { buildTrackerCreatePayload, formatTrackerValidationErrors } from '@alran/runtime/plugins/TrackerPlugin/models/trackerCreatePayload';
 import type { TrackerCreateItemInput } from '../trackers/dataSource';
 
 export interface BrowserPageTypeItemRequest {

@@ -1,10 +1,10 @@
 # Internal MCP Servers
 
-This document explains how Nimbalyst implements internal MCP (Model Context Protocol) servers to provide tools to Claude Code and other AI providers.
+This document explains how Alran implements internal MCP (Model Context Protocol) servers to provide tools to Claude Code and other AI providers.
 
 ## Overview
 
-Nimbalyst runs MCP servers **inside the Electron main process** to provide AI capabilities without requiring external server processes. These servers use HTTP with Server-Sent Events (SSE) transport, listening only on localhost.
+Alran runs MCP servers **inside the Electron main process** to provide AI capabilities without requiring external server processes. These servers use HTTP with Server-Sent Events (SSE) transport, listening only on localhost.
 
 ### Consolidated topology (one port, many endpoints)
 
@@ -14,16 +14,16 @@ Three orthogonal axes (see `mcpTopology.ts`): **server boundary** = the unit of 
 
 | Server (config-key) | Endpoint | Load policy | Tools |
 | --- | --- | --- | --- |
-| `nimbalyst` (core) | `/mcp/core` | per-tool eager/deferred | AskUserQuestion, PromptForUserInput, display_to_user, and update_session_meta are always loaded. capture_editor_screenshot, get_session_edited_files, and developer_git_commit_proposal defer through ToolSearch. The endpoint carries the long `tool_timeout_sec` because commit-proposal and user-input calls block on user input. |
-| `nimbalyst-host` | `/mcp/host` | deferred | App config (settings_get_overview, appearance_\*, ai_\*, analytics_set_enabled, features_toggle, extension_set_enabled, sync_set_for_project, workspace_create/open/set_trust); session-context (get_session_summary, get_workstream_\*, list_recent_sessions, schedule_wakeup, update_session_board); child-session orchestration (create_session, spawn_session, send_prompt, notify_user, respond_to_prompt, get_session_status/result, list_spawned_sessions, list_worktrees, consume_session_inbox). The settings tools are dropped for the meta-agent profile and the settings kill-switch (`hostExcludeSettings` flag); session-context + meta-agent stay. |
-| `nimbalyst-trackers` | `/mcp/trackers` | deferred + per-project opt-out | tracker CRUD + config (`tracker_*`). The whole server is omitted when the per-project **Trackers → AI Agent Access** toggle (`trackersEnabled`) is off. |
-| `nimbalyst-situational` | `/mcp/situational` | deferred | voice_agent_speak/stop; collaborative document body and inline-comment tools (`readCollabDoc`, `applyCollabDocEdit`, `readCollabDocComments`, `replyToCollabDocComment`, `createCollabDocComment`); organization-member and resource-sharing reads (`findOrgMembers`, `getResourceSharingStatus`); cross-user feedback drafting (`RequestFeedback`); feedback_anonymize_text/get_environment/open_github_issue. |
-| `nimbalyst-<ext>` (one per extension) | `/mcp/ext/<id>` | deferred | Each active extension contributes its own server (`nimbalyst-excalidraw`, `nimbalyst-slides`, …) so the extension long-tail leaves the eager path. Surfaced by ToolSearch on intent — creation flows work with no file open. |
-| `nimbalyst-extension-dev` | `/mcp/extension-dev` | profile-gated, **own port** | Developer-mode tooling (database_query, extension_build/install/reload/uninstall, restart_nimbalyst, get_main_process_logs, get_renderer_debug_logs, renderer_eval, …). Still a standalone HTTP server (`extensionDevServer.ts`). |
+| `alran` (core) | `/mcp/core` | per-tool eager/deferred | AskUserQuestion, PromptForUserInput, display_to_user, and update_session_meta are always loaded. capture_editor_screenshot, get_session_edited_files, and developer_git_commit_proposal defer through ToolSearch. The endpoint carries the long `tool_timeout_sec` because commit-proposal and user-input calls block on user input. |
+| `alran-host` | `/mcp/host` | deferred | App config (settings_get_overview, appearance_\*, ai_\*, analytics_set_enabled, features_toggle, extension_set_enabled, sync_set_for_project, workspace_create/open/set_trust); session-context (get_session_summary, get_workstream_\*, list_recent_sessions, schedule_wakeup, update_session_board); child-session orchestration (create_session, spawn_session, send_prompt, notify_user, respond_to_prompt, get_session_status/result, list_spawned_sessions, list_worktrees, consume_session_inbox). The settings tools are dropped for the meta-agent profile and the settings kill-switch (`hostExcludeSettings` flag); session-context + meta-agent stay. |
+| `alran-trackers` | `/mcp/trackers` | deferred + per-project opt-out | tracker CRUD + config (`tracker_*`). The whole server is omitted when the per-project **Trackers → AI Agent Access** toggle (`trackersEnabled`) is off. |
+| `alran-situational` | `/mcp/situational` | deferred | voice_agent_speak/stop; collaborative document body and inline-comment tools (`readCollabDoc`, `applyCollabDocEdit`, `readCollabDocComments`, `replyToCollabDocComment`, `createCollabDocComment`); organization-member and resource-sharing reads (`findOrgMembers`, `getResourceSharingStatus`); cross-user feedback drafting (`RequestFeedback`); feedback_anonymize_text/get_environment/open_github_issue. |
+| `alran-<ext>` (one per extension) | `/mcp/ext/<id>` | deferred | Each active extension contributes its own server (`alran-excalidraw`, `alran-slides`, …) so the extension long-tail leaves the eager path. Surfaced by ToolSearch on intent — creation flows work with no file open. |
+| `alran-extension-dev` | `/mcp/extension-dev` | profile-gated, **own port** | Developer-mode tooling (database_query, extension_build/install/reload/uninstall, restart_alran, get_main_process_logs, get_renderer_debug_logs, renderer_eval, …). Still a standalone HTTP server (`extensionDevServer.ts`). |
 
-Settings writes route through `SettingsControlService` (allow-list, deny-list for API keys / Stytch creds / share keys, 30-writes/60s rate limit, audit logging). Kill-switch: set `settingsAgentToolsDisabled` in Settings to drop the settings tools from `nimbalyst-host`.
+Settings writes route through `SettingsControlService` (allow-list, deny-list for API keys / Stytch creds / share keys, 30-writes/60s rate limit, audit logging). Kill-switch: set `settingsAgentToolsDisabled` in Settings to drop the settings tools from `alran-host`.
 
-> The legacy monolithic `nimbalyst-mcp` server and the standalone `settings` /
+> The legacy monolithic `alran-mcp` server and the standalone `settings` /
 > `session-context` / `meta-agent` / `session-naming` HTTP servers have been
 > **retired** — their tools fold onto the unified endpoints above. The standalone
 > server files still export their tool schemas + a `dispatch*` fn, which the
@@ -495,7 +495,7 @@ export class ClaudeCodeProvider extends BaseAIProvider {
 Then in `packages/electron/src/main/index.ts`, inject the port after starting the server:
 
 ```typescript
-import { ClaudeCodeProvider } from '@nimbalyst/runtime/ai/server';
+import { ClaudeCodeProvider } from '@alran/runtime/ai/server';
 
 app.whenReady().then(async () => {
   // ... after starting your MCP server ...
@@ -769,7 +769,7 @@ get_main_process_logs(component: "FILE_WATCHER", logLevel: "error", lastLines: 5
 **Example Response:**
 ```
 Main Process Logs (last 50 lines, component: FILE_WATCHER, level: error+)
-File: ~/Library/Application Support/@nimbalyst/electron/logs/main.log
+File: ~/Library/Application Support/@alran/electron/logs/main.log
 Found 3 matching lines
 ---
 [2026-01-21 17:45:24.789] [error] [FILE_WATCHER] Failed to watch directory: ENOENT
@@ -806,7 +806,7 @@ get_renderer_debug_logs(session: 2, logLevel: "error")    // Errors from 2 sessi
 **Example Response:**
 ```
 Renderer Debug Logs (session: 1 session(s) ago, last 100 lines, search: "crash")
-File: ~/Library/Application Support/@nimbalyst/electron/nimbalyst-debug.1.log
+File: ~/Library/Application Support/@alran/electron/alran-debug.1.log
 Found 5 matching lines
 ---
 [Window 1] [17:45:23] [ERROR] Uncaught exception: Application crash detected
@@ -860,7 +860,7 @@ A typical AI agent extension development session:
    extension_build(path: "/path/to/my-extension")
 ```
 
-2. **Install into running Nimbalyst:**
+2. **Install into running Alran:**
 ```
    extension_install(path: "/path/to/my-extension")
 ```

@@ -1,7 +1,7 @@
 /**
  * Wire contract between a host page and the HTML embed sandbox shell. Lives
  * here so every host (desktop, web console, `nim wiki serve`) shares it; the
- * React side is `@nimbalyst/runtime/ui/htmlEmbed`.
+ * React side is `@alran/runtime/ui/htmlEmbed`.
  *
  * Every message is an envelope `{ channel, v, type, ... }` sent with
  * `postMessage(msg, '*')`: the shell runs with an opaque origin, so neither
@@ -11,7 +11,7 @@
  * anything the shell can; every field is validated as if it were hostile.
  */
 
-export const HTML_EMBED_CHANNEL = 'nimbalyst-html-embed';
+export const HTML_EMBED_CHANNEL = 'alran-html-embed';
 export const HTML_EMBED_PROTOCOL_VERSION = 1;
 
 /** A frame cannot grow the host page past this, whatever it reports. */
@@ -66,7 +66,7 @@ export function readHtmlEmbedMessage(data: unknown): HtmlEmbedShellMessage | nul
   }
 }
 
-export type EmbedHrefKind = 'web' | 'nimbalyst' | 'relative';
+export type EmbedHrefKind = 'web' | 'alran' | 'relative';
 
 export interface ClassifiedEmbedHref {
   kind: EmbedHrefKind;
@@ -77,7 +77,7 @@ const SCHEME_PATTERN = /^([a-z][a-z0-9+.-]*):/i;
 
 /**
  * Decides whether an href a frame asked the host to open is safe to hand to
- * the host's link openers. Only http(s), `nimbalyst:` and relative paths pass.
+ * the host's link openers. Only http(s), `alran:` and relative paths pass.
  *
  * Normalizes the way the URL parser does before looking at the scheme, so
  * `java\tscript:` and a leading control character cannot pass as relative.
@@ -95,7 +95,7 @@ export function classifyEmbedHref(rawHref: unknown): ClassifiedEmbedHref | null 
   const scheme = SCHEME_PATTERN.exec(href)?.[1]?.toLowerCase();
   if (scheme) {
     if (scheme === 'http' || scheme === 'https') return { kind: 'web', href };
-    if (scheme === 'nimbalyst') return { kind: 'nimbalyst', href };
+    if (scheme === 'alran') return { kind: 'alran', href };
     return null;
   }
   if (/^[/\\]{2}/.test(href)) return null;

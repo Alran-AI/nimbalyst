@@ -1,5 +1,5 @@
 /**
- * `.nimbalyst/run.json`: parsing, validation and edits. Pure: text in, text or
+ * `.alran/run.json`: parsing, validation and edits. Pure: text in, text or
  * targets out. Reading, writing and watching the file is the caller's job.
  *
  * The file is committed with the project, so a teammate's hand edit can be

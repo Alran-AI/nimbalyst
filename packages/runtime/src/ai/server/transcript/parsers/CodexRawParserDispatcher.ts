@@ -26,7 +26,7 @@ export class CodexRawParserDispatcher implements IRawMessageParser {
   async parseMessage(msg: RawMessage, context: ParseContext): Promise<CanonicalEventDescriptor[]> {
     if (msg.hidden) return [];
 
-    const syntheticToolResult = await this.parseNimbalystToolResult(msg, context);
+    const syntheticToolResult = await this.parseAlranToolResult(msg, context);
     if (syntheticToolResult) {
       return [syntheticToolResult];
     }
@@ -38,11 +38,11 @@ export class CodexRawParserDispatcher implements IRawMessageParser {
     return this.sdkParser.parseMessage(msg, context);
   }
 
-  private async parseNimbalystToolResult(
+  private async parseAlranToolResult(
     msg: RawMessage,
     context: ParseContext,
   ): Promise<CanonicalEventDescriptor | null> {
-    if (!msg.content.includes('nimbalyst_tool_result')) return null;
+    if (!msg.content.includes('alran_tool_result')) return null;
 
     let parsed: unknown;
     try {
@@ -53,7 +53,7 @@ export class CodexRawParserDispatcher implements IRawMessageParser {
 
     if (!parsed || typeof parsed !== 'object') return null;
     const record = parsed as Record<string, unknown>;
-    if (record.type !== 'nimbalyst_tool_result') return null;
+    if (record.type !== 'alran_tool_result') return null;
 
     const rawToolUseId =
       typeof record.tool_use_id === 'string'

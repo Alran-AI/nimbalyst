@@ -42,7 +42,7 @@ const typeNode = {
 // A page under a tracker item, reordered among its siblings.
 const pageUnderItem = {
   documentId: 'page-2', encryptedTitle: 'Notes', titleIv: '', documentType: 'markdown', metadataVersion: 2,
-  fileExtension: '.md', editorId: 'com.nimbalyst.markdown', createdBy: 'member-1', createdAt: 1790000000000,
+  fileExtension: '.md', editorId: 'com.alran.markdown', createdBy: 'member-1', createdAt: 1790000000000,
   updatedAt: 1790000002000, projectId: 'project-1', lastWriterUserId: 'member-1', parentFolderId: 'NIM-42',
   parentKind: 'item', sortOrder: 2048, trashedAt: null, hasContent: true,
   fields: { status: 'current', owner: 'greg@example.com', summary: 'Meeting notes', tags: ['notes'] },
@@ -79,7 +79,7 @@ const pageTreeTeam = {
 // (no project or title: the client resolves the tracker item).
 const decidedMark = {
   documentId: 'page-1', projectId: 'project-1', title: 'Specs', kind: 'decided',
-  text: 'Storage lives in [Flagship](https://console.nimbalyst.com/x).', plainText: 'Storage lives in Flagship.',
+  text: 'Storage lives in [Flagship](https://console.alran.dev/x).', plainText: 'Storage lives in Flagship.',
   by: 'Greg Hinkle', email: 'greg@example.com', on: '2026-09-30', over: 'our own engine', line: 3, offset: 41,
 } satisfies Omit<Exhaustive<PageMarkEntry>, 'typedPage'>;
 const openMark = {
@@ -151,7 +151,7 @@ const fixtures: Record<string, unknown> = {
   'typePlacementBroadcast.json': { type: 'typePlacementBroadcast', placement: typeNode } satisfies Server<'typePlacementBroadcast'>,
   'docIndexRegister.json': {
     type: 'docIndexRegister', documentId: 'page-2', encryptedTitle: 'Notes', titleIv: '', documentType: 'markdown',
-    metadataVersion: 2, fileExtension: '.md', editorId: 'com.nimbalyst.markdown', projectId: 'project-1',
+    metadataVersion: 2, fileExtension: '.md', editorId: 'com.alran.markdown', projectId: 'project-1',
     parentFolderId: 'NIM-42', parentKind: 'item', sortOrder: 2048,
   } satisfies Client<'docIndexRegister'>,
   // Same parent with a new sortOrder: a reorder.

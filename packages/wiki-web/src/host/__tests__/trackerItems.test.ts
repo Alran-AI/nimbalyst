@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { trackerItemToRecord } from '@nimbalyst/tracker-core';
-import { RESERVED_FIELD_NAMES, type LocalTrackerItem } from '@nimbalyst/local-wiki';
+import { trackerItemToRecord } from '@alran/tracker-core';
+import { RESERVED_FIELD_NAMES, type LocalTrackerItem } from '@alran/local-wiki';
 import type { WikiTypeInfo } from '../../api/client';
 import { toStoredUpdates, toTrackerItem } from '../trackerItems';
 

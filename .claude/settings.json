@@ -3,7 +3,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__nimbalyst-mcp__developer_git_commit_proposal",
+        "matcher": "mcp__alran-mcp__developer_git_commit_proposal",
         "hooks": [
           {
             "type": "command",

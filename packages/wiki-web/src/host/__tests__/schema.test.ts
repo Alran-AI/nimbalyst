@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { WikiTypeInfo } from '../../api/client';
 
-vi.mock('@nimbalyst/collab-bundle/trackers-ui', () => ({
+vi.mock('@alran/collab-bundle/trackers-ui', () => ({
   BrowserTrackerSchemaStore: class {},
   parseBuiltinTrackers: () => [],
 }));

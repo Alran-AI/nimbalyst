@@ -1,6 +1,6 @@
 /**
  * Browser host surface for extension imports externalized as
- * `@nimbalyst/runtime`.
+ * `@alran/runtime`.
  *
  * A member belongs here only if the browser answer differs from the desktop
  * one, or if the collab bundle does not already own a compiled copy. Anything

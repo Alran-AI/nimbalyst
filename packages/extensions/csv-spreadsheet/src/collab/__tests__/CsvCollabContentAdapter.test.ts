@@ -8,7 +8,7 @@ import { resolveFileDelimiter } from '../../utils/csvParser';
 
 describe('CsvCollabContentAdapter', () => {
   it('round-trips a TSV file through the Y.Text with its tabs intact', () => {
-    const tsv = '# nimbalyst: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":0}\nName\tNote\nAlpha\t"a, b"';
+    const tsv = '# alran: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":0}\nName\tNote\nAlpha\t"a, b"';
     expect(CsvCollabContentAdapter.fileExtensions).toContain('.tsv');
 
     const seeded = new Y.Doc();

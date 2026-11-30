@@ -85,7 +85,7 @@ const SHELL_SCRIPT = `
     var css = 'color-scheme:' + scheme(next) + ';';
     var vars = themeVars(next);
     for (var i = 0; i < vars.length; i++) css += vars[i][0] + ':' + vars[i][1] + ';';
-    return '<style data-nimbalyst-theme>:root{' + css + '}</style>';
+    return '<style data-alran-theme>:root{' + css + '}</style>';
   }
 
   function applyTheme(next) {
@@ -191,7 +191,7 @@ const SHELL_SCRIPT = `
   }
 
   try {
-    Object.defineProperty(window, 'nimbalyst', {
+    Object.defineProperty(window, 'alran', {
       value: Object.freeze({
         navigate: function (href, options) {
           if (typeof href !== 'string') return;

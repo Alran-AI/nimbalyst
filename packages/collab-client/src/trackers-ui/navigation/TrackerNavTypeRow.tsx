@@ -19,8 +19,8 @@
  */
 
 import React from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { TrackerDataModel } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { TrackerDataModel } from '@alran/runtime/plugins/TrackerPlugin/models';
 
 /** Only the presentation fields, so a host can pass a synthetic row like "All". */
 export type TrackerNavTypeModel = Pick<TrackerDataModel, 'type'>

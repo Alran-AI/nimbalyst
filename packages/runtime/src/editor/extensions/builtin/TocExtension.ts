@@ -11,7 +11,7 @@ import { INSERT_TOC_COMMAND } from '../../plugins/TocPlugin/TocCommands';
 import '../../plugins/TocPlugin/tocBlockMenu';
 import { setExtensionContributions } from '../extensionContributionsStore';
 
-const NAME = '@nimbalyst/editor/toc';
+const NAME = '@alran/editor/toc';
 
 export const TocExtension = defineExtension({
   name: NAME,

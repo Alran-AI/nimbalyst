@@ -13,7 +13,7 @@
  */
 
 import React, { useMemo, useState } from 'react';
-import { globalRegistry, type LabelRegistry } from '@nimbalyst/tracker-schema';
+import { globalRegistry, type LabelRegistry } from '@alran/tracker-schema';
 import { MaterialSymbol } from '../../../ui/icons/MaterialSymbol';
 import { labelRefIds } from './labelRefValue';
 

@@ -6,7 +6,7 @@
  * (calc-sheets, future code/source editors) can become collaborative by:
  *
  *   1. registering a text adapter (`createTextCollabContentAdapter` from
- *      `@nimbalyst/extension-sdk`) for the SAME `Y.Text` field, and
+ *      `@alran/extension-sdk`) for the SAME `Y.Text` field, and
  *   2. calling this from `useCollaborativeEditor`'s `createBinding` once the
  *      editor instance is mounted.
  *

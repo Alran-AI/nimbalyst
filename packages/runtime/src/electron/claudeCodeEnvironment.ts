@@ -132,8 +132,8 @@ function getPackagedNativeBinaryLocation(): { dir: string; binaryName: string } 
  * missing binary otherwise produces. See NIM-1573 / NIM-895.
  */
 export const MISSING_CLAUDE_RUNTIME_MESSAGE =
-  "Nimbalyst's bundled Claude runtime is missing or could not be found. " +
-  'Nimbalyst could not verify a recoverable preserved copy. Update or repair Nimbalyst.';
+  "Alran's bundled Claude runtime is missing or could not be found. " +
+  'Alran could not verify a recoverable preserved copy. Update or repair Alran.';
 
 export function findOrphanedClaudeUpdateFiles(): string[] {
   const location = getPackagedNativeBinaryLocation();

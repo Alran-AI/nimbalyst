@@ -21,7 +21,7 @@ import type { EditorHostProps } from './internal/extension-sdk/src/types/editor'
 
 /** A shared document a card points at, optionally pinned to one revision. */
 export interface CanvasDocumentTarget {
-  uri: `nimbalyst://doc/${string}/${string}`;
+  uri: `alran://doc/${string}/${string}`;
   revisionId?: string;
   [key: string]: unknown;
 }

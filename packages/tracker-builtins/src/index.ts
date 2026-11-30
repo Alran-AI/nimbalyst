@@ -1,5 +1,5 @@
 /**
- * `@nimbalyst/tracker-builtins` -- the built-in tracker types and the schema
+ * `@alran/tracker-builtins` -- the built-in tracker types and the schema
  * helpers a host needs to resolve a team's overrides of them, for hosts that
  * cannot load the runtime: the collab worker.
  *
@@ -11,7 +11,7 @@
  * as a desktop does (#1880).
  */
 import type * as Api from '../types/index';
-import type { FieldDefinition, TrackerDataModel, TrackerSchemaPatch as RuntimeSchemaPatch } from '@nimbalyst/tracker-schema';
+import type { FieldDefinition, TrackerDataModel, TrackerSchemaPatch as RuntimeSchemaPatch } from '@alran/tracker-schema';
 import {
   diffTrackerSchema as runtimeDiffTrackerSchema,
   resolveTrackerSchemaPatch as runtimeResolveTrackerSchemaPatch,

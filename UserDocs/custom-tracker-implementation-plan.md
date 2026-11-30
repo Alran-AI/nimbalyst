@@ -10,7 +10,7 @@ This document outlines what needs to be implemented to support the custom tracke
 - ✅ Full document tracking with frontmatter
 - ✅ Status bar rendering based on data models
 - ✅ TrackerPlugin architecture in place
-- ✅ Custom tracker YAML loading from `.nimbalyst/trackers/`
+- ✅ Custom tracker YAML loading from `.alran/trackers/`
 - ✅ File reading bypasses cache issues (reads directly)
 - ✅ globalRegistry and parseTrackerYAML exported
 - ✅ E2E test framework captures renderer logs
@@ -41,7 +41,7 @@ This document outlines what needs to be implemented to support the custom tracke
    - Loads immediately when workspace becomes available
 
 3. **E2E Test** (`/packages/electron/e2e/tracker/custom-tracker.spec.ts`)
-   - Creates `.nimbalyst/trackers/character.yaml`
+   - Creates `.alran/trackers/character.yaml`
    - Launches app with workspace
    - Types `#` in editor
    - Verifies "Character" appears in typeahead menu
@@ -52,7 +52,7 @@ This document outlines what needs to be implemented to support the custom tracke
 
 ### Phase 1: YAML File Loading ✅
 
-**Goal**: Load custom tracker definitions from `.nimbalyst/trackers/*.yaml` files
+**Goal**: Load custom tracker definitions from `.alran/trackers/*.yaml` files
 
 #### Task 1.1: Electron Main Process - File System Access
 **File**: `packages/electron/src/main/services/TrackerLoaderService.ts` (new)
@@ -62,7 +62,7 @@ Create a service to scan and load tracker YAML files:
 ```typescript
 class TrackerLoaderService {
   async loadWorkspaceTrackers(workspacePath: string): Promise<TrackerDataModel[]> {
-    // 1. Check if .nimbalyst/trackers/ exists
+    // 1. Check if .alran/trackers/ exists
     // 2. Scan for *.yaml files
     // 3. Read each file
     // 4. Parse YAML using js-yaml
@@ -71,7 +71,7 @@ class TrackerLoaderService {
   }
 
   watchTrackerDirectory(workspacePath: string, callback: (models: TrackerDataModel[]) => void): void {
-    // Watch .nimbalyst/trackers/ for changes
+    // Watch .alran/trackers/ for changes
     // Reload and callback when files change
   }
 }
@@ -115,7 +115,7 @@ export async function registerTrackerPlugin() {
   // 2. Get workspace path
   const workspacePath = getWorkspacePath();
 
-  // 3. Load custom trackers from .nimbalyst/trackers/
+  // 3. Load custom trackers from .alran/trackers/
   if (workspacePath) {
     const customTrackers = await window.electronAPI.invoke(
       'tracker-service:loadWorkspaceTrackers',
@@ -217,7 +217,7 @@ export function parseTrackerYAML(yamlString: string): TrackerDataModel {
 
 ### Phase 3: Automatic Directory Creation
 
-**Goal**: Create `.nimbalyst/trackers/` directory on first workspace open
+**Goal**: Create `.alran/trackers/` directory on first workspace open
 
 #### Task 3.1: Workspace Initialization
 **File**: `packages/electron/src/main/services/WorkspaceService.ts`
@@ -226,7 +226,7 @@ Add tracker directory initialization:
 
 ```typescript
 async initializeWorkspace(workspacePath: string): Promise<void> {
-  const trackerDir = path.join(workspacePath, '.nimbalyst', 'trackers');
+  const trackerDir = path.join(workspacePath, '.alran', 'trackers');
 
   // Create directory if it doesn't exist
   await fs.mkdir(trackerDir, { recursive: true });
@@ -303,7 +303,7 @@ Create a wizard for building tracker definitions:
 5. Preview
 6. Save
 
-The wizard generates the YAML file in `.nimbalyst/trackers/`.
+The wizard generates the YAML file in `.alran/trackers/`.
 
 #### Task 4.3: Tracker Editor
 **File**: `packages/electron/src/renderer/components/Settings/TrackerEditor.tsx` (new)
@@ -328,7 +328,7 @@ Use chokidar to watch for changes:
 
 ```typescript
 watchTrackerDirectory(workspacePath: string): void {
-  const trackerDir = path.join(workspacePath, '.nimbalyst', 'trackers');
+  const trackerDir = path.join(workspacePath, '.alran', 'trackers');
 
   const watcher = chokidar.watch('*.yaml', {
     cwd: trackerDir,
@@ -500,8 +500,8 @@ async installTemplate(templateId: string, workspacePath: string): Promise<void> 
   const templatePath = path.join(__dirname, 'assets', 'tracker-templates', `${templateId}.yaml`);
   const templateContent = await fs.readFile(templatePath, 'utf8');
 
-  // 2. Copy to workspace .nimbalyst/trackers/
-  const destPath = path.join(workspacePath, '.nimbalyst', 'trackers', `${templateId}.yaml`);
+  // 2. Copy to workspace .alran/trackers/
+  const destPath = path.join(workspacePath, '.alran', 'trackers', `${templateId}.yaml`);
   await fs.writeFile(destPath, templateContent);
 
   // 3. Tracker will auto-load via file watcher
@@ -594,7 +594,7 @@ Once YAML loading is stable:
 
 ## Success Criteria
 
-- [ ] User can create `.nimbalyst/trackers/mytracker.yaml`
+- [ ] User can create `.alran/trackers/mytracker.yaml`
 - [ ] Custom tracker loads automatically on app start
 - [ ] Typeahead shows custom tracker with icon
 - [ ] Inline references work with custom tracker

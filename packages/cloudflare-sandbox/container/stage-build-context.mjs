@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Stage the Docker build context for the Nimbalyst Cloudflare Sandbox image.
+ * Stage the Docker build context for the Alran Cloudflare Sandbox image.
  *
  *   node packages/cloudflare-sandbox/container/stage-build-context.mjs [--out <dir>]
  *
@@ -13,7 +13,7 @@
  *
  * The staging directory is disposable, but it is still a directory this script
  * deletes, so it refuses to delete anything that is not one it created: the
- * marker file `.nimbalyst-build-context` must be present, or the run aborts and
+ * marker file `.alran-build-context` must be present, or the run aborts and
  * asks for a different `--out`.
  */
 
@@ -95,7 +95,7 @@ function gitTrackedFiles(repoRoot) {
 const CONTAINER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(CONTAINER_DIR, '../../..');
 const DEFAULT_OUT = path.join(CONTAINER_DIR, '.build-context');
-const MARKER = '.nimbalyst-build-context';
+const MARKER = '.alran-build-context';
 
 /**
  * Where the manifest for a staging directory is written: beside it, never in

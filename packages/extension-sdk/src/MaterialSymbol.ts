@@ -1,1 +1,1 @@
-export { MaterialSymbol } from '@nimbalyst/runtime';
+export { MaterialSymbol } from '@alran/runtime';

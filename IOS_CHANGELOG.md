@@ -1,6 +1,6 @@
 # iOS Changelog
 
-All notable changes to the Nimbalyst iOS app will be documented in this file.
+All notable changes to the Alran iOS app will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -47,7 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Wiki tab for projects with a Local wiki: page tree by title and order, in-app links between pages, read-only typed fields and table rows, and editable page bodies that keep frontmatter byte for byte (requires an updated desktop syncing the project)
-- Team tab (alpha) for team projects: hosts the web console's Wiki and Trackers in the app, signed in from the phone's account; console links from Mail, Messages, the transcript and `nimbalyst://console` open in the app
+- Team tab (alpha) for team projects: hosts the web console's Wiki and Trackers in the app, signed in from the phone's account; console links from Mail, Messages, the transcript and `alran://console` open in the app
 - Synced Markdown shows embedded `.html` diagrams live; project sync now carries `.html` files
 - Copy diagnostics (versions and recent sync errors, no session content) from Settings, the "Couldn't load sessions" screen and the sync error banner
 - Sessions from desktop projects not synced to mobile show "Transcript not synced" with where to turn it on, instead of "Thinking..."
@@ -145,7 +145,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Voice agent summarizes a session by id rather than its title
 - Newly created docs and their transcript links now sync to mobile
 - Self-heal a stale personal sync identity that blocked personal sync
-- Preserve nimbalyst:// tracker reference URNs so links no longer render blank
+- Preserve alran:// tracker reference URNs so links no longer render blank
 - Stop syncing redundant Claude Code raw-log and system/init data to mobile transcripts
 
 ## [1.1.1] - 2026-06-03
@@ -181,7 +181,7 @@ First public App Store release since 1.0. The 1.0.1 draft was never shipped; its
 - AI model picker on iOS for picking what model new sessions will use
 - Slash command typeahead and image attachments in compose bar
 - Push notifications, with permission prompt after pairing
-- QR code deep-linking opens Nimbalyst when scanned with the Camera app
+- QR code deep-linking opens Alran when scanned with the Camera app
 - Jump-to-prompt sheet, clickable links, and tap-to-copy code blocks in transcripts
 
 ### Changed

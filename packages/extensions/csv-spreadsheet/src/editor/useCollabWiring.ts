@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useCollaborativeEditor, type EditorHost } from '@nimbalyst/extension-sdk';
+import { useCollaborativeEditor, type EditorHost } from '@alran/extension-sdk';
 import type { RevoGridElement } from '../revogrid-types';
 import type { GridSourceData } from '../utils/gridOperations';
 import type { SpreadsheetMetadata } from '../hooks/useSpreadsheetMetadata';

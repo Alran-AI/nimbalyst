@@ -6,10 +6,10 @@
  * browser); this module only decides what may be edited and what to send.
  */
 
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { globalRegistry } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import { resolveTrackerWriteAccess } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerLifecycle';
-import type { TrackerDataCommand, TrackerDataSource } from '@nimbalyst/collab-client/trackers';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { globalRegistry } from '@alran/runtime/plugins/TrackerPlugin/models';
+import { resolveTrackerWriteAccess } from '@alran/runtime/plugins/TrackerPlugin/models/trackerLifecycle';
+import type { TrackerDataCommand, TrackerDataSource } from '@alran/collab-client/trackers';
 import type { TrackerGridUpdateEntry } from '../grid/TrackerGridSurface';
 
 /** The table's own rule (`useTrackerRows`): an archived type is read-only; other sources' fields are written where they live. */

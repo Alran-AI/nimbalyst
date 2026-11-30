@@ -31,23 +31,23 @@
  */
 
 import React, { useState } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { TrackerIdentity } from '@nimbalyst/runtime/core/DocumentService';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import type { FieldDefinition } from '@nimbalyst/tracker-schema';
-import type { TrackerMutationRejection } from '@nimbalyst/collab-client/trackers';
-import { globalRegistry } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import { getTypeColor } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { TrackerIdentity } from '@alran/runtime/core/DocumentService';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import type { FieldDefinition } from '@alran/tracker-schema';
+import type { TrackerMutationRejection } from '@alran/collab-client/trackers';
+import { globalRegistry } from '@alran/runtime/plugins/TrackerPlugin/models';
+import { getTypeColor } from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 import {
   TrackerFieldEditor,
   type TeamMemberOption,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/components/TrackerFieldEditor';
+} from '@alran/runtime/plugins/TrackerPlugin/components/TrackerFieldEditor';
 import {
   getRecordTitle,
   getRecordStatus,
   getFieldByRole,
   resolveRoleFieldName,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+} from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
 import { TrackerSwatchBadge } from '../primitives/TrackerSwatchBadge';
 import { TrackerRecentActivityChip } from '../TrackerRecentActivityChip';
 import {

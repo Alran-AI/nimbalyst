@@ -5,7 +5,7 @@ import { parseCSV } from '../../utils/csvParser';
 import { createFakeGrid, createMetaStore, gridColumn } from '../../commands/__tests__/fakeGrid';
 import { buildCellMenuItems, buildRowHeaderMenuItems, type ContextMenuDeps } from '../contextMenus';
 
-vi.mock('@nimbalyst/extension-sdk', () => ({ copyToClipboard: vi.fn(async () => undefined) }));
+vi.mock('@alran/extension-sdk', () => ({ copyToClipboard: vi.fn(async () => undefined) }));
 
 /** Real grid operations over a fake grid with synchronous metadata. */
 function sheet(csv: string) {
@@ -33,7 +33,7 @@ async function run(items: { label: string; action: () => unknown }[], label: str
   for (let i = 0; i < 20; i += 1) await Promise.resolve();
 }
 
-const HEADED = '# nimbalyst: {"hasHeaders":true,"headerRowCount":1}\nName\nAlice\nBob';
+const HEADED = '# alran: {"hasHeaders":true,"headerRowCount":1}\nName\nAlice\nBob';
 
 describe('header-row insert and delete', () => {
   // R1-1: the delete read the header count after the menu had already

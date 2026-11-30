@@ -37,9 +37,9 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@nimbalyst/runtime': fileURLToPath(new URL('../runtime/src', import.meta.url)),
-      '@nimbalyst/extension-sdk/file-tree': fileURLToPath(new URL('../extension-sdk/src/fileDirectoryTree.ts', import.meta.url)),
-      '@nimbalyst/extension-sdk': fileURLToPath(new URL('../extension-sdk/src', import.meta.url)),
+      '@alran/runtime': fileURLToPath(new URL('../runtime/src', import.meta.url)),
+      '@alran/extension-sdk/file-tree': fileURLToPath(new URL('../extension-sdk/src/fileDirectoryTree.ts', import.meta.url)),
+      '@alran/extension-sdk': fileURLToPath(new URL('../extension-sdk/src', import.meta.url)),
     },
   },
   base: './',

@@ -100,7 +100,7 @@ describe('claudeCodeFamilyKeyword', () => {
 /**
  * GitHub #989 / PR #990 (@Derazien) — 1M is plan-gated (Max/Team/Enterprise
  * auto-upgrade, Pro pays credits) and any `ANTHROPIC_BASE_URL` gateway, including
- * Nimbalyst's own CLI observation proxy, suppresses the auto-upgrade. So the
+ * Alran's own CLI observation proxy, suppresses the auto-upgrade. So the
  * plain rows stay seeded at 1M (the SDK path really reports it, #825) AND an
  * explicit `-1m` row exists again for users who must force it.
  */

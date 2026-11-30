@@ -18,7 +18,7 @@ The user picks from a checklist. Never launch anything before they have chosen.
 
 ## Step 1: Gather candidates
 
-Start by reading the last two or three entries in `nimbalyst-local/autofix-log.md`. Past runs record which screening calls turned out wrong; a mistake logged there twice should be applied as a criterion here rather than repeated.
+Start by reading the last two or three entries in `alran-local/autofix-log.md`. Past runs record which screening calls turned out wrong; a mistake logged there twice should be applied as a criterion here rather than repeated.
 
 Triage has already done the investigation — do not redo it. Pull from both sides and join them:
 
@@ -77,7 +77,7 @@ Check the shared files a source-only comparison misses: `CHANGELOG.md`, `package
 
 ## Step 4: Present the checklist
 
-Use `mcp__nimbalyst__PromptForUserInput` with a `multiSelect` field. One item per candidate:
+Use `mcp__alran__PromptForUserInput` with a `multiSelect` field. One item per candidate:
 
 - **title**: `#1424 — comma in a tracker title splits a relationship pill into two`
 - **subtitle**: the fix in one clause, plus the files it will touch
@@ -163,12 +163,12 @@ The reviewer is read-only. It does not edit, commit, or run the gate. Its brief 
 ## Step 8: Land it
 
 1. Write `CHANGELOG.md` yourself, one bullet per user-visible fix, and commit it. Internal-only changes get no entry.
-2. Append a run section to `nimbalyst-local/autofix-log.md` (see below).
+2. Append a run section to `alran-local/autofix-log.md` (see below).
 3. Report: what landed, what did not and why, what the review turned up, and what still needs the user. Do not push — pushing is the user's call.
 
 ## Step 9: Log the run
 
-Append a section to `nimbalyst-local/autofix-log.md` — gitignored and local-only, never committed and never referenced anywhere that leaves this machine.
+Append a section to `alran-local/autofix-log.md` — gitignored and local-only, never committed and never referenced anywhere that leaves this machine.
 
 The log exists to refine the screening criteria, so its value is entirely in the honest entries. Record:
 

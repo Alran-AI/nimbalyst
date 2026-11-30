@@ -1,13 +1,13 @@
 /** Team activity as a ranked, since-you-left digest. */
 
 import React, { useEffect, useMemo, useState } from "react";
-import { MaterialSymbol } from "@nimbalyst/runtime/ui/icons/MaterialSymbol";
-import type { TrackerIdentity } from "@nimbalyst/runtime/core/DocumentService";
-import type { TrackerRecord } from "@nimbalyst/runtime/core/TrackerRecord";
+import { MaterialSymbol } from "@alran/runtime/ui/icons/MaterialSymbol";
+import type { TrackerIdentity } from "@alran/runtime/core/DocumentService";
+import type { TrackerRecord } from "@alran/runtime/core/TrackerRecord";
 import {
   getRecordStatus,
   getRecordTitle,
-} from "@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors";
+} from "@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors";
 import {
   buildTrackerRadar,
   formatRadarRelativeTime,
@@ -16,7 +16,7 @@ import {
   type RadarLane,
   type RadarLaneEnrichment,
   type RadarPresence,
-} from "@nimbalyst/tracker-core";
+} from "@alran/tracker-core";
 import {
   TrackerRadarDigest,
   type DigestMove,

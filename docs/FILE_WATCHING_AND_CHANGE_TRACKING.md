@@ -115,7 +115,7 @@ Tracks file changes within a specific AI session for the change tracking pipelin
 
 **File:** `packages/electron/src/main/file/WorkspaceEventBus.ts`
 
-The gitignore bypass mechanism ensures that files written by AI tools to gitignored directories (e.g., `temp/` or `nimbalyst-local/`) still trigger file change events. Without this, the watcher's gitignore filter silently drops events for AI-edited files in ignored paths, so the editor never learns about the change.
+The gitignore bypass mechanism ensures that files written by AI tools to gitignored directories (e.g., `temp/` or `alran-local/`) still trigger file change events. Without this, the watcher's gitignore filter silently drops events for AI-edited files in ignored paths, so the editor never learns about the change.
 
 #### Why It Exists
 

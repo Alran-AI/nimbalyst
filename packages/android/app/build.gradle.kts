@@ -23,14 +23,14 @@ ksp {
 // Android ships on the desktop release train: versionName is the desktop
 // version, and versionCode packs it as MMM_mmm_ppp_bb so every desktop release
 // sorts above the previous one. `bb` is an Android-only rebuild slot (0-99) for
-// re-uploading the same train to Play, set with NIMBALYST_ANDROID_BUILD_NUMBER.
+// re-uploading the same train to Play, set with ALRAN_ANDROID_BUILD_NUMBER.
 val desktopVersion: String = run {
-    val pkg = rootProject.file("../electron/package.json")
+    val pkg = rootProject.file("../../package.json")
     @Suppress("UNCHECKED_CAST")
     (groovy.json.JsonSlurper().parse(pkg) as Map<String, Any>)["version"] as String
 }
-val androidBuildNumber: Int = (System.getenv("NIMBALYST_ANDROID_BUILD_NUMBER")
-    ?: (project.findProperty("nimbalyst.android.buildNumber") as String?)
+val androidBuildNumber: Int = (System.getenv("ALRAN_ANDROID_BUILD_NUMBER")
+    ?: (project.findProperty("alran.android.buildNumber") as String?)
     ?: "0").toInt()
 val computedVersionCode: Int = run {
     val parts = desktopVersion.substringBefore('-').split('.').map { it.toInt() }
@@ -44,22 +44,22 @@ val computedVersionCode: Int = run {
 // gradle properties (e.g. CI secrets). With no keystore the release build is
 // simply unsigned, so a secret-less build (CI without the keystore secret, or
 // a fresh clone) still succeeds. No secrets ever live in source.
-val keystorePath: String? = System.getenv("NIMBALYST_ANDROID_KEYSTORE")
-    ?: (project.findProperty("nimbalyst.android.keystore") as String?)
+val keystorePath: String? = System.getenv("ALRAN_ANDROID_KEYSTORE")
+    ?: (project.findProperty("alran.android.keystore") as String?)
 val hasReleaseKeystore = !keystorePath.isNullOrBlank() && file(keystorePath).exists()
 
-// A signed release (or one built with -Pnimbalyst.android.requireGoogleServices=true)
+// A signed release (or one built with -Palran.android.requireGoogleServices=true)
 // must carry Firebase config: without it the google-services plugin is skipped
 // and push is silently inert on a build that could reach Play.
 val requireGoogleServices = hasReleaseKeystore ||
-    (project.findProperty("nimbalyst.android.requireGoogleServices") as String?) == "true"
+    (project.findProperty("alran.android.requireGoogleServices") as String?) == "true"
 
 android {
-    namespace = "com.nimbalyst.app"
+    namespace = "com.alran.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.nimbalyst.app"
+        applicationId = "com.alran.app"
         minSdk = 29
         targetSdk = 36
         versionCode = computedVersionCode
@@ -75,12 +75,12 @@ android {
         if (hasReleaseKeystore) {
             create("release") {
                 storeFile = file(keystorePath!!)
-                storePassword = System.getenv("NIMBALYST_ANDROID_KEYSTORE_PASSWORD")
-                    ?: (project.findProperty("nimbalyst.android.keystorePassword") as String?)
-                keyAlias = System.getenv("NIMBALYST_ANDROID_KEY_ALIAS")
-                    ?: (project.findProperty("nimbalyst.android.keyAlias") as String?)
-                keyPassword = System.getenv("NIMBALYST_ANDROID_KEY_PASSWORD")
-                    ?: (project.findProperty("nimbalyst.android.keyPassword") as String?)
+                storePassword = System.getenv("ALRAN_ANDROID_KEYSTORE_PASSWORD")
+                    ?: (project.findProperty("alran.android.keystorePassword") as String?)
+                keyAlias = System.getenv("ALRAN_ANDROID_KEY_ALIAS")
+                    ?: (project.findProperty("alran.android.keyAlias") as String?)
+                keyPassword = System.getenv("ALRAN_ANDROID_KEY_PASSWORD")
+                    ?: (project.findProperty("alran.android.keyPassword") as String?)
             }
         }
     }

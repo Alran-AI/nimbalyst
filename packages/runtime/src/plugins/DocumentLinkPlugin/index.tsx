@@ -47,7 +47,7 @@ import {
 /**
  * A shared/collaborative document the `@` typeahead can reference when the
  * active editor is a collaborative document. `target` is the reference link
- * stored on the node (a `nimbalyst://doc/{id}?orgId={org}` deep link) and is
+ * stored on the node (a `alran://doc/{id}?orgId={org}` deep link) and is
  * what the click handler passes back to {@link CollabReferenceSource.openReference}.
  */
 export interface CollabReferenceOption {

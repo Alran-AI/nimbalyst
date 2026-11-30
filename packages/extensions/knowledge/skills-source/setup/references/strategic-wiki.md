@@ -124,7 +124,7 @@ A page titled "Product map" under Product, one box per Module page, grouped by `
 
 ## Home
 
-Replace Nimbalyst's starter text (setup step 4). The dashboard, top to bottom:
+Replace Alran's starter text (setup step 4). The dashboard, top to bottom:
 
 ````markdown
 <What the project is, in one or two sentences, and who it serves.> <What this wiki is for, one sentence.>
@@ -273,7 +273,7 @@ The base guide's defaults on each host. A row the team changed in its guide repl
 
 Everything above works in the Team section and in Personal. Fill in Home's parts this way:
 
-- **Product map:** create it with `createSharedDoc` (`documentType: html`, `parentFolderId` = Product, `initialContent` = the whole page), with each box's `href` the Module page's `link`. Embed it alone in its paragraph: Team `[Product map](nimbalyst://doc/<documentId>?orgId=<orgId> "embedType=.html")`, Personal `[Product map](https://console.nimbalyst.com/app/page/<id> "embedType=.html")`. Its height follows its content.
+- **Product map:** create it with `createSharedDoc` (`documentType: html`, `parentFolderId` = Product, `initialContent` = the whole page), with each box's `href` the Module page's `link`. Embed it alone in its paragraph: Team `[Product map](alran://doc/<documentId>?orgId=<orgId> "embedType=.html")`, Personal `[Product map](https://console.alran.dev/app/page/<id> "embedType=.html")`. Its height follows its content.
 - **Initiatives:** a placed view of the Initiative type: `[Initiatives](<viewLink> "cols=title,status,health,owner,target filter=status:active|proposed sort=target:asc")`.
 - **Decisions and open questions:** the open marks view, then the decided one, each a link alone in its paragraph (`openMarksViewLink` from `listPages`, and the same link with `kind=decided`).
 - **Modules, All initiatives, Competitors:** placed views of their type, with the columns in the table above.
@@ -287,7 +287,7 @@ Views stay current by themselves. The map does not: rewrite it when Module pages
 <!-- remote-only -->
 ### Team wiki from a terminal
 
-Pages created from a terminal are markdown only, so this wiki cannot get its product map from here. Build everything else, and in Home's map slot place the modules as a board: `[Modules](<module viewLink> "mode=board group=layer cols=title,maturity,owner")`. Tell the person, in the report, that running setup again from the Nimbalyst desktop app adds the map and leaves the rest as it is; do not write a note about it into the page. If a "Product map" page already exists in the wiki, embed it instead (`editor-pages.md`).
+Pages created from a terminal are markdown only, so this wiki cannot get its product map from here. Build everything else, and in Home's map slot place the modules as a board: `[Modules](<module viewLink> "mode=board group=layer cols=title,maturity,owner")`. Tell the person, in the report, that running setup again from the Alran desktop app adds the map and leaves the rest as it is; do not write a note about it into the page. If a "Product map" page already exists in the wiki, embed it instead (`editor-pages.md`).
 
 Fill in the other parts with placed views, which work here:
 
@@ -302,7 +302,7 @@ Fill in the other parts with placed views, which work here:
 <!-- local-only -->
 ### Local wiki
 
-A local wiki has no placed views, no marks lists and no relations, but it does hold `html` pages, and the browser view shows callouts, columns, mermaid, `chart` and `2x2` blocks. Types are YAML files (setup's "On a local wiki"); write the Initiative type above as `.nimbalyst/trackers/initiative.yaml` with `storage: pages`. Typed pages are created with `tracker_create` and `parentId` = their section page; a type of pages has no page of its own in the tree, so every list of modules, initiatives or competitors is written on the section page. Links are relative paths with the target's id.
+A local wiki has no placed views, no marks lists and no relations, but it does hold `html` pages, and the browser view shows callouts, columns, mermaid, `chart` and `2x2` blocks. Types are YAML files (setup's "On a local wiki"); write the Initiative type above as `.alran/trackers/initiative.yaml` with `storage: pages`. Typed pages are created with `tracker_create` and `parentId` = their section page; a type of pages has no page of its own in the tree, so every list of modules, initiatives or competitors is written on the section page. Links are relative paths with the target's id.
 
 - **Product map:** `createSharedDoc` (`documentType: html`, `parentFolderId` = Product, `initialContent` = the whole page), each box's `href` the Module page's path relative to the map's file. Embed it alone in its paragraph with its path relative to the embedding page: `[Product map](Product/Product%20map.html "id=<id>")`.
 - **Initiatives on Home:** one line per active or proposed initiative, linking its page, with its health and owner: `- [Usage pricing](Initiatives/All%20initiatives/Usage%20pricing.md "id=<id>"): at risk, Dana Lee, target 2026-12-01`. Then a link to the Initiatives page.

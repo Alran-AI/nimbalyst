@@ -2,7 +2,7 @@ import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { brotliDecompressSync, gunzipSync, inflateSync } from "node:zlib";
 
 const ESTIMATED_BYTES_PER_TOKEN = 4;
-export const NIMBALYST_APPEND_SYSTEM_PROMPT_MARKER =
+export const ALRAN_APPEND_SYSTEM_PROMPT_MARKER =
   "The following is an addendum to the above. Anything in the addendum supersedes the above.";
 const PRIVATE_SEGMENT_KEYS = new Set(["system", "tools", "messages"]);
 const PUBLIC_OPTION_VALUES = new Set([
@@ -335,7 +335,7 @@ export function summarizeSseResponse(chunks, contentEncoding) {
 export function createRequestSummarizer({
   fingerprintKey = randomBytes(32),
   runId = randomUUID(),
-  appendSystemPromptMarker = NIMBALYST_APPEND_SYSTEM_PROMPT_MARKER,
+  appendSystemPromptMarker = ALRAN_APPEND_SYSTEM_PROMPT_MARKER,
 } = {}) {
   let previousSummary;
   let previousSystemTexts = [];

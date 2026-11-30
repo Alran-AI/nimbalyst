@@ -5,7 +5,7 @@ import type {
   DocumentDecisionAuthority,
   DocumentDecisionResult,
   DocumentDecisionDeliveryState,
-} from "@nimbalyst/collab-protocol";
+} from "@alran/collab-protocol";
 
 /** A person who can be shown against a vote: avatar initial, name, attribution. */
 export interface DecisionMember {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Whether the marketplace Worker (extensions.nimbalyst.com, not the extensions
+// Whether the marketplace Worker (extensions.alran.dev, not the extensions
 // it serves; see marketplace-status.mjs for those) changed since its last
 // production deploy. The baseline is the commit /health reports, which
 // deploy.sh sets. A deploy older than that reports none; the baseline then
@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PACKAGE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const HEALTH_URL = 'https://extensions.nimbalyst.com/health';
+const HEALTH_URL = 'https://extensions.alran.dev/health';
 /** What the deployed Worker is built from, relative to this package. package.json carries its dependencies (and over-reports script edits). */
 export const WATCH = ['src', 'wrangler.toml', 'package.json'];
 
@@ -49,7 +49,7 @@ async function fetchHealth() {
 
 function lastDeployTime() {
   const out = run('pnpm', ['exec', 'wrangler', 'deployments', 'list', '--env', 'production', '--json'], {
-    env: { ...process.env, XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME ?? path.join(homedir(), '.config/nimbalyst') },
+    env: { ...process.env, XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME ?? path.join(homedir(), '.config/alran') },
   });
   try {
     const deployments = JSON.parse(out ?? '');
@@ -71,7 +71,7 @@ export async function workerStatus() {
   }
   const commits = baseline ? lines(run('git', ['log', '--oneline', `${baseline.sha}..HEAD`, '--', ...WATCH])) : [];
   const uncommitted = lines(run('git', ['status', '--porcelain', '--', ...WATCH]));
-  return { worker: 'nimbalyst-marketplace', health, baseline, commits, uncommitted, ...decide({ health, baseline, commits, uncommitted }) };
+  return { worker: 'alran-marketplace', health, baseline, commits, uncommitted, ...decide({ health, baseline, commits, uncommitted }) };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

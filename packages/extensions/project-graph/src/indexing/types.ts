@@ -14,7 +14,7 @@
  *    how many records it indexed, out of how many, whether that is complete,
  *    and why not. A paged sample is never presented as a total.
  */
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 import type { ProjectGraphEdge, ProjectGraphNode } from '../types';
 import type { EventScopeConfig, ResolvedEventScope } from './eventScope';
 

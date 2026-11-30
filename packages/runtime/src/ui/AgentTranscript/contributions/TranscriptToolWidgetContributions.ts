@@ -112,7 +112,7 @@ export function clearTranscriptToolWidgets(source: string): void {
  * Matches the lookup rules previously used by
  * `CUSTOM_TOOL_WIDGETS`/`getCustomToolWidget`:
  *  1. Exact match.
- *  2. Strip the `mcp__nimbalyst__` prefix.
+ *  2. Strip the `mcp__alran__` prefix.
  *  3. Strip any `mcp__<server>__` prefix.
  *
  * Shell-wrapper fallback (matching `Bash`/`zsh -c '...'` strings) is *not*
@@ -128,10 +128,10 @@ export function getTranscriptToolWidget(
   const direct = resolution.get(toolName);
   if (direct) return direct.component;
 
-  const withoutNimbalystPrefix = toolName.replace(/^mcp__nimbalyst__/, '');
-  if (withoutNimbalystPrefix !== toolName) {
-    const nimbalystMatch = resolution.get(withoutNimbalystPrefix);
-    if (nimbalystMatch) return nimbalystMatch.component;
+  const withoutAlranPrefix = toolName.replace(/^mcp__alran__/, '');
+  if (withoutAlranPrefix !== toolName) {
+    const alranMatch = resolution.get(withoutAlranPrefix);
+    if (alranMatch) return alranMatch.component;
   }
 
   const withoutAnyMcpPrefix = toolName.replace(/^mcp__[^_]+__/, '');

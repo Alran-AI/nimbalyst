@@ -18,7 +18,7 @@ import type {
   DecisionBlockSource,
   DecisionReorderTally,
   FeedbackAnswer,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 
 import { ReorderList } from '../../../../ui/AgentTranscript/components/CustomToolWidgets/shared/ReorderList';
 import { AvatarStack } from './DecisionPrimitives';

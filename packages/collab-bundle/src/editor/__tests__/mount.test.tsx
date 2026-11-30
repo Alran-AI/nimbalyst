@@ -3,19 +3,19 @@ import { act, fireEvent, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 
-import { asTeamJwt, asTeamMemberId } from '@nimbalyst/runtime/auth/jwtScopes';
-import { collabCommentControllerRegistry } from '@nimbalyst/runtime/editor/commenting/CollabCommentControllerRegistry';
-import { withHeadlessLexicalBridge } from '@nimbalyst/runtime/sync/withHeadlessLexicalBridge';
-import { HeadlessBodyNodes } from '@nimbalyst/runtime/editor/nodes/headlessBodyNodes';
+import { asTeamJwt, asTeamMemberId } from '@alran/runtime/auth/jwtScopes';
+import { collabCommentControllerRegistry } from '@alran/runtime/editor/commenting/CollabCommentControllerRegistry';
+import { withHeadlessLexicalBridge } from '@alran/runtime/sync/withHeadlessLexicalBridge';
+import { HeadlessBodyNodes } from '@alran/runtime/editor/nodes/headlessBodyNodes';
 import { $createParagraphNode, $getRoot, $getSelection, type LexicalEditor, type RangeSelection } from 'lexical';
-import { getAllExtensionUserCommands } from '@nimbalyst/runtime/editor/extensions/extensionContributionsStore';
-import { uint8ArrayToBase64, base64ToUint8Array } from '@nimbalyst/runtime/sync/documentSyncBase64';
-import { $createEmbeddedFileNode } from '@nimbalyst/runtime/editor/plugins/EmbedPlugin/EmbeddedFileNode';
-import { createNamedPageViewsController } from '@nimbalyst/runtime/editor/plugins/EmbedPlugin/namedPageViewsController';
-import { MarkdownCollabContentAdapter } from '@nimbalyst/runtime/sync/MarkdownCollabContentAdapter';
-import { buildTrackerReferenceHref } from '@nimbalyst/runtime/plugins/TrackerLinkPlugin/trackerReferenceHref';
+import { getAllExtensionUserCommands } from '@alran/runtime/editor/extensions/extensionContributionsStore';
+import { uint8ArrayToBase64, base64ToUint8Array } from '@alran/runtime/sync/documentSyncBase64';
+import { $createEmbeddedFileNode } from '@alran/runtime/editor/plugins/EmbedPlugin/EmbeddedFileNode';
+import { createNamedPageViewsController } from '@alran/runtime/editor/plugins/EmbedPlugin/namedPageViewsController';
+import { MarkdownCollabContentAdapter } from '@alran/runtime/sync/MarkdownCollabContentAdapter';
+import { buildTrackerReferenceHref } from '@alran/runtime/plugins/TrackerLinkPlugin/trackerReferenceHref';
 import { decisionMembersFromComments, mountCollabEditor } from '../mount';
-import { registerEmbeddableExtension } from '@nimbalyst/runtime/editor/plugins/EmbedPlugin/embeddableExtensions';
+import { registerEmbeddableExtension } from '@alran/runtime/editor/plugins/EmbedPlugin/embeddableExtensions';
 import { setConsoleLinkOpener, setPageReferenceOpener } from '../consoleLinkOpener';
 import { CollabPresenceSurface } from '../presence';
 import {
@@ -69,7 +69,7 @@ describe('in-memory collaborative editor harness', () => {
       const yDocument = new Y.Doc();
       withHeadlessLexicalBridge(yDocument, { nodes: HeadlessBodyNodes }, ({ editor }) => {
         editor.update(() => $getRoot().append($createEmbeddedFileNode({
-          src: `nimbalyst://doc/preview-${scope}?orgId=org-${scope}`,
+          src: `alran://doc/preview-${scope}?orgId=org-${scope}`,
           label: `Preview ${scope}`, attrs: { embedType: '.mockup.html', width: '640', height: '480' },
         })), { discrete: true });
       });
@@ -96,7 +96,7 @@ describe('in-memory collaborative editor harness', () => {
 
   it.each([
     { src: '/private/preview.mockup.html', capable: true },
-    { src: 'nimbalyst://doc/preview?orgId=org-one', capable: false },
+    { src: 'alran://doc/preview?orgId=org-one', capable: false },
   ])('keeps embedded subjects unavailable without a shared target and host capability: $src', async ({ src, capable }) => {
     const yDocument = new Y.Doc();
     withHeadlessLexicalBridge(yDocument, { nodes: HeadlessBodyNodes }, ({ editor }) => editor.update(() => {
@@ -221,7 +221,7 @@ describe('in-memory collaborative editor harness', () => {
       },
       user: { memberId: asTeamMemberId('team-reader'), name: 'Reader' },
     });
-    expect(buildTrackerReferenceHref('NIM-1')).toBe('https://console.nimbalyst.com/org/org-1/project/project-1/page/item/NIM-1');
+    expect(buildTrackerReferenceHref('NIM-1')).toBe('https://console.alran.dev/org/org-1/project/project-1/page/item/NIM-1');
     handle.destroy();
     expect(buildTrackerReferenceHref('NIM-1')).toBeNull();
   });
@@ -265,7 +265,7 @@ describe('in-memory collaborative editor harness', () => {
       }, { discrete: true });
     });
     const placed = editor.getEditorState().read(() => $getRoot().getChildren().find((node) => node.getType() === 'embedded-file')?.exportJSON()) as { src: string; attrs: Record<string, string> } | undefined;
-    expect(placed?.src).toBe('https://console.nimbalyst.com/org/org-1/project/project-1/view/type/competitor');
+    expect(placed?.src).toBe('https://console.alran.dev/org/org-1/project/project-1/view/type/competitor');
     expect(placed?.attrs).toEqual({ mode: '2x2', x: 'reach', y: 'price' });
 
     handle.destroy();
@@ -323,7 +323,7 @@ describe('in-memory collaborative editor harness', () => {
     act(() => finishCreate({ id: 'P3', title: 'Launch', href: 'Launch.md', linkTitle: 'id=P3' }));
     await settle();
     expect(handle.getMarkdown()).toContain('[Launch](Launch.md "id=P3")');
-    expect(handle.getMarkdown()).not.toContain('nimbalyst://');
+    expect(handle.getMarkdown()).not.toContain('alran://');
   });
 
   it('draws an embedded file link through the host, and writes the link back unchanged', async () => {
@@ -355,7 +355,7 @@ describe('in-memory collaborative editor harness', () => {
     const yDocument = new Y.Doc();
     MarkdownCollabContentAdapter.seedFromFile(
       yDocument,
-      'Blocked by [NIM-123](nimbalyst://NIM-123), see [Launch Plan](nimbalyst://doc/fa164469-0e2b-4f1a-9c2d-6b1f0a3d5e77).',
+      'Blocked by [NIM-123](alran://NIM-123), see [Launch Plan](alran://doc/fa164469-0e2b-4f1a-9c2d-6b1f0a3d5e77).',
     );
     const element = globalThis.document.createElement('div');
     globalThis.document.body.append(element);
@@ -377,9 +377,9 @@ describe('in-memory collaborative editor harness', () => {
     expect(errors).toEqual([]);
     expect(editable?.textContent).toContain('NIM-123');
     expect(editable?.textContent).toContain('Launch Plan');
-    expect(handle.getMarkdown()).toContain('[NIM-123](nimbalyst://NIM-123)');
+    expect(handle.getMarkdown()).toContain('[NIM-123](alran://NIM-123)');
     expect(handle.getMarkdown()).toContain(
-      '(nimbalyst://doc/fa164469-0e2b-4f1a-9c2d-6b1f0a3d5e77)',
+      '(alran://doc/fa164469-0e2b-4f1a-9c2d-6b1f0a3d5e77)',
     );
   });
 
@@ -387,7 +387,7 @@ describe('in-memory collaborative editor harness', () => {
     const yDocument = new Y.Doc();
     MarkdownCollabContentAdapter.seedFromFile(
       yDocument,
-      'Mine is [NIM-7](https://console.nimbalyst.com/app/item/NIM-7) and ours is [NIM-8](nimbalyst://NIM-8).',
+      'Mine is [NIM-7](https://console.alran.dev/app/item/NIM-7) and ours is [NIM-8](alran://NIM-8).',
     );
     const element = globalThis.document.createElement('div');
     globalThis.document.body.append(element);
@@ -402,12 +402,12 @@ describe('in-memory collaborative editor harness', () => {
     expect(personal[0]!.textContent).toContain('on the author\'s device');
     expect(element.querySelector('[data-issue-key="NIM-8"]:not([data-testid="tracker-reference-author-device"])')).not.toBeNull();
     fireEvent.click(personal[0]!);
-    expect(opened).toEqual(['https://console.nimbalyst.com/app/item/NIM-7']);
+    expect(opened).toEqual(['https://console.alran.dev/app/item/NIM-7']);
     stopOpener();
   });
 
   it('opens a link to another page through the host in this tab, and a Cmd+click in a new browser tab', async () => {
-    const href = 'https://console.nimbalyst.com/org/o1/project/p1/document/d2';
+    const href = 'https://console.alran.dev/org/o1/project/p1/document/d2';
     const yDocument = new Y.Doc();
     MarkdownCollabContentAdapter.seedFromFile(yDocument, `See [Launch Plan](${href}).`);
     const element = globalThis.document.createElement('div');
@@ -433,7 +433,7 @@ describe('in-memory collaborative editor harness', () => {
 
   it('opens an @ reference to a team page through the host, in a new tab on Cmd+click', async () => {
     const yDocument = new Y.Doc();
-    MarkdownCollabContentAdapter.seedFromFile(yDocument, 'See [Launch Plan](nimbalyst://doc/d2?orgId=o1).');
+    MarkdownCollabContentAdapter.seedFromFile(yDocument, 'See [Launch Plan](alran://doc/d2?orgId=o1).');
     const element = globalThis.document.createElement('div');
     globalThis.document.body.append(element);
     const opened: Array<[string, boolean]> = [];
@@ -693,7 +693,7 @@ describe('comment authoring on a document that has not been written to', () => {
     FakeRoomSocket.opened.length = 0;
     const element = document.createElement('div');
     document.body.append(element);
-    const documentUri = `nimbalyst://doc/${documentId}`;
+    const documentUri = `alran://doc/${documentId}`;
     const comments: CollabEditorCommentsOptions = {
       currentUser: { id: 'member-reader', name: 'Reader' },
       getMembers: () => [],

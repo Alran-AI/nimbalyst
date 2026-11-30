@@ -22,7 +22,7 @@ async function main() {
   child.stderr.resume();
   const client = new JsonRpcClient(child, { defaultTimeoutMs: 15_000 });
   try {
-    await client.request('initialize', { clientInfo: { name: 'nimbalyst-permissions-contract', version: '1' } });
+    await client.request('initialize', { clientInfo: { name: 'alran-permissions-contract', version: '1' } });
     client.notify('initialized', {});
     const params = buildCodexThreadStartParams({ workspacePath: cwd, raw: { additionalDirectories: [extra, extra] } });
     const result = await client.request<ThreadStartResponse>('thread/start', { ...params, ephemeral: true });

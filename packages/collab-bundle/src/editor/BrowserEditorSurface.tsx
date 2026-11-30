@@ -1,9 +1,9 @@
 import type { LexicalEditor } from 'lexical';
-import { DecisionOutline } from '@nimbalyst/runtime/editor/plugins/DecisionPlugin/DecisionOutline';
+import { DecisionOutline } from '@alran/runtime/editor/plugins/DecisionPlugin/DecisionOutline';
 import React from 'react';
 
-import { NimbalystEditor } from '@nimbalyst/runtime/editor/NimbalystEditor';
-import type { EditorConfig } from '@nimbalyst/runtime/editor/EditorConfig';
+import { AlranEditor } from '@alran/runtime/editor/AlranEditor';
+import type { EditorConfig } from '@alran/runtime/editor/EditorConfig';
 
 import {
   describePresenceChange,
@@ -12,7 +12,7 @@ import {
 } from './presenceAnnouncements';
 import type { CollabEditorPresence } from './types';
 import { openClickedPageReference } from './consoleLinkOpener';
-import { SearchReplaceStateManager } from '@nimbalyst/runtime/plugins/SearchReplace/SearchReplaceStateManager';
+import { SearchReplaceStateManager } from '@alran/runtime/plugins/SearchReplace/SearchReplaceStateManager';
 
 /** Long enough to fold a reconnect's leave/rejoin pair into one message. */
 const PRESENCE_ANNOUNCE_DEBOUNCE_MS = 900;
@@ -30,7 +30,7 @@ interface BrowserEditorSurfaceProps {
 
 /** Loaded with the first document that offers find, so hosts without it never pay for the bar. */
 const SearchReplaceBar = React.lazy(() =>
-  import('@nimbalyst/runtime/plugins/SearchReplace/SearchReplaceBar').then((module) => ({ default: module.SearchReplaceBar })));
+  import('@alran/runtime/plugins/SearchReplace/SearchReplaceBar').then((module) => ({ default: module.SearchReplaceBar })));
 
 const isFindShortcut = (event: React.KeyboardEvent) =>
   (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f';
@@ -173,7 +173,7 @@ export function BrowserEditorSurface({
         </React.Suspense>
       ) : null}
       <DecisionOutline editor={editor} />
-      <NimbalystEditor config={editorConfig} />
+      <AlranEditor config={editorConfig} />
     </div>
   );
 }

@@ -19,7 +19,7 @@
  *     a percentage drawn from a token count we do not have would be a lying 0%
  *     (#914). Quota lives on a separate account-level RPC; see
  *     `AntigravityUsageMeter`.
- *   - **`'tool-args'` file fidelity, not `'structured'`.** Nimbalyst performs
+ *   - **`'tool-args'` file fidelity, not `'structured'`.** Alran performs
  *     Gemini's writes itself, so an exact pre-edit baseline is free and this
  *     provider emits authoritative pre/post edit snapshots. It still stops
  *     short of `'structured'` because the toolset has no delete and no move:
@@ -28,7 +28,7 @@
  *     removals vanish from the Files Edited sidebar. Same reasoning as
  *     `grok-build`, whose toolset is identical in this respect.
  *
- * Auth rides the user's existing Antigravity login. Nimbalyst stores no key for
+ * Auth rides the user's existing Antigravity login. Alran stores no key for
  * it and reads no environment variable. That login is NOT on disk under
  * `~/.gemini` (which holds only onboarding state and config) -- on macOS it is
  * in the keychain, service `gemini`, account `antigravity`. Which is why
@@ -143,7 +143,7 @@ export class GeminiAntigravityProvider extends BaseAgentProvider {
 
   /**
    * Nothing to return: the language server holds no session state, so there is
-   * no provider-side id to persist alongside the Nimbalyst session row.
+   * no provider-side id to persist alongside the Alran session row.
    */
   getProviderSessionData(_sessionId: string): ProviderSessionData | null {
     return null;
@@ -306,7 +306,7 @@ export class GeminiAntigravityProvider extends BaseAgentProvider {
         // raised it. The underlying message names the flag, which is no use to
         // anyone; say what to actually do. Updating Antigravity is the fix, and
         // the settings key is the escape hatch for someone who cannot wait for
-        // a Nimbalyst release.
+        // a Alran release.
         yield { type: 'error', error: GeminiAntigravityProvider.VERSION_GATE_MESSAGE };
       } else if (/not logged in|unauthorized|forbidden|HTTP 401|HTTP 403/i.test(errorMessage)) {
         yield {
@@ -406,7 +406,7 @@ export class GeminiAntigravityProvider extends BaseAgentProvider {
    *
    * Unlike the other tools this does not go through the host executor, because
    * it needs nothing the host owns beyond a working directory. Note it runs
-   * from Nimbalyst's own process rather than the extension utility process it
+   * from Alran's own process rather than the extension utility process it
    * used to live in -- `exec` is async and the child is what dies on a bad
    * command, so a runaway cannot block the event loop, but the timeout and the
    * output caps are what keep it bounded and neither is optional.
@@ -499,7 +499,7 @@ export class GeminiAntigravityProvider extends BaseAgentProvider {
 
   static readonly NOT_INSTALLED_MESSAGE =
     'Antigravity is not installed. Install it from https://antigravity.google, '
-    + 'sign in once, then try again — Nimbalyst uses that login and stores no key of its own.';
+    + 'sign in once, then try again — Alran uses that login and stores no key of its own.';
 
   static readonly NOT_SIGNED_IN_MESSAGE =
     'Antigravity is installed but not signed in. Open Antigravity and sign in to '

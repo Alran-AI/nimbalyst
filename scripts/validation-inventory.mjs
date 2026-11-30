@@ -46,9 +46,9 @@ const workspaceDeps = [[packageManager, 'run', 'build:workspace-deps']];
 // collab-bundle typecheck, which would otherwise set the whole typecheck's wall
 // clock (~15s of ~22s, 2026-10-18). Vitest needs its dist: docsUiStoreBinding
 // imports the built docs-ui entry.
-const bundleBuild = [[packageManager, '--filter', '@nimbalyst/collab-bundle', 'run', 'check:bundle']];
+const bundleBuild = [[packageManager, '--filter', '@alran/collab-bundle', 'run', 'check:bundle']];
 const preparedTypecheck = [
-  [packageManager, '--dir', 'packages/extensions/nimbalyst-memory/engine', 'run', 'build'],
+  [packageManager, '--dir', 'packages/extensions/alran-memory/engine', 'run', 'build'],
   [packageManager, 'run', 'typecheck'],
 ];
 export const tasks = {
@@ -58,7 +58,7 @@ export const tasks = {
   'bundle-build': bundleBuild,
   typecheck: [
     ...workspaceDeps,
-    [packageManager, '--filter', '@nimbalyst/runtime', 'run', 'build', '--logLevel', 'warn'],
+    [packageManager, '--filter', '@alran/runtime', 'run', 'build', '--logLevel', 'warn'],
     ...bundleBuild,
     ...preparedTypecheck,
   ],

@@ -9,14 +9,14 @@
 
 set -e
 
-# Pin wrangler's config dir to the Nimbalyst OAuth profile so this script
+# Pin wrangler's config dir to the Alran OAuth profile so this script
 # can't accidentally upload R2 objects into the wrong Cloudflare account.
-export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config/nimbalyst}"
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config/alran}"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 INPUT_DIR="$SCRIPT_DIR/../dist"
 WRANGLER_ENV=""
-BUCKET_NAME="nimbalyst-extensions"
+BUCKET_NAME="alran-extensions"
 
 # Parse optional args
 while [[ $# -gt 0 ]]; do
@@ -25,7 +25,7 @@ while [[ $# -gt 0 ]]; do
     --env)
       WRANGLER_ENV="--env $2"
       if [ "$2" = "staging" ]; then
-        BUCKET_NAME="nimbalyst-extensions-staging"
+        BUCKET_NAME="alran-extensions-staging"
       fi
       shift 2
       ;;

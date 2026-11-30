@@ -19,15 +19,15 @@ export interface MCPServerEnv {
  * Two fields here look interchangeable and are not. They select WHO performs
  * the authorization, which is the difference that matters:
  *
- * - `staticClientInfo` -> Nimbalyst authorizes with its own OAuth client in
+ * - `staticClientInfo` -> Alran authorizes with its own OAuth client in
  *   the main process. The Authorize button works and tokens are stored in
- *   Nimbalyst's encrypted credential store (docs/MCP_OAUTH.md).
+ *   Alran's encrypted credential store (docs/MCP_OAUTH.md).
  * - `clientId` / `clientSecret` -> the downstream CLI owns this server's auth
- *   and Nimbalyst stays out of it for CLIs that can run it (Claude Code).
+ *   and Alran stays out of it for CLIs that can run it (Claude Code).
  *   `usesNativeRemoteOAuth` reads these two; setting them replaces the
  *   Authorize button with "authorize from a Claude or Codex session".
  *
- * The other fields configure Nimbalyst's OAuth client: callback port and host,
+ * The other fields configure Alran's OAuth client: callback port and host,
  * redirect URI, resource, upstream transport, timeout, client metadata.
  */
 export interface MCPServerOAuthConfig {
@@ -39,7 +39,7 @@ export interface MCPServerOAuthConfig {
 
   /**
    * Exact OAuth redirect URI a pre-registered client was registered with, for
-   * example `http://localhost:8765/oauth/callback`. Nimbalyst sends it
+   * example `http://localhost:8765/oauth/callback`. Alran sends it
    * unchanged. Leave unset to use `http://<host>:<callbackPort>/oauth/callback`.
    */
   redirectUri?: string;
@@ -54,22 +54,22 @@ export interface MCPServerOAuthConfig {
   authTimeoutSeconds?: number;
 
   /**
-   * Pre-registered OAuth client that NIMBALYST authorizes with. Use this for
+   * Pre-registered OAuth client that ALRAN authorizes with. Use this for
    * providers that refuse RFC 7591 dynamic client registration; without it the
    * registration is rejected before a browser opens
    * (`dynamic_registration_unsupported`).
    *
    * Example: { client_id: 'abc' }
    *
-   * Prefer a public client: Nimbalyst always uses PKCE, and a `client_secret`
-   * here lands in the MCP config JSON (Nimbalyst keeps it out of the configs it
+   * Prefer a public client: Alran always uses PKCE, and a `client_secret`
+   * here lands in the MCP config JSON (Alran keeps it out of the configs it
    * generates for CLIs).
    */
   staticClientInfo?: Record<string, string>;
 
   /**
    * Pre-registered OAuth client that THE DOWNSTREAM CLI authorizes with. Setting
-   * this hands the server's auth to Claude/Codex entirely: Nimbalyst stops
+   * this hands the server's auth to Claude/Codex entirely: Alran stops
    * routing it through its gateway, stops probing it for OAuth, and hides its own
    * Authorize button. This is not the field for making the Authorize button work
    * against a no-DCR provider -- that is `staticClientInfo`.

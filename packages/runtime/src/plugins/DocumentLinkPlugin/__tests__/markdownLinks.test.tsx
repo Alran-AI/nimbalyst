@@ -18,7 +18,7 @@ function TypeaheadStub(): null {
 }
 
 const TUTORIAL_README_TAIL =
-  'Use this workspace as a reference.\n\n[Open the project manager](nimbalyst://action/open-project-manager)\n';
+  'Use this workspace as a reference.\n\n[Open the project manager](alran://action/open-project-manager)\n';
 
 function renderMarkdown(
   markdown: string,
@@ -106,11 +106,11 @@ describe('workspace file links imported from markdown', () => {
   });
 
   it('leaves real web links alone', async () => {
-    renderMarkdown('Read the [docs](https://docs.nimbalyst.com/).\n');
+    renderMarkdown('Read the [docs](https://docs.alran.dev/).\n');
 
     const link = await waitFor(() => screen.getByRole('link', { name: 'docs' }));
 
-    expect(link.getAttribute('href')).toBe('https://docs.nimbalyst.com/');
+    expect(link.getAttribute('href')).toBe('https://docs.alran.dev/');
   });
 });
 
@@ -135,7 +135,7 @@ describe('app action links imported from markdown', () => {
 
     expect(send).toHaveBeenCalledWith(
       'app-action:dispatch',
-      'nimbalyst://action/open-project-manager',
+      'alran://action/open-project-manager',
     );
     expect(open).not.toHaveBeenCalled();
   });

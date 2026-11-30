@@ -20,7 +20,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('electron', async () => ({
-  app: { ...(await import('../../../../../../electron/test-stubs/privateUserData')).testApp, isPackaged: false },
+  app: { ...(await import('../../../../../test-stubs/privateUserData')).testApp, isPackaged: false },
 }));
 
 vi.mock('../claudeCode/cliPathResolver', () => ({
@@ -145,7 +145,7 @@ async function runTurn(
   for await (const chunk of provider.sendMessage(
     message,
     documentContext as never,
-    'nimbalyst-session-1',
+    'alran-session-1',
     undefined,
     os.tmpdir(),
   )) {
@@ -218,7 +218,7 @@ describe('ClaudeCodeProvider.sendMessage chunk sequence', () => {
         contextFillTokens: 15,
       },
     ]);
-    expect(stubs.captureSessionId).toHaveBeenCalledWith('nimbalyst-session-1', 'sdk-session-1');
+    expect(stubs.captureSessionId).toHaveBeenCalledWith('alran-session-1', 'sdk-session-1');
     expect(stubs.logError).not.toHaveBeenCalled();
   });
 
@@ -602,7 +602,7 @@ describe('ClaudeCodeProvider.sendMessage chunk sequence', () => {
     ]);
     expect(close).toHaveBeenCalledTimes(1);
     expect(idleMessages).toHaveLength(1);
-    expect(idleMessages[0].sessionId).toBe('nimbalyst-session-1');
+    expect(idleMessages[0].sessionId).toBe('alran-session-1');
     expect(idleMessages[0].message).toContain('npm run build');
     expect(idleMessages[0].message).toContain('build succeeded');
   });
@@ -1217,7 +1217,7 @@ describe('ClaudeCodeProvider.sendMessage chunk sequence', () => {
     expect(options.pathToClaudeCodeExecutable).toBe('/fake/claude');
     expect(typeof options.canUseTool).toBe('function');
     expect(typeof options.stderr).toBe('function');
-    // #1549: Nimbalyst renders its own question widget and waits for a real
+    // #1549: Alran renders its own question widget and waits for a real
     // human answer, so the CLI's idle auto-continue must never fill one in —
     // whatever a user's or enterprise's settings file says. The SDK default is
     // already 'never'; pinning it keeps an inherited setting from changing that.

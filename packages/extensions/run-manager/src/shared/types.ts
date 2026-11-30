@@ -2,12 +2,12 @@
  * Types shared by the Run Manager backend module and its panel.
  *
  * A run target is a named command from the project's committed
- * `.nimbalyst/run.json`. The backend starts it in a terminal tab Nimbalyst
+ * `.alran/run.json`. The backend starts it in a terminal tab Alran
  * owns; that tab is the target's log.
  */
 
 /** Path of the config file, relative to the project root. */
-export const RUN_CONFIG_PATH = '.nimbalyst/run.json';
+export const RUN_CONFIG_PATH = '.alran/run.json';
 
 /** Bare id of the panel in the manifest. */
 export const RUNS_PANEL_ID = 'runs';

@@ -8,7 +8,7 @@ import { NewTypeDialog } from '../NewTypeDialog';
 import { SetPageTypeDialog } from '../SetPageTypeDialog';
 import { PagesTypesView } from '../../trackers-ui/page/PagesTypesView';
 
-vi.mock('@nimbalyst/runtime/ui/icons/MaterialSymbol', () => ({
+vi.mock('@alran/runtime/ui/icons/MaterialSymbol', () => ({
   MaterialSymbol: ({ icon }: { icon: string }) => <span data-icon={icon} />,
 }));
 

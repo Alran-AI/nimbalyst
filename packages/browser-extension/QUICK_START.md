@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Get the Nimbalyst Web Clipper extension up and running in 5 minutes.
+Get the Alran Web Clipper extension up and running in 5 minutes.
 
 ## Step 1: Build the Extension
 
@@ -22,16 +22,16 @@ This creates a `dist/` directory with the packaged extension.
 
 4. Navigate to and select: `packages/browser-extension/dist`
 
-5. The Nimbalyst Web Clipper icon should appear in your toolbar
+5. The Alran Web Clipper icon should appear in your toolbar
 
 ## Step 3: Try It Out
 
-**Note**: The extension is fully functional, but requires the Nimbalyst app to have the protocol handler implemented (Phase 2).
+**Note**: The extension is fully functional, but requires the Alran app to have the protocol handler implemented (Phase 2).
 
 ### Test the Extension UI
 
 1. Navigate to any website (try Wikipedia)
-2. Click the Nimbalyst extension icon in your toolbar
+2. Click the Alran extension icon in your toolbar
 3. You should see:
    - "Clip Page" button
    - "Clip Selection" button (enabled if text is selected)
@@ -40,20 +40,20 @@ This creates a `dist/` directory with the packaged extension.
 ### Test the Context Menu
 
 1. Right-click anywhere on a web page
-2. You should see Nimbalyst options:
-   - "Clip page to Nimbalyst"
-   - "Clip selection to Nimbalyst" (if text is selected)
+2. You should see Alran options:
+   - "Clip page to Alran"
+   - "Clip selection to Alran" (if text is selected)
    - "Extract with AI..."
 
 ### What Happens When You Click?
 
 Currently, when you click to clip:
 1. Extension converts the page to markdown
-2. Generates a `nimbalyst://clip?...` protocol URL
+2. Generates a `alran://clip?...` protocol URL
 3. Attempts to open the URL
 4. **Browser shows error** (protocol not registered yet)
 
-This is expected - the Nimbalyst app needs to implement the protocol handler (Phase 2).
+This is expected - the Alran app needs to implement the protocol handler (Phase 2).
 
 ## What Works Now
 
@@ -65,7 +65,7 @@ This is expected - the Nimbalyst app needs to implement the protocol handler (Ph
 - ✅ Base64 encoding functions
 - ✅ Protocol URLs are generated
 
-## What Needs Phase 2 (Nimbalyst App)
+## What Needs Phase 2 (Alran App)
 
 - ⏸️ Protocol handler registration
 - ⏸️ Clip processing and file creation
@@ -79,14 +79,14 @@ This is expected - the Nimbalyst app needs to implement the protocol handler (Ph
 
 **Background Service Worker**:
 1. Go to `chrome://extensions/`
-2. Find "Nimbalyst Web Clipper"
+2. Find "Alran Web Clipper"
 3. Click "Service worker" link
 4. Console opens with background script logs
 
 **Content Script**:
 1. Open any web page
 2. Open DevTools (F12)
-3. Look for "Nimbalyst Web Clipper content script loaded" message
+3. Look for "Alran Web Clipper content script loaded" message
 
 **Popup**:
 1. Right-click extension icon
@@ -115,7 +115,7 @@ This is expected - the Nimbalyst app needs to implement the protocol handler (Ph
 
 2. **For testing**: See `DEVELOPMENT.md` Testing section for comprehensive test cases
 
-3. **For Nimbalyst integration**: See the plan document at `nimbalyst-local/plans/browser-extension-web-clipping.md`
+3. **For Alran integration**: See the plan document at `alran-local/plans/browser-extension-web-clipping.md`
 
 ## File Structure
 
@@ -143,4 +143,4 @@ packages/browser-extension/
 
 ## License
 
-Part of the Nimbalyst project. See main repository for license.
+Part of the Alran project. See main repository for license.

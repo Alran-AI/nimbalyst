@@ -11,8 +11,8 @@
  * share a label are told apart rather than merged.
  */
 
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import type { ChartRow } from '@nimbalyst/runtime/ui/chart/chartSpec';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import type { ChartRow } from '@alran/runtime/ui/chart/chartSpec';
 import { getTrackerFilterValue } from '../../trackers';
 
 /**

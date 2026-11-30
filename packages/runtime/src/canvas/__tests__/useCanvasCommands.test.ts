@@ -140,7 +140,7 @@ describe('useCanvasCommands', () => {
 
   it('leaves a locked card where it is', () => {
     const document = board();
-    (document.nodes ?? [])[1]['x-nimbalyst'] = { locked: true };
+    (document.nodes ?? [])[1]['x-alran'] = { locked: true };
     const commit = vi.fn();
     const { result } = renderHook(() =>
       useCanvasCommands(deps(document, commit))
@@ -189,9 +189,9 @@ function framedBoard(): CanvasDocument {
 describe('expandCanvasGroupSelection', () => {
   it('pulls in the rest of a group when one member is selected', () => {
     const nodes = [
-      { id: 'a', 'x-nimbalyst': { group: 'g1' } },
-      { id: 'b', 'x-nimbalyst': { group: 'g1' } },
-      { id: 'c', 'x-nimbalyst': { group: 'g2' } },
+      { id: 'a', 'x-alran': { group: 'g1' } },
+      { id: 'b', 'x-alran': { group: 'g1' } },
+      { id: 'c', 'x-alran': { group: 'g2' } },
       { id: 'd' },
     ] as unknown as CanvasDocument['nodes'];
 

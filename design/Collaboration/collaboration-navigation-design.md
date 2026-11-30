@@ -22,7 +22,7 @@ planStatus:
 
 # Collaboration Navigation & Layout Design
 
-How trackers, shared documents, and collaborative features fit into Nimbalyst's navigation architecture. The bottom panel is too constrained for the Linear-style experience we want. This doc explores adding a Tracker mode and integrating shared documents.
+How trackers, shared documents, and collaborative features fit into Alran's navigation architecture. The bottom panel is too constrained for the Linear-style experience we want. This doc explores adding a Tracker mode and integrating shared documents.
 
 ## Current Architecture
 
@@ -95,7 +95,7 @@ NavigationGutter          Main Content Area (Tracker Mode active)
 
 **Sections:**
 
-1. **Tracker Types** -- Each type from `.nimbalyst/trackers/*.yaml` is a nav item with count badge. Clicking one shows that type's items in the main view.
+1. **Tracker Types** -- Each type from `.alran/trackers/*.yaml` is a nav item with count badge. Clicking one shows that type's items in the main view.
    - Bugs (14)
    - Tasks (23)
    - Plans (8)

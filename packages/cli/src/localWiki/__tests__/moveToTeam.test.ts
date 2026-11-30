@@ -23,13 +23,13 @@ afterEach(() => {
 });
 
 const PROJECT = { orgId: 'org_1', projectId: 'proj_1' };
-const HOME_LINK = 'https://console.nimbalyst.com/org/org_1/project/proj_1/document/home';
+const HOME_LINK = 'https://console.alran.dev/org/org_1/project/proj_1/document/home';
 
 async function makeWiki(): Promise<OpenedWiki> {
   const project = realpathSync(mkdtempSync(path.join(tmpdir(), 'nim-move-')));
   dirs.push(project);
-  mkdirSync(path.join(project, '.nimbalyst'), { recursive: true });
-  writeFileSync(path.join(project, '.nimbalyst', 'wiki.json'), JSON.stringify(PROJECT));
+  mkdirSync(path.join(project, '.alran'), { recursive: true });
+  writeFileSync(path.join(project, '.alran', 'wiki.json'), JSON.stringify(PROJECT));
   (await initLocalWiki(project)).wiki.close();
   const opened = await openLocalWiki(project);
   wikis.push(opened);
@@ -89,7 +89,7 @@ function fakeServer(): FakeServer {
         idMap[page.localId] = {
           nodeId: `${typed ? 'item' : 'document'}:${id}`,
           id,
-          link: `https://console.nimbalyst.com/org/org_1/project/proj_1/document/${id}`,
+          link: `https://console.alran.dev/org/org_1/project/proj_1/document/${id}`,
           uri: `collab://org:org_1:doc:${id}`,
         };
       }
@@ -112,7 +112,7 @@ describe('moveLocalWikiToTeam', () => {
 
     const report = await moveLocalWikiToTeam(opened, {}, { call: server.call, ...noWait });
 
-    const link = (id: string) => `https://console.nimbalyst.com/org/org_1/project/proj_1/document/t-${id}`;
+    const link = (id: string) => `https://console.alran.dev/org/org_1/project/proj_1/document/t-${id}`;
     expect(server.pages.get(pricing).body).toBe(`Back to [Acme](${link(acme)}).\n`);
     // Path-only link resolved relative to the page; fragment kept; external links and code untouched.
     expect(server.pages.get(notes).body).toBe(`See [pricing](${link(pricing)}#tiers) and [docs](https://example.com) and \`[x](Acme.md)\`.\n`);
@@ -166,7 +166,7 @@ describe('moveLocalWikiToTeam', () => {
     const opened = await makeWiki();
     const server = fakeServer();
     const homeId = (await opened.wiki.snapshot()).pages.find((p) => p.title === 'Home')!.id;
-    const settingBefore = JSON.parse(readFileSync(path.join(opened.projectRoot, '.nimbalyst', 'local-wiki.json'), 'utf8'));
+    const settingBefore = JSON.parse(readFileSync(path.join(opened.projectRoot, '.alran', 'local-wiki.json'), 'utf8'));
 
     // Home does not read back: imported, but not verified.
     const failingRead = async (name: string, args: Record<string, unknown>) => {
@@ -181,7 +181,7 @@ describe('moveLocalWikiToTeam', () => {
     const verified = await moveLocalWikiToTeam(opened, {}, { call: server.call, ...noWait, clock: () => new Date('2026-10-13T00:00:00Z') });
     expect(verified).toMatchObject({ verified: true, bannerWritten: true });
     expect(readMigratedTo(opened.projectRoot)).toEqual({ ...PROJECT, at: '2026-10-13T00:00:00.000Z' });
-    const setting = JSON.parse(readFileSync(path.join(opened.projectRoot, '.nimbalyst', 'local-wiki.json'), 'utf8'));
+    const setting = JSON.parse(readFileSync(path.join(opened.projectRoot, '.alran', 'local-wiki.json'), 'utf8'));
     expect(setting.location).toBe(settingBefore.location);
     expect((await opened.wiki.readBody(homeId)).markdown.split('\n')[0]).toBe(`This wiki moved to the team project: ${HOME_LINK.replace(/home$/, 'home:proj_1')}`);
 
@@ -212,7 +212,7 @@ describe('moveLocalWikiToTeam', () => {
 
   it('sends types with the first batch, typed pages with their fields, table rows as typed pages, and skips editor pages', async () => {
     const opened = await makeWiki();
-    const trackers = path.join(opened.projectRoot, '.nimbalyst', 'trackers');
+    const trackers = path.join(opened.projectRoot, '.alran', 'trackers');
     mkdirSync(trackers, { recursive: true });
     writeFileSync(path.join(trackers, 'competitor.yaml'), 'type: competitor\ndisplayName: Competitor\ndisplayNamePlural: Competitors\nstorage: pages\nfields:\n  - name: title\n    type: string\n  - name: tier\n    type: select\n');
     writeFileSync(path.join(trackers, 'partner.yaml'), 'type: partner\ndisplayName: Partner\ndisplayNamePlural: Partners\nstorage: table\nfields:\n  - name: title\n    type: string\n');
@@ -290,16 +290,16 @@ describe('moveLocalWikiToTeam', () => {
 
     const boardWrite = written.find((w) => w.documentType === 'canvas')!;
     expect(boardWrite.documentId).toBe(`t-${board}`);
-    expect(JSON.parse(boardWrite.text).nodes.map((n: any) => n['x-nimbalyst']?.reference)).toEqual([
-      { kind: 'file', path: './Notes.md', sharedAs: { uri: `nimbalyst://doc/org_1/t-${notes}` } },
-      { kind: 'file', path: `${wikiPrefix}/Flow.excalidraw`, sharedAs: { uri: `nimbalyst://doc/org_1/t-${flow}` } },
+    expect(JSON.parse(boardWrite.text).nodes.map((n: any) => n['x-alran']?.reference)).toEqual([
+      { kind: 'file', path: './Notes.md', sharedAs: { uri: `alran://doc/org_1/t-${notes}` } },
+      { kind: 'file', path: `${wikiPrefix}/Flow.excalidraw`, sharedAs: { uri: `alran://doc/org_1/t-${flow}` } },
       undefined,
-      { kind: 'file', path: path.join(opened.dir, 'Notes.md'), sharedAs: { uri: `nimbalyst://doc/org_1/t-${notes}` } },
-      { kind: 'file', path: `file://${path.join(opened.dir, 'Flow.excalidraw')}`, sharedAs: { uri: `nimbalyst://doc/org_1/t-${flow}` } },
+      { kind: 'file', path: path.join(opened.dir, 'Notes.md'), sharedAs: { uri: `alran://doc/org_1/t-${notes}` } },
+      { kind: 'file', path: `file://${path.join(opened.dir, 'Flow.excalidraw')}`, sharedAs: { uri: `alran://doc/org_1/t-${flow}` } },
     ]);
     written.splice(written.indexOf(boardWrite), 1);
-    const link = (id: string) => `https://console.nimbalyst.com/org/org_1/project/proj_1/document/t-${id}`;
-    expect(server.pages.get(flow)).toMatchObject({ kind: 'editorPage', documentType: 'excalidraw', fileExtension: '.excalidraw', editorId: 'com.nimbalyst.excalidraw', body: '' });
+    const link = (id: string) => `https://console.alran.dev/org/org_1/project/proj_1/document/t-${id}`;
+    expect(server.pages.get(flow)).toMatchObject({ kind: 'editorPage', documentType: 'excalidraw', fileExtension: '.excalidraw', editorId: 'com.alran.excalidraw', body: '' });
     // Its child stays under it now that it moves.
     expect([...server.pages.values()].find((p) => p.title === 'Under flow')).toMatchObject({ parentLocalId: flow });
     expect(written).toEqual([{ documentId: `t-${flow}`, documentType: 'excalidraw', text: '{"elements":[]}' }]);
@@ -344,8 +344,8 @@ describe('moveLocalWikiToTeam', () => {
 
     const report = await moveLocalWikiToTeam(opened, {}, { call: server.call, ...noWait, loadEditorModels, content });
 
-    const link = (id: string) => `https://console.nimbalyst.com/org/org_1/project/proj_1/document/t-${id}`;
-    const doc = (id: string) => `nimbalyst://doc/t-${id}?orgId=org_1`;
+    const link = (id: string) => `https://console.alran.dev/org/org_1/project/proj_1/document/t-${id}`;
+    const doc = (id: string) => `alran://doc/t-${id}?orgId=org_1`;
     expect(server.pages.get(overview).body).toBe(
       `[Flow](${doc(flow)} "width=800 height=400 embedType=.excalidraw")\n\n  [Map](${doc(map)} "embedType=.html")\n\n` +
         `Inline [flow](${link(flow)}) stays a link.\n\n[Not embedded](${link(flow)} "embed=false")\n`,
@@ -358,7 +358,7 @@ describe('moveLocalWikiToTeam', () => {
 
   it("uploads a typed page's images into its body document, and writes nothing into a page the server refused as another type", async () => {
     const opened = await makeWiki();
-    const trackers = path.join(opened.projectRoot, '.nimbalyst', 'trackers');
+    const trackers = path.join(opened.projectRoot, '.alran', 'trackers');
     mkdirSync(trackers, { recursive: true });
     writeFileSync(path.join(trackers, 'competitor.yaml'), 'type: competitor\ndisplayName: Competitor\ndisplayNamePlural: Competitors\nstorage: pages\nfields:\n  - name: title\n    type: string\n');
     await opened.wiki.rescan();
@@ -405,12 +405,12 @@ describe('moveLocalWikiToTeam', () => {
     const opened = await makeWiki();
     await opened.wiki.command({ type: 'register-document', title: 'Flow', parentFolderId: null, documentType: 'excalidraw', body: '{}' });
     const loadEditorModels = async () => {
-      throw new Error('install @nimbalyst/wiki-web');
+      throw new Error('install @alran/wiki-web');
     };
 
     const report = await moveLocalWikiToTeam(opened, { dryRun: true }, { call: fakeServer().call, ...noWait, loadEditorModels });
 
-    expect(report).toMatchObject({ counts: { editorPages: 0, skipped: 1 }, skipped: [{ title: 'Flow', reason: 'excalidraw page (install @nimbalyst/wiki-web)' }] });
+    expect(report).toMatchObject({ counts: { editorPages: 0, skipped: 1 }, skipped: [{ title: 'Flow', reason: 'excalidraw page (install @alran/wiki-web)' }] });
   });
 
   it('keeps every request under 900 KB and reports a page too large for any request as an error for that page', async () => {
@@ -474,7 +474,7 @@ describe('moveLocalWikiToTeam', () => {
 
   it('sends relationship fields only after every page has its team id, remapped, and reports a target that was not imported', async () => {
     const opened = await makeWiki();
-    const trackers = path.join(opened.projectRoot, '.nimbalyst', 'trackers');
+    const trackers = path.join(opened.projectRoot, '.alran', 'trackers');
     mkdirSync(trackers, { recursive: true });
     writeFileSync(
       path.join(trackers, 'service.yaml'),
@@ -506,7 +506,7 @@ describe('moveLocalWikiToTeam', () => {
 
   it('sends types on their own, at most 20 per call, before any page, and reports a type too large to send', async () => {
     const opened = await makeWiki();
-    const trackers = path.join(opened.projectRoot, '.nimbalyst', 'trackers');
+    const trackers = path.join(opened.projectRoot, '.alran', 'trackers');
     mkdirSync(trackers, { recursive: true });
     for (let i = 0; i < 25; i++) {
       writeFileSync(path.join(trackers, `t${i}.yaml`), `type: t${i}\ndisplayName: T${i}\ndisplayNamePlural: T${i}s\nstorage: pages\nfields:\n  - name: title\n    type: string\n`);
@@ -539,7 +539,7 @@ describe('moveLocalWikiToTeam', () => {
     const imports = server.calls.filter((c) => c.name === 'pages_import');
     expect(imports.length).toBeGreaterThan(0);
     for (const c of imports) expect(c.args.homeLocalId).toBe(homeId);
-    const imported = 'https://console.nimbalyst.com/org/org_1/project/proj_1/document/home:proj_1';
+    const imported = 'https://console.alran.dev/org/org_1/project/proj_1/document/home:proj_1';
     expect(report.homeLink).toBe(imported);
     expect((await opened.wiki.readBody(homeId)).markdown.split('\n')[0]).toBe(`This wiki moved to the team project: ${imported}`);
   });

@@ -63,7 +63,7 @@ describe('canvas card LOD', () => {
   });
 
   /*
-   * The Agent-mode transition. Nimbalyst keeps every mode component mounted and
+   * The Agent-mode transition. Alran keeps every mode component mounted and
    * hides the inactive pane with `display: none`, and an element in that subtree
    * measures 0x0 -- so `IntersectionObserver` reports a confident
    * `isIntersecting: false` for every card on the board.

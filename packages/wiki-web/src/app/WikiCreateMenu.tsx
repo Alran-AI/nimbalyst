@@ -6,8 +6,8 @@
  */
 import { useState } from 'react';
 import { autoUpdate, flip, FloatingPortal, offset, shift, useClick, useDismiss, useFloating, useInteractions, useRole } from '@floating-ui/react';
-import type { CollabSidebarCreateMenu } from '@nimbalyst/collab-bundle/docs-ui';
-import { MaterialSymbol } from '@nimbalyst/runtime-source/ui/icons/MaterialSymbol';
+import type { CollabSidebarCreateMenu } from '@alran/collab-bundle/docs-ui';
+import { MaterialSymbol } from '@alran/runtime-source/ui/icons/MaterialSymbol';
 
 const CONTROL = 'flex h-[26px] shrink-0 cursor-pointer items-center gap-1 border border-nim bg-transparent px-2 text-[12px] text-nim hover:bg-nim-hover aria-expanded:bg-nim-hover';
 

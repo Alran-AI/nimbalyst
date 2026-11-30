@@ -48,7 +48,7 @@ import type {
   EditorHostCapability,
   EditorHostCapabilities,
   EditorHostCapabilityGap,
-} from '@nimbalyst/extension-sdk/types/editor';
+} from '@alran/extension-sdk/types/editor';
 
 export type { EditorHostCapability, EditorHostCapabilities, EditorHostCapabilityGap };
 

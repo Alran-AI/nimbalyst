@@ -60,7 +60,7 @@ async function publishedContext(opened: OpenedWiki, deps: PublishDeps): Promise<
   if (!manifest) throw new PublishRefusal('There is no record of a verified publish to this project yet. Run `nim wiki publish` first.');
   const server = resolveServer();
   if (!deps.call && !loadCredentials(server)) {
-    throw new PublishRefusal('Not signed in to Nimbalyst Teams on this machine. Call teamSignIn (or run `nim login`), then try again.', 'teamSignIn');
+    throw new PublishRefusal('Not signed in to Alran Teams on this machine. Call teamSignIn (or run `nim login`), then try again.', 'teamSignIn');
   }
   const call = pacedCaller({ ...deps, call: deps.call ?? ((name, args) => callTool(server, name, args)) });
   const repo = locateCheckout(opened.projectRoot).origin;

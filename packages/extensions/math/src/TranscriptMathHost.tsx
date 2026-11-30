@@ -1,5 +1,5 @@
 /**
- * TranscriptMathHost is mounted by the host as a Nimbalyst `hostComponent`.
+ * TranscriptMathHost is mounted by the host as a Alran `hostComponent`.
  *
  * On mount it contributes `remark-math` / `rehype-katex` to the transcript
  * markdown registry; on unmount it clears its own registrations. The shared
@@ -12,10 +12,10 @@ import rehypeKatex from 'rehype-katex';
 import {
   clearTranscriptMarkdownContributions,
   setTranscriptMarkdownContributions,
-} from '@nimbalyst/runtime';
+} from '@alran/runtime';
 import { KATEX_SAFE_OPTIONS } from './katexOptions';
 
-const SOURCE = 'com.nimbalyst.math';
+const SOURCE = 'com.alran.math';
 
 export function TranscriptMathHost(): null {
   useEffect(() => {

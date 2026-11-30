@@ -80,7 +80,7 @@ export function observeCodexShellTracking(
 }
 
 export async function prepareCodexShellTracking(options: SessionOptions) {
-  const id = options.raw?.nimbalystSessionId;
+  const id = options.raw?.alranSessionId;
   if (!host || typeof id !== 'string' || !id || !options.workspacePath) return undefined;
   const registration = await host(id, options.workspacePath);
   if (!registration) return undefined;

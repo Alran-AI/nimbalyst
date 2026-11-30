@@ -1,7 +1,7 @@
 /**
  * Backend-module terminal API: `ctx.services.terminals`.
  *
- * A command terminal runs one command in a PTY that Nimbalyst owns and shows
+ * A command terminal runs one command in a PTY that Alran owns and shows
  * as a tab in the bottom terminal panel. The tab is the command's log: the
  * user can read it, scroll it and type into it like any terminal. The module
  * gets a handle to follow the output, wait for exit, signal the process group

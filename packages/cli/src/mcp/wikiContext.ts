@@ -9,8 +9,8 @@
  */
 import { existsSync } from 'node:fs';
 import * as path from 'node:path';
-import { MARKER_FILE, openWiki, type LocalPage, type LocalWiki } from '@nimbalyst/local-wiki';
-import { findPageMarks } from '@nimbalyst/runtime/core/pageMarkSyntax';
+import { MARKER_FILE, openWiki, type LocalPage, type LocalWiki } from '@alran/local-wiki';
+import { findPageMarks } from '@alran/runtime/core/pageMarkSyntax';
 import { DeadlineExceeded, pagesForFiles } from '../localWiki/coverage.js';
 import { readMigratedTo, resolveWikiLocation } from '../localWiki/locate.js';
 import { typesDir } from '../localWiki/open.js';
@@ -33,8 +33,8 @@ export interface WikiContextOptions {
 /** What the agent is told instead of the local wiki once it moved to a team project. */
 export function movedNotice(folder: string, at: string): string {
   return (
-    `This project's local wiki (${folder}) was moved to a Nimbalyst Teams project${at ? ` on ${at.slice(0, 10)}` : ''}; the local files are an archive. ` +
-    'Read and write the team wiki with the nimbalyst-team tools (see /nimbalyst-wiki:connect), not the local ones.'
+    `This project's local wiki (${folder}) was moved to a Alran Teams project${at ? ` on ${at.slice(0, 10)}` : ''}; the local files are an archive. ` +
+    'Read and write the team wiki with the alran-team tools (see /alran-wiki:connect), not the local ones.'
   );
 }
 
@@ -87,7 +87,7 @@ async function contextText(startDir: string, maxChars: number, deadline?: number
       open += countOpenQuestions((await opened.wiki.readBody(page.id)).markdown);
     }
     const covered = (await pagesForFiles(opened, { startDir, deadline })).pages;
-    const head = [`This project has a local wiki in ${folder} (${plural(live.length, 'page')}), read and written with the nimbalyst-local wiki tools.`];
+    const head = [`This project has a local wiki in ${folder} (${plural(live.length, 'page')}), read and written with the alran-local wiki tools.`];
     if (home) head.push(`${home.title}: ${summaryOf(home) || 'no summary yet.'}`);
     const tail: string[] = [];
     if (covered.length > 0) {
@@ -97,7 +97,7 @@ async function contextText(startDir: string, maxChars: number, deadline?: number
     if (open > 0) tail.push(`${plural(open, 'open question')} marked in the wiki.`);
     tail.push(
       'Before design or a change in an area, searchPages for it and read what matches; pagesForFiles lists the pages covering given files. ' +
-        'After deciding something or changing covered code, follow /nimbalyst-wiki:capture.',
+        'After deciding something or changing covered code, follow /alran-wiki:capture.',
     );
 
     const fixed = [...head, ...tail].join('\n').length + 1;

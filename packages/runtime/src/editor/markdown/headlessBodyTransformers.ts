@@ -1,6 +1,6 @@
 /**
  * The markdown transformer set for writing and reading document bodies where
- * no editor runs: the collab worker, the CLI, headless Nimbalyst.
+ * no editor runs: the collab worker, the CLI, headless Alran.
  *
  * It is the built-in half of what `MarkdownCollabContentAdapter` sees in the
  * renderer, as a fixed list instead of the live extension store (which imports
@@ -19,7 +19,7 @@
  * reads the live store instead: the same built-in transformers, with the
  * reference ones after the extension ones rather than first.
  *
- * Must stay React-, DOM- and CSS-free; `@nimbalyst/markdown-ydoc` bundles it
+ * Must stay React-, DOM- and CSS-free; `@alran/markdown-ydoc` bundles it
  * for Workers.
  */
 import type { Transformer } from '@lexical/markdown';
@@ -65,7 +65,7 @@ const HEADLESS_BODY_TRANSFORMERS: Transformer[] = [
   // Lexical keeps the first transformer on a tie.
   PAGE_MARK_TRANSFORMER,
   CITATION_TRANSFORMER,
-  // Must precede TrackerReferenceTransformer, whose nimbalyst:// matcher is
+  // Must precede TrackerReferenceTransformer, whose alran:// matcher is
   // intentionally broad enough to otherwise claim shared-document links.
   CollabDocumentReferenceTransformer,
   TrackerReferenceTransformer,

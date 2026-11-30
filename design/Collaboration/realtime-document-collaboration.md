@@ -359,7 +359,7 @@ Same pattern as the existing transcript viewer WebView. Bundle a lightweight web
 **Key management for single-user cross-device:**
 - No ECDH needed -- derive the document key from the existing UMK (user master key seed) that's already shared via QR pairing
 - The iOS app already has `encryptionKeySeed` from pairing
-- Same PBKDF2 derivation as desktop: `deriveKey(seed, salt: "nimbalyst:{userId}")`
+- Same PBKDF2 derivation as desktop: `deriveKey(seed, salt: "alran:{userId}")`
 - Same key, same DocumentRoom, two devices editing the same Y.Doc
 
 **Autosave behavior on iOS:**
@@ -442,7 +442,7 @@ Since Yjs handles merge conflicts natively, this works as long as both sides hav
 
 ## Desktop Editor Integration
 
-Collaborative documents are fundamentally different from local files. They don't live on disk -- they live in a DocumentRoom. This section covers how collaborative documents integrate with the Nimbalyst desktop editor.
+Collaborative documents are fundamentally different from local files. They don't live on disk -- they live in a DocumentRoom. This section covers how collaborative documents integrate with the Alran desktop editor.
 
 ### Two Editor Modes
 
@@ -465,7 +465,7 @@ Serialize: Y.Doc -> serialize to markdown string (for diff display and agent too
 
 In Mode 1, Lexical owns the content and markdown is the serialization format. In Mode 2, the Y.Doc owns the content, Lexical is a view of it, and markdown is a derived representation used for diffs and agent tooling.
 
-`@lexical/yjs` (already a dependency of `@nimbalyst/runtime`) provides `createBinding()` which two-way syncs between a `LexicalEditor` instance and a `Y.Doc`. The existing `collaboration.ts` in `packages/runtime/src/editor/` shows the shape of this integration (playground code, not production). The key difference from the stock Lexical collaboration setup: we use our own `DocumentSyncProvider` with AES-256-GCM encryption instead of the stock `y-websocket` provider.
+`@lexical/yjs` (already a dependency of `@alran/runtime`) provides `createBinding()` which two-way syncs between a `LexicalEditor` instance and a `Y.Doc`. The existing `collaboration.ts` in `packages/runtime/src/editor/` shows the shape of this integration (playground code, not production). The key difference from the stock Lexical collaboration setup: we use our own `DocumentSyncProvider` with AES-256-GCM encryption instead of the stock `y-websocket` provider.
 
 ### Tab Identity: `collab://` URI Scheme
 
@@ -493,7 +493,7 @@ The `collab://` scheme extends this pattern:
 
 The AI agent (Claude Code via agent-sdk) currently interacts with files through the filesystem -- it reads and writes files directly, and the file watcher picks up changes. Collaborative documents have no local file, so the agent needs MCP tools:
 
-**Tools (registered in Nimbalyst's internal MCP server):**
+**Tools (registered in Alran's internal MCP server):**
 
 | Tool | Purpose | Review Gate |
 |------|---------|-------------|
@@ -709,7 +709,7 @@ This is the major integration phase. See "Desktop Editor Integration" section ab
 - `read_collab_doc` tool: serialize Y.Doc to markdown
 - `edit_collab_doc` tool: apply markdown edits to Y.Doc via review gate
 - `list_collab_docs` tool: enumerate accessible documents
-- Register tools in Nimbalyst's internal MCP server (same pattern as session context tools)
+- Register tools in Alran's internal MCP server (same pattern as session context tools)
 
 #### 6d: Diff Review UI
 - Compute before/after markdown from Y.Doc state vectors
@@ -793,7 +793,7 @@ A code-level security audit was conducted on 2026-02-23 covering all implementat
 
 ### Enterprise readiness gaps
 
-4. **SSO enforcement**: No org admin setting to require SSO and block magic-link/social login. Stytch B2B supports SAML/OIDC; Nimbalyst needs an org-level auth policy check. SSO enforcement also strengthens key distribution trust -- identity keys are bound to corporate-authenticated sessions.
+4. **SSO enforcement**: No org admin setting to require SSO and block magic-link/social login. Stytch B2B supports SAML/OIDC; Alran needs an org-level auth policy check. SSO enforcement also strengthens key distribution trust -- identity keys are bound to corporate-authenticated sessions.
 5. **Admin recovery key**: Org admin must be able to recover document keys when employees leave. Every document key must be wrapped for an admin recovery key during creation.
 6. **Key distribution audit trail**: No record of who was granted access to which documents. Required for SOC 2 / ISO 27001.
 7. **Key rotation on member removal**: Described in this document's "Key Rotation and Revocation" section but not implemented. Required for access revocation to be meaningful.

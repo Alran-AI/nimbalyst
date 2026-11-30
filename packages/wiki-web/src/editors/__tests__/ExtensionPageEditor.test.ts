@@ -50,7 +50,7 @@ function FakeDrawingEditor({ host }: { host: EditorHost }) {
   return createElement(Scene, { initial: disk.text, onApi: (api) => (scene.current = api) });
 }
 
-vi.mock('@nimbalyst/web-editors/registry', () => ({
+vi.mock('@alran/web-editors/registry', () => ({
   loadBrowserExtension: async () => ({ components: { Drawing: FakeDrawingEditor } }),
 }));
 

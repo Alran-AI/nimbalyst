@@ -24,7 +24,7 @@ import {
   useEditorLifecycle,
   useCollaborativeEditor,
   type EditorHostProps,
-} from "@nimbalyst/extension-sdk";
+} from "@alran/extension-sdk";
 import { base64ToBlob, captureMockupComposite } from "../utils/screenshotUtils";
 import { mockupHasScript } from "../utils/mockupDomUtils";
 import { bindMockupFrame } from "../utils/bindMockupFrame";
@@ -47,19 +47,19 @@ import {
 } from "../collab/seed";
 import { useMockupComments } from "./comments/useMockupComments";
 
-// Type-only, resolved against the ambient `declare module '@nimbalyst/runtime'`
+// Type-only, resolved against the ambient `declare module '@alran/runtime'`
 // in globals.d.ts and erased at build time. Never import the bare specifier for
 // a side effect: the browser console has no provider for it, and doing so made
 // the whole extension unresolvable there.
-import type { MockupSelection } from "@nimbalyst/runtime";
+import type { MockupSelection } from "@alran/runtime";
 
 // electronAPI is declared globally in electron.d.ts
 
 /** Select mode's outline is a class on the frame's own DOM, not React state. */
 function clearSelectionOutline(frame: Document | null | undefined): void {
   frame
-    ?.querySelectorAll(".nimbalyst-selected")
-    .forEach((element) => element.classList.remove("nimbalyst-selected"));
+    ?.querySelectorAll(".alran-selected")
+    .forEach((element) => element.classList.remove("alran-selected"));
 }
 
 export const MockupEditor = forwardRef<any, EditorHostProps>(
@@ -146,8 +146,8 @@ export const MockupEditor = forwardRef<any, EditorHostProps>(
 
       const iframeDoc = iframeRef.current?.contentDocument;
       if (iframeDoc) {
-        iframeDoc.querySelectorAll(".nimbalyst-selected").forEach((el) => {
-          el.classList.remove("nimbalyst-selected");
+        iframeDoc.querySelectorAll(".alran-selected").forEach((el) => {
+          el.classList.remove("alran-selected");
         });
       }
     }, [resetDrawing]);
@@ -377,7 +377,7 @@ export const MockupEditor = forwardRef<any, EditorHostProps>(
       });
       setAnnotationTimestamp(Date.now());
       clearSelectionOutline(iframeRef.current?.contentDocument);
-      target.classList.add("nimbalyst-selected");
+      target.classList.add("alran-selected");
     }, []);
 
     // Deselect element

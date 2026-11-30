@@ -10,23 +10,23 @@ vi.mock('../host/nodeHost.js', () => ({ registerNodeHostEnvironment: vi.fn() }))
 vi.mock('../host/claudeCodeDeps.js', () => ({ registerClaudeCodeDeps: vi.fn() }));
 vi.mock('../store/NodeSessionStore.js', () => ({ createNodeSessionStore: vi.fn() }));
 vi.mock('../store/NodeAgentMessagesStore.js', () => ({ createNodeAgentMessagesStore: vi.fn() }));
-vi.mock('@nimbalyst/runtime/ai/server/SessionManager', () => ({ SessionManager: vi.fn() }));
-vi.mock('@nimbalyst/runtime/ai/server/providers/ClaudeCodeProvider', () => ({ ClaudeCodeProvider: vi.fn() }));
-vi.mock('@nimbalyst/runtime/storage/repositories/AgentMessagesRepository', () => ({ AgentMessagesRepository: { setStore: vi.fn() } }));
+vi.mock('@alran/runtime/ai/server/SessionManager', () => ({ SessionManager: vi.fn() }));
+vi.mock('@alran/runtime/ai/server/providers/ClaudeCodeProvider', () => ({ ClaudeCodeProvider: vi.fn() }));
+vi.mock('@alran/runtime/storage/repositories/AgentMessagesRepository', () => ({ AgentMessagesRepository: { setStore: vi.fn() } }));
 
-import { NimbalystNode } from '../NimbalystNode.js';
+import { AlranNode } from '../AlranNode.js';
 import { openDatabase } from '../db/openDatabase.js';
 
 describe('headless execution policy', () => {
   it.each([undefined, null, {}, { mode: 'ask' }, { mode: 'allow-all' }, { mode: 'typo' }])('rejects programmatic trust %j before opening the database', async (trust) => {
     vi.mocked(openDatabase).mockClear();
     const config = { databasePath: './agent.sqlite', resolvedDatabasePath: '/unused/agent.sqlite', configPath: '/unused/config.json', trust } as LoadedConfig;
-    await expect(NimbalystNode.open(config)).rejects.toThrow(/trust/);
+    await expect(AlranNode.open(config)).rejects.toThrow(/trust/);
     expect(openDatabase).not.toHaveBeenCalled();
   });
 
   it('accepts only an object for provisioned mcpServers', () => {
-    const directory = mkdtempSync(join(tmpdir(), 'nimbalyst-node-config-'));
+    const directory = mkdtempSync(join(tmpdir(), 'alran-node-config-'));
     const file = join(directory, 'config.json');
     const base = { databasePath: './agent.sqlite', trust: { mode: 'bypass-all' } };
     try {
@@ -44,7 +44,7 @@ describe('headless execution policy', () => {
   });
 
   it('requires an explicit supported noninteractive policy before accepting configuration', () => {
-    const directory = mkdtempSync(join(tmpdir(), 'nimbalyst-node-config-'));
+    const directory = mkdtempSync(join(tmpdir(), 'alran-node-config-'));
     const file = join(directory, 'config.json');
     try {
       for (const trust of [undefined, null, {}, { mode: 'ask' }, { mode: 'allow-all' }, { mode: 'typo' }]) {
@@ -61,7 +61,7 @@ describe('headless execution policy', () => {
 
 describe('serve sync settings', () => {
   const SYNC = {
-    serverUrl: 'https://sync.nimbalyst.com',
+    serverUrl: 'https://sync.alran.dev',
     credentialPath: './node-credential.json',
     encryptionKeySeed: 'c2VlZA==',
     personalOrgId: 'organization-1',
@@ -81,7 +81,7 @@ describe('serve sync settings', () => {
   }
 
   it('resolves sync paths against the config file and names every missing key at once', () => {
-    const directory = mkdtempSync(join(tmpdir(), 'nimbalyst-node-config-'));
+    const directory = mkdtempSync(join(tmpdir(), 'alran-node-config-'));
     try {
       const loaded = write(directory, { sync: SYNC, workspacesPath: './workspaces.json' });
       // Portable with its data: a config file and its credential travel together.

@@ -1,9 +1,9 @@
 import type { TeamJwt, TeamMemberId } from '../../../../runtime/src/auth/jwtScopes';
 import type { TrackerIdentity } from '../../../../runtime/src/core/DocumentService';
-import { IndexedDbTrackerPersistence } from '@nimbalyst/tracker-engine';
-import { type TrackerItemPayload } from '@nimbalyst/tracker-engine';
-import { type TrackerNavigationSyncHooks, type TrackerPresenceIdentity, type TrackerSchemaSyncHooks } from '@nimbalyst/tracker-engine';
-import type { TrackerAccessTermination } from '@nimbalyst/tracker-engine';
+import { IndexedDbTrackerPersistence } from '@alran/tracker-engine';
+import { type TrackerItemPayload } from '@alran/tracker-engine';
+import { type TrackerNavigationSyncHooks, type TrackerPresenceIdentity, type TrackerSchemaSyncHooks } from '@alran/tracker-engine';
+import type { TrackerAccessTermination } from '@alran/tracker-engine';
 import type { TrackerDataChange, TrackerDataCommand, TrackerDataCommandResult, TrackerDataSnapshot, TrackerDataSource, TrackerSyncState, TrackerItemRevisionRecord, TrackerRevisionRef } from '../dataSource';
 import { type TrackerBodyRoom, type TrackerBodySeeder } from './trackerBodyRoom';
 export interface BrowserTrackerDataSourceOptions {

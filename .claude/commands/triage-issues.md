@@ -1,15 +1,15 @@
 ---
 name: triage-issues
-description: Fetch recent GitHub issues from nimbalyst/nimbalyst and triage them by importance, duplicates, and already-fixed status — then optionally spawn /investigate sessions for the critical ones
+description: Fetch recent GitHub issues from alran/alran and triage them by importance, duplicates, and already-fixed status — then optionally spawn /investigate sessions for the critical ones
 ---
 # Triage Recent GitHub Issues
 
-Pull the most recent GitHub issues from `nimbalyst/nimbalyst` and help me decide:
+Pull the most recent GitHub issues from `alran/alran` and help me decide:
 1. Is it a **bug** or a **feature**, and does it have the right **type** (not label — GitHub issue type)?
 2. Is it a **duplicate** of an existing issue or tracker bug?
 3. Has it **already been fixed** (recent PR / recent session)?
 4. How urgent is it — **fix-now / fix-soon / fix-later / needs-info / not-a-bug**?
-5. For the critical ones, let me pick a subset and spawn isolated Nimbalyst sessions that run `/investigate` against each.
+5. For the critical ones, let me pick a subset and spawn isolated Alran sessions that run `/investigate` against each.
 
 **I do not care about labels.** Do not propose `area:*`, `status:needs-triage`, `status:accepted`, or any other label edits. If a label is obviously wrong and blocking triage clarity, mention it once — but don't make label management part of the action plan.
 
@@ -29,7 +29,7 @@ Convert the time period to an ISO date and query GitHub. Open issues only.
 SINCE=$(date -v-1d -u +"%Y-%m-%dT%H:%M:%SZ")   # adjust -1d per argument
 
 gh issue list \
-  --repo nimbalyst/nimbalyst \
+  --repo alran/alran \
   --state open \
   --limit 100 \
   --search "created:>=${SINCE}" \
@@ -51,7 +51,7 @@ The tracker is **private**. Use it to recognize that an issue is already known i
 
 **(b) Recent AI sessions** — for already-investigated work:
 ```
-mcp__nimbalyst-session-context__list_recent_sessions({ limit: 100 })
+mcp__alran-session-context__list_recent_sessions({ limit: 100 })
 ```
 
 Scan session names/tags/summaries for `#NNN` references, matching titles, or matching symptoms. If a session covers it, note that and don't propose new investigation. If a session looks plausibly related but it's not obvious, call `get_session_summary({ sessionId })` for a closer look.
@@ -59,11 +59,11 @@ Scan session names/tags/summaries for `#NNN` references, matching titles, or mat
 **(c) Open + recently-merged PRs** — for already-fixed / in-flight work:
 ```bash
 # Pull recent merged PRs once (last ~2 weeks) and grep locally:
-gh pr list --repo nimbalyst/nimbalyst --state merged --limit 50 \
+gh pr list --repo alran/alran --state merged --limit 50 \
   --json number,title,url,body,mergedAt,headRefName
 
 # And open PRs:
-gh pr list --repo nimbalyst/nimbalyst --state open --limit 50 \
+gh pr list --repo alran/alran --state open --limit 50 \
   --json number,title,url,body,isDraft,author,headRefName
 ```
 
@@ -151,7 +151,7 @@ End with a one-line summary:
 
 This command is read-only by default. Do not change types, close issues, post comments, or spawn sessions until I confirm.
 
-After the report, draft a concrete action plan and surface it via `mcp__nimbalyst-mcp__PromptForUserInput`. Pre-fill so I can submit without retyping.
+After the report, draft a concrete action plan and surface it via `mcp__alran-mcp__PromptForUserInput`. Pre-fill so I can submit without retyping.
 
 Build the prompt with these field types:
 
@@ -175,7 +175,7 @@ Do NOT fall back to listing the plan in chat and waiting for a reply. The prompt
 
 **Type corrections** — use the GitHub issue type API:
 ```bash
-gh issue edit NNN --repo nimbalyst/nimbalyst --type "Feature"
+gh issue edit NNN --repo alran/alran --type "Feature"
 # or --type "Bug" / "Task"
 ```
 If `gh issue edit --type` is unavailable in the installed version, fall back to the GraphQL mutation `updateIssueIssueType` via `gh api graphql`.
@@ -183,25 +183,25 @@ If `gh issue edit --type` is unavailable in the installed version, fall back to 
 **Closes (already-fixed / duplicate / not-a-bug)** — comment first, then close with the right reason:
 ```bash
 # Already-fixed:
-gh issue comment NNN --repo nimbalyst/nimbalyst \
+gh issue comment NNN --repo alran/alran \
   --body "Fixed by #MMM (merged on YYYY-MM-DD). Closing — please reopen if you can still reproduce on the next release."
-gh issue close NNN --repo nimbalyst/nimbalyst --reason "completed"
+gh issue close NNN --repo alran/alran --reason "completed"
 
 # Duplicate:
-gh issue comment NNN --repo nimbalyst/nimbalyst \
+gh issue comment NNN --repo alran/alran \
   --body "Closing as duplicate of #MMM. Please continue the discussion there."
-gh issue close NNN --repo nimbalyst/nimbalyst --reason "duplicate"
+gh issue close NNN --repo alran/alran --reason "duplicate"
 
 # Not-a-bug / wontfix:
-gh issue comment NNN --repo nimbalyst/nimbalyst --body "<reason>"
-gh issue close NNN --repo nimbalyst/nimbalyst --reason "not planned"
+gh issue comment NNN --repo alran/alran --body "<reason>"
+gh issue close NNN --repo alran/alran --reason "not planned"
 ```
 
 Do not add a `status:duplicate` (or any) label — the close reason carries the meaning.
 
 **Needs-info comments** — post the seeded comment with `gh issue comment`. Leave the issue open.
 
-**Spawn /investigate sessions** — for each selected investigation candidate, use `mcp__nimbalyst-meta-agent__spawn_session` to launch an isolated session. One per issue, in parallel (single message with multiple tool calls).
+**Spawn /investigate sessions** — for each selected investigation candidate, use `mcp__alran-meta-agent__spawn_session` to launch an isolated session. One per issue, in parallel (single message with multiple tool calls).
 
 **(b) `multiSelect` field — investigation candidates.** List every `fix-now` and `fix-soon` issue that doesn't already have a linked PR or session. Default to unchecked — I'll pick the ones I want investigated. Example rows:
 Session config:
@@ -210,7 +210,7 @@ Session config:
 ```
   /investigate
 
-  GitHub issue: https://github.com/nimbalyst/nimbalyst/issues/<NNN>
+  GitHub issue: https://github.com/Alran-AI/nimbalyst/issues/<NNN>
 
   Title: <title>
   Reporter: @<author>

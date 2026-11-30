@@ -1,4 +1,4 @@
-import { buildFileDirectoryTree, type FileDirectoryNode } from '@nimbalyst/extension-sdk/file-tree';
+import { buildFileDirectoryTree, type FileDirectoryNode } from '@alran/extension-sdk/file-tree';
 
 export interface WorkingFile {
   /** Repository-relative path. */

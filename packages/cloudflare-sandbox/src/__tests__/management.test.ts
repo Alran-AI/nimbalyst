@@ -15,7 +15,7 @@ function fixture() {
   let record: NodeRecord | undefined;
   let processState = 'running';
   let startedAt = new Date().toISOString();
-  let command: SandboxCommand = ['/usr/local/bin/nimbalyst-node', 'serve', '--config', '/home/nimbalyst/config'];
+  let command: SandboxCommand = ['/usr/local/bin/alran-node', 'serve', '--config', '/home/alran/config'];
   const process = {
     id: 'node-1',
     status: vi.fn(async () => ({ id: 'node-1', pid: 42, command, startedAt, state: processState, ...(processState === 'exited' ? { exit: { code: 0, timedOut: false }, endedAt: new Date().toISOString() } : {}) })),
@@ -42,7 +42,7 @@ function fixture() {
       setAllowedHosts: vi.fn(async (_hosts: string[]) => {}),
       mkdir: vi.fn(async (_path: string) => {}),
       writeFile: vi.fn(async (_path: string, _content: string) => {}),
-      exec: vi.fn(async (argv: SandboxCommand) => argv[0] === '/usr/local/bin/nimbalyst-node' ? launch(argv) : { output: () => commandOutput(argv) }),
+      exec: vi.fn(async (argv: SandboxCommand) => argv[0] === '/usr/local/bin/alran-node' ? launch(argv) : { output: () => commandOutput(argv) }),
       exists: vi.fn(async () => true),
       getProcess: vi.fn(async () => process),
       listProcesses: vi.fn(async () => state.status === 'running' ? [await process.status()] : []),
@@ -91,7 +91,7 @@ describe('node management', () => {
   it('maps SDK launch diagnostics to a safe node failure without replaying work', async () => {
     const { manager, launch, port } = fixture();
     launch.mockRejectedValueOnce(Object.assign(new Error('secret spawn diagnostic'), { code: 'PROCESS_SPAWN_FAILED' }));
-    await expect(manager.startNode({ configPath: '/home/nimbalyst/config' })).rejects.toThrow('node-start-failed');
+    await expect(manager.startNode({ configPath: '/home/alran/config' })).rejects.toThrow('node-start-failed');
     expect(launch).toHaveBeenCalledOnce();
     expect(await port.node.readRecord()).toMatchObject({ processId: null });
   });
@@ -101,25 +101,25 @@ describe('node management', () => {
   ] as const)('identifies %s provisioning failures without exposing diagnostics', async (operation, stage) => {
     const { manager, port } = fixture();
     port.node[operation].mockRejectedValueOnce(Object.assign(new Error('secret provisioning diagnostic'), { code: 'RPC_TRANSPORT_ERROR' }));
-    await expect(manager.provision({ files: [{ path: '/home/nimbalyst/config', content: 'secret' }], allowedHosts: [] })).rejects.toEqual(new Error(`node-provision-${stage}-failed`));
+    await expect(manager.provision({ files: [{ path: '/home/alran/config', content: 'secret' }], allowedHosts: [] })).rejects.toEqual(new Error(`node-provision-${stage}-failed`));
   });
 
   it.each([['/usr/bin/install', 'create'], ['/usr/bin/chmod', 'permissions']] as const)('distinguishes failed %s from an unsafe path', async (command, stage) => {
     const { manager, commandOutput } = fixture();
     commandOutput.mockImplementation(async argv => ({ exitCode: argv[0] === command ? 1 : 0, timedOut: false }));
-    await expect(manager.provision({ files: [{ path: '/home/nimbalyst/config', content: 'secret' }], allowedHosts: [] })).rejects.toEqual(new Error(`node-provision-${stage}-failed`));
+    await expect(manager.provision({ files: [{ path: '/home/alran/config', content: 'secret' }], allowedHosts: [] })).rejects.toEqual(new Error(`node-provision-${stage}-failed`));
   });
 
   it('reports unsuccessful cleanup rather than implying an incomplete private file was removed', async () => {
     const { manager, port, commandOutput } = fixture();
     port.node.writeFile.mockRejectedValueOnce(new Error('secret write diagnostic'));
     commandOutput.mockImplementation(async argv => ({ exitCode: argv[0] === '/usr/bin/rm' ? 1 : 0, timedOut: false }));
-    await expect(manager.provision({ files: [{ path: '/home/nimbalyst/config', content: 'secret' }], allowedHosts: [] })).rejects.toEqual(new Error('node-provision-cleanup-failed'));
+    await expect(manager.provision({ files: [{ path: '/home/alran/config', content: 'secret' }], allowedHosts: [] })).rejects.toEqual(new Error('node-provision-cleanup-failed'));
   });
 
   it.each(['lookup', 'kill', 'wait'])('reconciles a stale handle during stop %s and releases keep-alive', async stage => {
     const { manager, port, process } = fixture();
-    await manager.startNode({ configPath: '/home/nimbalyst/config' });
+    await manager.startNode({ configPath: '/home/alran/config' });
     const stale = Object.assign(new Error('old container'), { code: 'STALE_PROCESS_HANDLE' });
     const gone = async () => { port.node.getProcess.mockResolvedValue(null as never); throw stale; };
     if (stage === 'lookup') port.node.getProcess.mockResolvedValueOnce(process).mockImplementationOnce(gone);
@@ -132,13 +132,13 @@ describe('node management', () => {
 
   it('validates all paths and UTF-8 content size before changing the sandbox', async () => {
     const { manager, port, process, commandOutput, launch } = fixture();
-    for (const path of ['/etc/passwd', '/home/nimbalyst/../root/key', '/home/nimbalyst2/a', '/home/nimbalyst/', '/home/nimbalyst/a\u0000b']) {
+    for (const path of ['/etc/passwd', '/home/alran/../root/key', '/home/alran2/a', '/home/alran/', '/home/alran/a\u0000b']) {
       await expect(manager.provision({ files: [{ path, content: 'secret' }], allowedHosts: [] })).rejects.toThrow('invalid-path');
       await expect(manager.startNode({ configPath: path })).rejects.toThrow('invalid-path');
     }
-    await expect(manager.provision({ files: [{ path: '/home/nimbalyst/config', content: 'é'.repeat(131073) }], allowedHosts: [] })).rejects.toThrow('invalid-request');
+    await expect(manager.provision({ files: [{ path: '/home/alran/config', content: 'é'.repeat(131073) }], allowedHosts: [] })).rejects.toThrow('invalid-request');
     await expect(manager.provision({ files: [], allowedHosts: ['*'] })).rejects.toThrow('invalid-request');
-    await expect(manager.provision({ files: Array.from({ length: 33 }, () => ({ path: '/home/nimbalyst/config', content: '' })), allowedHosts: [] })).rejects.toThrow('invalid-request');
+    await expect(manager.provision({ files: Array.from({ length: 33 }, () => ({ path: '/home/alran/config', content: '' })), allowedHosts: [] })).rejects.toThrow('invalid-request');
     await expect(manager.provision({ files: [], allowedHosts: Array.from({ length: 17 }, (_, i) => `host${i}.example.com`) })).rejects.toThrow('invalid-request');
     expect(port.node.setAllowedHosts).not.toHaveBeenCalled();
     expect(port.node.writeFile).not.toHaveBeenCalled();
@@ -146,10 +146,10 @@ describe('node management', () => {
 
   it('preflights every path before writing files or changing egress', async () => {
     const { manager, port, process, commandOutput, launch } = fixture();
-    commandOutput.mockImplementation(async argv => ({ exitCode: argv.includes('/home/nimbalyst/link') ? 1 : 0, timedOut: false }));
+    commandOutput.mockImplementation(async argv => ({ exitCode: argv.includes('/home/alran/link') ? 1 : 0, timedOut: false }));
     await expect(manager.provision({ files: [
-      { path: '/home/nimbalyst/config', content: 'secret' },
-      { path: '/home/nimbalyst/link/config', content: 'secret' },
+      { path: '/home/alran/config', content: 'secret' },
+      { path: '/home/alran/link/config', content: 'secret' },
     ], allowedHosts: ['example.com'] })).rejects.toThrow('invalid-path');
     expect(port.node.setAllowedHosts).not.toHaveBeenCalled();
     expect(port.node.mkdir).not.toHaveBeenCalled();
@@ -161,18 +161,18 @@ describe('node management', () => {
     const events: Array<string | readonly string[]> = [];
     commandOutput.mockImplementation(async argv => { if (argv[0] !== '/usr/bin/test') events.push(argv); return { exitCode: argv[0] === '/usr/bin/chmod' ? 1 : 0, timedOut: false }; });
     port.node.writeFile.mockImplementation(async () => { events.push('write-secret'); });
-    await expect(manager.provision({ files: [{ path: '/home/nimbalyst/config', content: 'secret', mode: 0o640 }], allowedHosts: [] })).rejects.toThrow('node-provision-permissions-failed');
+    await expect(manager.provision({ files: [{ path: '/home/alran/config', content: 'secret', mode: 0o640 }], allowedHosts: [] })).rejects.toThrow('node-provision-permissions-failed');
     expect(events).toEqual([
-      ['/usr/bin/install', '-m', '600', '--', '/dev/null', '/home/nimbalyst/config'],
+      ['/usr/bin/install', '-m', '600', '--', '/dev/null', '/home/alran/config'],
       'write-secret',
-      ['/usr/bin/chmod', '640', '--', '/home/nimbalyst/config'],
-      ['/usr/bin/rm', '-f', '--', '/home/nimbalyst/config'],
+      ['/usr/bin/chmod', '640', '--', '/home/alran/config'],
+      ['/usr/bin/rm', '-f', '--', '/home/alran/config'],
     ]);
   });
 
   it('releases keep-alive on spontaneous exit while preserving the final diagnostic observation', async () => {
     const { manager, port, process, commandOutput, launch } = fixture();
-    await manager.startNode({ configPath: '/home/nimbalyst/config' });
+    await manager.startNode({ configPath: '/home/alran/config' });
     const status = await process.status();
     process.status.mockResolvedValueOnce({ ...status, state: 'exited', exit: { code: 3, timedOut: false }, endedAt: new Date(1235).toISOString() });
     process.logs.mockResolvedValueOnce(logStream(new TextEncoder().encode('credential revoked')));
@@ -186,31 +186,31 @@ describe('node management', () => {
     const { manager, port, process, commandOutput, launch } = fixture();
     const invalid = new TextDecoder().decode(new Uint8Array([0xff, 0xfe]));
     process.logs.mockImplementation(async () => logStream(new Uint8Array(6000).fill(0xff), new TextEncoder().encode(invalid + '😀'.repeat(2000) + 'xx')));
-    const status = await manager.startNode({ configPath: '/home/nimbalyst/config' });
+    const status = await manager.startNode({ configPath: '/home/alran/config' });
     expect(Buffer.byteLength(status.node.recentLog, 'utf8')).toBeLessThanOrEqual(4096);
     expect(status.node.recentLog.endsWith('xx')).toBe(true);
   });
 
   it('normalizes files, rejects symlinks, applies permissions, and unions concrete egress hosts', async () => {
     const { manager, port, process, commandOutput, launch } = fixture();
-    await manager.provision({ files: [{ path: '/home/nimbalyst//./node/config', content: 'secret' }], allowedHosts: ['github.com', 'GIT.EXAMPLE.COM'] });
+    await manager.provision({ files: [{ path: '/home/alran//./node/config', content: 'secret' }], allowedHosts: ['github.com', 'GIT.EXAMPLE.COM'] });
     expect(port.node.setAllowedHosts).toHaveBeenCalledWith([...BASELINE_ALLOWED_HOSTS, 'git.example.com']);
-    expect(port.node.mkdir).toHaveBeenCalledWith('/home/nimbalyst/node');
-    expect(port.node.writeFile).toHaveBeenCalledWith('/home/nimbalyst/node/config', 'secret');
-    expect(port.node.exec).toHaveBeenLastCalledWith(['/usr/bin/chmod', '600', '--', '/home/nimbalyst/node/config'], { timeout: 30_000 });
+    expect(port.node.mkdir).toHaveBeenCalledWith('/home/alran/node');
+    expect(port.node.writeFile).toHaveBeenCalledWith('/home/alran/node/config', 'secret');
+    expect(port.node.exec).toHaveBeenLastCalledWith(['/usr/bin/chmod', '600', '--', '/home/alran/node/config'], { timeout: 30_000 });
     commandOutput.mockResolvedValueOnce({ exitCode: 1, timedOut: false });
-    await expect(manager.provision({ files: [{ path: '/home/nimbalyst/link/config', content: 'secret' }], allowedHosts: [] })).rejects.toThrow('invalid-path');
+    await expect(manager.provision({ files: [{ path: '/home/alran/link/config', content: 'secret' }], allowedHosts: [] })).rejects.toThrow('invalid-path');
     expect(port.node.writeFile).toHaveBeenCalledTimes(1);
   });
 
   it('serializes concurrent starts, persists identity, and observes idle containers without waking them', async () => {
     const { manager, port, state, process, commandOutput, launch } = fixture();
-    const request = { configPath: "/home/nimbalyst/node's config" };
+    const request = { configPath: "/home/alran/node's config" };
     const [first, second] = await Promise.all([manager.startNode(request), manager.startNode(request)]);
     expect(first.node.running).toBe(true);
     expect(second.node.processId).toBe(first.node.processId);
     expect(launch).toHaveBeenCalledOnce();
-    expect(launch).toHaveBeenCalledWith(['/usr/local/bin/nimbalyst-node', 'serve', '--config', request.configPath]);
+    expect(launch).toHaveBeenCalledWith(['/usr/local/bin/alran-node', 'serve', '--config', request.configPath]);
     expect(port.node.setKeepAlive).toHaveBeenCalledWith(true);
     expect(Buffer.byteLength(first.node.recentLog)).toBe(4096);
     const freshManager = new SandboxManagement(port);
@@ -232,22 +232,22 @@ describe('node management', () => {
       await original(argv);
       throw Object.assign(new Error('connection lost'), { code: 'RPC_TRANSPORT_ERROR' });
     });
-    await expect(manager.startNode({ configPath: '/home/nimbalyst/config' })).rejects.toThrow('node-start-failed');
-    expect(port.node.writeRecord).toHaveBeenCalledWith(expect.objectContaining({ processId: null, configPath: '/home/nimbalyst/config' }));
-    expect((await manager.startNode({ configPath: '/home/nimbalyst/config' })).node.running).toBe(true);
+    await expect(manager.startNode({ configPath: '/home/alran/config' })).rejects.toThrow('node-start-failed');
+    expect(port.node.writeRecord).toHaveBeenCalledWith(expect.objectContaining({ processId: null, configPath: '/home/alran/config' }));
+    expect((await manager.startNode({ configPath: '/home/alran/config' })).node.running).toBe(true);
     expect(launch).toHaveBeenCalledOnce();
     expect(process.kill).not.toHaveBeenCalled();
   });
 
   it('does not attach to a reused ID or restart a stale process during observation', async () => {
     const { manager, port, process, launch } = fixture();
-    await manager.startNode({ configPath: '/home/nimbalyst/config' });
+    await manager.startNode({ configPath: '/home/alran/config' });
     const status = await process.status();
     process.status.mockResolvedValueOnce({ ...status, startedAt: new Date(Date.parse(status.startedAt) + 1000).toISOString() });
     expect((await manager.nodeStatus()).node.running).toBe(false);
     expect(process.kill).not.toHaveBeenCalled();
     expect(launch).toHaveBeenCalledOnce();
-    await manager.startNode({ configPath: '/home/nimbalyst/config' });
+    await manager.startNode({ configPath: '/home/alran/config' });
     port.node.getProcess.mockRejectedValueOnce(Object.assign(new Error('stale handle'), { code: 'STALE_PROCESS_HANDLE' }));
     expect((await manager.nodeStatus()).node.running).toBe(false);
     expect(launch).toHaveBeenCalledTimes(2);
@@ -258,7 +258,7 @@ describe('node management', () => {
     let release!: (value: { exitCode: number; timedOut: boolean }) => void;
     commandOutput.mockImplementation(async argv => argv[0] === '/usr/bin/install'
       ? new Promise(resolve => { release = resolve; }) : { exitCode: 0, timedOut: false });
-    const provisioning = manager.provision({ files: [{ path: '/home/nimbalyst/config', content: 'secret' }], allowedHosts: [] });
+    const provisioning = manager.provision({ files: [{ path: '/home/alran/config', content: 'secret' }], allowedHosts: [] });
     await vi.waitFor(() => expect(release).toBeTypeOf('function'));
     expect(port.node.writeFile).not.toHaveBeenCalled();
     release({ exitCode: 0, timedOut: false });
@@ -268,7 +268,7 @@ describe('node management', () => {
 
   it('requires stop consent, retains a process surviving SIGTERM, then clears it after observed exit', async () => {
     const { manager, port, state, process, commandOutput, launch } = fixture();
-    await manager.startNode({ configPath: '/home/nimbalyst/config' });
+    await manager.startNode({ configPath: '/home/alran/config' });
     for (const request of [null, {}, { discardEphemeralData: 'true' }]) {
       await expect(manager.stopNode(request)).rejects.toThrow('requires confirmation');
     }
@@ -290,12 +290,12 @@ describe('node management', () => {
   it('distinguishes missing configuration and failed process startup', async () => {
     const { manager, port, process, commandOutput, launch } = fixture();
     port.node.exists.mockResolvedValueOnce(false);
-    await expect(manager.startNode({ configPath: '/home/nimbalyst/config' })).rejects.toThrow('node-not-provisioned');
+    await expect(manager.startNode({ configPath: '/home/alran/config' })).rejects.toThrow('node-not-provisioned');
     expect(launch).not.toHaveBeenCalled();
     launch.mockRejectedValueOnce(new Error('raw secret diagnostic'));
-    await expect(manager.startNode({ configPath: '/home/nimbalyst/config' })).rejects.toThrow('node-start-failed');
+    await expect(manager.startNode({ configPath: '/home/alran/config' })).rejects.toThrow('node-start-failed');
     port.node.writeRecord.mockImplementationOnce(async () => {}).mockRejectedValueOnce(new Error('storage unavailable'));
-    await expect(manager.startNode({ configPath: '/home/nimbalyst/config' })).rejects.toThrow('node-start-failed');
+    await expect(manager.startNode({ configPath: '/home/alran/config' })).rejects.toThrow('node-start-failed');
     expect(process.kill).toHaveBeenCalledWith(15);
   });
 
@@ -303,7 +303,7 @@ describe('node management', () => {
     const { manager, port, process, commandOutput, launch } = fixture();
     port.node.writeRecord.mockImplementationOnce(async () => {}).mockRejectedValueOnce(new Error('storage unavailable'));
     process.kill.mockRejectedValueOnce(new Error('kill unavailable'));
-    await expect(manager.startNode({ configPath: '/home/nimbalyst/config' })).rejects.toThrow('node-start-failed');
+    await expect(manager.startNode({ configPath: '/home/alran/config' })).rejects.toThrow('node-start-failed');
     expect(port.node.writeRecord).toHaveBeenCalledTimes(3);
     expect((await manager.nodeStatus()).node).toMatchObject({ running: true, processId: 'node-1' });
     await manager.stopNode({ discardEphemeralData: true });

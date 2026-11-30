@@ -1,11 +1,11 @@
 ---
 packageVersion: 1.0.0
 packageId: core
-description: Create a tracking item in the Nimbalyst tracker system.
+description: Create a tracking item in the Alran tracker system.
 ---
 # /track Command
 
-Create a tracking item using the Nimbalyst tracker system.
+Create a tracking item using the Alran tracker system.
 
 ## Usage
 

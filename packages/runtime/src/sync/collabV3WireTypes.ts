@@ -1,4 +1,4 @@
-import type { LiveSessionContext } from '@nimbalyst/collab-protocol';
+import type { LiveSessionContext } from '@alran/collab-protocol';
 /**
  * CollabV3 wire types.
  *
@@ -25,7 +25,7 @@ import type {
   FleetActivitySnapshot,
   IndexDeleteBroadcastMessage,
   PushRejectionCause,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 import type { IndexPageRequestInput } from './indexReplicationClient';
 
 // ============================================================================
@@ -110,7 +110,7 @@ export interface SessionMetadata {
   updatedAt: number;
   /**
    * Dead field. Nothing anywhere assigns it: no producer in runtime, electron,
-   * iOS or the collab server, and `@nimbalyst/collab-protocol` does not declare
+   * iOS or the collab server, and `@alran/collab-protocol` does not declare
    * it at all. The server has never persisted it; iOS decodes it once
    * (`SyncProtocol.swift`) and never reads it. Every reference in this file is
    * a pass-through copy of a value that is always `undefined`.
@@ -330,7 +330,7 @@ export type ClientMessage =
 
 /**
  * One row of a v2 index page, still encrypted. Shape is fixed by
- * `@nimbalyst/collab-protocol/indexReplication.ts`; spelled out here against
+ * `@alran/collab-protocol/indexReplication.ts`; spelled out here against
  * this file's own wire types the same way the rest of `ServerMessage` is.
  */
 export interface IndexChangeWire {
@@ -346,7 +346,7 @@ export interface IndexChangeWire {
 
 /**
  * Independent bounded replay of the personal-state streams. Shape is fixed by
- * `@nimbalyst/collab-protocol/indexReplication.ts`; these pages carry no
+ * `@alran/collab-protocol/indexReplication.ts`; these pages carry no
  * revisions and never establish index coverage.
  */
 export interface PersonalStatePageResponseWire {

@@ -1,9 +1,9 @@
 {
-  "name": "@nimbalyst/collab-protocol",
+  "name": "@alran/collab-protocol",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Wire-format types for the Nimbalyst collaboration sync protocol. Shared between the client (runtime) and the sync server.",
+  "description": "Wire-format types for the Alran collaboration sync protocol. Shared between the client (runtime) and the sync server.",
   "type": "module",
   "sideEffects": false,
   "main": "./src/index.ts",

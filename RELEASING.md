@@ -1,10 +1,10 @@
 # Release Process
 
-This document describes the release process for Nimbalyst.
+This document describes the release process for Alran.
 
 ## Overview
 
-Nimbalyst now uses a single GitHub Releases-based flow for both alpha and stable distribution:
+Alran now uses a single GitHub Releases-based flow for both alpha and stable distribution:
 - **Tag push**: builds all platforms and publishes a visible GitHub **pre-release** for the alpha channel
 - **Stable promotion**: run `/promote-public-release` to rebuild cumulative public notes, let the user edit them, update the existing GitHub release notes, and flip that release from pre-release to stable
 - **CHANGELOG.md**: remains the source of truth for release notes
@@ -82,9 +82,9 @@ Pushing the tag triggers the GitHub Actions workflow which:
 3. Publishes a visible GitHub **pre-release** for tag `vX.Y.Z`
 4. Uploads build artifacts and update manifests to that release
 
-**Windows artifacts:** Two installers ship per release. `Nimbalyst-Windows-x64.exe`
-and `Nimbalyst-Windows-arm64.exe` are the arch-specific installers referenced by
-`latest.yml` / `alpha.yml` for auto-update. A third file, `Nimbalyst-Windows.exe`, is a copy of
+**Windows artifacts:** Two installers ship per release. `Alran-Windows-x64.exe`
+and `Alran-Windows-arm64.exe` are the arch-specific installers referenced by
+`latest.yml` / `alpha.yml` for auto-update. A third file, `Alran-Windows.exe`, is a copy of
 the signed x64 installer kept for backwards-compatible download links — it is not
 referenced by the updater metadata.
 
@@ -129,7 +129,7 @@ No second tag is created, and no separate release draft is involved.
 #### 3. Verify Stable Release
 
 Check that:
-- Release appears on public repo: https://github.com/nimbalyst/nimbalyst/releases
+- Release appears on public repo: https://github.com/Alran-AI/nimbalyst/releases
 - Only user-facing changes are mentioned
 - No internal/technical details exposed
 - Build artifacts are available (if applicable)
@@ -195,15 +195,15 @@ If you need to create a release without the `/release` command:
 
 ## nim CLI and wiki-web
 
-`@nimbalyst/cli` (`nim`) and `@nimbalyst/wiki-web` (the browser app for `nim wiki serve`) are published to npm together, at the same version, by the manual `.github/workflows/publish-cli.yml` workflow. They are released independently of the desktop app.
+`@alran/cli` (`nim`) and `@alran/wiki-web` (the browser app for `nim wiki serve`) are published to npm together, at the same version, by the manual `.github/workflows/publish-cli.yml` workflow. They are released independently of the desktop app.
 
-`/publish-npm` runs the steps below for these two and for `@nimbalyst/extension-sdk`: it reports what changed since each package's last publish (`node scripts/npm-publish-status.mjs`), bumps, commits, and dispatches the dry run and the publish.
+`/publish-npm` runs the steps below for these two and for `@alran/extension-sdk`: it reports what changed since each package's last publish (`node scripts/npm-publish-status.mjs`), bumps, commits, and dispatches the dry run and the publish.
 
 1. Bump `version` in both `packages/cli/package.json` and `packages/wiki-web/package.json` to the same value. `nim --version` is set from `packages/cli/package.json` at build time, so there is nothing else to bump. The workflow fails if the two versions differ.
 2. Run the workflow with `dry_run` checked (optionally with `version` set to the expected value). It builds, tests, packs both packages, checks the wiki-web size budget, and smoke-tests the packed tarballs, including an install with optional dependencies omitted (no better-sqlite3).
 3. Run it again without `dry_run` to publish. wiki-web is published first; a version already on npm is skipped, so a run that failed halfway can be re-run.
 
-Publishing uses npm Trusted Publishing (OIDC) from the `npm-publish` environment; there is no npm token. The trusted-publisher config on npmjs.com must list this workflow and the `npm-publish` environment for both `@nimbalyst/cli` and `@nimbalyst/wiki-web`, or the publish step fails to authenticate. A package's very first version may have to be published by hand before its trusted-publisher config can be set.
+Publishing uses npm Trusted Publishing (OIDC) from the `npm-publish` environment; there is no npm token. The trusted-publisher config on npmjs.com must list this workflow and the `npm-publish` environment for both `@alran/cli` and `@alran/wiki-web`, or the publish step fails to authenticate. A package's very first version may have to be published by hand before its trusted-publisher config can be set.
 
 ## Troubleshooting
 
@@ -223,7 +223,7 @@ If notes are missing, the workflow will fall back to extracting from CHANGELOG.m
 ### Build Failed on GitHub Actions
 
 Check the Actions tab in GitHub:
-- https://github.com/nimbalyst/nimbalyst/actions
+- https://github.com/Alran-AI/nimbalyst/actions
 
 Common issues:
 - Code signing certificates expired
@@ -274,7 +274,7 @@ git push origin main
 git push origin ios/v1.0.2
 
 # Build and upload
-# 1. Open Xcode, select NimbalystApp scheme
+# 1. Open Xcode, select AlranApp scheme
 # 2. Product > Archive
 # 3. Upload to App Store Connect
 # 4. Paste the App Store "What's New" text into the version description
@@ -298,4 +298,4 @@ The build number (`CFBundleVersion`) auto-increments by 1 with each release. It 
 - **IOS_CHANGELOG.md**: iOS release notes history
 - **scripts/ios-release.sh**: iOS release automation script
 - **.claude/commands/ios-release.md**: Claude Code slash command
-- **packages/ios/NimbalystApp/Sources/Info.plist**: Version and build number
+- **packages/ios/AlranApp/Sources/Info.plist**: Version and build number

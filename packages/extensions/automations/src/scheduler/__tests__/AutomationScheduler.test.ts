@@ -22,7 +22,7 @@ function makeFs(initial: Record<string, string> = {}) {
     fileExists: async (path: string) => files.has(path),
     findFiles: async (_pattern: string) => {
       // Only supports the automations glob the scheduler uses.
-      const prefix = 'nimbalyst-local/automations/';
+      const prefix = 'alran-local/automations/';
       return [...files.keys()].filter(
         (p) => p.startsWith(prefix) && p.endsWith('.md') && !p.slice(prefix.length).includes('/'),
       );
@@ -54,7 +54,7 @@ automationStatus:
 ${opts.scheduleYaml}
   output:
     mode: new-file
-    location: nimbalyst-local/automations/${opts.id}/
+    location: alran-local/automations/${opts.id}/
     fileNameTemplate: "{{date}}-output.md"
   runCount: ${opts.runCount ?? 0}${nextRunLine}${lastRunLine}
 ---
@@ -75,7 +75,7 @@ describe('AutomationScheduler timer firing', () => {
   });
 
   it('fires an enabled interval automation once after the interval elapses', async () => {
-    const path = 'nimbalyst-local/automations/hourly.md';
+    const path = 'alran-local/automations/hourly.md';
     const fs = makeFs({
       [path]: automationFile({ id: 'hourly', scheduleYaml: '    type: interval\n    intervalMinutes: 60' }),
     });
@@ -97,7 +97,7 @@ describe('AutomationScheduler timer firing', () => {
   });
 
   it('does not fire before the interval elapses', async () => {
-    const path = 'nimbalyst-local/automations/hourly.md';
+    const path = 'alran-local/automations/hourly.md';
     const fs = makeFs({
       [path]: automationFile({ id: 'hourly', scheduleYaml: '    type: interval\n    intervalMinutes: 60' }),
     });
@@ -113,7 +113,7 @@ describe('AutomationScheduler timer firing', () => {
   });
 
   it('honors a persisted nextRun already in the past by catching up once', async () => {
-    const path = 'nimbalyst-local/automations/overdue.md';
+    const path = 'alran-local/automations/overdue.md';
     // nextRun 5 minutes in the past — app was closed through the due time.
     const pastNextRun = new Date(Date.now() - 5 * 60 * 1000).toISOString();
     const fs = makeFs({
@@ -142,7 +142,7 @@ describe('AutomationScheduler timer firing', () => {
   });
 
   it('does not catch up the same overdue occurrence again after restarting during its run', async () => {
-    const path = 'nimbalyst-local/automations/restart-safe.md';
+    const path = 'alran-local/automations/restart-safe.md';
     const pastNextRun = new Date(Date.now() - 5 * 60 * 1000).toISOString();
     const fs = makeFs({
       [path]: automationFile({
@@ -183,7 +183,7 @@ describe('AutomationScheduler timer firing', () => {
   });
 
   it('repairs a stale due time when that occurrence already finished', async () => {
-    const path = 'nimbalyst-local/automations/stale-completed.md';
+    const path = 'alran-local/automations/stale-completed.md';
     const staleNextRun = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const laterLastRun = new Date(Date.now() - 30 * 60 * 1000).toISOString();
     const fs = makeFs({
@@ -207,7 +207,7 @@ describe('AutomationScheduler timer firing', () => {
   });
 
   it('fires a long (>24h) schedule exactly once at the true time, not early at the cap', async () => {
-    const path = 'nimbalyst-local/automations/weekly.md';
+    const path = 'alran-local/automations/weekly.md';
     // Weekly schedule ~ up to 7 days out; guaranteed > 24h in most cases.
     // Force a far-future target via a persisted nextRun 3 days out.
     const nextRun = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
@@ -237,7 +237,7 @@ describe('AutomationScheduler timer firing', () => {
   });
 
   it('re-arms immediately via applyDefinition when a definition is enabled', async () => {
-    const path = 'nimbalyst-local/automations/toggle.md';
+    const path = 'alran-local/automations/toggle.md';
     // Start disabled — nothing scheduled.
     const fs = makeFs({
       [path]: automationFile({
@@ -277,7 +277,7 @@ describe('AutomationScheduler timer firing', () => {
     // (a no-op) and every later rescan sees false === false. Without an enabled
     // check on the fire path the chain re-arms itself forever, while
     // getAutomations() — what automations.list reports — says Disabled.
-    const path = 'nimbalyst-local/automations/poller.md';
+    const path = 'alran-local/automations/poller.md';
     const fs = makeFs({
       [path]: automationFile({ id: 'poller', scheduleYaml: '    type: interval\n    intervalMinutes: 5' }),
     });
@@ -308,7 +308,7 @@ describe('AutomationScheduler timer firing', () => {
   it('does not fire a timer armed before the file was disabled behind the scheduler\'s back', async () => {
     // The in-memory status can be minutes stale, so the fire path re-reads the
     // file rather than trusting it.
-    const path = 'nimbalyst-local/automations/stale.md';
+    const path = 'alran-local/automations/stale.md';
     const fs = makeFs({
       [path]: automationFile({ id: 'stale', scheduleYaml: '    type: interval\n    intervalMinutes: 5' }),
     });
@@ -327,7 +327,7 @@ describe('AutomationScheduler timer firing', () => {
   });
 
   it('records a reported execution failure as an error without incrementing the successful run count', async () => {
-    const path = 'nimbalyst-local/automations/failing.md';
+    const path = 'alran-local/automations/failing.md';
     const fs = makeFs({
       [path]: automationFile({ id: 'failing', scheduleYaml: '    type: interval\n    intervalMinutes: 60' }),
     });
@@ -336,7 +336,7 @@ describe('AutomationScheduler timer firing', () => {
       success: false,
       response: 'Authentication failed',
       error: 'Sign in to OpenAI Codex to continue.',
-      outputFile: 'nimbalyst-local/automations/failing/error.md',
+      outputFile: 'alran-local/automations/failing/error.md',
     }));
 
     await scheduler.initialize();
@@ -348,12 +348,12 @@ describe('AutomationScheduler timer firing', () => {
     expect(status?.runCount).toBe(0);
     expect(Date.parse(status?.nextRun ?? '')).toBeGreaterThan(Date.now());
 
-    const history = JSON.parse(fs.files.get('nimbalyst-local/automations/failing/history.json')!);
+    const history = JSON.parse(fs.files.get('alran-local/automations/failing/history.json')!);
     expect(history).toEqual([
       expect.objectContaining({
         status: 'error',
         error: 'Sign in to OpenAI Codex to continue.',
-        outputFile: 'nimbalyst-local/automations/failing/error.md',
+        outputFile: 'alran-local/automations/failing/error.md',
       }),
     ]);
 
@@ -361,7 +361,7 @@ describe('AutomationScheduler timer firing', () => {
   });
 
   it('coalesces overlapping runs of the same automation', async () => {
-    const path = 'nimbalyst-local/automations/slow.md';
+    const path = 'alran-local/automations/slow.md';
     const fs = makeFs({
       [path]: automationFile({ id: 'slow', scheduleYaml: '    type: interval\n    intervalMinutes: 60' }),
     });
@@ -403,7 +403,7 @@ describe('AutomationScheduler malformed schedule handling', () => {
   // rejection — leaving nextRun frozen so every later launch re-fired the same
   // overdue occurrence and the automation never ran again.
   it('coerces a scalar days value, runs the overdue occurrence, and rewrites the file as a list', async () => {
-    const path = 'nimbalyst-local/automations/weekly.md';
+    const path = 'alran-local/automations/weekly.md';
     const pastNextRun = new Date(Date.now() - 5 * 60 * 1000).toISOString();
     const fs = makeFs({
       [path]: automationFile({
@@ -433,7 +433,7 @@ describe('AutomationScheduler malformed schedule handling', () => {
   });
 
   it('reports a weekly schedule with no usable days instead of arming a timer', async () => {
-    const path = 'nimbalyst-local/automations/broken.md';
+    const path = 'alran-local/automations/broken.md';
     const fs = makeFs({
       [path]: automationFile({
         id: 'broken',

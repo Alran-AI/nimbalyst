@@ -1,4 +1,4 @@
-import type { CollabHost } from '@nimbalyst/collab-client/core';
+import type { CollabHost } from '@alran/collab-client/core';
 
 export function bucketItemCount(count: number): '0' | '1' | '2-5' | '6-20' | '21+' {
   if (count <= 0) return '0';

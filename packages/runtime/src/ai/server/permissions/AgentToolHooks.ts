@@ -395,7 +395,7 @@ export class AgentToolHooks {
    * through `canUseTool`. The SDK then emits a `permission_denied` system
    * message and the tool fails. Claude Code CLI mirrors this case by asking
    * the user to approve the original call -- this hook reproduces that flow
-   * inside Nimbalyst.
+   * inside Alran.
    *
    * Behaviour:
    * - Only re-prompts when the session is in `auto` mode.
@@ -473,7 +473,7 @@ export class AgentToolHooks {
           'claude-code',
           'output',
           JSON.stringify({
-            type: 'nimbalyst_tool_use',
+            type: 'alran_tool_use',
             id: requestId,
             name: 'ToolPermission',
             input: {
@@ -582,7 +582,7 @@ export class AgentToolHooks {
             'claude-code',
             'output',
             JSON.stringify({
-              type: 'nimbalyst_tool_result',
+              type: 'alran_tool_result',
               tool_use_id: requestId,
               result: JSON.stringify({ decision: 'deny', scope: 'once', cancelled: true, respondedAt: Date.now() }),
               is_error: true,

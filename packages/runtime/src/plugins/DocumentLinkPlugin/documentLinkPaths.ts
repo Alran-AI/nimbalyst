@@ -1,6 +1,6 @@
 import { dirname, isAbsolute, join } from 'pathe';
 import { getEmbedFilePathCandidates } from '../../editor/plugins/EmbedPlugin/embedFilePaths';
-import { parseCollabUri } from '@nimbalyst/collab-protocol';
+import { parseCollabUri } from '@alran/collab-protocol';
 
 export interface ImportedDocumentReference {
   documentId: string;
@@ -113,7 +113,7 @@ export function exportDocumentLinkHref(storedPath: string): string {
 
 /**
  * A collaborative-document reference target. Inside a collab document the `@`
- * typeahead stores a shareable deep link (`nimbalyst://doc/{id}?orgId={org}`)
+ * typeahead stores a shareable deep link (`alran://doc/{id}?orgId={org}`)
  * or the internal collab URI (`collab://org:{org}:doc:{id}`) as the reference
  * path instead of a workspace-relative file path. These must be opened through
  * the collab opener, not the local document service.
@@ -123,12 +123,12 @@ export function isCollabReferenceHref(href: string | null | undefined): boolean 
     return false;
   }
   const trimmed = href.trim();
-  return trimmed.startsWith('nimbalyst://doc/') || trimmed.startsWith('collab://');
+  return trimmed.startsWith('alran://doc/') || trimmed.startsWith('collab://');
 }
 
 /**
  * Extract the documentId from a collab reference target. Supports both the
- * `nimbalyst://doc/{id}?orgId={org}` deep link and the internal
+ * `alran://doc/{id}?orgId={org}` deep link and the internal
  * `collab://org:{org}:doc:{id}` URI. Returns null when the href is not a
  * recognizable collab reference.
  */
@@ -137,7 +137,7 @@ export function parseCollabReferenceDocumentId(href: string | null | undefined):
     return null;
   }
   const trimmed = href.trim();
-  const deepLinkMatch = trimmed.match(/^nimbalyst:\/\/doc\/([^/?#]+)/);
+  const deepLinkMatch = trimmed.match(/^alran:\/\/doc\/([^/?#]+)/);
   if (deepLinkMatch) {
     return decodeURIComponent(deepLinkMatch[1]);
   }

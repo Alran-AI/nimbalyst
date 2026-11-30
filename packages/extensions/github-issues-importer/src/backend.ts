@@ -8,7 +8,7 @@
  *
  * Auth is delegated entirely to `gh` (no token is ever read or stored here).
  * The import target (binding) is derived from the workspace's GitHub git
- * remotes, so the importer is zero-config for any repo opened in Nimbalyst.
+ * remotes, so the importer is zero-config for any repo opened in Alran.
  *
  * Method keys below MUST match TRACKER_IMPORTER_RPC_METHODS in the extension
  * SDK (`importer.isAuthenticated`, `importer.listBindings`, `importer.list`,
@@ -24,7 +24,7 @@ import type {
   ImporterListFilter,
   ImporterListPage,
   TrackerSnapshot,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 const PROVIDER_ID = 'github-issues';
 const URN_SCHEME = 'github';
@@ -69,7 +69,7 @@ function enhancedPath(): string {
 }
 
 function ghCommand(): string {
-  return process.env.NIMBALYST_GH_PATH || 'gh';
+  return process.env.ALRAN_GH_PATH || 'gh';
 }
 
 function runProcess(cmd: string, args: string[], cwd?: string): Promise<SpawnResult> {

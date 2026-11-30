@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { asTeamJwt, asTeamMemberId } from '../../auth/jwtScopes';
 import { TeamSyncProvider } from '../TeamSync';
 import { onTeamPageMarksChanged } from '../teamPageMarks';
-import type { PageMarkEntry } from '@nimbalyst/collab-protocol';
+import type { PageMarkEntry } from '@alran/collab-protocol';
 
 function fakeSocket(readyState: number) {
   const listeners = new Map<string, Array<(event: any) => void>>();

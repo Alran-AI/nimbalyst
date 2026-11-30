@@ -1,12 +1,12 @@
 import {
   asTeamMemberId,
   type TeamMemberId,
-} from '@nimbalyst/runtime/auth/jwtScopes';
-import { collaboratorDisplayName } from '@nimbalyst/runtime/sync/collaboratorDisplayName';
+} from '@alran/runtime/auth/jwtScopes';
+import { collaboratorDisplayName } from '@alran/runtime/sync/collaboratorDisplayName';
 import type {
   AwarenessState,
   DocumentSyncStatus,
-} from '@nimbalyst/runtime/sync/documentSyncTypes';
+} from '@alran/runtime/sync/documentSyncTypes';
 import type { Doc } from 'yjs';
 
 import type {
@@ -31,7 +31,7 @@ interface BundlePresenceMetadata {
 }
 
 type PresenceAwareUserState = AwarenessState['user'] & {
-  nimbalystPresence?: BundlePresenceMetadata;
+  alranPresence?: BundlePresenceMetadata;
 };
 
 export interface AwarenessSyncSurface {
@@ -241,7 +241,7 @@ export class CollabPresenceSurface implements AwarenessSyncSurface {
       user: {
         ...state.user,
         ...(this.displayName !== null ? { name: this.displayName } : {}),
-        nimbalystPresence: {
+        alranPresence: {
           version: 1,
           updatedAt: this.now(),
         },
@@ -278,7 +278,7 @@ export class CollabPresenceSurface implements AwarenessSyncSurface {
   private getVisibleStates(): Map<string, AwarenessState> {
     const now = this.now();
     return new Map([...this.remoteStates].filter(([, state]) => {
-      const metadata = (state.user as PresenceAwareUserState).nimbalystPresence;
+      const metadata = (state.user as PresenceAwareUserState).alranPresence;
       return !metadata
         || metadata.version !== 1
         || now - metadata.updatedAt <= this.staleAfterMs;

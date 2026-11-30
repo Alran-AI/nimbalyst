@@ -3,7 +3,7 @@
  * the center, and the Inbox/Schedule/Delegated/Notes panel on the right.
  */
 import { useMemo, useState } from 'react';
-import { MaterialSymbol } from '@nimbalyst/extension-sdk';
+import { MaterialSymbol } from '@alran/extension-sdk';
 import type { CrewChapterSummary, CrewMemberDetail, CrewMemberSnapshot } from '../shared/types';
 import { CrewAvatar, CrewError, CrewModal, CrewToggle } from './CrewBits';
 import { useCrew, useCrewAction, useCrewQuery } from './CrewContext';
@@ -153,7 +153,7 @@ function CrewDeskHeader({ member }: { member: CrewMemberSnapshot }) {
           )}
         >
           <p className="crew-modal-text">
-            {definition.name}'s definition, notes and journal move to <span className="crew-mono">nimbalyst-local/crew/.deleted/</span>. Their sessions stay where they are.
+            {definition.name}'s definition, notes and journal move to <span className="crew-mono">alran-local/crew/.deleted/</span>. Their sessions stay where they are.
           </p>
         </CrewModal>
       )}
@@ -243,7 +243,7 @@ function CrewChapterTimeline({
 
       <div className="crew-timeline-transcript">
         {!Transcript ? (
-          <div className="crew-empty-note">This Nimbalyst build cannot show session transcripts inside extension panels.</div>
+          <div className="crew-empty-note">This Alran build cannot show session transcripts inside extension panels.</div>
         ) : transcriptSessionId ? (
           <Transcript key={transcriptSessionId} sessionId={transcriptSessionId} />
         ) : detail === null && !loadError ? (

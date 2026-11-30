@@ -5,7 +5,7 @@
 # Reads a release manifest containing one extension path per line.
 # Optional flags can be added after a pipe, for example:
 #   ../extensions/csv-spreadsheet
-#   ../../../nimbalyst-mindmap|skip-build
+#   ../../../alran-mindmap|skip-build
 # Paths are resolved relative to the manifest file location.
 
 set -e
@@ -79,7 +79,7 @@ while IFS= read -r ENTRY || [ -n "$ENTRY" ]; do
   fi
 
   if echo "$EXT_FLAGS" | grep -qw "skip-build"; then
-    NIMBALYST_SKIP_BUILD=1 "$SCRIPT_DIR/build-extension.sh" "$EXT_DIR" --output-dir "$OUTPUT_DIR"
+    ALRAN_SKIP_BUILD=1 "$SCRIPT_DIR/build-extension.sh" "$EXT_DIR" --output-dir "$OUTPUT_DIR"
   else
     "$SCRIPT_DIR/build-extension.sh" "$EXT_DIR" --output-dir "$OUTPUT_DIR"
   fi

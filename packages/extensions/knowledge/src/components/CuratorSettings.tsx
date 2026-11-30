@@ -7,7 +7,7 @@
  * reads from. The Cloudflare fields are saved together as one JSON credential.
  */
 import { useCallback, useEffect, useState } from 'react';
-import type { SettingsPanelProps } from '@nimbalyst/runtime';
+import type { SettingsPanelProps } from '@alran/runtime';
 
 const TYPESAFE_CREDENTIAL = 'typesafe';
 const CLOUDFLARE_CREDENTIAL = 'cloudflare-workers-ai';

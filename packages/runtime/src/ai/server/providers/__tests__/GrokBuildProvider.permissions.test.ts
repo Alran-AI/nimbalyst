@@ -37,7 +37,7 @@ function decide(
   return handler({
     requestId: 'call-1',
     sessionId: 'grok-session',
-    nimbalystSessionId: 'nimbalyst-session',
+    alranSessionId: 'alran-session',
     workspacePath: '/proj',
     toolName: 'Bash',
     providerToolName: 'run_terminal_command',

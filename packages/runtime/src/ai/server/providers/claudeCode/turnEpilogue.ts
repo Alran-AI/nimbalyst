@@ -141,7 +141,7 @@ export async function* finishTurn(
 }
 
 export interface HandleTurnErrorHost extends TurnEpilogueHost {
-  /** Maps a Nimbalyst session id to the CLI session id we asked to resume. */
+  /** Maps a Alran session id to the CLI session id we asked to resume. */
   getResumeSessionId(sessionId: string): string | null | undefined;
   /** Diagnostic only — a miss in history.jsonl is not authoritative (see below). */
   checkSessionExists(claudeSessionId: string): Promise<boolean>;

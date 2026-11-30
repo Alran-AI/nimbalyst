@@ -4,9 +4,9 @@ import path from 'path';
 import os from 'os';
 import { prepareClaudeCodeAttachments } from '../messagePreparation';
 
-// Regression coverage for nimbalyst#269. TaiwanTammy reported that when a
+// Regression coverage for alran#269. TaiwanTammy reported that when a
 // pasted-text attachment exceeded the inline threshold, the message sent to
-// the agent included a path like `\tmp\nimbalyst-attachment-...txt` on
+// the agent included a path like `\tmp\alran-attachment-...txt` on
 // Windows -- a POSIX path with a backslash root that Windows cannot resolve.
 // The agent then wasted turns globbing the workspace, AppData\Local\Temp,
 // and Downloads, eventually giving up with "the pasted text file doesn't

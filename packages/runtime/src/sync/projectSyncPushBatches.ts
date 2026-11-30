@@ -1,4 +1,4 @@
-import { projectSyncEstimatedStoredBytes } from '@nimbalyst/collab-protocol';
+import { projectSyncEstimatedStoredBytes } from '@alran/collab-protocol';
 
 /**
  * Upload frame budget for project file pushes, matching the 1 MB target the

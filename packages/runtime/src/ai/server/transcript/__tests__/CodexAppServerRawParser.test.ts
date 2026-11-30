@@ -145,7 +145,7 @@ describe('CodexAppServerRawParser', () => {
           id: 'mcp-1',
           type: 'mcpToolCall',
           status: 'completed',
-          server: 'nimbalyst-mcp',
+          server: 'alran-mcp',
           tool: 'tracker_list',
           arguments: { type: 'bug' },
           result: { content: [{ type: 'text', text: '3 bugs found' }] },
@@ -156,8 +156,8 @@ describe('CodexAppServerRawParser', () => {
     expect(descs).toHaveLength(2);
     expect(descs[0]).toMatchObject({
       type: 'tool_call_started',
-      toolName: 'mcp__nimbalyst-mcp__tracker_list',
-      mcpServer: 'nimbalyst-mcp',
+      toolName: 'mcp__alran-mcp__tracker_list',
+      mcpServer: 'alran-mcp',
       mcpTool: 'tracker_list',
     });
     expect(descs[1]).toMatchObject({ type: 'tool_call_completed', status: 'completed', result: '3 bugs found' });
@@ -279,7 +279,7 @@ describe('CodexAppServerRawParser', () => {
           id: 'mcp-pending-1',
           type: 'mcpToolCall',
           status: 'in_progress',
-          server: 'nimbalyst-mcp',
+          server: 'alran-mcp',
           tool: 'developer_git_commit_proposal',
           arguments: { commitMessage: 'feat: x', filesToStage: ['a.ts'] },
         },
@@ -289,8 +289,8 @@ describe('CodexAppServerRawParser', () => {
     expect(startedDescs).toHaveLength(1);
     expect(startedDescs[0]).toMatchObject({
       type: 'tool_call_started',
-      toolName: 'mcp__nimbalyst-mcp__developer_git_commit_proposal',
-      mcpServer: 'nimbalyst-mcp',
+      toolName: 'mcp__alran-mcp__developer_git_commit_proposal',
+      mcpServer: 'alran-mcp',
       mcpTool: 'developer_git_commit_proposal',
     });
     const startedProviderId = (startedDescs[0] as { providerToolCallId: string }).providerToolCallId;
@@ -309,7 +309,7 @@ describe('CodexAppServerRawParser', () => {
           id: 'mcp-pending-1',
           type: 'mcpToolCall',
           status: 'completed',
-          server: 'nimbalyst-mcp',
+          server: 'alran-mcp',
           tool: 'developer_git_commit_proposal',
           arguments: { commitMessage: 'feat: x', filesToStage: ['a.ts'] },
           result: { content: [{ type: 'text', text: 'committed abc123' }] },

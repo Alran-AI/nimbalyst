@@ -1,7 +1,7 @@
 /**
  * Small shared helpers for the database-backed sources.
  */
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 
 export type QueryFn = <T>(sql: string, params?: unknown[]) => Promise<T[]>;
 

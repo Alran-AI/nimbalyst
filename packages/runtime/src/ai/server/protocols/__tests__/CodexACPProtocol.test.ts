@@ -127,7 +127,7 @@ describe('CodexACPProtocol', () => {
       // was the spawn site merging process.env back over the sanitized map, and
       // a test on that map passes while the shell key still ships.
       expect(auditRows(configuredAudit).find((row) => row.method === 'process:env')?.params).toEqual({
-        // The key the user configured in Nimbalyst settings -- not the shell's.
+        // The key the user configured in Alran settings -- not the shell's.
         OPENAI_API_KEY: 'configured-key',
         ANTHROPIC_API_KEY: null,
         XAI_API_KEY: null,

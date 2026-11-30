@@ -19,7 +19,7 @@ import { $getRoot } from 'lexical';
 import type { Doc } from 'yjs';
 import { readWithoutCommentMarks } from './commentMarkExport';
 import type { Transformer } from '@lexical/markdown';
-import type { CollabContentAdapter } from '@nimbalyst/collab-adapters';
+import type { CollabContentAdapter } from '@alran/collab-adapters';
 import {
   $convertFromEnhancedMarkdownString,
   $convertToEnhancedMarkdownString,
@@ -37,7 +37,7 @@ import { withHeadlessLexicalBridge } from './withHeadlessLexicalBridge';
 
 function getHeadlessEditorTransformers() {
   const requiredTransformers: Transformer[] = [
-    // Must precede TrackerReferenceTransformer, whose nimbalyst:// matcher is
+    // Must precede TrackerReferenceTransformer, whose alran:// matcher is
     // intentionally broad enough to otherwise claim shared-document links.
     CollabDocumentReferenceTransformer,
     TrackerReferenceTransformer,

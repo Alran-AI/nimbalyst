@@ -36,19 +36,19 @@ function packageFixture(dir: string, id: string, version: string): void {
 
 describe('generate-registry.sh', () => {
   it('keeps only the newest build when dist still holds an older one', () => {
-    const root = mkdtempSync(path.join(tmpdir(), 'nimbalyst-registry-'));
+    const root = mkdtempSync(path.join(tmpdir(), 'alran-registry-'));
     tempRoots.push(root);
 
     // 1.0.10 must beat 1.0.9 -- a string compare would pick the wrong one.
-    packageFixture(root, 'com.nimbalyst.fixture', '1.0.9');
-    packageFixture(root, 'com.nimbalyst.fixture', '1.0.10');
+    packageFixture(root, 'com.alran.fixture', '1.0.9');
+    packageFixture(root, 'com.alran.fixture', '1.0.10');
 
     const output = path.join(root, 'registry.json');
     execFileSync(registryScript, ['--input-dir', root, '--output', output], { stdio: 'pipe' });
 
     const registry = JSON.parse(readFileSync(output, 'utf8'));
     const fixtures = registry.extensions.filter(
-      (e: { id: string }) => e.id === 'com.nimbalyst.fixture',
+      (e: { id: string }) => e.id === 'com.alran.fixture',
     );
 
     expect(fixtures).toHaveLength(1);
@@ -113,10 +113,10 @@ describe('marketplace-status helpers', () => {
 
   it('ignores the shipping comment markers when reading the release list', async () => {
     const { parseReleaseList } = await import(statusScript);
-    expect(parseReleaseList('# comment\n../extensions/git\n\n../../../nimbalyst-slides|skip-build\n'))
+    expect(parseReleaseList('# comment\n../extensions/git\n\n../../../alran-slides|skip-build\n'))
       .toEqual([
         { relativePath: '../extensions/git', skipBuild: false },
-        { relativePath: '../../../nimbalyst-slides', skipBuild: true },
+        { relativePath: '../../../alran-slides', skipBuild: true },
       ]);
   });
 });
@@ -125,7 +125,7 @@ describe('marketplace Worker deploy record', () => {
   it('reports the commit deploy.sh injects, which worker-status diffs from', async () => {
     const { default: worker } = await import('../src/index');
     const env = { VERSION: '0.1.1', GIT_COMMIT: 'a'.repeat(40) } as unknown as Parameters<typeof worker.fetch>[1];
-    const body = await (await worker.fetch(new Request('https://extensions.nimbalyst.com/health'), env)).json();
+    const body = await (await worker.fetch(new Request('https://extensions.alran.dev/health'), env)).json();
     expect(body).toMatchObject({ version: '0.1.1', commit: 'a'.repeat(40) });
   });
 

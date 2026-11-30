@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Guards the reference-node contract shared by every host that can open a
- * Nimbalyst shared document.
+ * Alran shared document.
  *
  * A Lexical node type that one host persists into a shared Y.Doc must be
  * registered by every other host that opens that Y.Doc. A host that mounts the
@@ -38,7 +38,7 @@
  *     `packages/ios/src/editor-mobile` is deliberately absent: it mounts no
  *     collab provider today and edits local markdown only.
  *   - Drift inside the built-in extension graph. Desktop and collab-bundle
- *     compose the same `buildNimbalystRootExtension`, so the built-in half is
+ *     compose the same `buildAlranRootExtension`, so the built-in half is
  *     shared code rather than two lists; only the extension-store half (where
  *     the outage happened) is compared. A host that forked that graph and
  *     dropped, say, `MermaidNode` would pass this gate.
@@ -159,8 +159,8 @@ const EXTENSION_STORE = 'packages/runtime/src/editor/extensions/extensionLexical
 
 /** Bundler aliases the hosts' own bundlers apply (see collab-bundle/vite.config.ts). */
 const WORKSPACE_ALIASES = [
-  { prefix: '@nimbalyst/runtime/', target: 'packages/runtime/src/' },
-  { prefix: '@nimbalyst/collab-client/', target: 'packages/collab-client/src/' },
+  { prefix: '@alran/runtime/', target: 'packages/runtime/src/' },
+  { prefix: '@alran/collab-client/', target: 'packages/collab-client/src/' },
 ];
 
 function abs(repoRoot, relative) {
@@ -227,7 +227,7 @@ function probePlugins(stubs) {
     ? new RegExp(`^(?:${stubs.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?:/|$)`)
     : null;
   return [{
-    name: 'nimbalyst-probe-resolvers',
+    name: 'alran-probe-resolvers',
     setup(build) {
       if (stubFilter) {
         build.onResolve({ filter: stubFilter }, (args) => (

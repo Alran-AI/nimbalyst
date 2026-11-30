@@ -111,7 +111,7 @@ export function generateThemeCSS(theme: MockupTheme): string {
  * Inject or update theme CSS variables into a mockup iframe document.
  */
 export function injectTheme(iframeDoc: Document, theme: MockupTheme): void {
-  const STYLE_ID = 'nimbalyst-theme-vars';
+  const STYLE_ID = 'alran-theme-vars';
   let styleEl = iframeDoc.getElementById(STYLE_ID) as HTMLStyleElement | null;
   if (!styleEl) {
     styleEl = iframeDoc.createElement('style');

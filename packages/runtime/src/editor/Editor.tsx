@@ -89,7 +89,7 @@ export function useCommentToolbarActions(
 
 /**
  * Editor shell. Most plugins are now declared as `LexicalExtension`
- * dependencies in `NimbalystEditorExtensions.ts`; this component only
+ * dependencies in `AlranEditorExtensions.ts`; this component only
  * mounts React UI surfaces that genuinely need to live in the React tree
  * (toolbar, floating menus, table UI). Extension-contributed UI plugins
  * mount through `useExtensionEditorComponents()`.
@@ -329,7 +329,7 @@ export default function Editor({ config = DEFAULT_EDITOR_CONFIG }: EditorProps):
               React UI surfaces contributed by extensions or the renderer
               shell. The headless plugin systems (nodes, transformers,
               commands) flow through `LexicalExtension` dependencies in
-              `NimbalystEditorExtensions.ts`; this slot is only for
+              `AlranEditorExtensions.ts`; this slot is only for
               components that genuinely need a React tree -- typeahead
               menus, dialog hosts, host-context-aware effect plugins.
             */}

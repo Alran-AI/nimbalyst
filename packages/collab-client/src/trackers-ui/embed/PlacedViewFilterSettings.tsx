@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import type { PlacedViewSettingsProps } from './PlacedViewSettings';
 
 const INPUT = 'min-w-0 rounded border border-nim bg-nim-secondary px-2 py-1.5 text-xs text-nim';

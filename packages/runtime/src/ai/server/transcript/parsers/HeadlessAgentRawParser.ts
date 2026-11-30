@@ -17,10 +17,10 @@
  * `CodexACPRawParser` and `CopilotRawParser` ended up duplicating their
  * protocols' event shapes.
  *
- * A third shape shares the same source: the host's own `nimbalyst_tool_use` /
- * `nimbalyst_tool_result` rows, which carry durable interactive prompts
+ * A third shape shares the same source: the host's own `alran_tool_use` /
+ * `alran_tool_result` rows, which carry durable interactive prompts
  * (ToolPermission, AskUserQuestion) into the transcript. They come from
- * Nimbalyst, not the agent, so no record mapper knows them.
+ * Alran, not the agent, so no record mapper knows them.
  */
 
 import type { RawMessage } from '../TranscriptTransformer';
@@ -128,17 +128,17 @@ export class HeadlessAgentRawParser implements IRawMessageParser {
       return text ? [{ type: 'assistant_message', text, createdAt: msg.createdAt }] : [];
     }
 
-    // Nimbalyst's own interactive-prompt rows (ToolPermission, AskUserQuestion).
+    // Alran's own interactive-prompt rows (ToolPermission, AskUserQuestion).
     // These are not agent output: the host writes them so a durable prompt
     // widget has a tool call to render from. Both headless agents raise real
     // permission prompts, and Grok's ACP transport raises native questions, so
     // without this branch the widget the user is supposed to answer never
     // reaches the transcript at all.
-    if (record.type === 'nimbalyst_tool_use') {
-      return parseNimbalystToolUse(record, msg, context);
+    if (record.type === 'alran_tool_use') {
+      return parseAlranToolUse(record, msg, context);
     }
-    if (record.type === 'nimbalyst_tool_result') {
-      return parseNimbalystToolResult(record);
+    if (record.type === 'alran_tool_result') {
+      return parseAlranToolResult(record);
     }
 
     // New Grok rows are raw ACP JSON-RPC envelopes. Historical Grok rows are
@@ -171,12 +171,12 @@ export class HeadlessAgentRawParser implements IRawMessageParser {
 }
 
 /**
- * Contract mirrors `ClaudeCodeRawParser.parseNimbalystToolUse` and
+ * Contract mirrors `ClaudeCodeRawParser.parseAlranToolUse` and
  * `interactivePromptTranscript.ts`: `name` -> toolName, `input` -> arguments,
  * `id` -> providerToolCallId. The widget answers on `providerToolCallId`, so
  * that id must survive verbatim.
  */
-async function parseNimbalystToolUse(
+async function parseAlranToolUse(
   record: Record<string, unknown>,
   msg: RawMessage,
   context: ParseContext,
@@ -198,7 +198,7 @@ async function parseNimbalystToolUse(
   }];
 }
 
-function parseNimbalystToolResult(
+function parseAlranToolResult(
   record: Record<string, unknown>,
 ): CanonicalEventDescriptor[] {
   const id = typeof record.tool_use_id === 'string'

@@ -155,7 +155,7 @@ export class GrokBuildProvider extends HeadlessCliAgentProvider {
         toolName: request.toolName,
         input,
         options: { signal: request.signal, toolUseID: request.requestId },
-        sessionId: request.nimbalystSessionId,
+        sessionId: request.alranSessionId,
         workspacePath: permissionsPath,
       },
     );

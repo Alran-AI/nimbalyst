@@ -22,7 +22,7 @@ afterEach(() => {
 const STORAGE_BODY = [
   'Intro.',
   '',
-  '[Storage lives in [Flagship](nimbalyst://X).]{decided by="Greg Hinkle" email=greg@example.com on=2026-09-30 over="our own engine"}',
+  '[Storage lives in [Flagship](alran://X).]{decided by="Greg Hinkle" email=greg@example.com on=2026-09-30 over="our own engine"}',
   'Then [Pricing is *unknown*.]{open by=Spike} and [Use `nim` for **scripts**.]{decided by="A \\"B\\" C" on=2026-10-01}',
   'Not marks: `[in code]{open}` and ![image]{open} and \\[escaped]{open}.',
   '',

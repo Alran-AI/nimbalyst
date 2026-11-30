@@ -9,7 +9,7 @@
  * the runtime's `matchesFilterSet`, so the omnibox drives them unchanged.
  * Pure: hosts map their documents and records in, the view renders the rows.
  */
-import { type PageSearchHighlight, type PageSearchHit } from '@nimbalyst/collab-protocol';
+import { type PageSearchHighlight, type PageSearchHit } from '@alran/collab-protocol';
 import type { FieldDefinition } from '../../../../tracker-schema/src/browser';
 import { type TrackerFilterSet } from '../../../../runtime/src/plugins/TrackerPlugin/models/trackerFilters';
 import type { TrackerFilterField, TrackerFilterFieldOption } from '../trackerFilterFields';

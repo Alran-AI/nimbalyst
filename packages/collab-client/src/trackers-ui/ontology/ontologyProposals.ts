@@ -14,7 +14,7 @@
  * agents no longer draft them, but proposals that carry them still read, plan
  * and render.
  */
-import type { LabelRegistry } from '@nimbalyst/tracker-schema';
+import type { LabelRegistry } from '@alran/tracker-schema';
 import { claimPredicate, entityKind, type HealthItem, type KnowledgeGraph } from './ontologyKnowledge';
 import {
   LABEL_CHANGE_TYPES,
@@ -74,7 +74,7 @@ export type OntologyChange = ChangeBase & (
     predicate: string;
     /** Restrict to these pages; default every entity with the field filled. */
     pageIds?: string[];
-    /** When set, this entity is the claim's subject and the page is its object (Nimbalyst competes-with X). */
+    /** When set, this entity is the claim's subject and the page is its object (Alran competes-with X). */
     subjectId?: string;
     /** Qualifier name -> entity field it is read from. */
     qualifiers?: Record<string, string>;

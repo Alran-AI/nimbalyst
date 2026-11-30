@@ -8,13 +8,13 @@
  */
 
 import type { TrackerRecord } from '../../../core/TrackerRecord';
-import { globalRegistry, type FieldDefinition, type TrackerSchemaRole } from '@nimbalyst/tracker-schema';
-import { defaultTrackerTypeColor, defaultTrackerTypeIcon } from '@nimbalyst/tracker-schema';
+import { globalRegistry, type FieldDefinition, type TrackerSchemaRole } from '@alran/tracker-schema';
+import { defaultTrackerTypeColor, defaultTrackerTypeIcon } from '@alran/tracker-schema';
 import { isDateOnlyValue, parseDate } from '../models/dateUtils';
 import { resolveDisplayIssueKey } from '../models/localIssueKey';
 import { resolveRoleFieldName, getFieldByRole, getItemPublicationState } from '../trackerRecordAccessors';
 import { resolveCellEditor, READONLY_STRUCTURAL_COLUMNS, type CellEditorKind } from './trackerCellEditors';
-import { isQualifiedFieldProperty } from '@nimbalyst/tracker-schema';
+import { isQualifiedFieldProperty } from '@alran/tracker-schema';
 
 // ============================================================================
 // Types
@@ -25,7 +25,7 @@ export type ColumnRenderType = 'badge' | 'text' | 'date' | 'avatar' | 'progress'
 /**
  * How the structural `type` column presents an item's type: as the type's glyph,
  * or as its name. A workspace running dozens of custom types cannot tell them
- * apart by glyph alone, so the name has to be available (nimbalyst#1422).
+ * apart by glyph alone, so the name has to be available (alran#1422).
  */
 export type TypeColumnDisplay = 'icon' | 'label';
 
@@ -126,7 +126,7 @@ const STRUCTURAL_COLUMNS: TrackerColumnDef[] = [
  * item's own type maps that role to: `assignee` reads `owner` on most schemas but
  * `dueDate` reads `targetDate` on `goal`. Without these, the All view could only ever
  * show title/status/priority, so "what's overdue?" and "who owns this?" were
- * unanswerable across trackers (nimbalyst#1129).
+ * unanswerable across trackers (alran#1129).
  *
  * The ids are the conventional field names from ROLE_DEFAULTS rather than the role
  * names, so a persisted column config or filter clause means the same thing whether it
@@ -365,7 +365,7 @@ export function getTypeLabel(type: string): string {
  *
  * Future instants get their own labels rather than falling into the
  * `minutes < 1` branch, which used to render every future date as "Just now"
- * (nimbalyst#1156). For a calendar day use `formatRelativeCalendarDay`.
+ * (alran#1156). For a calendar day use `formatRelativeCalendarDay`.
  */
 export function formatRelativeDate(date: Date, now: Date = new Date()): string {
   if (!date || date.getTime() === 0 || isNaN(date.getTime())) return '';

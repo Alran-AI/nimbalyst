@@ -63,7 +63,7 @@ test('fails loudly when Jotai or the runtime store resolves through two embedded
     { id: '/repo/node_modules/jotai/esm/index.mjs', external: false },
     { id: '/repo/packages/collab-client/node_modules/jotai/esm/index.mjs', external: false },
     { id: '/repo/packages/runtime/src/store/index.ts', external: false },
-    { id: '/repo/node_modules/@nimbalyst/runtime/dist/store/index.js', external: false },
+    { id: '/repo/node_modules/@alran/runtime/dist/store/index.js', external: false },
   ]);
 
   assert.deepEqual(violations.map(({ name }) => name), ['Jotai', 'runtime store']);
@@ -121,7 +121,7 @@ test('keeps editor and docs-ui dependency closures separate', () => {
       {
         fileName: 'editor.js', name: 'editor', isEntry: true,
         imports: [], dynamicImports: [], exports: [],
-        modules: ['/repo/packages/runtime/src/editor/NimbalystEditor.tsx'],
+        modules: ['/repo/packages/runtime/src/editor/AlranEditor.tsx'],
       },
       {
         fileName: 'docs-ui.js', name: 'docs-ui', isEntry: true,
@@ -221,7 +221,7 @@ test('eager entry closure follows static imports but stops at dynamic imports', 
   );
 });
 
-// The public .d.ts files document the recommended `@nimbalyst/runtime` import,
+// The public .d.ts files document the recommended `@alran/runtime` import,
 // which means writing that import inside an example block. Scanning raw source
 // reads the example as a real dependency and fails a tree with no leak in it —
 // and an unpassable check is not a stricter check, it is one everyone bypasses.
@@ -230,10 +230,10 @@ test('ignores a private-package import that only appears in a comment', () => {
     '/**',
     ' * New pattern (recommended):',
     ' * ```typescript',
-    " * import type { EditorHostProps } from '@nimbalyst/runtime';",
+    " * import type { EditorHostProps } from '@alran/runtime';",
     ' * ```',
     ' */',
-    '// see also: import { x } from "@nimbalyst/collab-client";',
+    '// see also: import { x } from "@alran/collab-client";',
     'export type Foo = string;',
   ].join('\n');
   assert.deepEqual(findPublicTypeLeaks(['editor.d.ts'], () => source), []);
@@ -241,34 +241,34 @@ test('ignores a private-package import that only appears in a comment', () => {
 
 test('still catches a real private-package import outside comments', () => {
   const source = [
-    '/** Docs mentioning @nimbalyst/runtime harmlessly. */',
-    "import type { Host } from '@nimbalyst/runtime';",
-    "export type { Doc } from '@nimbalyst/collab-client/doc';",
-    "export type { Manifest } from '@nimbalyst/extension-sdk';",
+    '/** Docs mentioning @alran/runtime harmlessly. */',
+    "import type { Host } from '@alran/runtime';",
+    "export type { Doc } from '@alran/collab-client/doc';",
+    "export type { Manifest } from '@alran/extension-sdk';",
   ].join('\n');
   assert.deepEqual(
     findPublicTypeLeaks(['editor.d.ts'], () => source),
     [
-      'editor.d.ts: @nimbalyst/runtime',
-      'editor.d.ts: @nimbalyst/collab-client/doc',
-      'editor.d.ts: @nimbalyst/extension-sdk',
+      'editor.d.ts: @alran/runtime',
+      'editor.d.ts: @alran/collab-client/doc',
+      'editor.d.ts: @alran/extension-sdk',
     ],
   );
 });
 
 test('a // inside a string literal does not swallow the rest of the line', () => {
-  const source = "export declare const URI = \"virtual://shared-home\"; import('@nimbalyst/runtime');";
+  const source = "export declare const URI = \"virtual://shared-home\"; import('@alran/runtime');";
   assert.deepEqual(
     findPublicTypeLeaks(['editor.d.ts'], () => source),
-    ['editor.d.ts: @nimbalyst/runtime'],
+    ['editor.d.ts: @alran/runtime'],
   );
 });
 
 test('a comment between the keyword and the specifier does not splice a new token', () => {
-  // Stripping to empty would turn this into a valid-looking `from'@nimbalyst/runtime'`.
-  const source = "export type { A } from/**/'@nimbalyst/runtime';";
+  // Stripping to empty would turn this into a valid-looking `from'@alran/runtime'`.
+  const source = "export type { A } from/**/'@alran/runtime';";
   assert.deepEqual(
     findPublicTypeLeaks(['editor.d.ts'], () => source),
-    ['editor.d.ts: @nimbalyst/runtime'],
+    ['editor.d.ts: @alran/runtime'],
   );
 });

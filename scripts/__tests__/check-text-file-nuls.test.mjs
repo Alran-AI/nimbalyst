@@ -10,7 +10,7 @@ import {
   isTextLikePath,
 } from '../check-text-file-nuls.mjs';
 
-const fixtureRoot = mkdtempSync(path.join(tmpdir(), 'nimbalyst-text-nuls-'));
+const fixtureRoot = mkdtempSync(path.join(tmpdir(), 'alran-text-nuls-'));
 after(() => rmSync(fixtureRoot, { recursive: true, force: true }));
 
 test('classifies source and config files without treating binary assets as text', () => {
@@ -32,7 +32,7 @@ test('finds raw NULs in tracked text files and ignores binary assets', () => {
 
   execFileSync(
     'git',
-    ['-c', 'user.name=Nimbalyst Test', '-c', 'user.email=test@nimbalyst.local', 'commit', '--quiet', '-m', 'fixture'],
+    ['-c', 'user.name=Alran Test', '-c', 'user.email=test@alran.local', 'commit', '--quiet', '-m', 'fixture'],
     { cwd: fixtureRoot },
   );
   assert.deepEqual(findTrackedTextFilesWithNuls({ cwd: fixtureRoot, ref: 'HEAD' }), ['bad.ts']);

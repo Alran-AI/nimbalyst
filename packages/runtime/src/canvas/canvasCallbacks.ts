@@ -6,7 +6,7 @@
  * `packages/electron/src/renderer/components/EmbedFrame/index.ts`. The canvas
  * must not learn how to resolve an extension, read a file, or open a collab
  * room, for the same reason the Lexical `EmbedPlugin` must not: Slice 6
- * publishes this module to the web console through `@nimbalyst/collab-bundle`,
+ * publishes this module to the web console through `@alran/collab-bundle`,
  * where none of those things exist in the same form and an Electron import is a
  * hard failure.
  *

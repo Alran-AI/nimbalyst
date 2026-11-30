@@ -22,11 +22,11 @@ import { captureCodexStderr } from './codexAppServer/stderrLogging';
  *     internal queue, the generator pulls and yields ProtocolEvents until
  *     `turn/completed` or `turn/failed` arrives.
  *   - Approval RPCs from codex (server -> client requests) are routed to a
- *     host-provided dispatcher so they flow through Nimbalyst's existing
+ *     host-provided dispatcher so they flow through Alran's existing
  *     tool-permission system (mirrors Claude Code's canUseTool callback).
  *
  * Backed by Phase 0 spike findings; see
- * `nimbalyst-local/plans/codex-app-server-protocol-migration.md`.
+ * `alran-local/plans/codex-app-server-protocol-migration.md`.
  */
 
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
@@ -93,14 +93,14 @@ export interface DynamicToolSpec {
 
 /**
  * Host-provided dispatcher for codex's server-to-client requests. Maps each
- * approval/elicitation/tool-call request to a Nimbalyst surface (the existing
+ * approval/elicitation/tool-call request to a Alran surface (the existing
  * tool-permission system, dialog system, etc.). Returns the response shape
  * codex expects for that method.
  */
 /** What the protocol knows about the session an approval request belongs to. */
 export interface CodexApprovalContext {
-  /** Nimbalyst session id from `SessionOptions.raw.nimbalystSessionId`. */
-  nimbalystSessionId?: string;
+  /** Alran session id from `SessionOptions.raw.alranSessionId`. */
+  alranSessionId?: string;
   workspacePath: string;
   /** Changes from the `fileChange` item that shares the request's `itemId`, when seen. */
   fileChanges?: FileChangeChange[];
@@ -165,7 +165,7 @@ export class CodexAppServerProtocol implements AgentProtocol {
     this.apiKey = options.apiKey ?? '';
     this.resolveCodexPathOverride = options.resolveCodexPathOverride ?? (() => undefined);
     this.host = options.host ?? {};
-    this.clientInfo = options.clientInfo ?? { name: 'nimbalyst', version: '0.0.0' };
+    this.clientInfo = options.clientInfo ?? { name: 'alran', version: '0.0.0' };
     this.terminateProcessTree = options.terminateProcessTreeOverride
       ?? ((child) => terminateOwnedProcessTree(child));
   }
@@ -206,14 +206,14 @@ export class CodexAppServerProtocol implements AgentProtocol {
    * Spawn a fresh codex app-server and resume an existing thread by id.
    *
    * Every resume spawns a fresh codex child (the previous one died with the
-   * previous Nimbalyst process), so the new child has no MCP servers, no
+   * previous Alran process), so the new child has no MCP servers, no
    * sandbox config, no approval policy, etc. attached until we tell it. The
    * codex v2 ThreadResumeParams schema accepts the same configuration surface
    * as ThreadStartParams (minus `ephemeral`), so we forward everything we
    * pass on first start. Without this, resumed threads start with codex's
    * defaults and the agent sees zero MCP tools available -- breaking
    * `developer_git_commit_proposal`, AskUserQuestion, and every other
-   * Nimbalyst-internal tool that ships through the nimbalyst MCP servers.
+   * Alran-internal tool that ships through the alran MCP servers.
    */
   async resumeSession(sessionId: string, options: SessionOptions): Promise<ProtocolSession> {
     const raw = await this.spawnAndInit(options);
@@ -295,7 +295,7 @@ export class CodexAppServerProtocol implements AgentProtocol {
       const routing = extractNotificationRouting(params);
       // A single app-server process multiplexes collaboration child threads.
       // Their output remains Codex-internal and must never enter or terminate
-      // the owning Nimbalyst session's root stream.
+      // the owning Alran session's root stream.
       if (routing.threadId && routing.threadId !== raw.threadId) {
         return;
       }
@@ -516,7 +516,7 @@ export class CodexAppServerProtocol implements AgentProtocol {
     });
     child.once('exit', () => tracking?.registration.dispose());
     this.wireServerRequestHandlers(client, {
-      nimbalystSessionId: typeof options.raw?.nimbalystSessionId === 'string' ? options.raw.nimbalystSessionId : undefined,
+      alranSessionId: typeof options.raw?.alranSessionId === 'string' ? options.raw.alranSessionId : undefined,
       workspacePath: cwd,
     });
     let initResponse: InitializeResponse;
@@ -564,10 +564,10 @@ export class CodexAppServerProtocol implements AgentProtocol {
     return raw;
   }
   /**
-   * Point codex at Nimbalyst's exported skills (#1253).
+   * Point codex at Alran's exported skills (#1253).
    *
    * `AgentWorkflowService.syncCodexExports` already writes every Codex-targeted
-   * skill to `<workspace>/.agents/skills/.nimbalyst-generated/<name>/SKILL.md`,
+   * skill to `<workspace>/.agents/skills/.alran-generated/<name>/SKILL.md`,
    * but codex only scans its own roots, so the agent saw none of them and
    * plans built with the planning skills had no instructions to execute
    * against. Registering the root closes that gap natively -- no prompt
@@ -583,7 +583,7 @@ export class CodexAppServerProtocol implements AgentProtocol {
   private registerSkillRoots(client: JsonRpcClient, cwd: string): void {
     Promise.resolve(
       client.request('skills/extraRoots/set', {
-        extraRoots: [path.join(cwd, '.agents', 'skills', '.nimbalyst-generated')],
+        extraRoots: [path.join(cwd, '.agents', 'skills', '.alran-generated')],
       }),
     )
       .then(() => client.request<SkillsListResponse>('skills/list', {}))
@@ -597,7 +597,7 @@ export class CodexAppServerProtocol implements AgentProtocol {
         this.skillNames = Array.from(new Set(names)).sort();
       })
       .catch((err) => {
-        console.warn('[CODEX][APPSERVER] skills registration failed; Nimbalyst skills will not be visible to the agent:', err);
+        console.warn('[CODEX][APPSERVER] skills registration failed; Alran skills will not be visible to the agent:', err);
       });
   }
 
@@ -653,7 +653,7 @@ export class CodexAppServerProtocol implements AgentProtocol {
 
   /**
    * Register handlers for codex's server-to-client requests. Each handler
-   * delegates to the host bindings (Nimbalyst's permission system, dialog
+   * delegates to the host bindings (Alran's permission system, dialog
    * surface, etc.). Approval requests fail closed when no host binding is
    * available. Every reply must match the v2 schema exactly: Codex cannot
    * deserialize an unknown decision (the old `'denied'` string was one).
@@ -696,17 +696,17 @@ export class CodexAppServerProtocol implements AgentProtocol {
     // instead; if a v1 request ever arrives, refuse it rather than guess its shape.
     const legacyDecline = (method: string): { decision: LegacyReviewDecision } => {
       console.error(`[CODEX][APPSERVER] unsupported legacy ${method}; declining`);
-      return { decision: { denied: { rejection: 'Nimbalyst does not support legacy Codex approval requests.' } } };
+      return { decision: { denied: { rejection: 'Alran does not support legacy Codex approval requests.' } } };
     };
     client.setServerRequestHandler('applyPatchApproval', async () => legacyDecline('applyPatchApproval'));
     client.setServerRequestHandler('execCommandApproval', async () => legacyDecline('execCommandApproval'));
 
     client.setServerRequestHandler('mcpServer/elicitation/request', async (raw) => {
       if (this.host.handleMcpElicitation) return this.host.handleMcpElicitation(raw);
-      // Nimbalyst MCP tools own their durable prompt flows. Returning `null` fails
+      // Alran MCP tools own their durable prompt flows. Returning `null` fails
       // codex's deserializer ("invalid type: null, expected struct
       // McpServerElicitationRequestResponse") and codex then reports every
-      // nimbalyst MCP tool call as "user rejected MCP tool call" (#797).
+      // alran MCP tool call as "user rejected MCP tool call" (#797).
       const autoAccept: McpElicitationResponse = { action: 'accept', content: null, _meta: null };
       return autoAccept;
     });

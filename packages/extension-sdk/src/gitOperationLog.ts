@@ -3,7 +3,7 @@
  *
  * The journal lives in the Electron main process and is published over two host
  * channels: `git:operation-log:get` (hydration) and `git:operation-log-changed`
- * (live upsert/clear). Both the Git extension's Output tab and Nimbalyst's own
+ * (live upsert/clear). Both the Git extension's Output tab and Alran's own
  * menu-bar indicator project the same journal, so the merge and "what is running
  * right now" rules have to agree exactly -- two surfaces disagreeing about
  * whether a push is still in flight is the bug this module exists to prevent.
@@ -15,7 +15,7 @@
 export type GitOperationStatus = 'running' | 'success' | 'error' | 'interrupted';
 
 /** Who started the command. Absent on journals written before agent activity existed. */
-export type GitOperationSource = 'nimbalyst' | 'agent';
+export type GitOperationSource = 'alran' | 'agent';
 
 /**
  * How the command reached Git. `git` is an app-owned direct invocation with a
@@ -61,7 +61,7 @@ export type GitOperationLogEvent =
  * intent and the panel decides how to honour it. `detail.workspacePath` lets a
  * panel bound to a different workspace ignore the request.
  */
-export const GIT_SHOW_OUTPUT_REQUEST_EVENT = 'nimbalyst:git-show-output';
+export const GIT_SHOW_OUTPUT_REQUEST_EVENT = 'alran:git-show-output';
 
 export interface GitShowOutputRequestDetail {
   workspacePath: string;
@@ -93,7 +93,7 @@ export function normalizeGitOperationEntry(
 } {
   return {
     ...entry,
-    source: entry.source ?? 'nimbalyst',
+    source: entry.source ?? 'alran',
     executor: entry.executor ?? 'git',
   };
 }

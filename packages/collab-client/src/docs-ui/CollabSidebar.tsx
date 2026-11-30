@@ -1,9 +1,9 @@
 import { SharedDocumentLink } from './SharedDocumentLink';
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { collabOpenOptions, isPersonalCollabScope, type CollabDocumentTypeDescriptor } from '@nimbalyst/collab-client/core';
+import { collabOpenOptions, isPersonalCollabScope, type CollabDocumentTypeDescriptor } from '@alran/collab-client/core';
 import { atom, useAtomValue } from 'jotai';
-import { store } from '@nimbalyst/runtime/store';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { store } from '@alran/runtime/store';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import './collabSidebarTree.css';
 import { InputModal } from './primitives/InputModal';
 import { confirmDestructive } from './primitives/confirmDestructive';
@@ -35,7 +35,7 @@ import {
   type CollabTreeTypeNode,
   type CollabPageMoveOptions,
   type CollabTypeTreeResolver,
-} from '@nimbalyst/collab-client/docs';
+} from '@alran/collab-client/docs';
 import type { PageTreeDestination, PageTreeDropPlan, PageTreeWrite } from '../docs/collabPageTree';
 import {
   CollabPlaceTypeMenu,
@@ -905,7 +905,7 @@ export const CollabSidebar: React.FC<CollabSidebarProps> = ({
 
   // The folderId a create action should nest under (null = root): the
   // right-clicked folder, else the currently selected folder.
-  // Folder deep link (nimbalyst://folder/...): once the target folder has
+  // Folder deep link (alran://folder/...): once the target folder has
   // synced, expand its ancestor chain and select it, then clear the signal.
   useEffect(() => {
     if (

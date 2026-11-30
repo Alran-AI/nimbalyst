@@ -37,8 +37,8 @@
  * `docs/EXTENSION_ARCHITECTURE.md` in the stravu-editor repo.
  */
 
-import type { ExtensionEditorComponent } from '@nimbalyst/collab-bundle/editor';
-import type { BrowserExtensionPermissions } from '@nimbalyst/collab-bundle/editor';
+import type { ExtensionEditorComponent } from '@alran/collab-bundle/editor';
+import type { BrowserExtensionPermissions } from '@alran/collab-bundle/editor';
 
 /** A `customEditors` entry, narrowed to what a browser host reads. */
 export interface BrowserExtensionEditorContribution {
@@ -96,7 +96,7 @@ export interface BrowserExtensionManifest {
  * A content codec, structurally narrowed from the SDK's `CollabCodec`.
  *
  * Typed structurally rather than imported: the console has no dependency on
- * `@nimbalyst/extension-sdk`, and this is exactly the surface a browser host
+ * `@alran/extension-sdk`, and this is exactly the surface a browser host
  * uses — seeding a first-open document, projecting one back out, and (for
  * source mode) writing an edited projection back in.
  */

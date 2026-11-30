@@ -8,12 +8,12 @@
  */
 
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type JSX, type ReactNode } from 'react';
-import type { CollabOpenOptions } from '@nimbalyst/collab-client/core';
-import { computeReadiness } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerReadiness';
-import { globalRegistry, groupTrackerRecordsByAxis } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import { getRecordStatus, getRecordTitle } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { selectArchivedForView, type SavedView, type SavedViewDefinition, type TrackerIdentity } from '@nimbalyst/collab-client/trackers';
+import type { CollabOpenOptions } from '@alran/collab-client/core';
+import { computeReadiness } from '@alran/runtime/plugins/TrackerPlugin/models/trackerReadiness';
+import { globalRegistry, groupTrackerRecordsByAxis } from '@alran/runtime/plugins/TrackerPlugin/models';
+import { getRecordStatus, getRecordTitle } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { selectArchivedForView, type SavedView, type SavedViewDefinition, type TrackerIdentity } from '@alran/collab-client/trackers';
 import { useTrackersUI } from '../TrackersUIProvider';
 import { useTrackerDataSelector } from '../useTrackerData';
 import { useTrackerViewRows } from '../useTrackerViewRows';

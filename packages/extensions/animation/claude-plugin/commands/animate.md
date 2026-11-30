@@ -40,11 +40,11 @@ States are cumulative: assert only what changes, and explicitly set things back 
 
 Parts sorted alphabetically by id, keys in the fixed order the skill lists, two-space indent, trailing newline. Otherwise the first save in the editor reformats everything and buries the real diff.
 
-Name it in kebab-case with the `.anim.json` extension: `cache-read-through.anim.json`, `consensus-round.anim.json`. Put it next to related docs, or in `nimbalyst-local/` if it is a scratch explainer.
+Name it in kebab-case with the `.anim.json` extension: `cache-read-through.anim.json`, `consensus-round.anim.json`. Put it next to related docs, or in `alran-local/` if it is a scratch explainer.
 
 ## 7. Look at it -- do not skip this
 
-Open the file in Nimbalyst and capture the stage with `mcp__nimbalyst__capture_editor_screenshot`. Scrub to at least three different steps (early, the failure beat, the last) and capture each.
+Open the file in Alran and capture the stage with `mcp__alran__capture_editor_screenshot`. Scrub to at least three different steps (early, the failure beat, the last) and capture each.
 
 Coordinate arithmetic is exactly the kind of thing that is right in your head and wrong on screen. Check for:
 
@@ -58,7 +58,7 @@ Fix and re-capture until it looks right. Then tell the user what it shows and wh
 
 ## 8. Offer the export
 
-If they want it outside Nimbalyst, ask where it is going and pick accordingly:
+If they want it outside Alran, ask where it is going and pick accordingly:
 
 - **A web page, docs, anywhere that renders HTML** -> `animation.export_html`. Instant, sharp, a few tens of kilobytes.
 - **A GitHub issue, README, chat message, slide** -> `animation.export_gif`. Recording plays the animation in real time, so it takes as long as the animation runs, and the file is much larger. Keep `fps` around 8-12 and `maxWidth` at 720 unless they ask otherwise.

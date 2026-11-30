@@ -3,7 +3,7 @@
  * variables every bundle component reads. The palette is the desktop's own
  * table, so a color means the same thing here as in the app.
  */
-import { getBaseThemeColors } from '@nimbalyst/runtime-source/editor/themes/palette';
+import { getBaseThemeColors } from '@alran/runtime-source/editor/themes/palette';
 
 function apply(isDark: boolean): void {
   const root = document.documentElement;

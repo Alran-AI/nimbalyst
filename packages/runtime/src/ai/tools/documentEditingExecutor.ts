@@ -241,7 +241,7 @@ export class RuntimeToolExecutor {
       // Get current document content
       const content = getDocumentContent();
 
-      // Find frontmatter (`\r?\n` tolerates Windows CRLF; nimbalyst#68)
+      // Find frontmatter (`\r?\n` tolerates Windows CRLF; alran#68)
       const frontmatterMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
       if (!frontmatterMatch) {
         // If no frontmatter exists, create one at the beginning

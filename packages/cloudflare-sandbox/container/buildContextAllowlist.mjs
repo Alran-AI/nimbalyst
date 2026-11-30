@@ -2,7 +2,7 @@
  * What may enter the container build context, stated as data.
  *
  * The build context is NOT the checkout. This repository holds a developer's
- * live working tree: `nimbalyst-local/` (private notes), `.claude/`, `.env`
+ * live working tree: `alran-local/` (private notes), `.claude/`, `.env`
  * files, signing material, and a `node_modules` full of host-platform native
  * binaries. `COPY . .` would bake all of it into a layer that ships to
  * Cloudflare, and image layers are not deletable after the fact.
@@ -33,8 +33,8 @@ export const ALLOWLISTED_DIRS = [
   'packages/collab-protocol/src',
   'packages/collab-adapters/src',
   // The SQL migrations. Not restated anywhere: `packages/node/src/db/migrations.ts`
-  // reads these exact files, as does the desktop app's MigrationRunner.
-  'packages/electron/src/main/database/sqlite/schemas',
+  // reads these exact files.
+  'packages/node/src/db/schemas',
 ];
 
 /**
@@ -51,15 +51,15 @@ export const ALLOWLISTED_DIR_MAPPINGS = [
 /**
  * Staged because the build needs them, deleted before the image is assembled.
  *
- * `bin/` holds the launcher the Dockerfile copies into `/opt/nimbalyst/bin`, and
+ * `bin/` holds the launcher the Dockerfile copies into `/opt/alran/bin`, and
  * the marker file is how `stage-build-context.mjs` recognises a staging
  * directory as its own before deleting it. Both have to exist in the context.
- * Neither belongs in `/opt/nimbalyst/app`, which is the whole context copied
+ * Neither belongs in `/opt/alran/app`, which is the whole context copied
  * forward -- a second copy of the launcher there makes it ambiguous which one
  * runs, and the marker is noise in a published layer. The builder stage removes
  * exactly these paths; `checks/image-pins.test.mjs` holds the two in sync.
  */
-export const CONTEXT_ONLY_PATHS = ['bin', '.nimbalyst-build-context'];
+export const CONTEXT_ONLY_PATHS = ['bin', '.alran-build-context'];
 
 /** Individual files staged by name. */
 export const ALLOWLISTED_FILES = [
@@ -77,7 +77,7 @@ export const ALLOWLISTED_FILES = [
   // a staged tree that names a missing file fails anyone who runs them.
   'scripts/install-git-hooks.mjs',
   'packages/node/tsconfig.json',
-  'packages/node/nimbalyst-node.config.example.json',
+  'packages/node/alran-node.config.example.json',
   'packages/runtime/tsconfig.json',
   'packages/runtime/tsconfig.node.json',
   'packages/extension-sdk/tsconfig.json',
@@ -130,7 +130,7 @@ export const SKIP_DIR_NAMES = new Set([
  * skipping quietly.
  */
 export const FORBIDDEN_SEGMENTS = new Set([
-  'nimbalyst-local',
+  'alran-local',
   '.claude',
   '.git',
   'node_modules',

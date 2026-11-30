@@ -5,7 +5,7 @@
  * and a local edit the room has not seen yet is pushed after bootstrap". For a
  * type that rule is safe because the local edit is one whole definition that is
  * still queued. The registry is different: it is ONE artifact holding many
- * predicates, and the local copy is a machine-local file (`.nimbalyst/` is
+ * predicates, and the local copy is a machine-local file (`.alran/` is
  * gitignored) that can carry verbs the room has never seen -- on the machine
  * that first defined them, it is the only copy. Replacing it wholesale with the room's copy would erase
  * those without a trace, which is the thing NIM-6653 must not do.
@@ -27,7 +27,7 @@
  * union rather than a replacement.
  */
 
-import type { PredicateDefinition } from '@nimbalyst/tracker-schema';
+import type { PredicateDefinition } from '@alran/tracker-schema';
 
 export interface PredicateRegistryMergeResult {
   merged: PredicateDefinition[];

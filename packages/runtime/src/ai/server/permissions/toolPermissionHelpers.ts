@@ -189,18 +189,18 @@ export function generateToolPattern(toolName: string, input: any): string {
  * - `mcp__server` covers every tool under that MCP server
  * - `mcp__server__tool` covers only that specific MCP tool
  *
- * Nimbalyst's runtime patterns are always the most specific form, e.g.
+ * Alran's runtime patterns are always the most specific form, e.g.
  * `Bash(git status:*)` or `WebFetch(domain:example.com)`, so the old exact
  * `Array.prototype.includes` check missed the prefix-wildcard case and the
  * user kept seeing dialogs for tools they had already approved globally.
- * Fixes nimbalyst#152.
+ * Fixes alran#152.
  *
  * Word-boundary prefix matching prevents `Bash(npm:*)` from accidentally
  * covering a hypothetical `Bash(npmrc:*)` candidate: the allow command must
  * either equal the candidate command exactly OR be followed by a space in
  * the candidate.
  *
- * @param candidate - The runtime pattern Nimbalyst built for the current
+ * @param candidate - The runtime pattern Alran built for the current
  *   tool call (e.g. `Bash(git status:*)`).
  * @param allowed - One entry from the user's `permissions.allow` array
  *   (e.g. `Bash(git:*)`, `WebFetch`, `mcp__github`).

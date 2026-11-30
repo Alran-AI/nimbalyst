@@ -27,7 +27,7 @@ interface ModelCatalogRefresh {
  * Which `apiKeys` entry (if any) a provider's catalog fetch needs.
  *
  * `null` means the provider authenticates through its own CLI or vendor app
- * login and Nimbalyst holds no key for it — which is most agent providers, and
+ * login and Alran holds no key for it — which is most agent providers, and
  * is deliberate: reading a key from anywhere but explicit settings is the
  * standing no-env-fallback rule.
  *

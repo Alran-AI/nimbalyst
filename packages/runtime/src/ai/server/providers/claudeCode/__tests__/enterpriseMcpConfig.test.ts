@@ -4,7 +4,7 @@
  *
  * When `managed-mcp.json` is present the `claude` binary refuses BOTH
  * `--strict-mcp-config` and any dynamically-passed MCP server that isn't the
- * VS Code extension's own sdk server — so Nimbalyst must detect it and launch
+ * VS Code extension's own sdk server — so Alran must detect it and launch
  * without a snapshot rather than dying on exit 1.
  */
 

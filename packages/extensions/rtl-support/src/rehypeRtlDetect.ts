@@ -12,7 +12,7 @@
  *  - Sets the dir attribute on the node
  *  - Protects code blocks (pre/code) — always LTR
  *
- * Nimbalyst's MarkdownRenderer forwards these hAST properties to its styled
+ * Alran's MarkdownRenderer forwards these hAST properties to its styled
  * DOM elements, so direction can be added without replacing host renderers.
  */
 

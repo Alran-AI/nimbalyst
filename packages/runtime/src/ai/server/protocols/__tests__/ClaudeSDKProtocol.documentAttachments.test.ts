@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { ClaudeSDKProtocol } from '../ClaudeSDKProtocol';
 
-// Regression coverage for nimbalyst#239. Text-file attachments dragged into
+// Regression coverage for alran#239. Text-file attachments dragged into
 // the agent chat used to send only the literal `@filename` token. The agent
 // then tried to resolve the filename as a path and replied "file does not
 // exist." Root cause: buildDocumentBlocks only handled `type: 'pdf'`, so

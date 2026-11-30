@@ -430,13 +430,13 @@ describe('resolveShellDrainMs', () => {
   });
 
   it('honors a positive override', () => {
-    expect(resolveShellDrainMs({ NIMBALYST_CC_SHELL_DRAIN_MS: '5000' })).toBe(5000);
+    expect(resolveShellDrainMs({ ALRAN_CC_SHELL_DRAIN_MS: '5000' })).toBe(5000);
   });
 
   it('falls back on a non-numeric or non-positive override', () => {
-    expect(resolveShellDrainMs({ NIMBALYST_CC_SHELL_DRAIN_MS: 'soon' })).toBe(DEFAULT_SHELL_DRAIN_MS);
-    expect(resolveShellDrainMs({ NIMBALYST_CC_SHELL_DRAIN_MS: '0' })).toBe(DEFAULT_SHELL_DRAIN_MS);
-    expect(resolveShellDrainMs({ NIMBALYST_CC_SHELL_DRAIN_MS: '-1' })).toBe(DEFAULT_SHELL_DRAIN_MS);
+    expect(resolveShellDrainMs({ ALRAN_CC_SHELL_DRAIN_MS: 'soon' })).toBe(DEFAULT_SHELL_DRAIN_MS);
+    expect(resolveShellDrainMs({ ALRAN_CC_SHELL_DRAIN_MS: '0' })).toBe(DEFAULT_SHELL_DRAIN_MS);
+    expect(resolveShellDrainMs({ ALRAN_CC_SHELL_DRAIN_MS: '-1' })).toBe(DEFAULT_SHELL_DRAIN_MS);
   });
 });
 

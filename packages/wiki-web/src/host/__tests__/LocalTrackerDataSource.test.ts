@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { WikiFeedEvent, WikiTypeInfo } from '../../api/client';
 
-vi.mock('@nimbalyst/collab-bundle/trackers-ui', () => ({ TrackerRevisionsUnsupportedError: class extends Error {} }));
+vi.mock('@alran/collab-bundle/trackers-ui', () => ({ TrackerRevisionsUnsupportedError: class extends Error {} }));
 
 const feed: Array<(event: WikiFeedEvent) => void> = [];
 const served: { types: WikiTypeInfo[]; gate: Promise<void> | null; itemsGate: Promise<void> | null; onItems: (() => void) | null } = { types: [], gate: null, itemsGate: null, onItems: null };

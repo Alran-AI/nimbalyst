@@ -28,7 +28,7 @@ async function project(): Promise<{ root: string; wiki: string }> {
   // Sandboxed: git runs in the temp repository, never this checkout.
   expect(realpathSync(execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: root, encoding: 'utf8' }).trim())).toBe(root);
   (await initLocalWiki(root)).wiki.close();
-  const wiki = path.join(root, 'nimbalyst-local', 'wiki');
+  const wiki = path.join(root, 'alran-local', 'wiki');
   return { root, wiki };
 }
 
@@ -54,13 +54,13 @@ describe('buildWikiContext', () => {
     writeFileSync(path.join(root, 'src', 'sync', 'a.ts'), 'a\n');
 
     const text = (await buildWikiContext(root))!;
-    expect(text).toContain('nimbalyst-local/wiki');
+    expect(text).toContain('alran-local/wiki');
     expect(text).toContain('Home: Where the widget project keeps its decisions.');
     expect(text).toContain('- Sync protocol: How clients sync.');
     expect(text).toContain('- Glossary');
     expect(text).toContain('2 open questions');
     expect(text).toMatch(/cover files changed in the working tree: Sync protocol/);
-    expect(text).toContain('/nimbalyst-wiki:capture');
+    expect(text).toContain('/alran-wiki:capture');
     expect(text.length).toBeLessThanOrEqual(CONTEXT_MAX_CHARS);
   });
 
@@ -92,7 +92,7 @@ describe('buildWikiContext', () => {
     expect(await coveredPages(root)).toEqual([{ title: 'Sync protocol', stale: false }]);
     writeMigratedTo(root, { orgId: 'org-1', projectId: 'proj-1', at: '2026-10-15T00:00:00.000Z' });
     const text = (await buildWikiContext(root))!;
-    expect(text).toMatch(/moved to a Nimbalyst Teams project/);
+    expect(text).toMatch(/moved to a Alran Teams project/);
     expect(text).not.toContain('Sync protocol');
     expect(text.split('\n')).toHaveLength(1);
     expect(await coveredPages(root)).toEqual([]);
@@ -105,7 +105,7 @@ describe('buildWikiContext', () => {
     expect(text.length).toBeLessThanOrEqual(CONTEXT_MAX_CHARS);
     expect(text).toContain('- Topic 000');
     expect(text).toMatch(/and \d+ more top-level pages/);
-    expect(text).toContain('/nimbalyst-wiki:capture');
+    expect(text).toContain('/alran-wiki:capture');
   });
 });
 
@@ -123,8 +123,8 @@ describe('nim hook, the plugin hooks', () => {
   async function runNudge(root: string, input: unknown, env: NodeJS.ProcessEnv = {}) {
     const out = await runHook('stop', typeof input === 'string' ? input : JSON.stringify(input), {
       ...process.env,
-      NIMBALYST_WIKI_NUDGE_STATE_DIR: path.join(root, 'state'),
-      NIMBALYST_WIKI_NUDGE_MIN_EDITS: '3',
+      ALRAN_WIKI_NUDGE_STATE_DIR: path.join(root, 'state'),
+      ALRAN_WIKI_NUDGE_MIN_EDITS: '3',
       ...env,
     });
     return out ? JSON.parse(out) : null;
@@ -144,34 +144,34 @@ describe('nim hook, the plugin hooks', () => {
     ]);
     const first = await runNudge(root, { session_id: 's1', transcript_path: edits, stop_hook_active: false });
     assert.equal(first.decision, 'block');
-    assert.match(first.reason, /3 file edits.*\/nimbalyst-wiki:capture.*"nothing to record"/);
+    assert.match(first.reason, /3 file edits.*\/alran-wiki:capture.*"nothing to record"/);
     // The reason is shown to the agent and the user as one sentence; joined parts keep their spaces.
     assert.doesNotMatch(first.reason, /\S(?:to record|If nothing)/);
     assert.equal(await runNudge(root, { session_id: 's1', transcript_path: edits }), null);
 
     // The threshold is overridable, and below it nothing happens.
-    assert.equal(await runNudge(root, { session_id: 's2', transcript_path: edits }, { NIMBALYST_WIKI_NUDGE_MIN_EDITS: '4' }), null);
+    assert.equal(await runNudge(root, { session_id: 's2', transcript_path: edits }, { ALRAN_WIKI_NUDGE_MIN_EDITS: '4' }), null);
 
     const commit = transcript(root, 'commit', ['not json', toolUse('Bash', { command: 'git add x && git commit -m "x"' })]);
     assert.match((await runNudge(root, { session_id: 's3', transcript_path: commit })).reason, /1 git commit/);
-    const plan = transcript(root, 'plan', [toolUse('Write', { file_path: '/repo/nimbalyst-local/plans/thing.md' })]);
+    const plan = transcript(root, 'plan', [toolUse('Write', { file_path: '/repo/alran-local/plans/thing.md' })]);
     assert.match((await runNudge(root, { session_id: 's4', transcript_path: plan })).reason, /a plan/);
 
     // Already recorded through the plugin's Pages tools, or the desktop's: no nudge.
     const writes = [
-      'mcp__plugin_nimbalyst-wiki_nimbalyst-team__applyCollabDocEdit',
-      'mcp__plugin_nimbalyst-wiki_nimbalyst-team__createSharedDoc',
-      'mcp__plugin_nimbalyst-wiki_nimbalyst-team__setPageType',
-      'mcp__plugin_nimbalyst-wiki_nimbalyst-team__moveSharedItem',
-      'mcp__plugin_nimbalyst-wiki_nimbalyst-team__tracker_create',
-      'mcp__nimbalyst-trackers__tracker_update',
+      'mcp__plugin_alran-wiki_alran-team__applyCollabDocEdit',
+      'mcp__plugin_alran-wiki_alran-team__createSharedDoc',
+      'mcp__plugin_alran-wiki_alran-team__setPageType',
+      'mcp__plugin_alran-wiki_alran-team__moveSharedItem',
+      'mcp__plugin_alran-wiki_alran-team__tracker_create',
+      'mcp__alran-trackers__tracker_update',
     ];
     for (const [i, name] of writes.entries()) {
       const captured = transcript(root, `captured-${i}`, [toolUse('Bash', { command: 'git commit -m x' }), toolUse(name, { id: 'X' })]);
       assert.equal(await runNudge(root, { session_id: `s5-${i}`, transcript_path: captured }), null, name);
     }
     // Reads, and the retired wiki_* names, are not a record.
-    for (const name of ['mcp__plugin_nimbalyst-wiki_nimbalyst-team__readCollabDoc', 'mcp__plugin_nimbalyst-wiki_nimbalyst-wiki__wiki_update_item']) {
+    for (const name of ['mcp__plugin_alran-wiki_alran-team__readCollabDoc', 'mcp__plugin_alran-wiki_alran-wiki__wiki_update_item']) {
       const read = transcript(root, `read-${name.length}`, [toolUse('Bash', { command: 'git commit -m x' }), toolUse(name, { id: 'X' })]);
       assert.equal((await runNudge(root, { session_id: `s6-${name.length}`, transcript_path: read })).decision, 'block', name);
     }
@@ -194,9 +194,9 @@ describe('nim hook, the plugin hooks', () => {
 
     // A local wiki is somewhere to record, remote or not.
     const localWiki = path.join(root, 'local-wiki');
-    mkdirSync(path.join(localWiki, 'nimbalyst-local', 'wiki'), { recursive: true });
+    mkdirSync(path.join(localWiki, 'alran-local', 'wiki'), { recursive: true });
     spawnSync('git', ['init', '-q'], { cwd: localWiki });
-    writeFileSync(path.join(localWiki, 'nimbalyst-local', 'wiki', '.nimbalyst-wiki.yaml'), 'formatVersion: 1\n');
+    writeFileSync(path.join(localWiki, 'alran-local', 'wiki', '.alran-wiki.yaml'), 'formatVersion: 1\n');
     assert.equal((await runNudge(root, { session_id: 'r4', transcript_path: commit, cwd: localWiki })).decision, 'block');
   });
 
@@ -215,14 +215,14 @@ describe('nim hook, the plugin hooks', () => {
     const commit = transcript(root, 'commit', [toolUse('Bash', { command: 'git commit -m x' })]);
 
     const xdg = path.join(root, 'xdg');
-    assert.equal((await runNudge(root, { session_id: 'x1', transcript_path: commit }, { NIMBALYST_WIKI_NUDGE_STATE_DIR: '', XDG_STATE_HOME: xdg })).decision, 'block');
-    const xdgDir = path.join(xdg, 'nimbalyst-wiki');
+    assert.equal((await runNudge(root, { session_id: 'x1', transcript_path: commit }, { ALRAN_WIKI_NUDGE_STATE_DIR: '', XDG_STATE_HOME: xdg })).decision, 'block');
+    const xdgDir = path.join(xdg, 'alran-wiki');
     assert.ok(existsSync(path.join(xdgDir, 'x1.nudged')));
     if (process.platform !== 'win32') assert.equal(statSync(xdgDir).mode & 0o777, 0o700);
 
     const home = path.join(root, 'home');
-    assert.equal((await runNudge(root, { session_id: 'h1', transcript_path: commit }, { NIMBALYST_WIKI_NUDGE_STATE_DIR: '', XDG_STATE_HOME: '', HOME: home })).decision, 'block');
-    assert.ok(existsSync(path.join(home, '.claude', 'state', 'nimbalyst-wiki', 'h1.nudged')));
+    assert.equal((await runNudge(root, { session_id: 'h1', transcript_path: commit }, { ALRAN_WIKI_NUDGE_STATE_DIR: '', XDG_STATE_HOME: '', HOME: home })).decision, 'block');
+    assert.ok(existsSync(path.join(home, '.claude', 'state', 'alran-wiki', 'h1.nudged')));
   });
 
   function gitRepo(dir: string): string {
@@ -236,9 +236,9 @@ describe('nim hook, the plugin hooks', () => {
   /** A project with a local wiki whose Sync page covers src/sync, and an uncommitted file there. */
   function wikiProject(dir: string): string {
     gitRepo(dir);
-    const wiki = path.join(dir, 'nimbalyst-local', 'wiki');
+    const wiki = path.join(dir, 'alran-local', 'wiki');
     mkdirSync(wiki, { recursive: true });
-    writeFileSync(path.join(wiki, '.nimbalyst-wiki.yaml'), 'formatVersion: 1\n');
+    writeFileSync(path.join(wiki, '.alran-wiki.yaml'), 'formatVersion: 1\n');
     writeFileSync(path.join(wiki, 'Home.md'), '---\nid: home\nsummary: The widget project.\n---\n\nWelcome.\n');
     writeFileSync(path.join(wiki, 'Sync protocol.md'), '---\nid: sync\npaths: [src/sync/**]\n---\n\n[Batch acks?]{open}\n');
     // No id: a writer's scan would add one.
@@ -258,13 +258,13 @@ describe('nim hook, the plugin hooks', () => {
     const parsed = JSON.parse(out);
     assert.equal(parsed.hookSpecificOutput.hookEventName, 'SessionStart');
     const context = parsed.hookSpecificOutput.additionalContext;
-    assert.match(context, /local wiki in nimbalyst-local\/wiki/);
+    assert.match(context, /local wiki in alran-local\/wiki/);
     assert.match(context, /Home: The widget project\./);
     assert.match(context, /1 open question/);
     assert.match(context, /changed in the working tree: Sync protocol/);
     assert.ok(context.length <= 1500, `${context.length} chars`);
     // Read-only: the hook never repairs or writes the wiki.
-    assert.equal(readFileSync(path.join(project, 'nimbalyst-local', 'wiki', 'Notes.md'), 'utf8'), 'Loose notes.\n');
+    assert.equal(readFileSync(path.join(project, 'alran-local', 'wiki', 'Notes.md'), 'utf8'), 'Loose notes.\n');
     // CLAUDE_PROJECT_DIR wins over the hook's cwd.
     assert.match(await runContext({ cwd: path.join(project, 'src') }, { CLAUDE_PROJECT_DIR: project }), /widget project/);
   });
@@ -274,8 +274,8 @@ describe('nim hook, the plugin hooks', () => {
     assert.equal(await runContext({ cwd: gitRepo(path.join(root, 'plain')) }), '');
     assert.equal(await runContext({ cwd: path.join(root, 'missing') }), '');
     const broken = path.join(root, 'broken');
-    mkdirSync(path.join(broken, 'nimbalyst-local', 'wiki'), { recursive: true });
-    writeFileSync(path.join(broken, 'nimbalyst-local', 'wiki', '.nimbalyst-wiki.yaml'), 'formatVersion: 99\n');
+    mkdirSync(path.join(broken, 'alran-local', 'wiki'), { recursive: true });
+    writeFileSync(path.join(broken, 'alran-local', 'wiki', '.alran-wiki.yaml'), 'formatVersion: 99\n');
     assert.equal(await runContext({ cwd: broken }), '');
     assert.equal(await runHook('session-start', '{not json', { ...process.env, CLAUDE_PROJECT_DIR: '' }), null);
   });
@@ -287,7 +287,7 @@ describe('nim hook, the plugin hooks', () => {
     const reason = (await runNudge(root, { session_id: 'c1', transcript_path: covered, cwd: project })).reason;
     assert.match(reason, /3 file edits/);
     assert.match(reason, /covered by these wiki pages: Sync protocol\./);
-    assert.match(reason, /\/nimbalyst-wiki:capture.*"nothing to record"/);
+    assert.match(reason, /\/alran-wiki:capture.*"nothing to record"/);
 
     // Edits outside every page's paths: the plain reminder.
     const elsewhere = transcript(root, 'elsewhere', ['a.ts', 'b.ts', 'c.ts'].map((file) => toolUse('Edit', { file_path: path.join(project, 'lib', file) })));

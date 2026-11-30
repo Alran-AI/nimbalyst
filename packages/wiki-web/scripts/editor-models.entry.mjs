@@ -12,20 +12,20 @@
  *
  * Bump EDITOR_MODELS_VERSION when an export's shape changes; nim checks it.
  */
-export { applyMindmapOperations, createEmptyDocument, parseDocument, serializeDocument } from '@nimbalyst/mindmap-model';
-export { createArrow, createFrame, createLabeledRectangle, createRectangle, createText } from '@nimbalyst/excalidraw-elements';
-export { LayoutEngine } from '@nimbalyst/excalidraw-layout';
+export { applyMindmapOperations, createEmptyDocument, parseDocument, serializeDocument } from '@alran/mindmap-model';
+export { createArrow, createFrame, createLabeledRectangle, createRectangle, createText } from '@alran/excalidraw-elements';
+export { LayoutEngine } from '@alran/excalidraw-layout';
 
 import { createEditorCodecs } from './editorCodecs.ts';
-import { ExcalidrawCollabContentAdapter } from '@nimbalyst/excalidraw-extension/collab-adapter';
-import { CsvCollabContentAdapter } from '@nimbalyst/extension-csv-spreadsheet/collab-adapter';
-import { DataModelCollabContentAdapter } from '@nimbalyst/extension-datamodellm/collab-adapter';
-import { MockupHtmlCollabContentAdapter } from '@nimbalyst/mockuplm/collab-adapters';
-import { CalcSheetCollabContentAdapter } from '@nimbalyst/extension-calc-sheets/collab-adapter';
-import { mindmapCodec } from '@nimbalyst/mindmap-codec';
-import { canvasCollabCodec } from '@nimbalyst/canvas-codec';
-import { HtmlPageCollabContentAdapter } from '@nimbalyst/html-page-codec';
-export { DocumentSyncProvider } from '@nimbalyst/document-sync';
+import { ExcalidrawCollabContentAdapter } from '@alran/excalidraw-extension/collab-adapter';
+import { CsvCollabContentAdapter } from '@alran/extension-csv-spreadsheet/collab-adapter';
+import { DataModelCollabContentAdapter } from '@alran/extension-datamodellm/collab-adapter';
+import { MockupHtmlCollabContentAdapter } from '@alran/mockuplm/collab-adapters';
+import { CalcSheetCollabContentAdapter } from '@alran/extension-calc-sheets/collab-adapter';
+import { mindmapCodec } from '@alran/mindmap-codec';
+import { canvasCollabCodec } from '@alran/canvas-codec';
+import { HtmlPageCollabContentAdapter } from '@alran/html-page-codec';
+export { DocumentSyncProvider } from '@alran/document-sync';
 
 /** The editors' collaboration codecs, for moving editor pages into a team project (`nim wiki move-to-team`). */
 export const editorCodecs = createEditorCodecs([

@@ -3,10 +3,10 @@
  * whose title carries the bare `transclude` token, pointing at a page in any
  * of the forms Pages writes or still reads:
  *
- *   [Auth model](https://console.nimbalyst.com/org/o/project/p/document/D#jwt-scopes "transclude")
- *   [Notes](https://console.nimbalyst.com/app/page/P "transclude")
- *   [NIM-12](https://console.nimbalyst.com/org/o/project/p/page/item/NIM-12 "transclude")
- *   [Auth model](nimbalyst://doc/D?orgId=o#jwt-scopes "transclude")
+ *   [Auth model](https://console.alran.dev/org/o/project/p/document/D#jwt-scopes "transclude")
+ *   [Notes](https://console.alran.dev/app/page/P "transclude")
+ *   [NIM-12](https://console.alran.dev/org/o/project/p/page/item/NIM-12 "transclude")
+ *   [Auth model](alran://doc/D?orgId=o#jwt-scopes "transclude")
  *   [Auth model](collab://org:o:doc:D "transclude")
  *
  * The fragment names a heading anchor (the GitHub-style slug
@@ -17,7 +17,7 @@
  * the renderer all read it.
  */
 
-import { parseConsoleLink, type ConsoleLinkScope } from '@nimbalyst/collab-protocol';
+import { parseConsoleLink, type ConsoleLinkScope } from '@alran/collab-protocol';
 
 import { parseCollabReferenceDocumentId } from '../../../plugins/DocumentLinkPlugin/documentLinkPaths';
 
@@ -43,7 +43,7 @@ export type TransclusionTarget =
   | { kind: 'page'; scope: ConsoleLinkScope; pageId: string }
   /** A typed page; `itemRef` is the issue key or item id. */
   | { kind: 'item'; scope: ConsoleLinkScope; itemRef: string }
-  /** A shared document addressed by a `nimbalyst://doc` or `collab://` link. */
+  /** A shared document addressed by a `alran://doc` or `collab://` link. */
   | { kind: 'collabDoc'; documentId: string; orgId: string | null };
 
 export interface ParsedTransclusionHref {
@@ -82,7 +82,7 @@ function collabDocumentId(href: string): string | null {
   try {
     return parseCollabReferenceDocumentId(href);
   } catch {
-    // Its `nimbalyst://doc/<id>` branch decodes without a guard.
+    // Its `alran://doc/<id>` branch decodes without a guard.
     return null;
   }
 }
@@ -113,7 +113,7 @@ export function parseTransclusionHref(href: string | null | undefined): ParsedTr
 
 /**
  * A stable identity for the page a target names, used to detect cycles. A team
- * page's console link and its `nimbalyst://doc` link name the same document.
+ * page's console link and its `alran://doc` link name the same document.
  */
 export function transclusionTargetKey(target: TransclusionTarget): string {
   switch (target.kind) {

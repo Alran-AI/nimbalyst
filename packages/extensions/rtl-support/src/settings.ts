@@ -21,7 +21,7 @@ export interface RtlSettings {
   debug: boolean;
 }
 
-const STORAGE_KEY = 'nimbalyst.rtl-support.settings';
+const STORAGE_KEY = 'alran.rtl-support.settings';
 const DEFAULT_SETTINGS: RtlSettings = {
   enabled: true,
   mode: 'auto',

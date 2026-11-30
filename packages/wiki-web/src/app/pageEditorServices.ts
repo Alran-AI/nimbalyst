@@ -3,7 +3,7 @@
  * the app shell rather than threaded through each view.
  */
 import { createContext, type ReactNode } from 'react';
-import type { FileEmbedRequest, PageLinkSource, TrackerReferenceResolver } from '@nimbalyst/collab-bundle/editor';
+import type { FileEmbedRequest, PageLinkSource, TrackerReferenceResolver } from '@alran/collab-bundle/editor';
 
 export interface PageEditorServices {
   /** The `@` picker's pages for the page being edited. */

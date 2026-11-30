@@ -7,7 +7,7 @@ import {
   serializeTrackerSchemaPatchYAML,
   resolveTrackerTypeInheritance,
   type TrackerSchemaPatch,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 import {
   decodeTrackerSchemaPayload,
   encodeTrackerSchemaPatchPayload,
@@ -17,8 +17,8 @@ import {
   TRACKER_LABEL_REGISTRY_SCHEMA_TYPE,
   TRACKER_PREDICATE_REGISTRY_SCHEMA_TYPE,
 } from '../schemaSyncPayload';
-import type { LabelRegistry, PredicateDefinition } from '@nimbalyst/tracker-schema';
-import type { TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { LabelRegistry, PredicateDefinition } from '@alran/tracker-schema';
+import type { TrackerDataModel } from '@alran/tracker-schema';
 
 function featureSeed(): TrackerDataModel {
   return {

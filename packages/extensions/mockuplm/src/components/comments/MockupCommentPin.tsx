@@ -28,7 +28,7 @@ import {
   AUTHOR_COLOR_FOREGROUND,
   authorColor,
   authorInitial,
-} from "@nimbalyst/runtime/editor/commenting/ui";
+} from "@alran/runtime/editor/commenting/ui";
 import type { MockupCommentThread } from "../../comments/mockupCommentSource";
 import type { MockupPinPlacement } from "../../comments/measureMockupPins";
 import { formatRelativeTime } from "./relativeTime";

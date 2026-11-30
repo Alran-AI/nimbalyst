@@ -8,7 +8,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 import type { CrewRosterSnapshot } from '../shared/types';
 import { createCrewClient, type CrewClient } from './crewClient';
 import { crewGutterBadge } from './crewDeskModel';

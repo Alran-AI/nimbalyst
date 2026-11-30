@@ -21,7 +21,7 @@ vi.mock('../../api/client', () => ({
   wikiChanges: { subscribe: () => () => {} },
 }));
 
-const { createTrackerReferenceResolver } = await import('@nimbalyst/collab-bundle/trackers-ui');
+const { createTrackerReferenceResolver } = await import('@alran/collab-bundle/trackers-ui');
 const { LocalTrackerDataSource } = await import('../LocalTrackerDataSource');
 
 describe('tracker references in the browser view', () => {

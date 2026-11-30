@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { buildArtifact, validateRelease } from './build-artifact.mjs';
 
 test('builds a self-contained Worker with a verifiable, reproducible manifest', async () => {
-  const out = await mkdtemp(join(tmpdir(), 'nimbalyst-worker-artifact-'));
+  const out = await mkdtemp(join(tmpdir(), 'alran-worker-artifact-'));
   try {
     const { manifest, metafile } = await buildArtifact(out);
     const worker = await readFile(join(out, 'worker.mjs'));
@@ -19,7 +19,7 @@ test('builds a self-contained Worker with a verifiable, reproducible manifest', 
     assert.equal(outputs.length, 1);
     assert.ok(outputs[0].exports.includes('SandboxManager'));
     assert.ok(outputs[0].exports.includes('ContainerProxy'));
-    assert.ok(outputs[0].exports.includes('NimbalystSandbox'));
+    assert.ok(outputs[0].exports.includes('AlranSandbox'));
     assert.ok(outputs[0].imports.every(({ path }) => /^(cloudflare:|node:)/.test(path)), 'No unresolved npm or local imports may reach the deploy artifact');
     assert.deepEqual((await buildArtifact(out)).manifest, manifest);
   } finally {
@@ -28,7 +28,7 @@ test('builds a self-contained Worker with a verifiable, reproducible manifest', 
 });
 
 const sdkVersion = '0.13.0-next.751.1';
-const image = `docker.io/nimbalyst/sandbox-node@sha256:${'a'.repeat(64)}`;
+const image = `docker.io/alran/sandbox-node@sha256:${'a'.repeat(64)}`;
 const baseImageDigest = `sha256:${'b'.repeat(64)}`;
 const pkg = { dependencies: { '@cloudflare/sandbox': sdkVersion } };
 const imageConfig = { sandbox: { sdkVersion, imageRef: `docker.io/cloudflare/sandbox:${sdkVersion}`, imageDigest: baseImageDigest } };

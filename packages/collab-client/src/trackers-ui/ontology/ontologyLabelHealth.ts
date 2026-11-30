@@ -21,7 +21,7 @@
  *  - `label-cycle`, `duplicate-label:<a>+<b>` (same name, or near-identical
  *    descriptions).
  */
-import type { LabelRegistry, PredicateDefinition } from '@nimbalyst/tracker-schema';
+import type { LabelRegistry, PredicateDefinition } from '@alran/tracker-schema';
 import {
   claimPredicate,
   plural,

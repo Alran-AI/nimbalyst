@@ -1,5 +1,5 @@
 import { useStore } from 'zustand';
-import { MaterialSymbol } from '@nimbalyst/extension-sdk';
+import { MaterialSymbol } from '@alran/extension-sdk';
 import type { DataModelStoreApi } from '../store';
 import { layoutController } from './controller';
 import type { Direction } from './geometry';

@@ -24,7 +24,7 @@
  *    bucket by an hour into the previous day.
  */
 
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
 import {
   globalRegistry,
   groupTrackerRecordsByAxis,
@@ -32,7 +32,7 @@ import {
   type TrackerGroupBy,
   type TrackerOrdering,
   type TrackerRelationshipLabelResolver,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+} from '@alran/runtime/plugins/TrackerPlugin/models';
 import { sortBoardColumnItems } from './trackerBoardColumns';
 
 export type TrackerTimelineGranularity = 'day' | 'week' | 'month';

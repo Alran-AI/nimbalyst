@@ -1,24 +1,24 @@
 /**
- * Platform-aware resolution of Nimbalyst's on-disk locations, mirroring how the
- * Electron app derives `app.getPath('userData')` so the CLI reads the same files
- * the app writes.
+ * Platform-aware resolution of Alran's on-disk locations, mirroring how a
+ * native host derives `app.getPath('userData')` so the CLI reads the same
+ * files the app writes.
  *
- * App name is `@nimbalyst/electron` (see packages/electron/package.json `name`),
- * which is what Electron uses to build the userData directory.
+ * App name is `alran`: the identity every host (web app, headless node,
+ * future desktop) uses for its userData directory.
  */
 import * as os from 'os';
 import * as path from 'path';
 
-const APP_NAME = '@nimbalyst/electron';
+const APP_NAME = 'alran';
 
 /**
- * The Nimbalyst userData directory.
+ * The Alran userData directory.
  *
- * Honors `NIMBALYST_USER_DATA_DIR` (the same override the app's bootstrap.ts
+ * Honors `ALRAN_USER_DATA_DIR` (the same override the app's bootstrap.ts
  * respects for dev:user2 / worktrees), then falls back to the platform default.
  */
 export function resolveUserDataDir(): string {
-  const override = process.env.NIMBALYST_USER_DATA_DIR || process.env.NIMBALYST_USER_DATA_PATH;
+  const override = process.env.ALRAN_USER_DATA_DIR || process.env.ALRAN_USER_DATA_PATH;
   if (override) return override;
 
   const home = os.homedir();
@@ -49,7 +49,7 @@ export function resolveSqlitePath(): string {
  * canonical file.
  */
 export function resolveDefaultSqlitePath(): string {
-  return path.join(resolveUserDataDir(), 'sqlite-db', 'nimbalyst.sqlite');
+  return path.join(resolveUserDataDir(), 'sqlite-db', 'alran.sqlite');
 }
 
 /** Absolute path to the live-mode endpoint descriptor the app writes at startup. */

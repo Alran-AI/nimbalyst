@@ -16,7 +16,7 @@ import { setInteractiveWidgetHost } from '../../../../../store/atoms/interactive
 import { feedbackRecipientDirectoryAtom } from '../../../../../store/atoms/feedbackRecipientDirectory';
 import { clearFeedbackRequestComposeDraft } from '../../../../../store/atoms/feedbackRequestComposeDraft';
 import { FeedbackRequestComposeWidget } from '../feedback/FeedbackRequestComposeWidget';
-import type { FeedbackAskArtifact } from '@nimbalyst/collab-protocol';
+import type { FeedbackAskArtifact } from '@alran/collab-protocol';
 import type { InteractiveWidgetHost } from '../InteractiveWidgetHost';
 
 const SESSION_ID = 'session-compose';

@@ -103,7 +103,7 @@ describe('parseCodexEvent token_count parsing', () => {
       item: {
         id: 'mcp-1',
         type: 'mcp_tool_call',
-        server: 'nimbalyst-extension-dev',
+        server: 'alran-extension-dev',
         tool: 'database_query',
         arguments: { sql: 'SELECT 1' },
         result: { rows: [{ value: 1 }] },
@@ -115,7 +115,7 @@ describe('parseCodexEvent token_count parsing', () => {
     expect(parsed).toContainEqual({
       toolCall: {
         id: 'mcp-1',
-        name: 'mcp__nimbalyst-extension-dev__database_query',
+        name: 'mcp__alran-extension-dev__database_query',
         arguments: { sql: 'SELECT 1' },
         result: {
           success: true,
@@ -128,7 +128,7 @@ describe('parseCodexEvent token_count parsing', () => {
         item: {
           id: 'mcp-1',
           type: 'mcp_tool_call',
-          server: 'nimbalyst-extension-dev',
+          server: 'alran-extension-dev',
           tool: 'database_query',
           arguments: { sql: 'SELECT 1' },
           result: { rows: [{ value: 1 }] },

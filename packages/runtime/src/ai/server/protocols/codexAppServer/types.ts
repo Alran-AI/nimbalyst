@@ -597,7 +597,7 @@ export type LegacyReviewDecision =
 // codex's `McpServerElicitationRequestResponse` (action + optional content and
 // `_meta`). Returning `null` fails codex's deserializer ("invalid type: null,
 // expected struct McpServerElicitationRequestResponse") and surfaces to the
-// user as "user rejected MCP tool call" for every nimbalyst MCP tool (#797).
+// user as "user rejected MCP tool call" for every alran MCP tool (#797).
 export type McpElicitationAction = 'accept' | 'decline' | 'cancel';
 
 export interface McpElicitationResponse {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Bundle size analysis tool for Nimbalyst
+ * Bundle size analysis tool for Alran
  * 
  * Usage:
  *   node scripts/bundle-size.js          # Basic analysis

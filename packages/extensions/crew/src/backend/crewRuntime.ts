@@ -265,7 +265,7 @@ export class CrewRuntime {
       const lines = settled.map((session) => `- "${session.title}" (${session.sessionId}): ${session.status.replace(/_/g, ' ')}`);
       this.state(member.slug).held.push({
         trigger: 'child-session',
-        prompt: `While Nimbalyst was closed, sessions you delegated settled:\n${lines.join('\n')}`,
+        prompt: `While Alran was closed, sessions you delegated settled:\n${lines.join('\n')}`,
         createdAtMs: this.now(),
         urgent: settled.some((session) => session.status === 'waiting_for_input')
           && isUrgentChildUpdate('waiting', member.definition.notify.maxLevel),
@@ -750,7 +750,7 @@ export class CrewRuntime {
         state.held.push({
           trigger: item.trigger === 'schedule' && selfMade ? 'self' : item.trigger,
           prompt: item.missedOccurrences > 1 && item.trigger === 'launch-catchup'
-            ? `${item.prompt}\n\n(Nimbalyst was closed through ${item.missedOccurrences} scheduled runs; this one shift stands in for all of them.)`
+            ? `${item.prompt}\n\n(Alran was closed through ${item.missedOccurrences} scheduled runs; this one shift stands in for all of them.)`
             : item.prompt,
           createdAtMs: now,
         });

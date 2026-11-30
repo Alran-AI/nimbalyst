@@ -1,4 +1,4 @@
-import { useDocumentPath as useHostDocumentPath } from '@nimbalyst/runtime';
+import { useDocumentPath as useHostDocumentPath } from '@alran/runtime';
 
 export interface DocumentPathContextValue {
   documentPath: string | null;

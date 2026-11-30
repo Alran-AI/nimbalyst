@@ -1,5 +1,5 @@
 /** The left rail: the crew feed entry, one row per member, Hire, and pause-the-crew. */
-import { MaterialSymbol } from '@nimbalyst/extension-sdk';
+import { MaterialSymbol } from '@alran/extension-sdk';
 import type { CrewMemberSnapshot } from '../shared/types';
 import { CrewAlphaBadge, CrewAvatar, CrewError } from './CrewBits';
 import { useCrew, useCrewAction } from './CrewContext';

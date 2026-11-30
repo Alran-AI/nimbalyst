@@ -120,7 +120,7 @@ function bodyCache(id: string): any[] {
 
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nim-cli-write-'));
-  dbPath = path.join(dir, 'nimbalyst.sqlite');
+  dbPath = path.join(dir, 'alran.sqlite');
   const db = openDatabase(dbPath);
   db.exec(SCHEMA);
   db.prepare('INSERT INTO _migrations (version, name, applied_at) VALUES (?,?,?)').run(11, 'fixture', 'now');
@@ -488,14 +488,14 @@ describe('DirectGateway offline writes', () => {
     // default sqlite path resolves, and publish a live endpoint descriptor with
     // an alive pid. A no-arg DirectGateway then targets the default DB and the
     // live-guard must refuse every write.
-    const prevUserData = process.env.NIMBALYST_USER_DATA_DIR;
+    const prevUserData = process.env.ALRAN_USER_DATA_DIR;
     const prevNimDb = process.env.NIM_DB;
     try {
       delete process.env.NIM_DB;
-      process.env.NIMBALYST_USER_DATA_DIR = dir;
+      process.env.ALRAN_USER_DATA_DIR = dir;
       const dbDir = path.join(dir, 'sqlite-db');
       fs.mkdirSync(dbDir, { recursive: true });
-      const defaultDbPath = path.join(dbDir, 'nimbalyst.sqlite');
+      const defaultDbPath = path.join(dbDir, 'alran.sqlite');
       const db = openDatabase(defaultDbPath);
       db.exec(SCHEMA);
       db.prepare('INSERT INTO _migrations (version, name, applied_at) VALUES (?,?,?)').run(11, 'fixture', 'now');
@@ -510,8 +510,8 @@ describe('DirectGateway offline writes', () => {
       await expect(gw.commentTracker(WORKSPACE, 'NIM-1', 'x')).rejects.toMatchObject({ code: 5 });
       gw.close();
     } finally {
-      if (prevUserData === undefined) delete process.env.NIMBALYST_USER_DATA_DIR;
-      else process.env.NIMBALYST_USER_DATA_DIR = prevUserData;
+      if (prevUserData === undefined) delete process.env.ALRAN_USER_DATA_DIR;
+      else process.env.ALRAN_USER_DATA_DIR = prevUserData;
       if (prevNimDb !== undefined) process.env.NIM_DB = prevNimDb;
     }
   });

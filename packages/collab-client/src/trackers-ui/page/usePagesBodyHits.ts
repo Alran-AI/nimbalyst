@@ -5,7 +5,7 @@
  * change, so a partial or stale answer does not stand for good.
  */
 import { useEffect, useState } from 'react';
-import { PAGE_SEARCH_MAX_LIMIT, type PageSearchHit, type PageSearchRequest, type PageSearchResponse } from '@nimbalyst/collab-protocol';
+import { PAGE_SEARCH_MAX_LIMIT, type PageSearchHit, type PageSearchRequest, type PageSearchResponse } from '@alran/collab-protocol';
 
 const DEBOUNCE_MS = 200;
 export const PAGES_BODY_PARTIAL_RETRY_MS = 2_000;

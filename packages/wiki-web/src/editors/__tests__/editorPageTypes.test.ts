@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_EDITOR_TYPES } from '@nimbalyst/local-wiki';
-import type { BrowserExtensionManifest } from '@nimbalyst/web-editors/registry';
+import { DEFAULT_EDITOR_TYPES } from '@alran/local-wiki';
+import type { BrowserExtensionManifest } from '@alran/web-editors/registry';
 import calcSheets from '../../../../extensions/calc-sheets/manifest.json';
 import csv from '../../../../extensions/csv-spreadsheet/manifest.json';
 import datamodel from '../../../../extensions/datamodellm/manifest.json';
@@ -20,7 +20,7 @@ describe('editor page types', () => {
     expect(matchEditor(manifests, 'Budget.calc.md')?.component).toBe('CalcSheetEditor');
     expect(matchEditor(manifests, 'Notes.md')).toBeNull();
     // The longest suffix wins: a mockup is not an HTML page.
-    expect(matchEditor(manifests, 'Screen.mockup.html')?.extensionId).toBe('com.nimbalyst.mockuplm');
+    expect(matchEditor(manifests, 'Screen.mockup.html')?.extensionId).toBe('com.alran.mockuplm');
     expect(matchEditor(manifests, 'Product map.html')?.component).toBe('HtmlPageEditor');
 
     const created = editorPageDescriptors(manifests).map((descriptor) => [descriptor.defaultExtension, descriptor.documentType, descriptor.editor.componentName]);

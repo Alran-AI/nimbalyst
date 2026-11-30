@@ -17,12 +17,12 @@
  */
 
 // The `/collab` entry, not the SDK barrel. The barrel re-exports the tracker
-// reference UI, which imports `@nimbalyst/runtime` -- and in the web console
+// reference UI, which imports `@alran/runtime` -- and in the web console
 // that specifier is aliased to a small browser bridge that deliberately does
 // not provide those components. Importing the barrel here therefore fails the
 // console's production build with a missing export, from a module that only
 // wanted one pure factory function.
-import { createTextCollabContentAdapter } from '@nimbalyst/extension-sdk/collab';
+import { createTextCollabContentAdapter } from '@alran/extension-sdk/collab';
 
 import { CODE_COLLAB_FILE_EXTENSIONS } from './monacoLanguages';
 

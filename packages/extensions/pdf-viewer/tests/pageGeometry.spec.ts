@@ -1,11 +1,11 @@
-import { test, expect, extensionEditor } from '@nimbalyst/extension-sdk/testing';
+import { test, expect, extensionEditor } from '@alran/extension-sdk/testing';
 import { fileURLToPath } from 'node:url';
 
 // Open samples/page-geometry.pdf with extension_test_open_file before running.
 const sample = fileURLToPath(new URL('../samples/page-geometry.pdf', import.meta.url));
 
 test('page boxes, canvas and text agree for landscape, portrait, rotation and crop at zoom and Fit', async ({ page }) => {
-  const editor = extensionEditor(page, 'com.nimbalyst.pdf-viewer', sample);
+  const editor = extensionEditor(page, 'com.alran.pdf-viewer', sample);
   await expect(editor).toBeVisible();
   await editor.locator('[title="Click to reset zoom"]').click();
   await editor.getByTitle('Zoom Out (Cmd+-)', { exact: true }).click();

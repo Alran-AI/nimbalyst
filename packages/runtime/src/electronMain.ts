@@ -94,7 +94,7 @@ export type {
   ProjectFileEdit,
   ProjectFileSnapshot,
   ProjectFileWriteReceipt,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 export type {
   PermissionScope,
 } from './ui/AgentTranscript/components/CustomToolWidgets/InteractiveWidgetHost';
@@ -141,4 +141,4 @@ export { AISessionsRepository } from './storage/repositories/AISessionsRepositor
 export { AgentMessagesRepository } from './storage/repositories/AgentMessagesRepository';
 export { SessionFilesRepository } from './storage/repositories/SessionFilesRepository';
 export { TranscriptMigrationRepository } from './storage/repositories/TranscriptMigrationRepository';
-export { reconstructCollabContentAdapterFromDescriptor } from '@nimbalyst/extension-sdk';
+export { reconstructCollabContentAdapterFromDescriptor } from '@alran/extension-sdk';

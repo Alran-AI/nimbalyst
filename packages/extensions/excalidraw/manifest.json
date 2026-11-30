@@ -1,9 +1,9 @@
 {
-  "id": "com.nimbalyst.excalidraw",
+  "id": "com.alran.excalidraw",
   "name": "Excalidraw",
   "version": "1.0.5",
   "description": "Excalidraw diagram editor with AI-assisted editing",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/desktop.js",
   "styles": "dist/index.css",
   "apiVersion": "1.0.0",
@@ -25,8 +25,8 @@
     "screenshots": [
       {
         "alt": "Architecture diagram with client, API server, cache, and database",
-        "src": "screenshots/com.nimbalyst.excalidraw-0-dark.png",
-        "srcLight": "screenshots/com.nimbalyst.excalidraw-0-light.png",
+        "src": "screenshots/com.alran.excalidraw-0-dark.png",
+        "srcLight": "screenshots/com.alran.excalidraw-0-light.png",
         "fileToOpen": "samples/demo.excalidraw"
       }
     ]

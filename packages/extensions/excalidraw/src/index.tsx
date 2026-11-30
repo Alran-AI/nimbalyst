@@ -1,7 +1,7 @@
 /**
  * Excalidraw Extension
  *
- * A Nimbalyst extension for AI-assisted diagram editing with Excalidraw.
+ * A Alran extension for AI-assisted diagram editing with Excalidraw.
  *
  * This extension provides:
  * - A custom editor for .excalidraw files
@@ -19,7 +19,7 @@
 // resolve.
 import '@excalidraw/excalidraw/index.css';
 import './styles.css';
-import type { ExtensionContext } from '@nimbalyst/extension-sdk';
+import type { ExtensionContext } from '@alran/extension-sdk';
 import { ExcalidrawEditor } from './components/ExcalidrawEditor';
 import { aiTools as excalidrawAITools } from './aiTools';
 import { ExcalidrawCollabContentAdapter } from './collab/ExcalidrawCollabContentAdapter';

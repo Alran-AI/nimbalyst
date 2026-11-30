@@ -1,5 +1,5 @@
 {
-  "$schema": "https://docs.nimbalyst.com/extensions/project-graph/config.schema.json",
+  "$schema": "https://docs.alran.dev/extensions/project-graph/config.schema.json",
   "categories": [
     { "id": "compliance", "label": "Compliance" },
     { "id": "research", "label": "Research" }

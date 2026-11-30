@@ -70,15 +70,15 @@ test('each change plans the pages it touches, a before/after, and writes that wa
   expect(market.ops).toEqual([{ op: 'create', item: expect.objectContaining({ type: 'entity', title: 'Agent orchestrator', customFields: { kind: 'market', parent: { itemId: 'Markets' } } }) }]);
   expect(planOntologyChange({ id: 'm', type: 'add-market-node', title: 'ai ide' }, graph, env())).toMatchObject({ satisfied: true, ops: [] });
 
-  // Cursor already has a competes-with claim from Nimbalyst, so it gets no second one.
+  // Cursor already has a competes-with claim from Alran, so it gets no second one.
   const move = planOntologyChange({
-    id: 'f', type: 'move-field-to-claims', field: 'summary', predicate: 'competes-with', subjectId: 'Nimbalyst', pageIds: ['Cursor', 'Notion', 'Zed'],
+    id: 'f', type: 'move-field-to-claims', field: 'summary', predicate: 'competes-with', subjectId: 'Alran', pageIds: ['Cursor', 'Notion', 'Zed'],
     qualifiers: { overlap: 'summary', threat: 'threat' }, staticQualifiers: { reviewedAt: '2026-09-24' },
   }, graph, env());
   expect(move.pages.map((page) => page.id)).toEqual(['Cursor', 'Notion', 'Zed']);
   expect(move.ops.map((op) => op.op === 'create' && op.item.customFields)).toEqual([
-    { subject: { itemId: 'Nimbalyst' }, object: { itemId: 'Notion' }, predicate: 'competes-with', basis: 'documented', qualifiers: { reviewedAt: '2026-09-24', overlap: 'docs' } },
-    { subject: { itemId: 'Nimbalyst' }, object: { itemId: 'Zed' }, predicate: 'competes-with', basis: 'documented', qualifiers: { reviewedAt: '2026-09-24', overlap: 'editor' } },
+    { subject: { itemId: 'Alran' }, object: { itemId: 'Notion' }, predicate: 'competes-with', basis: 'documented', qualifiers: { reviewedAt: '2026-09-24', overlap: 'docs' } },
+    { subject: { itemId: 'Alran' }, object: { itemId: 'Zed' }, predicate: 'competes-with', basis: 'documented', qualifiers: { reviewedAt: '2026-09-24', overlap: 'editor' } },
   ]);
 
   expect(parseProposalChanges('[{"type":"reclassify-pages","toKind":"topic"},{"type":"nope"},{"id":"x","type":"add-market-node","title":"T"}]')).toEqual({

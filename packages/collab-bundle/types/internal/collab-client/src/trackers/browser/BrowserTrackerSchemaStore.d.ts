@@ -34,7 +34,7 @@
  * resolves to `sharing: 'personal'` is refused, so the exclusion holds however
  * the type arrives.
  */
-import type { TrackerNavigationSyncHooks, TrackerSchemaSyncHooks } from '@nimbalyst/tracker-engine';
+import type { TrackerNavigationSyncHooks, TrackerSchemaSyncHooks } from '@alran/tracker-engine';
 import { type TrackerNavigationEntry } from '../../../../runtime/src/sync/trackerNavigation';
 import { type LabelRegistry, type PredicateDefinition, type TrackerDataModel } from '../../../../tracker-schema/src/browser';
 import { type TrackerTypeDeclaration } from '../../../../tracker-schema/src/browser';

@@ -31,9 +31,9 @@ export function shouldRenderGenericFrontmatter(content: string, filePath: string
   // This used to test a hardcoded list of status keys for truthiness, which
   // diverged from `detectTrackerFromFrontmatter`: it abdicated on any truthy
   // value while every tracker branch requires the key to hold an *object*. A
-  // scalar `planStatus: draft` was therefore claimed by nobody (nimbalyst#1357).
+  // scalar `planStatus: draft` was therefore claimed by nobody (alran#1357).
   // Asking the detector directly keeps the two in step by construction
-  // (nimbalyst#67).
+  // (alran#67).
   if (detectTrackerFromFrontmatter(content) !== null) return false;
 
   return parseFields(result.data).length > 0;

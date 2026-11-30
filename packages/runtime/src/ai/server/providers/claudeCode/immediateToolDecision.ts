@@ -44,7 +44,7 @@ export async function resolveImmediateToolDecision(
 ): Promise<ToolDecision | null> {
   const { toolName, input, options, sessionId, pathForTrust } = params;
   // A PreToolUse hook "ask" always reaches the user; no shortcut answers it, not even
-  // for Nimbalyst's own tools (#1741)
+  // for Alran's own tools (#1741)
   const hookAsked = isHookAsk(options);
 
   if (!hookAsked && deps.internalMcpTools.includes(toolName)) {
@@ -56,7 +56,7 @@ export async function resolveImmediateToolDecision(
   // canUseTool rather than approving silently, it means it wanted user
   // confirmation. But MCP servers are user-configured (trusted by definition)
   // and skills are SDK-native; the CLI auto mode approves these without
-  // prompting. Surfacing a Nimbalyst permission widget for `mcp__*` or `Skill`
+  // prompting. Surfacing a Alran permission widget for `mcp__*` or `Skill`
   // calls would break the contract and frustrate users who chose auto mode.
   if (!hookAsked && deps.getCurrentMode?.() === 'auto' && (toolName.startsWith('mcp__') || toolName === 'Skill')) {
     deps.logSecurity('[canUseTool] Auto mode: auto-approving MCP/skill tool:', { toolName });

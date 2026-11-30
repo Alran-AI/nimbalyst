@@ -48,22 +48,22 @@ afterEach(() => {
 describe('renderMockupHtml', () => {
   it('resolves relative URLs against the serving origin in a browser host', () => {
     stubLocation({
-      origin: 'https://console.nimbalyst.com',
+      origin: 'https://console.alran.dev',
       pathname: '/documents/abc',
       protocol: 'https:',
     });
 
     const base = renderInto('<img src="logo.png">').querySelector('base');
 
-    expect(base?.getAttribute('href')).toBe('https://console.nimbalyst.com/documents/abc');
+    expect(base?.getAttribute('href')).toBe('https://console.alran.dev/documents/abc');
   });
 
   it('keeps the file:// base desktop already depends on', () => {
-    stubLocation({ origin: 'null', pathname: '/Applications/Nimbalyst.app/index.html', protocol: 'file:' });
+    stubLocation({ origin: 'null', pathname: '/Applications/Alran.app/index.html', protocol: 'file:' });
 
     const base = renderInto('<img src="logo.png">').querySelector('base');
 
-    expect(base?.getAttribute('href')).toBe('file:///Applications/Nimbalyst.app/index.html');
+    expect(base?.getAttribute('href')).toBe('file:///Applications/Alran.app/index.html');
   });
 
   /*
@@ -82,7 +82,7 @@ describe('renderMockupHtml', () => {
 
   it('reports scripts as blocked when the frame never runs the probe', () => {
     stubLocation({
-      origin: 'https://console.nimbalyst.com',
+      origin: 'https://console.alran.dev',
       pathname: '/documents/abc',
       protocol: 'https:',
     });

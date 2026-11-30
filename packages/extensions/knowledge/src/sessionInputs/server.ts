@@ -1,5 +1,5 @@
 /**
- * `nimbalyst-session`: the nimbalyst-wiki plugin's local stdio MCP server.
+ * `alran-session`: the alran-wiki plugin's local stdio MCP server.
  * One tool, `list_session_inputs`, lists what the person at this terminal
  * typed in the calling Claude Code session (prompts and question answers), so
  * a page can cite their words. It reads only the transcript it can prove is
@@ -19,7 +19,7 @@ import { citableInputsFromTranscript, selectInputs, type SessionInputKind } from
 import { locateTranscript, type LocatorDeps } from './claudeTranscriptLocator';
 
 export const TOOL_NAME = 'list_session_inputs';
-const SERVER_INFO = { name: 'nimbalyst-session', version: '0.2.0' };
+const SERVER_INFO = { name: 'alran-session', version: '0.2.0' };
 const DEFAULT_PROTOCOL = '2025-06-18';
 
 export const TOOL_DEFINITION = {

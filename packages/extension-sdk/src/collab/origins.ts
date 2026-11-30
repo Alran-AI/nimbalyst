@@ -11,4 +11,4 @@
  * });
  * ```
  */
-export const COLLAB_INIT_ORIGIN = Symbol('nimbalyst:collab-init');
+export const COLLAB_INIT_ORIGIN = Symbol('alran:collab-init');

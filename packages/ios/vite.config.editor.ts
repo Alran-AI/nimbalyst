@@ -15,7 +15,7 @@ import { HTML_EMBED_SHELL_CSP, HTML_EMBED_SHELL_HTML } from '../collab-protocol/
 export default defineConfig({
   plugins: [
     // Stub the Anthropic SDK's Node-only agent-toolset out of this browser
-    // bundle. @nimbalyst/runtime value-imports @anthropic-ai/sdk (ai/models.ts,
+    // bundle. @alran/runtime value-imports @anthropic-ai/sdk (ai/models.ts,
     // for the model picker); the SDK's beta-sessions code in turn dynamically
     // imports `tools/agent-toolset/node` -- server-side file tools built on
     // node:fs/path/crypto. Those make named Node-builtin imports (randomUUID,
@@ -49,7 +49,7 @@ export default defineConfig({
       ],
     }),
     // The HTML embed sandbox shell and its CSP, served by native at
-    // `nimbalyst-embed://shell` (HtmlEmbedShellSchemeHandler.swift).
+    // `alran-embed://shell` (HtmlEmbedShellSchemeHandler.swift).
     {
       name: 'html-embed-shell',
       generateBundle() {
@@ -71,7 +71,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@nimbalyst/runtime': fileURLToPath(new URL('../runtime/src', import.meta.url)),
+      '@alran/runtime': fileURLToPath(new URL('../runtime/src', import.meta.url)),
     },
   },
   base: './',

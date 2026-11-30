@@ -25,8 +25,8 @@ import type {
   SessionSearchOptions,
   SessionStore,
   UpdateSessionMetadataPayload,
-} from '@nimbalyst/runtime/ai/adapters/sessionStore';
-import type { SessionData } from '@nimbalyst/runtime/ai/server/types';
+} from '@alran/runtime/ai/adapters/sessionStore';
+import type { SessionData } from '@alran/runtime/ai/server/types';
 import {
   fromBool,
   parseJsonColumn,

@@ -10,7 +10,7 @@ const rmRequest = approvalCaptures['write-onrequest-rm'].find((e) => e.kind === 
   .params as unknown as ItemCommandExecutionRequestApprovalParams;
 const editRequest = approvalCaptures['readonly-edit'].find((e) => e.kind === 'serverRequest')!
   .params as unknown as ItemFileChangeRequestApprovalParams;
-const context = { nimbalystSessionId: 'nim-1', workspacePath: '/tmp/ws' };
+const context = { alranSessionId: 'nim-1', workspacePath: '/tmp/ws' };
 
 function setup(options: { turn?: Partial<CodexApprovalTurn> | null; answer?: unknown; reject?: Error } = {}) {
   const controller = new AbortController();
@@ -100,7 +100,7 @@ describe('Codex approval bindings', () => {
     expect(logAgentMessage).toHaveBeenCalledTimes(1);
     const [sessionId, content] = logAgentMessage.mock.calls[0] as unknown as [string, string];
     expect(sessionId).toBe('nim-1');
-    expect(JSON.parse(content)).toMatchObject({ type: 'nimbalyst_tool_use', name: 'ToolPermission', input: { toolName: 'Bash' } });
+    expect(JSON.parse(content)).toMatchObject({ type: 'alran_tool_use', name: 'ToolPermission', input: { toolName: 'Bash' } });
 
     // Auto-approved (no prompt event): no card.
     await bindings.approveCommandExecution!(rmRequest, context);

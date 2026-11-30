@@ -1,7 +1,7 @@
 /**
  * Recorded tracker-to-tracker relationships.
  *
- * Nimbalyst's relationships are field-backed: a tracker type declares fields of
+ * Alran's relationships are field-backed: a tracker type declares fields of
  * type `relationship`, and an item's value for such a field is the set of items
  * it points at. Everything this module emits is a link somebody actually
  * recorded on an item. Nothing here infers a relation from tags, paths, titles,
@@ -23,7 +23,7 @@
  *     definition supplies the key.
  *
  * This is a small self-contained port of the shapes owned by
- * `@nimbalyst/tracker-core` and `collab-client/trackers/relationshipFieldStorage`.
+ * `@alran/tracker-core` and `collab-client/trackers/relationshipFieldStorage`.
  * An extension bundles independently and cannot import those, and this module
  * only READS — it never writes a relationship back, which is where the shared
  * helpers' inverse-propagation complexity lives.

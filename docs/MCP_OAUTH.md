@@ -2,8 +2,8 @@
 
 Remote MCP servers reach an agent CLI in one of three ways:
 
-- **CLI-owned OAuth.** An `http`/`sse` config with `oauth.clientId` or `oauth.clientSecret` is handed to CLIs that run that OAuth themselves (Claude Code). Nimbalyst does not intercept its callbacks or tokens.
-- **Nimbalyst-owned OAuth through the gateway.** Every other remote server that needs OAuth, and every remote server for a CLI that cannot run the server's own OAuth (Codex, Codex ACP, Copilot) or cannot speak HTTP, is authorized by Nimbalyst's main process and reached through a loopback gateway. Code: `packages/electron/src/main/services/mcpOAuth/`.
+- **CLI-owned OAuth.** An `http`/`sse` config with `oauth.clientId` or `oauth.clientSecret` is handed to CLIs that run that OAuth themselves (Claude Code). Alran does not intercept its callbacks or tokens.
+- **Alran-owned OAuth through the gateway.** Every other remote server that needs OAuth, and every remote server for a CLI that cannot run the server's own OAuth (Codex, Codex ACP, Copilot) or cannot speak HTTP, is authorized by Alran's main process and reached through a loopback gateway. Code: `packages/electron/src/main/services/mcpOAuth/`.
 - **The legacy `mcp-remote` helper**, only for a stored `npx mcp-remote ...` command that the gateway cannot reproduce exactly (see [Stored mcp-remote commands](#stored-mcp-remote-commands)).
 
 The routing rule lives in `mcpRemoteRequirement.ts` (`requiresMcpRemote`; the name predates the gateway).
@@ -13,11 +13,11 @@ The routing rule lives in `mcpRemoteRequirement.ts` (`requiresMcpRemote`; the na
 A bridged server is never given to a CLI with its remote URL or credential. `MCPConfigService.convertForRemoteBridge` produces either:
 
 - `{ type: "http", url: "http://127.0.0.1:<port>/mcp-remote/<key>", headers: { Authorization: "Bearer <route token>" } }` for CLIs that speak Streamable HTTP, or
-- `{ type: "stdio", command: <Electron binary>, args: [<mcp-gateway-stdio.mjs>, <that url>], env: { ELECTRON_RUN_AS_NODE: "1", NIMBALYST_MCP_GATEWAY_TOKEN: <route token> } }` for CLIs that only launch processes. The shim (`packages/electron/resources/mcp-gateway-stdio.mjs`) uses only Node built-ins and runs on Electron's bundled Node, so no system Node or package download is involved.
+- `{ type: "stdio", command: <Electron binary>, args: [<mcp-gateway-stdio.mjs>, <that url>], env: { ELECTRON_RUN_AS_NODE: "1", ALRAN_MCP_GATEWAY_TOKEN: <route token> } }` for CLIs that only launch processes. The shim (`packages/electron/resources/mcp-gateway-stdio.mjs`) uses only Node built-ins and runs on Electron's bundled Node, so no system Node or package download is involved.
 
-The route token (`gatewayRouteToken` in `gatewayRoute.ts`) is an HMAC of the per-launch token and the route key. It opens only that one route: not other routes, and not the first-party `/mcp` servers the launch token opens. It stops working when Nimbalyst restarts. This matters where an entry is persisted, such as Cursor's `~/.cursor/mcp.json`. The remote access token, refresh token, client secret and static headers stay in the main process.
+The route token (`gatewayRouteToken` in `gatewayRoute.ts`) is an HMAC of the per-launch token and the route key. It opens only that one route: not other routes, and not the first-party `/mcp` servers the launch token opens. It stops working when Alran restarts. This matters where an entry is persisted, such as Cursor's `~/.cursor/mcp.json`. The remote access token, refresh token, client secret and static headers stay in the main process.
 
-Static credentials: a server whose config carries its own `Authorization` header and declares no OAuth gets a route keyed by that header's hash, so two configs for one server with different keys never share a route, and such a route never uses a stored OAuth sign-in. A CLI that speaks HTTP natively receives such a server directly, with the header, as before; the gateway is for credentials Nimbalyst holds. If the gateway is not running, a server that would be bridged is passed to the CLI as configured (a stored `npx mcp-remote` entry runs the helper).
+Static credentials: a server whose config carries its own `Authorization` header and declares no OAuth gets a route keyed by that header's hash, so two configs for one server with different keys never share a route, and such a route never uses a stored OAuth sign-in. A CLI that speaks HTTP natively receives such a server directly, with the header, as before; the gateway is for credentials Alran holds. If the gateway is not running, a server that would be bridged is passed to the CLI as configured (a stored `npx mcp-remote` entry runs the helper).
 
 ## Gateway
 
@@ -39,7 +39,7 @@ Every OAuth HTTP request (discovery, registration, token, revocation) has a 30-s
 `McpOAuthManager.authorize`, started by **Authorize** in MCP settings (`mcp-config:trigger-oauth`):
 
 1. **Discovery** (`discovery.ts`): an unauthenticated `initialize` probe reads a `resource_metadata` URL from the server's 401 challenge (used only when it is on the server's own origin), then protected-resource metadata, then authorization-server metadata. If any discovery request fails to complete, including a body that breaks mid-read, discovery fails rather than falling back to default endpoints. A server on a public address may not send discovery or any OAuth endpoint to a loopback, private or link-local address (`insecure_endpoint`); a server the user configured on such an address may. The metadata `issuer` must equal the authorization server URL, a PRM `resource` must cover the server URL, and an `https` server may not point at `http` endpoints (`urlPolicy.ts`). A plain `http://` server the user configured is allowed. A configured `oauth.resource` is sent verbatim. The discovered endpoints are pinned in the binding.
-2. **Client**: a pre-registered client (`oauth.clientId`/`staticClientInfo`), a stored registration reused exactly, or RFC 7591 dynamic registration as client name `Nimbalyst`, `token_endpoint_auth_method: none`.
+2. **Client**: a pre-registered client (`oauth.clientId`/`staticClientInfo`), a stored registration reused exactly, or RFC 7591 dynamic registration as client name `Alran`, `token_endpoint_auth_method: none`.
 3. **Redirect URI** (`redirectUri.ts`): `oauth.redirectUri` for a pre-registered client; otherwise a stored registration's URI exactly, including a custom host; otherwise `http://localhost:<port>/oauth/callback` (`127.0.0.1` on Windows, as mcp-remote does) with `oauth.callbackPort` or the port mcp-remote derives from the server hash, so imported registrations keep matching. Changing it re-registers explicitly.
 4. **Callback** (`callbackServer.ts`): a one-shot loopback listener on that URI. It accepts GET on the exact path only, compares `state` in constant time, requires `iss` when the server advertises it, and accepts one callback.
 5. **Exchange**: PKCE S256, then tokens are stored with a new generation. Starting a second sign-in for the same server cancels the first; a cancelled flow whose exchange was already in flight does not save, and its tokens are revoked. That check runs inside the store's serialized write, so a newer sign-in that starts just before the older one's write still wins. A provider that rejects a stored dynamic client at exchange marks it, so the next sign-in registers a new one.
@@ -61,7 +61,7 @@ At rest the records are as private as the platform makes a same-user file; on Wi
 
 The first status check, or the first gateway request, for a server with no binding looks for mcp-remote tokens (`legacyImport.ts`) under `~/.mcp-auth` (or `MCP_REMOTE_CONFIG_DIR`), matching mcp-remote's own hashes. The files are read, never modified or deleted. The import is trust-on-first-use: every issuer the legacy files record must match the authorization server found now, which must pass the same discovery checks, and after import the endpoints are pinned. A failed attempt (offline, provider down) is retried at the next check. An imported record with a refresh token is refreshed once right away, whatever expiry the legacy file records; if the provider rejects it, the server shows as needing sign-in instead of signed in, and an imported dynamic client is not reused. A revoked binding's tombstone records the imported tokens' fingerprints so the same tokens are not imported again.
 
-After import, Nimbalyst and any other app using the same `~/.mcp-auth` entry hold copies of one refresh token. With a provider that rotates refresh tokens, whichever refreshes first invalidates the other's copy, and a provider with reuse detection may revoke both.
+After import, Alran and any other app using the same `~/.mcp-auth` entry hold copies of one refresh token. With a provider that rotates refresh tokens, whichever refreshes first invalidates the other's copy, and a provider with reuse detection may revoke both.
 
 ## Revoke
 
@@ -77,12 +77,12 @@ Any other entry keeps running mcp-remote through `npx`, with the old Authorize, 
 
 `${VAR}` and `${VAR:-default}` in a remote server's URL and header values:
 
-- **Through the gateway** (Nimbalyst sends the request): resolve from the server's `env` block, then from the user's login-shell environment (`getShellEnvironment`, the same environment the CLIs are given), which is what mcp-remote inherited. Defaults apply. The bridge reads the raw config and does this resolution itself.
+- **Through the gateway** (Alran sends the request): resolve from the server's `env` block, then from the user's login-shell environment (`getShellEnvironment`, the same environment the CLIs are given), which is what mcp-remote inherited. Defaults apply. The bridge reads the raw config and does this resolution itself.
 - **Given to a CLI directly** (`expandRemoteServerVariables`, also used in validation): substitute only names the server's `env` block defines. Anything else, including a `:-default` for a variable the block does not define, is left for the CLI to expand from its own environment.
 
 In both cases an `env` entry's own value may reference login-shell variables, and an explicitly empty `env` value counts as defined: it overrides the shell rather than falling through to it.
 
-Nimbalyst's own `process.env` is not consulted in either case.
+Alran's own `process.env` is not consulted in either case.
 
 ## Result contract
 
@@ -92,7 +92,7 @@ Error categories (`mcpOAuth/types.ts`; the renderer allowlist in `mcpOAuthAnalyt
 
 `invalid_config`, `timeout`, `browser_launch`, `stale_pending_auth`, `port_conflict`, `command_unavailable`, `provider_rejected`, `dynamic_registration_unsupported`, `callback_validation`, `token_exchange`, `network`, `process_error`, `process_exit`, `issuer_mismatch`, `resource_mismatch`, `insecure_endpoint`, `authorization_server_changed`, `credential_storage_unavailable`, `cancelled`, `unknown`.
 
-The `process_*`, `stale_pending_auth` and `command_unavailable` categories come only from the legacy helper path, where Nimbalyst can only classify what the helper prints. There, an abandoned browser flow is `timed_out`, not `provider_rejected`, and raw helper output stays in a small in-memory buffer that is never returned, logged or sent to analytics.
+The `process_*`, `stale_pending_auth` and `command_unavailable` categories come only from the legacy helper path, where Alran can only classify what the helper prints. There, an abandoned browser flow is `timed_out`, not `provider_rejected`, and raw helper output stays in a small in-memory buffer that is never returned, logged or sent to analytics.
 
 ## Analytics
 

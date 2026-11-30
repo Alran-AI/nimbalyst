@@ -4,7 +4,7 @@
  * page history (through the collab bundle's editor entry).
  */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { NimbalystEditor } from '../../NimbalystEditor';
+import { AlranEditor } from '../../AlranEditor';
 import { APPLY_MARKDOWN_REPLACE_COMMAND } from './DiffCommands';
 import {
   groupDiffChanges,
@@ -347,7 +347,7 @@ export function DiffPreviewEditor({
   return (
     <div className={`diff-preview-editor w-full h-full flex flex-col ${!isReady ? 'opacity-0' : ''}`}>
       <div className="diff-preview-editor-container flex-1 flex flex-col overflow-auto transition-opacity duration-150">
-        <NimbalystEditor
+        <AlranEditor
           config={{
             initialContent: oldMarkdown,
             isRichText: true,

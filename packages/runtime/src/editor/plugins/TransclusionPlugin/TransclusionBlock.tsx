@@ -40,7 +40,7 @@ const TransclusionChainContext = createContext<TransclusionChain>({ keys: [], de
 
 // Lazy: the full editor would otherwise load with every graph that registers
 // the built-in extensions (tests, light hosts), and it imports this module.
-const NimbalystEditor = lazy(() => import('../../NimbalystEditor').then((module) => ({ default: module.NimbalystEditor })));
+const AlranEditor = lazy(() => import('../../AlranEditor').then((module) => ({ default: module.AlranEditor })));
 
 function useSourceState(link: ParsedTransclusionHref | null, enabled: boolean): TransclusionSourceState | null {
   const [state, setState] = useState<TransclusionSourceState | null>(null);
@@ -92,7 +92,7 @@ function TransclusionBody({ markdown }: { markdown: string }): React.JSX.Element
 
   return (
     <Suspense fallback={null}>
-      <NimbalystEditor
+      <AlranEditor
         config={{
           initialContent: initialRef.current,
           isRichText: true,

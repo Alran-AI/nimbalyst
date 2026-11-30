@@ -15,14 +15,14 @@ import { fenceRoundTrip } from '../../fencedBlock/__tests__/fenceRoundTrip';
 import { checkTransclusionNesting, MAX_TRANSCLUSION_DEPTH, parseTransclusionHref, transclusionTargetKey } from '../transclusionLink';
 import { extractTransclusionSection } from '../transclusionSection';
 
-const TEAM_PAGE = 'https://console.nimbalyst.com/org/o1/project/p1/document/doc-1';
+const TEAM_PAGE = 'https://console.alran.dev/org/o1/project/p1/document/doc-1';
 
 describe('transclusion markdown', () => {
   it.each([
     ['a team page section', `[Auth model](${TEAM_PAGE}#jwt-scopes "transclude")`],
-    ['a Personal page', '[Notes](https://console.nimbalyst.com/app/page/pp-1 "transclude")'],
-    ['a typed page', '[NIM-12](https://console.nimbalyst.com/org/o1/project/p1/page/item/NIM-12 "transclude")'],
-    ['a nimbalyst://doc link', '[Auth](nimbalyst://doc/doc-1?orgId=o1#jwt-scopes "transclude")'],
+    ['a Personal page', '[Notes](https://console.alran.dev/app/page/pp-1 "transclude")'],
+    ['a typed page', '[NIM-12](https://console.alran.dev/org/o1/project/p1/page/item/NIM-12 "transclude")'],
+    ['a alran://doc link', '[Auth](alran://doc/doc-1?orgId=o1#jwt-scopes "transclude")'],
     ['a collab:// link with extra tokens', "[Auth](collab://org:o1:doc:doc-1 \"transclude height=300\")"],
   ])('round-trips %s byte for byte through the headless set', (_label, markdown) => {
     const trip = fenceRoundTrip(markdown);
@@ -57,7 +57,7 @@ function upgradeAndExport(markdown: string): { types: string[]; exported: string
 
 describe('transclusion upgrade', () => {
   it('turns a lone transclude link into the block and exports the same bytes', () => {
-    const markdown = `Before\n\n[Auth model](${TEAM_PAGE}#jwt-scopes "transclude")\n\n[NIM-12](https://console.nimbalyst.com/org/o1/project/p1/page/item/NIM-12 'transclude')`;
+    const markdown = `Before\n\n[Auth model](${TEAM_PAGE}#jwt-scopes "transclude")\n\n[NIM-12](https://console.alran.dev/org/o1/project/p1/page/item/NIM-12 'transclude')`;
     const { types, exported } = upgradeAndExport(markdown);
     expect(types).toEqual(['paragraph', 'transclusion', 'transclusion']);
     expect(exported).toBe(markdown.replace("'transclude'", '"transclude"'));
@@ -75,9 +75,9 @@ describe('transclusion upgrade', () => {
 
 describe('transclusion edge cases', () => {
   it('keeps a link with a malformed escape an ordinary link instead of aborting the import', () => {
-    const markdown = ['Before', '[Auth](nimbalyst://doc/D?orgId=%ZZ "transclude")', '[Auth](nimbalyst://doc/%ZZ "transclude")', 'After'].join('\n\n');
-    expect(() => parseTransclusionHref('nimbalyst://doc/D?orgId=%ZZ')).not.toThrow();
-    expect(parseTransclusionHref('nimbalyst://doc/%ZZ')).toBeNull();
+    const markdown = ['Before', '[Auth](alran://doc/D?orgId=%ZZ "transclude")', '[Auth](alran://doc/%ZZ "transclude")', 'After'].join('\n\n');
+    expect(() => parseTransclusionHref('alran://doc/D?orgId=%ZZ')).not.toThrow();
+    expect(parseTransclusionHref('alran://doc/%ZZ')).toBeNull();
     expect(upgradeAndExport(markdown)).toEqual({ types: ['paragraph', 'paragraph', 'paragraph', 'paragraph'], exported: markdown });
   });
 
@@ -114,14 +114,14 @@ describe('transclusion targets', () => {
   it('reads every page link form, splitting off the anchor', () => {
     const team = parseTransclusionHref(`${TEAM_PAGE}#jwt-scopes`);
     expect(team).toMatchObject({ target: { kind: 'page', pageId: 'doc-1' }, anchor: 'jwt-scopes', pageHref: TEAM_PAGE });
-    const deep = parseTransclusionHref('nimbalyst://doc/doc-1?orgId=o1');
+    const deep = parseTransclusionHref('alran://doc/doc-1?orgId=o1');
     expect(deep).toMatchObject({ target: { kind: 'collabDoc', documentId: 'doc-1', orgId: 'o1' }, anchor: null });
-    // A team page's console link and its nimbalyst:// link are the same page for cycle detection.
+    // A team page's console link and its alran:// link are the same page for cycle detection.
     expect(transclusionTargetKey(team!.target)).toBe(transclusionTargetKey(deep!.target));
-    expect(parseTransclusionHref('https://console.nimbalyst.com/app/page/pp-1')?.target).toEqual({ kind: 'page', scope: 'local', pageId: 'pp-1' });
-    expect(parseTransclusionHref('https://console.nimbalyst.com/app/item/NIM-3')?.target).toEqual({ kind: 'item', scope: 'local', itemRef: 'NIM-3' });
+    expect(parseTransclusionHref('https://console.alran.dev/app/page/pp-1')?.target).toEqual({ kind: 'page', scope: 'local', pageId: 'pp-1' });
+    expect(parseTransclusionHref('https://console.alran.dev/app/item/NIM-3')?.target).toEqual({ kind: 'item', scope: 'local', itemRef: 'NIM-3' });
     expect(parseTransclusionHref('https://example.com/page#x')).toBeNull();
-    expect(parseTransclusionHref('https://console.nimbalyst.com/org/o1/project/p1/view/type/bug')).toBeNull();
+    expect(parseTransclusionHref('https://console.alran.dev/org/o1/project/p1/view/type/bug')).toBeNull();
   });
 
   it('stops a cycle and caps nesting depth', () => {

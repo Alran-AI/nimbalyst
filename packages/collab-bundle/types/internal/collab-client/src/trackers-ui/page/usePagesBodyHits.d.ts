@@ -1,4 +1,4 @@
-import { type PageSearchHit, type PageSearchRequest, type PageSearchResponse } from '@nimbalyst/collab-protocol';
+import { type PageSearchHit, type PageSearchRequest, type PageSearchResponse } from '@alran/collab-protocol';
 export declare const PAGES_BODY_PARTIAL_RETRY_MS = 2000;
 export declare const PAGES_BODY_PARTIAL_RETRIES = 5;
 /** Hits asked for: the index's most, so filters it cannot apply have the most to work with. */

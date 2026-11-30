@@ -14,9 +14,9 @@
 
 import type {
   AgentMessagesStore,
-} from '@nimbalyst/runtime/storage/repositories/AgentMessagesRepository';
-import type { AgentMessage, CreateAgentMessageInput } from '@nimbalyst/runtime/ai/server/types';
-import type { PushChangeOutcome } from '@nimbalyst/runtime/sync/types';
+} from '@alran/runtime/storage/repositories/AgentMessagesRepository';
+import type { AgentMessage, CreateAgentMessageInput } from '@alran/runtime/ai/server/types';
+import type { PushChangeOutcome } from '@alran/runtime/sync/types';
 import type { Logger } from './log.js';
 
 export interface MessageSyncHandler {

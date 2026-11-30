@@ -1,7 +1,7 @@
 ---
 planStatus:
   planId: plan-shared-file-viewer
-  title: "Phase 3: Shareable Nimbalyst File Viewer"
+  title: "Phase 3: Shareable Alran File Viewer"
   status: draft
   planType: feature
   priority: low
@@ -17,11 +17,11 @@ planStatus:
   updated: "2026-02-16T00:00:00.000Z"
   progress: 0
 ---
-# Phase 3: Shareable Nimbalyst File Viewer
+# Phase 3: Shareable Alran File Viewer
 
 ## Goal
 
-Share Nimbalyst workspace files via the same Cloudflare link infrastructure from Phase 2. A user shares a file, gets a link, and anyone can view it in the browser in a read-only viewer. Start with markdown (rendered rich text), then progressively add support for other editor types so files like `.datamodel`, `.excalidraw`, and `.mockup.html` can be viewed natively.
+Share Alran workspace files via the same Cloudflare link infrastructure from Phase 2. A user shares a file, gets a link, and anyone can view it in the browser in a read-only viewer. Start with markdown (rendered rich text), then progressively add support for other editor types so files like `.datamodel`, `.excalidraw`, and `.mockup.html` can be viewed natively.
 
 ## Prerequisites
 
@@ -37,7 +37,7 @@ File sharing reuses the same encryption model already implemented for session sh
 1. Desktop generates a random 256-bit AES key per shared item (or reuses if re-sharing)
 2. Content is encrypted with AES-256-GCM: `IV (12 bytes) || ciphertext || auth tag (16 bytes)`
 3. Encrypted bytes are uploaded to R2 via `POST /share` as `application/octet-stream`
-4. The decryption key is appended to the URL as a fragment: `https://share.nimbalyst.com/share/{id}#key={urlSafeBase64Key}`
+4. The decryption key is appended to the URL as a fragment: `https://share.alran.dev/share/{id}#key={urlSafeBase64Key}`
 5. The URL fragment is never sent to the server (per HTTP spec)
 
 **Viewer decryption flow (already implemented in collabv3/src/share.ts):**
@@ -73,11 +73,11 @@ Same approach as session export - render markdown to a self-contained HTML file 
 3. Wraps in a styled HTML shell (similar to session export template but with document-focused layout)
 4. Encrypts the HTML with AES-256-GCM using a per-file key (same as session encryption)
 5. Uploads encrypted bytes to R2 via `POST /share` as `application/octet-stream`
-6. Appends decryption key to URL fragment: `https://share.nimbalyst.com/share/{id}#key={key}`
+6. Appends decryption key to URL fragment: `https://share.alran.dev/share/{id}#key={key}`
 7. Copies full URL (with fragment) to clipboard
 
 **Rendering details:**
-- Use `$convertToEnhancedMarkdownString` from Rexical if the file was saved via Lexical (preserves Nimbalyst-specific extensions like tables, frontmatter)
+- Use `$convertToEnhancedMarkdownString` from Rexical if the file was saved via Lexical (preserves Alran-specific extensions like tables, frontmatter)
 - Fall back to raw file content + `marked` for plain markdown
 - Include YAML frontmatter rendering as a metadata header
 - Dark/light theme toggle (reuse session export CSS variables)
@@ -90,7 +90,7 @@ Same approach as session export - render markdown to a self-contained HTML file 
 
 ### Phase 3b: Read-only Rexical viewer (client-side rendering)
 
-Instead of pre-rendering to static HTML, serve the actual Rexical editor in read-only mode. This gives pixel-perfect rendering that matches what the user sees in Nimbalyst.
+Instead of pre-rendering to static HTML, serve the actual Rexical editor in read-only mode. This gives pixel-perfect rendering that matches what the user sees in Alran.
 
 **Architecture:**
 - Build a standalone Rexical viewer bundle (React + Lexical + Rexical CSS)
@@ -114,7 +114,7 @@ The decryption viewer (already implemented for sessions) serves as the outer she
   <script>
     // Decryption viewer extracts key from URL fragment, fetches + decrypts content,
     // then passes decrypted markdown to the Rexical viewer
-    window.__NIMBALYST_SHARE__ = {
+    window.__ALRAN_SHARE__ = {
       // populated after client-side decryption
       content: null,
       filename: "design-doc.md",
@@ -126,7 +126,7 @@ The decryption viewer (already implemented for sessions) serves as the outer she
 ```
 
 **What this gives us:**
-- Identical rendering to Nimbalyst (tables, callouts, code blocks, embeds)
+- Identical rendering to Alran (tables, callouts, code blocks, embeds)
 - Foundation for serving other editors in read-only mode
 - Still lightweight - Rexical + Lexical bundle is manageable
 
@@ -137,7 +137,7 @@ The decryption viewer (already implemented for sessions) serves as the outer she
 
 ### Phase 3c: Extension editors in read-only mode
 
-The long game: serve any Nimbalyst editor type in the browser viewer.
+The long game: serve any Alran editor type in the browser viewer.
 
 **Editors in priority order:**
 1. **DataModelLM** (`.datamodel`) - visual ER diagrams are highly shareable
@@ -150,7 +150,7 @@ The long game: serve any Nimbalyst editor type in the browser viewer.
 
 Each extension that supports read-only sharing needs:
 
-1. **A read-only build** - a standalone JS bundle that can render the file content without the full Nimbalyst host. The extension SDK would provide a `buildReadOnlyViewer()` helper.
+1. **A read-only build** - a standalone JS bundle that can render the file content without the full Alran host. The extension SDK would provide a `buildReadOnlyViewer()` helper.
 
 2. **A minimal EditorHost shim** - provides just enough of the EditorHost interface for rendering:
 ```typescript
@@ -195,7 +195,7 @@ Upload (desktop):
     -> Full URL (with fragment) copied to clipboard
 
 View (browser):
-  Recipient opens URL (e.g., https://share.nimbalyst.com/share/abc123#key=xyz...)
+  Recipient opens URL (e.g., https://share.alran.dev/share/abc123#key=xyz...)
     -> GET /share/{id} returns decryption viewer HTML page
     -> Viewer extracts AES key from URL fragment (#key=...)
     -> Viewer fetches encrypted bytes from GET /share/{id}/content
@@ -296,5 +296,5 @@ Phase 3a can also improve the session share UX:
 - Should shared files be versioned? If a user re-shares the same file, does it create a new link or update the existing one? (Session sharing uses upsert: same session ID reuses the same share ID and encryption key)
 - Should we support sharing entire folders/workspaces? (Probably a much later phase)
 - For Phase 3c, should we build viewer bundles as part of the extension build pipeline, or as a separate CI step?
-- Do we want OpenGraph meta tags so shared links show rich previews in Slack/Discord? (With E2E encryption and zero-knowledge server, the only option is a generic "Nimbalyst Shared File" OG tag -- no content-derived previews since the server has no plaintext)
+- Do we want OpenGraph meta tags so shared links show rich previews in Slack/Discord? (With E2E encryption and zero-knowledge server, the only option is a generic "Alran Shared File" OG tag -- no content-derived previews since the server has no plaintext)
 - Key identifier for files: session sharing uses `sessionId` as the key map identifier. File sharing could use the file path (relative to workspace) or a hash. File paths are stable for re-sharing the same file but leak the path if the electron-store is examined

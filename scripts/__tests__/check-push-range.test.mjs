@@ -26,27 +26,27 @@ test('evaluateCommits applies the policy per commit against the first parent', (
   const many = Array.from({ length: LARGE_COMMIT_FILE_LIMIT + 1 }, (_, i) => `f${i}.ts`);
   const commits = [
     { sha: 'a'.repeat(40), parents: ['1'], paths: ['src/ok.ts'] },
-    { sha: 'b'.repeat(40), parents: ['1'], paths: ['nimbalyst-local/x.md', 'src/ok.ts'] },
+    { sha: 'b'.repeat(40), parents: ['1'], paths: ['alran-local/x.md', 'src/ok.ts'] },
     { sha: 'c'.repeat(40), parents: ['1', '2'], paths: many },
     { sha: 'd'.repeat(40), parents: ['1', '2', '3'], paths: ['x'] },
   ];
   const problems = evaluateCommits(commits, {});
   assert.deepEqual(problems.map(({ sha, kind }) => [sha[0], kind]), [['b', 'forbidden'], ['c', 'size'], ['d', 'parents']]);
-  assert.deepEqual(evaluateCommits(commits, { NIMBALYST_LARGE_COMMIT: '1' }).map(({ kind }) => kind), ['forbidden', 'parents']);
+  assert.deepEqual(evaluateCommits(commits, { ALRAN_LARGE_COMMIT: '1' }).map(({ kind }) => kind), ['forbidden', 'parents']);
   assert.deepEqual(evaluateCommits(commits, {}, false).map(({ kind }) => kind), ['forbidden', 'parents']);
   assert.deepEqual(parseRevListParents('aaa bbb ccc\nddd\n'), [{ sha: 'aaa', parents: ['bbb', 'ccc'] }, { sha: 'ddd', parents: [] }]);
 });
 
 test('CLI refuses a range whose commits leak local files or exceed the limit, including inside a merge', (t) => {
   const { repo, git } = makeScratchRepo(t, 'nim-push-range-');
-  writeFile(repo, '.gitignore', 'nimbalyst-local/\n');
+  writeFile(repo, '.gitignore', 'alran-local/\n');
   const base = commitFiles(repo, git, 'base', ['.gitignore', 'src/app.ts']);
   const clean = commitFiles(repo, git, 'clean work', ['src/feature.ts']);
   assert.match(runCheck(repo, `${base}..HEAD`), /OK: 1 outgoing commit/);
 
-  // A --no-verify commit that force-added nimbalyst-local.
-  const leak = commitFiles(repo, git, 'leak', ['nimbalyst-local/plans/private.md'], { force: true });
-  expectRefusal(() => runCheck(repo, `${base}..HEAD`), new RegExp(`${leak.slice(0, 9)} forbidden: nimbalyst-local/plans/private\\.md`));
+  // A --no-verify commit that force-added alran-local.
+  const leak = commitFiles(repo, git, 'leak', ['alran-local/plans/private.md'], { force: true });
+  expectRefusal(() => runCheck(repo, `${base}..HEAD`), new RegExp(`${leak.slice(0, 9)} forbidden: alran-local/plans/private\\.md`));
   assert.match(runCheck(repo, `${base}..${clean}`), /OK/);
 
   // A merge commit measured against its FIRST parent, as GitHub renders it:
@@ -63,7 +63,7 @@ test('CLI refuses a range whose commits leak local files or exceed the limit, in
   assert.match(runCheck(repo, `${base}..HEAD`), /OK: 4 outgoing commit/);
   git(['config', SIZE_LIMIT_CONFIG_KEY, 'true']);
   expectRefusal(() => runCheck(repo, `${base}..HEAD`), new RegExp(`${merge.slice(0, 9)} size: ${half * 2} files changed`));
-  assert.match(runCheck(repo, `${base}..HEAD`, { NIMBALYST_LARGE_COMMIT: '1' }), /OK: 4 outgoing commit/);
+  assert.match(runCheck(repo, `${base}..HEAD`, { ALRAN_LARGE_COMMIT: '1' }), /OK: 4 outgoing commit/);
 });
 
 test('the pre-push hook runs the range check on merge-base..HEAD', () => {

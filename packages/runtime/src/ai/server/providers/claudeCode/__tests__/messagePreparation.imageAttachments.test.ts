@@ -8,7 +8,7 @@ import {
   appendFailedAttachmentNotice,
 } from '../messagePreparation';
 
-// Regression coverage for nimbalyst#1389. jimp 1.6.1 moved @jimp/core onto
+// Regression coverage for alran#1389. jimp 1.6.1 moved @jimp/core onto
 // file-type ^21, reached through `await import("file-type")`; rollup emitted
 // that as a lazy chunk which re-entered the main bundle, and the second
 // evaluation threw on electron-log double registration. compressImage relabelled

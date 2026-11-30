@@ -24,7 +24,7 @@ export const knowledgeFixture = (): OntologyRecordLike[] => [
   rec('AI software development', 'entity', { kind: 'market', parent: ref('Markets') }),
   rec('AI IDE', 'entity', { kind: 'market', parent: ref('AI software development') }),
   rec('Team wiki', 'entity', { kind: 'market', parent: ref('Markets') }),
-  rec('Nimbalyst', 'entity', { kind: 'product', summary: 'us', website: 'nimbalyst.com' }),
+  rec('Alran', 'entity', { kind: 'product', summary: 'us', website: 'alran.dev' }),
   rec('Cursor', 'entity', { kind: 'product', summary: 'ide', threat: 'high' }),
   rec('Zed', 'entity', { kind: 'product', summary: 'editor' }),
   rec('Notion', 'entity', { kind: 'product', summary: 'docs', aliases: ['Notion AI'] }),
@@ -37,7 +37,7 @@ export const knowledgeFixture = (): OntologyRecordLike[] => [
   claim('c1', 'Cursor', 'in-market', 'AI IDE'),
   claim('c2', 'Zed', 'in-market', 'AI IDE'),
   claim('c3', 'Cursor', 'made-by', 'Anysphere'),
-  claim('c4', 'Nimbalyst', 'competes-with', 'Cursor', { qualifiers: { threat: 'high' } }),
+  claim('c4', 'Alran', 'competes-with', 'Cursor', { qualifiers: { threat: 'high' } }),
   claim('c5', 'Anysphere', 'annual-revenue', undefined, { valueText: '$500M ARR', qualifiers: { asOf: '2026-03-01', amount: 500000000, unit: 'USD' } }),
   claim('c6', 'Anysphere', 'annual-revenue', undefined, { valueText: '$100M ARR', qualifiers: { asOf: '2025-06-01' } }),
   // Month precision: stale 90 days after Jun 30, so still current on Sep 24.
@@ -46,7 +46,7 @@ export const knowledgeFixture = (): OntologyRecordLike[] => [
   // Lifecycle lives in valueText; migrated facts cite the archived competitor item.
   claim('c9', 'Cursor', 'lifecycle', undefined, { valueText: 'active', qualifiers: { asOf: '2025-03-01', asOfPrecision: 'month' }, citations: [{ itemId: 'NIM-1350', issueKey: 'NIM-1350' }] }),
   claim('c10', 'Notion', 'mentioned-in', 'NIM-1350'),
-  claim('c12', 'Nimbalyst', 'pricing', undefined, { valueText: 'free during beta', qualifiers: { asOf: '2026-09-01' } }),
+  claim('c12', 'Alran', 'pricing', undefined, { valueText: 'free during beta', qualifiers: { asOf: '2026-09-01' } }),
 ];
 
 /**
@@ -59,8 +59,8 @@ export const domainFixture = (): OntologyRecordLike[] => [
   rec('Orchestration', 'entity', { kind: 'capability' }),
   rec('Yjs', 'entity', { kind: 'technology' }),
   rec('IndexedDB', 'entity', { kind: 'technology' }),
-  claim('d1', 'Nimbalyst', 'competes-with', 'Zed'),
-  claim('d2', 'Orchestration', 'component-of', 'Nimbalyst'),
+  claim('d1', 'Alran', 'competes-with', 'Zed'),
+  claim('d2', 'Orchestration', 'component-of', 'Alran'),
   claim('d3', 'Orchestration', 'requires', 'Yjs'),
   // A withdrawn statement records nothing.
   claim('d4', 'Zed', 'made-by', 'Anysphere', { status: 'withdrawn' }),

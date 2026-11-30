@@ -6,11 +6,11 @@
  * app's own type, declared here with the same id the desktop records.
  */
 import { useEffect, useState } from 'react';
-import type { BrowserExtensionManifest } from '@nimbalyst/web-editors/registry';
-import { HTML_PAGE_DEFAULT_CONTENT } from '@nimbalyst/runtime-source/ui/htmlEmbed/htmlPageCodec';
-import { readHtmlEmbedTheme } from '@nimbalyst/runtime-source/ui/htmlEmbed/htmlEmbedTheme';
-import type { HtmlEmbedTheme } from '@nimbalyst/runtime-source/ui/htmlEmbed/htmlEmbedProtocol';
-import type { HtmlEmbedNavigateOptions } from '@nimbalyst/runtime-source/ui/htmlEmbed/HtmlEmbedFrame';
+import type { BrowserExtensionManifest } from '@alran/web-editors/registry';
+import { HTML_PAGE_DEFAULT_CONTENT } from '@alran/runtime-source/ui/htmlEmbed/htmlPageCodec';
+import { readHtmlEmbedTheme } from '@alran/runtime-source/ui/htmlEmbed/htmlEmbedTheme';
+import type { HtmlEmbedTheme } from '@alran/runtime-source/ui/htmlEmbed/htmlEmbedProtocol';
+import type { HtmlEmbedNavigateOptions } from '@alran/runtime-source/ui/htmlEmbed/HtmlEmbedFrame';
 import { currentTheme, onThemeChange } from '../../theme';
 import { isStaticSite, staticBasePath } from '../../api/staticSite';
 

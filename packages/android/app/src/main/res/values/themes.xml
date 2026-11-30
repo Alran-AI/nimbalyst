@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Dark only, like iOS. A DayNight parent painted a white window on
          light-mode devices before the first Compose frame. -->
-    <style name="Theme.NimbalystAndroid" parent="Theme.AppCompat.NoActionBar">
+    <style name="Theme.AlranAndroid" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/nim_background_secondary</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@color/nim_background_secondary</item>
@@ -13,10 +13,10 @@
          androidx.core:core-splashscreen), then hands off to the main theme.
          Dark background so launch doesn't flash white; the icon keeps its white
          card through the icon background. -->
-    <style name="Theme.NimbalystAndroid.Splash" parent="Theme.SplashScreen.IconBackground">
+    <style name="Theme.AlranAndroid.Splash" parent="Theme.SplashScreen.IconBackground">
         <item name="windowSplashScreenBackground">@color/nim_background_secondary</item>
         <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
-        <item name="postSplashScreenTheme">@style/Theme.NimbalystAndroid</item>
+        <item name="postSplashScreenTheme">@style/Theme.AlranAndroid</item>
     </style>
 </resources>

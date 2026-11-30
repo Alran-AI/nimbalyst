@@ -15,13 +15,13 @@ set -e
 
 cd "$(dirname "$0")/.."
 
-CONTAINER_NAME="${1:-nimbalyst-e2e-$(basename "$(pwd)")-$(date +%s)}"
+CONTAINER_NAME="${1:-alran-e2e-$(basename "$(pwd)")-$(date +%s)}"
 
 # Build volume flags for ALL node_modules directories (root + every workspace package)
-NODE_MODULES_VOLUMES="-v /workspaces/nimbalyst/node_modules"
+NODE_MODULES_VOLUMES="-v /workspaces/alran/node_modules"
 for pkg_json in $(find packages -name package.json -maxdepth 4 -not -path "*/node_modules/*"); do
   pkg_dir=$(dirname "$pkg_json")
-  NODE_MODULES_VOLUMES="$NODE_MODULES_VOLUMES -v /workspaces/nimbalyst/$pkg_dir/node_modules"
+  NODE_MODULES_VOLUMES="$NODE_MODULES_VOLUMES -v /workspaces/alran/$pkg_dir/node_modules"
 done
 
 echo "Starting container: ${CONTAINER_NAME}"
@@ -31,14 +31,14 @@ docker run -d \
   --name "${CONTAINER_NAME}" \
   --shm-size=2g \
   --cap-add=SYS_ADMIN \
-  -v "$(pwd):/workspaces/nimbalyst" \
+  -v "$(pwd):/workspaces/alran" \
   $NODE_MODULES_VOLUMES \
-  -v nimbalyst-pnpm-store:/root/.local/share/pnpm/store \
-  -v nimbalyst-playwright-cache:/root/.cache/ms-playwright \
+  -v alran-pnpm-store:/root/.local/share/pnpm/store \
+  -v alran-playwright-cache:/root/.cache/ms-playwright \
   -e DISPLAY=:99 \
   -e PLAYWRIGHT=1 \
   -e ELECTRON_DISABLE_SECURITY_WARNINGS=1 \
-  nimbalyst-devcontainer:latest \
+  alran-devcontainer:latest \
   sleep infinity
 
 echo "${CONTAINER_NAME}"

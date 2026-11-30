@@ -8,7 +8,7 @@ import { localPageUri } from '../localWiki/tree.js';
 import { createItem, findItem, listItems, summarize, updateItem, wikiTypes, type WhereFilter } from '../localWiki/trackerItems.js';
 import { contractDefinition, localTool, requireStr, str, type Args, type LocalWikiContext } from './localTools.js';
 import type { McpTool } from './toolMap.js';
-import type { WikiIssue } from '@nimbalyst/local-wiki';
+import type { WikiIssue } from '@alran/local-wiki';
 import { usageError } from '../cli/exitCodes.js';
 
 export const CONVERT_TOOL_NAME = 'convertTypeStorage';

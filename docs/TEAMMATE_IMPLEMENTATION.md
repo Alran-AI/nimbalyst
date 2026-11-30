@@ -1,10 +1,10 @@
 # Teammate System Implementation
 
-This document describes the managed teammate system implemented on this branch. It covers what the Claude Agent SDK provides natively, what Nimbalyst replicates or extends, and how the pieces fit together.
+This document describes the managed teammate system implemented on this branch. It covers what the Claude Agent SDK provides natively, what Alran replicates or extends, and how the pieces fit together.
 
 ## Architecture Overview
 
-The teammate system allows Claude Code's lead agent to spawn sub-agents ("teammates") that run concurrently, communicate via messages, and appear in the Nimbalyst UI. The implementation spans three layers:
+The teammate system allows Claude Code's lead agent to spawn sub-agents ("teammates") that run concurrently, communicate via messages, and appear in the Alran UI. The implementation spans three layers:
 
 ```
 ClaudeCodeProvider (orchestrator)
@@ -50,19 +50,19 @@ The SDK recognizes these env vars for its built-in team tools (TeamCreate, TeamD
 The SDK accepts an `extraArgs` option that passes agent identity metadata (`agent-id`, `agent-name`, `team-name`, `agent-color`, `agent-type`) into the spawned session.
 
 ### SDK `hooks` system
-The SDK supports `PreToolUse` and `PostToolUse` hooks that run before/after every tool call. Nimbalyst uses these to intercept specific tool calls (Task spawns, SendMessage) before the SDK processes them.
+The SDK supports `PreToolUse` and `PostToolUse` hooks that run before/after every tool call. Alran uses these to intercept specific tool calls (Task spawns, SendMessage) before the SDK processes them.
 
 ### SDK-handled tools (pass-through)
-These tools are fully handled by the SDK with no Nimbalyst intervention:
+These tools are fully handled by the SDK with no Alran intervention:
 - **TeamCreate** / **TeamDelete** - Create/destroy team directories at `~/.claude/teams/{name}/`
 - **TaskCreate** / **TaskList** / **TaskUpdate** - File-based task management at `~/.claude/tasks/{name}/`
 - **SendMessage** (for completed teammates) - Falls through to SDK's native file-based inbox system
 
-## What Nimbalyst Builds on Top
+## What Alran Builds on Top
 
 ### 1. Tool Call Interception (PreToolUse hook)
 
-**Why:** The SDK's native `Task` tool spawns a subprocess-based agent. Nimbalyst needs teammates to run as in-process `query()` calls so it can: log their output to the session transcript, deliver messages via `streamInput()`, and track their lifecycle.
+**Why:** The SDK's native `Task` tool spawns a subprocess-based agent. Alran needs teammates to run as in-process `query()` calls so it can: log their output to the session transcript, deliver messages via `streamInput()`, and track their lifecycle.
 
 **How:** The `createPreToolUseHook()` in ClaudeCodeProvider delegates to `TeammateManager.handlePreToolUse()`, which intercepts two tool calls:
 
@@ -111,7 +111,7 @@ Agent IDs use the format `{name}@{teamName}` (e.g., `researcher@my-project`).
 
 **Why:** The SDK's native SendMessage writes to file-based inboxes (`~/.claude/teams/{team}/inboxes/{name}.json`). This doesn't work for in-process teammates that need real-time message injection.
 
-**Nimbalyst's approach uses a multi-strategy delivery system:**
+**Alran's approach uses a multi-strategy delivery system:**
 
 **Lead -> Teammate (running):**
 1. Queue the message in `pendingLeadMessages`
@@ -133,9 +133,9 @@ Agent IDs use the format `{name}@{teamName}` (e.g., `researcher@my-project`).
 
 ### 4. Team Config File Management
 
-**Why:** The SDK's TeamCreate tool creates `~/.claude/teams/{name}/config.json` with the lead agent's entry. Nimbalyst needs to register in-process teammates in this config so the SDK's built-in tools (like `SendMessage` for completed teammates) can discover them.
+**Why:** The SDK's TeamCreate tool creates `~/.claude/teams/{name}/config.json` with the lead agent's entry. Alran needs to register in-process teammates in this config so the SDK's built-in tools (like `SendMessage` for completed teammates) can discover them.
 
-**Nimbalyst manages:**
+**Alran manages:**
 - `updateTeamConfig()` - Adds a teammate member entry with `backendType: 'in-process'`
 - `removeTeammateFromConfig()` - Removes the entry on shutdown/error (atomic write via temp+rename)
 - Inbox directory creation (`~/.claude/teams/{name}/inboxes/`)
@@ -202,7 +202,7 @@ When `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` is enabled, the system prompt (`pack
 
 ## Summary: SDK vs Custom
 
-| Capability | Provided by SDK | Built by Nimbalyst |
+| Capability | Provided by SDK | Built by Alran |
 | --- | --- | --- |
 | Agent execution (`query()`) | Yes | - |
 | Tool execution (Read, Write, etc.) | Yes | - |

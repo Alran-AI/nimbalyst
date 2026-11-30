@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { TrackerRecord } from '../../../../core/TrackerRecord';
 import { StatusBar } from '../../components/StatusBar';
-import type { TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { TrackerDataModel } from '@alran/tracker-schema';
 import { findAssociatedTrackerItem } from '../TrackerDocumentHeader';
 import { TrackerTypeRow } from '../../components/TrackerTypeRow';
 import { globalRegistry } from '../../models';

@@ -6,11 +6,11 @@ export {
   type NodeSyncConfig,
 } from './config.js';
 export {
-  NimbalystNode,
+  AlranNode,
   type NodeStoreDecorators,
   type RunTurnOptions,
   type RunTurnResult,
-} from './NimbalystNode.js';
+} from './AlranNode.js';
 export { openDatabase, type OpenDatabaseResult } from './db/openDatabase.js';
 export {
   deriveMigrations,

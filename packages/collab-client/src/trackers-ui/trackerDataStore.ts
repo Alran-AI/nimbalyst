@@ -1,4 +1,4 @@
-import { trackerItemToRecord, type TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
+import { trackerItemToRecord, type TrackerRecord } from '@alran/runtime/core/TrackerRecord';
 import {
   parseSharedSavedView,
   withBuiltInSavedViews,
@@ -11,7 +11,7 @@ import {
   type TrackerMutationRejection,
   type TrackerPresenceMember,
   type TrackerSyncState,
-} from '@nimbalyst/collab-client/trackers';
+} from '@alran/collab-client/trackers';
 
 export interface TrackerDataState {
   records: TrackerRecord[];

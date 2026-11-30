@@ -6,7 +6,7 @@ import {
   cleanup,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { PanelHost } from "@nimbalyst/extension-sdk";
+import type { PanelHost } from "@alran/extension-sdk";
 import type { PrototypeViewProps } from "../contracts";
 import { PrototypeLab } from "../PrototypeLab";
 

@@ -34,12 +34,12 @@ describe('placing a view from the slash menu', () => {
     const resolver = vi.fn(() => ({ orgId: 'o1', projectId: 'p1' }));
     setPlacedViewScopeResolver(resolver);
     expect(insertInto({ target: { kind: 'type', typeId: 'competitor' }, label: 'Competitors' }))
-      .toBe('https://console.nimbalyst.com/org/o1/project/p1/view/type/competitor');
+      .toBe('https://console.alran.dev/org/o1/project/p1/view/type/competitor');
     // An editor that is not mounted has no root element, so there is no document path to read.
     expect(resolver).toHaveBeenCalledWith(null);
   });
 
   it('writes the app link when the host names no scope', () => {
-    expect(insertInto({ target: { kind: 'marks', marks: 'decided' }, label: 'Decisions' })).toBe('nimbalyst://view/marks?kind=decided');
+    expect(insertInto({ target: { kind: 'marks', marks: 'decided' }, label: 'Decisions' })).toBe('alran://view/marks?kind=decided');
   });
 });

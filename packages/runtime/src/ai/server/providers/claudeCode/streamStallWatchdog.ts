@@ -51,7 +51,7 @@ export const STALL_MAX_TICK_GAP_MS = 60_000;
 export function resolveStreamStallMs(
   env: NodeJS.ProcessEnv = process.env,
 ): number {
-  const raw = env.NIMBALYST_CC_STREAM_STALL_MS;
+  const raw = env.ALRAN_CC_STREAM_STALL_MS;
   const n = raw !== undefined ? Number(raw) : NaN;
   return Number.isFinite(n) && n > 0 ? n : DEFAULT_STREAM_STALL_MS;
 }

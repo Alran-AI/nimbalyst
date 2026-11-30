@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { ClaudeProvider } from '../ClaudeProvider';
 
-// Regression coverage for nimbalyst#199. Anthropic deprecated `temperature`
+// Regression coverage for alran#199. Anthropic deprecated `temperature`
 // for `claude-opus-4-7`; sending it returns HTTP 400. The default model on
 // a fresh install is Opus 4.7, so every new user hit a misleading "Test
 // Connection: Failed" until they switched to Sonnet.

@@ -7,13 +7,13 @@
  * editor, so they ship here beside the editor that already carries it.
  */
 import { Doc } from 'yjs';
-import { getRevisionSnapshotFns } from '@nimbalyst/collab-adapters';
-import { MarkdownCollabContentAdapter } from '@nimbalyst/runtime/collab-lexical';
+import { getRevisionSnapshotFns } from '@alran/collab-adapters';
+import { MarkdownCollabContentAdapter } from '@alran/runtime/collab-lexical';
 
 export {
   DiffPreviewEditor,
   type DiffNavigationState,
-} from '@nimbalyst/runtime/editor/plugins/DiffPlugin/DiffPreviewEditor';
+} from '@alran/runtime/editor/plugins/DiffPlugin/DiffPreviewEditor';
 
 /**
  * A markdown page revision as markdown, the desktop's `previewRevisionSnapshot`

@@ -4,10 +4,10 @@
 
 set -e
 
-# Pin wrangler's config dir to the Nimbalyst OAuth profile so deploys can't
+# Pin wrangler's config dir to the Alran OAuth profile so deploys can't
 # accidentally land on whatever Cloudflare account is selected in the
 # default config. Mirrors the package.json scripts.
-export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config/nimbalyst}"
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config/alran}"
 
 BUMP_TYPE="${1:-patch}"
 shift || true
@@ -54,7 +54,7 @@ pnpm exec wrangler deploy --var "VERSION:${NEW_VERSION}" --var "GIT_COMMIT:${GIT
 echo ""
 echo "Deployed marketplace Worker v${NEW_VERSION}"
 echo ""
-echo "Verify: curl -s https://extensions.nimbalyst.com/health"
+echo "Verify: curl -s https://extensions.alran.dev/health"
 echo ""
 # No git tag: tags in this repository reach the releases feed the desktop
 # app's update check reads. /health's commit is the deploy record instead.

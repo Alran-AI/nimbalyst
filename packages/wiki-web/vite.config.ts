@@ -1,7 +1,7 @@
 /**
  * The `nim wiki serve` browser app.
  *
- * Built against the prebuilt `@nimbalyst/collab-bundle` entries, the same
+ * Built against the prebuilt `@alran/collab-bundle` entries, the same
  * artifact the web console loads, rather than against runtime source. That
  * bundle leaves React, Lexical, Yjs and RevoGrid to the host, so this build
  * supplies exactly one copy of each (`dedupe`). Its heavy renderers (mermaid
@@ -10,10 +10,10 @@
  * them. No sign-in or analytics are imported.
  *
  * Extension editors (drawing, mind map, spreadsheet, calc sheet, data model,
- * mockup) are pinned through `@nimbalyst/web-editors`, as in the web console:
+ * mockup) are pinned through `@alran/web-editors`, as in the web console:
  * each is its own lazy entry at `/extensions/<slug>/<version>/index.js`,
  * fetched the first time a page of its type opens. `scripts/build.mjs` builds
- * them in production mode first; their `@nimbalyst/runtime` imports resolve to
+ * them in production mode first; their `@alran/runtime` imports resolve to
  * the browser bridge (`src/editors/wikiRuntimeBridge.tsx`).
  *
  * Tailwind runs here: the bundle's components are authored against Tailwind
@@ -26,7 +26,7 @@ import react from '@vitejs/plugin-react';
 import autoprefixer from 'autoprefixer';
 import tailwindcss from 'tailwindcss';
 import { defineConfig, parseAst } from 'vite';
-import { PINNED_EXTENSIONS } from '@nimbalyst/web-editors/pinned';
+import { PINNED_EXTENSIONS } from '@alran/web-editors/pinned';
 import {
   pinnedExtensionBuildInputs,
   pinnedExtensionBundleEntries,
@@ -34,7 +34,7 @@ import {
   pinnedExtensionEntryFileNames,
   resolvePinnedExtensionBundle,
   webEditorsSourceDir,
-} from '@nimbalyst/web-editors/vite';
+} from '@alran/web-editors/vite';
 import { WIKI_EDITOR_SLUGS } from './scripts/wikiEditorPins.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -82,7 +82,7 @@ function collabBundleContent(): string[] {
   try {
     report = JSON.parse(readFileSync(path.join(collabBundleDist, 'bundle-report.json'), 'utf8'));
   } catch {
-    throw new Error(`No ${collabBundleDist}/bundle-report.json. Build @nimbalyst/collab-bundle first: pnpm --filter @nimbalyst/collab-bundle run build`);
+    throw new Error(`No ${collabBundleDist}/bundle-report.json. Build @alran/collab-bundle first: pnpm --filter @alran/collab-bundle run build`);
   }
   const files = report.chunks
     .filter((chunk) => chunk.modules.some((id) => id?.startsWith('/packages/runtime/src/')
@@ -173,13 +173,13 @@ export default defineConfig(({ command, mode }) => {
     dedupe: hostSingletons,
     alias: [
       // Theme palettes, the Monaco editor for calc sheets, and what the runtime bridge re-exports.
-      { find: /^@nimbalyst\/runtime-source\//, replacement: `${runtimeSource}/` },
+      { find: /^@alran\/runtime-source\//, replacement: `${runtimeSource}/` },
       // Extension bundles externalize these; resolve them to the host's one copy.
       { find: /^@revolist\/react-datagrid$/, replacement: resolvePath('@revolist/react-datagrid') },
       { find: /^@revolist\/revogrid$/, replacement: resolvePath('@revolist/revogrid') },
       // The collab bundle owns a compiled copy of the comment UI; a second copy would split its registries.
-      { find: '@nimbalyst/runtime/editor/commenting/ui', replacement: resolvePath('@nimbalyst/collab-bundle/commenting-ui') },
-      { find: /^@nimbalyst\/runtime$/, replacement: wikiRuntimeBridge },
+      { find: '@alran/runtime/editor/commenting/ui', replacement: resolvePath('@alran/collab-bundle/commenting-ui') },
+      { find: /^@alran\/runtime$/, replacement: wikiRuntimeBridge },
       // Monaco without its language workers; see monacoCore.ts.
       { find: /^monaco-editor$/, replacement: path.join(here, 'src/editors/monacoCore.ts') },
     ],
@@ -187,7 +187,7 @@ export default defineConfig(({ command, mode }) => {
   server: { fs: { allow: [here, runtimeSource, webEditorsSourceDir, collabBundleDist, ...editorBundles.map((bundle) => path.dirname(bundle.entryPath))] } },
   // RevoGrid self-registers <revo-grid>; pre-bundling can split it across two
   // module ids and render the grid blank (dev server only).
-  optimizeDeps: { exclude: ['@revolist/react-datagrid', '@revolist/revogrid', '@nimbalyst/collab-bundle'] },
+  optimizeDeps: { exclude: ['@revolist/react-datagrid', '@revolist/revogrid', '@alran/collab-bundle'] },
   css: { postcss: { plugins: [tailwindcss(tailwindConfig), autoprefixer()] } },
   build: {
     outDir: 'dist',

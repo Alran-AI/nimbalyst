@@ -1,8 +1,8 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
-import { isEntityUnread } from '@nimbalyst/runtime/readReceipts/readReceipts';
-import type { ReadReceipt } from '@nimbalyst/runtime/readReceipts/readReceipts';
+import { isEntityUnread } from '@alran/runtime/readReceipts/readReceipts';
+import type { ReadReceipt } from '@alran/runtime/readReceipts/readReceipts';
 import {
   classifyChangedDocs,
   selectFavoriteDocs,

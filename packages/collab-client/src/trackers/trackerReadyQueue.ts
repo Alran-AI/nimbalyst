@@ -1,9 +1,9 @@
 /** Pure built-in Ready view and dependency-leverage ordering. */
 
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { getRecordPriority, getRecordTitle } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
-import { READINESS_FILTER_FIELD } from '@nimbalyst/tracker-schema';
-import type { Readiness } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerReadiness';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { getRecordPriority, getRecordTitle } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import { READINESS_FILTER_FIELD } from '@alran/tracker-schema';
+import type { Readiness } from '@alran/runtime/plugins/TrackerPlugin/models/trackerReadiness';
 import { createDefaultViewDefinition, type SavedView } from './trackerSavedViews';
 
 /** Stable id of the built-in view; never persisted, never shared. */

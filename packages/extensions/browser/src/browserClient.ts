@@ -52,12 +52,12 @@ export interface BrowserTarget {
 
 /**
  * Virtual-path prefix for fileless browser tabs. A tab path looks like
- * `virtual://com.nimbalyst.browser/<tabId>?title=…&url=…`. The host's
+ * `virtual://com.alran.browser/<tabId>?title=…&url=…`. The host's
  * CustomEditorRegistry routes this prefix to BrowserSessionEditor (declared in
- * the manifest as `virtual://com.nimbalyst.browser/*`), and the path is what
+ * the manifest as `virtual://com.alran.browser/*`), and the path is what
  * persists across restart — so the URL travels in the path.
  */
-export const BROWSER_VIRTUAL_PREFIX = 'virtual://com.nimbalyst.browser/';
+export const BROWSER_VIRTUAL_PREFIX = 'virtual://com.alran.browser/';
 
 /** Parse a fileless browser tab path back into its parts. */
 export function parseVirtualBrowserPath(path: string): {

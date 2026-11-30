@@ -3,8 +3,8 @@
  * own parser (`findPageMarks`, see types/pageMarkSyntax.d.ts for how the CLI
  * gets it), so "what did we decide about X" is one call.
  */
-import { findPageMarks, type PageMarkKind } from '@nimbalyst/runtime/core/pageMarkSyntax';
-import type { LocalPage, LocalWiki } from '@nimbalyst/local-wiki';
+import { findPageMarks, type PageMarkKind } from '@alran/runtime/core/pageMarkSyntax';
+import type { LocalPage, LocalWiki } from '@alran/local-wiki';
 
 export const MARKS_DEFAULT_LIMIT = 50;
 

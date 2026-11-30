@@ -86,7 +86,7 @@ export function resolveTurnPaths(params: {
 
   // Trust-level upgrade: when workspace permission is "Allow All" (internal
   // mode 'bypass-all') and session mode is 'agent', the session is upgraded
-  // to 'auto' so the SDK classifier handles permissions instead of Nimbalyst
+  // to 'auto' so the SDK classifier handles permissions instead of Alran
   // bypassing everything. This is now OPT-IN per workspace (issue #628): by
   // default "Allow All" means literal allow-all and no upgrade happens. Plan
   // mode is never upgraded — it always uses the SDK's native read-only
@@ -141,7 +141,7 @@ export async function prepareTurnAttachments(params: {
     try {
       const denyRules = await ClaudeCodeDeps.attachmentDenyRulesLoader(workspacePath);
       preflightAttachmentDenyRule = findAttachmentDenyRule(
-        path.join(staging.root, 'nimbalyst-attachment-preflight'),
+        path.join(staging.root, 'alran-attachment-preflight'),
         denyRules,
       );
     } catch (error) {

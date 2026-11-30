@@ -4,7 +4,7 @@ import { resolve } from 'path';
 import { copyFileSync, mkdirSync } from 'fs';
 import { dirname } from 'path';
 import { createRequire } from 'module';
-import { createManifestValidationPlugin } from '@nimbalyst/extension-sdk/vite';
+import { createManifestValidationPlugin } from '@alran/extension-sdk/vite';
 
 export default defineConfig({
   plugins: [
@@ -44,7 +44,7 @@ export default defineConfig({
       fileName: () => 'index.mjs',
     },
     rollupOptions: {
-      // pdf-viewer uses pdfjs-dist and virtua from the host via __nimbalyst_extensions
+      // pdf-viewer uses pdfjs-dist and virtua from the host via __alran_extensions
       // These are NOT ES module imports, but direct window access at runtime
       external: [
         'react',
@@ -52,13 +52,13 @@ export default defineConfig({
         'react/jsx-runtime',
         'react/jsx-dev-runtime',
         // Host-provided singletons — must NOT be bundled. Bundling
-        // @nimbalyst/runtime drags in @anthropic-ai/sdk, whose agent-toolset
+        // @alran/runtime drags in @anthropic-ai/sdk, whose agent-toolset
         // imports Node built-ins (node:crypto/node:path) that break the
         // browser build. Mirrors the canonical extension externals.
         'lexical',
         /^@lexical\//,
-        /^@nimbalyst\/runtime/,
-        '@nimbalyst/editor-context',
+        /^@alran\/runtime/,
+        '@alran/editor-context',
         'yjs',
         /^y-protocols(\/.*)?$/,
         'pdfjs-dist',

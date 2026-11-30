@@ -12,7 +12,7 @@
 import type {
   TeamPageLinksQueryMessage,
   TeamPageLinksResponseMessage,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 
 export type TeamPageLinksFilters = Pick<TeamPageLinksQueryMessage, 'projectId' | 'from' | 'to'>;
 

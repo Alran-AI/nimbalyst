@@ -56,7 +56,7 @@ function iconButton(name: string, label: string, testId: string, onClick: () => 
   return button;
 }
 
-const TAB_DRAG_TYPE = 'application/x-nimbalyst-tab';
+const TAB_DRAG_TYPE = 'application/x-alran-tab';
 
 export function registerTabStrips(editor: LexicalEditor): () => void {
   /** Selected panel per tabs block. View state only; never written to the node. */

@@ -15,11 +15,11 @@ describe('resolveStreamStallMs', () => {
     expect(resolveStreamStallMs({})).toBe(DEFAULT_STREAM_STALL_MS);
   });
   it('honors a positive override', () => {
-    expect(resolveStreamStallMs({ NIMBALYST_CC_STREAM_STALL_MS: '25' })).toBe(25);
+    expect(resolveStreamStallMs({ ALRAN_CC_STREAM_STALL_MS: '25' })).toBe(25);
   });
   it('ignores non-positive / invalid overrides', () => {
-    expect(resolveStreamStallMs({ NIMBALYST_CC_STREAM_STALL_MS: '0' })).toBe(DEFAULT_STREAM_STALL_MS);
-    expect(resolveStreamStallMs({ NIMBALYST_CC_STREAM_STALL_MS: 'nope' })).toBe(DEFAULT_STREAM_STALL_MS);
+    expect(resolveStreamStallMs({ ALRAN_CC_STREAM_STALL_MS: '0' })).toBe(DEFAULT_STREAM_STALL_MS);
+    expect(resolveStreamStallMs({ ALRAN_CC_STREAM_STALL_MS: 'nope' })).toBe(DEFAULT_STREAM_STALL_MS);
   });
 });
 

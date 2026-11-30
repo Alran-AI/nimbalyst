@@ -1,10 +1,10 @@
 {
   "name": "crew",
   "version": "1.0.0",
-  "description": "Design and hire Nimbalyst crew members from an agent session",
+  "description": "Design and hire Alran crew members from an agent session",
   "author": {
-    "name": "Nimbalyst",
-    "url": "https://nimbalyst.com"
+    "name": "Alran",
+    "url": "https://alran.dev"
   },
   "keywords": ["crew", "agents", "schedule"]
 }

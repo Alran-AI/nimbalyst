@@ -2,7 +2,7 @@
  * Workspace resolution (wrangler-style precedence):
  *   1. --workspace flag
  *   2. NIM_WORKSPACE env
- *   3. walk up from cwd for a `.nimbalyst` marker directory
+ *   3. walk up from cwd for a `.alran` marker directory
  *   4. if the gateway sees exactly one workspace, use it
  *   5. error, listing candidates
  *
@@ -32,7 +32,7 @@ export async function resolveWorkspace(
 
   if (candidates.length === 0) {
     throw usageError(
-      'Could not resolve a workspace. Pass --workspace <path>, set NIM_WORKSPACE, or run from inside a Nimbalyst project.',
+      'Could not resolve a workspace. Pass --workspace <path>, set NIM_WORKSPACE, or run from inside a Alran project.',
     );
   }
 
@@ -40,12 +40,12 @@ export async function resolveWorkspace(
   throw usageError(`Ambiguous workspace. Pass --workspace <path>. Candidates:\n${list}`);
 }
 
-/** Walk up from `start` looking for a `.nimbalyst` directory; return its parent. */
+/** Walk up from `start` looking for a `.alran` directory; return its parent. */
 function findWorkspaceMarker(start: string): string | null {
   let dir = path.resolve(start);
   // Guard against symlink loops / root.
   for (let i = 0; i < 64; i++) {
-    const marker = path.join(dir, '.nimbalyst');
+    const marker = path.join(dir, '.alran');
     try {
       if (fs.statSync(marker).isDirectory()) return dir;
     } catch {

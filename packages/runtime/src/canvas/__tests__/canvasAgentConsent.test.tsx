@@ -8,7 +8,7 @@
  * verbatim, and that the collab server never interprets (it authenticates who
  * submitted an opaque update, not what the update claims). So a teammate with a
  * protocol-capable client could publish an update carrying somebody else's
- * member id and a prompt of their choosing, and that person's Nimbalyst would
+ * member id and a prompt of their choosing, and that person's Alran would
  * run it without anyone touching a key.
  *
  * The forgery below is built through the real serialization path rather than a
@@ -25,7 +25,7 @@ import type {
   CollaborativeComment,
   CollaborativeCommentThread,
   CollaborativeCommentsSnapshot,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 import {
   createComment,
@@ -50,7 +50,7 @@ const BOARD: CanvasDocument = {
       y: 0,
       width: 400,
       height: 300,
-      'x-nimbalyst': { label: 'Pricing model' },
+      'x-alran': { label: 'Pricing model' },
     },
   ],
   edges: [],

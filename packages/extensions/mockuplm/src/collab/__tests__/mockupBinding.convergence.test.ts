@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { COLLAB_INIT_ORIGIN } from '@nimbalyst/extension-sdk';
+import { COLLAB_INIT_ORIGIN } from '@alran/extension-sdk';
 import { MockupBinding } from '../mockupBinding';
 import { getYMockupText, seedMockupYDoc } from '../seed';
 

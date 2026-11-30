@@ -1,14 +1,14 @@
 {
-  "name": "@nimbalyst/extension-ios-dev",
+  "name": "@alran/extension-ios-dev",
   "version": "0.1.0",
-  "description": "iOS development tools extension for Nimbalyst",
+  "description": "iOS development tools extension for Alran",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch"
   },
   "dependencies": {
-    "@nimbalyst/extension-sdk": "workspace:*"
+    "@alran/extension-sdk": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

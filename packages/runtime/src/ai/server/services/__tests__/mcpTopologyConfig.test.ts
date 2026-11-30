@@ -18,7 +18,7 @@ import {
 } from '../mcpTopology';
 
 /**
- * Phase 0 of the MCP server consolidation (nimbalyst-local/plans/mcp-server-consolidation.md).
+ * Phase 0 of the MCP server consolidation (alran-local/plans/mcp-server-consolidation.md).
  *
  * The `describe('Topology descriptor', ...)` block validates the descriptor and
  * PASSES today. The `describe('getMcpServersConfig target topology', ...)` block
@@ -26,7 +26,7 @@ import {
  * red until Phases 1-7 reshape `getMcpServersConfig`.
  */
 describe('Topology descriptor', () => {
-  it('marks only nimbalyst-core as eager (alwaysLoad)', () => {
+  it('marks only alran-core as eager (alwaysLoad)', () => {
     expect(MCP_EAGER_CONFIG_KEYS).toEqual([MCP_CORE]);
     expect(isEagerServer(MCP_CORE)).toBe(true);
     expect(isEagerServer(MCP_HOST)).toBe(false);
@@ -93,9 +93,9 @@ describe('Topology descriptor', () => {
   });
 
   it('derives per-extension server identities', () => {
-    expect(extensionServerConfigKey('excalidraw')).toBe('nimbalyst-excalidraw');
+    expect(extensionServerConfigKey('excalidraw')).toBe('alran-excalidraw');
     expect(extensionServerEndpointPath('excalidraw')).toBe('/mcp/ext/excalidraw');
-    expect(isExtensionServerConfigKey('nimbalyst-excalidraw')).toBe(true);
+    expect(isExtensionServerConfigKey('alran-excalidraw')).toBe(true);
     expect(isExtensionServerConfigKey(MCP_CORE)).toBe(false);
     expect(isExtensionServerConfigKey('some-third-party')).toBe(false);
   });
@@ -110,11 +110,11 @@ describe('Topology descriptor', () => {
   });
 
   it('lists the retired servers that this refactor removes', () => {
-    expect(MCP_RETIRED_SERVER_CONFIG_KEYS).toContain('nimbalyst-mcp');
-    expect(MCP_RETIRED_SERVER_CONFIG_KEYS).toContain('nimbalyst-session-naming');
-    expect(MCP_RETIRED_SERVER_CONFIG_KEYS).toContain('nimbalyst-settings');
-    expect(MCP_RETIRED_SERVER_CONFIG_KEYS).toContain('nimbalyst-session-context');
-    expect(MCP_RETIRED_SERVER_CONFIG_KEYS).toContain('nimbalyst-meta-agent');
+    expect(MCP_RETIRED_SERVER_CONFIG_KEYS).toContain('alran-mcp');
+    expect(MCP_RETIRED_SERVER_CONFIG_KEYS).toContain('alran-session-naming');
+    expect(MCP_RETIRED_SERVER_CONFIG_KEYS).toContain('alran-settings');
+    expect(MCP_RETIRED_SERVER_CONFIG_KEYS).toContain('alran-session-context');
+    expect(MCP_RETIRED_SERVER_CONFIG_KEYS).toContain('alran-meta-agent');
   });
 });
 
@@ -133,13 +133,13 @@ describe('getMcpServersConfig consolidated topology', () => {
 
   // ---- Landed (Phases 2-3) ----
 
-  it('registers the core server as `nimbalyst` WITHOUT server-level alwaysLoad', async () => {
+  it('registers the core server as `alran` WITHOUT server-level alwaysLoad', async () => {
     const config = await new McpConfigService(baseDeps()).getMcpServersConfig({
       sessionId: 'session123',
       workspacePath: '/test/workspace',
     });
 
-    expect(MCP_CORE).toBe('nimbalyst');
+    expect(MCP_CORE).toBe('alran');
     expect(config[MCP_CORE]).toBeDefined();
     // Eagerness is per-tool (`_meta['anthropic/alwaysLoad']` on the core
     // ListTools subset — applyCoreAlwaysLoadMeta), not server-level, so the
@@ -154,7 +154,7 @@ describe('getMcpServersConfig consolidated topology', () => {
     expect(config[MCP_CORE].timeout).toBe(config[MCP_CORE].tool_timeout_sec * 1000);
   });
 
-  it('registers each active extension as its own deferred nimbalyst-<ext> server', async () => {
+  it('registers each active extension as its own deferred alran-<ext> server', async () => {
     const service = new McpConfigService({
       ...baseDeps(),
       extensionMcpServerNamesLoader: () => ['excalidraw', 'slides'],
@@ -164,11 +164,11 @@ describe('getMcpServersConfig consolidated topology', () => {
       workspacePath: '/test/workspace',
     });
 
-    expect(config['nimbalyst-excalidraw']).toBeDefined();
-    expect(config['nimbalyst-excalidraw'].alwaysLoad).toBeFalsy();
-    expect(config['nimbalyst-excalidraw'].url).toContain('/mcp/ext/excalidraw');
-    expect(config['nimbalyst-slides']).toBeDefined();
-    expect(config['nimbalyst-slides'].alwaysLoad).toBeFalsy();
+    expect(config['alran-excalidraw']).toBeDefined();
+    expect(config['alran-excalidraw'].alwaysLoad).toBeFalsy();
+    expect(config['alran-excalidraw'].url).toContain('/mcp/ext/excalidraw');
+    expect(config['alran-slides']).toBeDefined();
+    expect(config['alran-slides'].alwaysLoad).toBeFalsy();
   });
 
   it('registers no extension servers when no loader is provided', async () => {
@@ -176,22 +176,22 @@ describe('getMcpServersConfig consolidated topology', () => {
       sessionId: 'session123',
       workspacePath: '/test/workspace',
     });
-    expect(config['nimbalyst-excalidraw']).toBeUndefined();
+    expect(config['alran-excalidraw']).toBeUndefined();
   });
 
-  it('does not register the retired legacy nimbalyst-mcp monolith', async () => {
+  it('does not register the retired legacy alran-mcp monolith', async () => {
     const config = await new McpConfigService(baseDeps()).getMcpServersConfig({
       sessionId: 'session123',
       workspacePath: '/test/workspace',
     });
-    expect(config['nimbalyst-mcp']).toBeUndefined();
+    expect(config['alran-mcp']).toBeUndefined();
     // The genuine-CLI /permission URL is lifted from the eager core instead.
-    expect(config['nimbalyst']).toBeDefined();
+    expect(config['alran']).toBeDefined();
   });
 
-  // ---- Phase 4: nimbalyst-trackers (deferred + per-project opt-out) ----
+  // ---- Phase 4: alran-trackers (deferred + per-project opt-out) ----
 
-  it('registers nimbalyst-trackers (deferred) by default', async () => {
+  it('registers alran-trackers (deferred) by default', async () => {
     const config = await new McpConfigService(baseDeps()).getMcpServersConfig({
       sessionId: 'session123',
       workspacePath: '/test/workspace',
@@ -203,7 +203,7 @@ describe('getMcpServersConfig consolidated topology', () => {
     expect(config[MCP_TRACKERS].url).toContain('/mcp/trackers');
   });
 
-  it('omits nimbalyst-trackers when the per-project opt-out is set', async () => {
+  it('omits alran-trackers when the per-project opt-out is set', async () => {
     const service = new McpConfigService({
       ...baseDeps(),
       trackersAgentToolsDisabledLoader: (workspacePath?: string) =>
@@ -234,9 +234,9 @@ describe('getMcpServersConfig consolidated topology', () => {
     expect(seen).toContain('/test/workspace');
   });
 
-  // ---- Phase 5: nimbalyst-host + fold update_session_meta into core ----
+  // ---- Phase 5: alran-host + fold update_session_meta into core ----
 
-  it('registers nimbalyst-host (deferred) on /mcp/host', async () => {
+  it('registers alran-host (deferred) on /mcp/host', async () => {
     const config = await new McpConfigService(baseDeps()).getMcpServersConfig({
       sessionId: 'session123',
       workspacePath: '/test/workspace',
@@ -281,15 +281,15 @@ describe('getMcpServersConfig consolidated topology', () => {
     });
 
     // Folded onto the unified server; no longer registered as standalone configs.
-    expect(config['nimbalyst-settings']).toBeUndefined();
-    expect(config['nimbalyst-session-context']).toBeUndefined();
-    expect(config['nimbalyst-meta-agent']).toBeUndefined();
-    expect(config['nimbalyst-session-naming']).toBeUndefined();
-    // The legacy `nimbalyst-mcp` monolith is fully retired.
-    expect(config['nimbalyst-mcp']).toBeUndefined();
+    expect(config['alran-settings']).toBeUndefined();
+    expect(config['alran-session-context']).toBeUndefined();
+    expect(config['alran-meta-agent']).toBeUndefined();
+    expect(config['alran-session-naming']).toBeUndefined();
+    // The legacy `alran-mcp` monolith is fully retired.
+    expect(config['alran-mcp']).toBeUndefined();
   });
 
-  it('registers nimbalyst-situational (deferred) on /mcp/situational', async () => {
+  it('registers alran-situational (deferred) on /mcp/situational', async () => {
     const config = await new McpConfigService(baseDeps()).getMcpServersConfig({
       sessionId: 'session123',
       workspacePath: '/test/workspace',

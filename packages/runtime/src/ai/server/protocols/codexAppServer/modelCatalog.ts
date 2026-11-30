@@ -1,6 +1,6 @@
 // Read the model catalog from the bundled codex binary via `model/list` (#1891).
 //
-// Nimbalyst's Codex picker used to show only a hardcoded list, so a model the
+// Alran's Codex picker used to show only a hardcoded list, so a model the
 // bundled codex already supported (for example a new gpt-6.x variant) stayed
 // unselectable until that list was edited and a release shipped. Asking the
 // binary itself keeps the picker in step with whatever codex version is
@@ -91,7 +91,7 @@ export async function listCodexCatalogModels(options: ListCodexCatalogModelsOpti
 
   try {
     await client.request('initialize', {
-      clientInfo: { name: 'nimbalyst-model-catalog', version: process.env.NIMBALYST_VERSION ?? '0.0.0' },
+      clientInfo: { name: 'alran-model-catalog', version: process.env.ALRAN_VERSION ?? '0.0.0' },
     });
     client.notify('initialized', {});
     const models: CodexCatalogModel[] = [];

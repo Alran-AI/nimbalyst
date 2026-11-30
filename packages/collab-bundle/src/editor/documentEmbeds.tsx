@@ -1,9 +1,9 @@
 import React from 'react';
-import { usePlacedViewAttrs } from '@nimbalyst/runtime/editor/plugins/EmbedPlugin/usePlacedViewAttrs';
-import { PlacedViewResizeFrame } from '@nimbalyst/runtime/editor/plugins/EmbedPlugin/PlacedViewResizeFrame';
-import { buildCollabUri, isCollabUri, parseCollabUri } from '@nimbalyst/collab-protocol';
-import { setEmbedPluginCallbacks, type EmbedFrameProps } from '@nimbalyst/runtime/editor/plugins/EmbedPlugin/EmbedPluginCallbacks';
-import { parsePlacedViewUrl, type PlacedViewTarget } from '@nimbalyst/runtime/core/placedViewUrl';
+import { usePlacedViewAttrs } from '@alran/runtime/editor/plugins/EmbedPlugin/usePlacedViewAttrs';
+import { PlacedViewResizeFrame } from '@alran/runtime/editor/plugins/EmbedPlugin/PlacedViewResizeFrame';
+import { buildCollabUri, isCollabUri, parseCollabUri } from '@alran/collab-protocol';
+import { setEmbedPluginCallbacks, type EmbedFrameProps } from '@alran/runtime/editor/plugins/EmbedPlugin/EmbedPluginCallbacks';
+import { parsePlacedViewUrl, type PlacedViewTarget } from '@alran/runtime/core/placedViewUrl';
 import type { CollabEditorMountOptions } from './types';
 
 /** The renderer is global, but document authority and preview ownership are not. */
@@ -21,7 +21,7 @@ function sharedArtifact(src: string): string | null {
       return src;
     }
     const url = new URL(src);
-    if (url.protocol !== 'nimbalyst:' || url.hostname !== 'doc') return null;
+    if (url.protocol !== 'alran:' || url.hostname !== 'doc') return null;
     const path = url.pathname.replace(/^\/+/, '');
     const queryOrgId = url.searchParams.get('orgId');
     if (queryOrgId && path) return buildCollabUri(queryOrgId, decodeURIComponent(path));
@@ -67,7 +67,7 @@ function BrowserPlacedViewNote({ src, label }: { src: string; label: string }): 
   const consoleHref = /^https:/i.test(src) ? src : null;
   return <div className="collab-bundle-document-embed" contentEditable={false}>
     <div className="collab-bundle-document-embed-unavailable" data-testid="placed-view-unavailable">
-      {name}: this live view shows in the Nimbalyst desktop app.
+      {name}: this live view shows in the Alran desktop app.
       {consoleHref ? <> <a href={consoleHref}>Open {name}</a></> : null}
     </div>
   </div>;

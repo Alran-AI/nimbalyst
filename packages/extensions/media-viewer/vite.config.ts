@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
-import { createManifestValidationPlugin } from '@nimbalyst/extension-sdk/vite';
+import { createManifestValidationPlugin } from '@alran/extension-sdk/vite';
 
 export default defineConfig({
   plugins: [
@@ -28,11 +28,11 @@ export default defineConfig({
         'react/jsx-runtime',
         'react/jsx-dev-runtime',
         // Host-provided singletons -- must NOT be bundled. See the pdf-viewer
-        // config for why bundling @nimbalyst/runtime breaks the browser build.
+        // config for why bundling @alran/runtime breaks the browser build.
         'lexical',
         /^@lexical\//,
-        /^@nimbalyst\/runtime/,
-        '@nimbalyst/editor-context',
+        /^@alran\/runtime/,
+        '@alran/editor-context',
         'yjs',
         /^y-protocols(\/.*)?$/,
       ],

@@ -1,5 +1,5 @@
 {
-  "name": "Nimbalyst Dev Container",
+  "name": "Alran Dev Container",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."
@@ -34,13 +34,13 @@
     "ELECTRON_DISABLE_SECURITY_WARNINGS": "1"
   },
   "mounts": [
-    "source=${localWorkspaceFolder},target=/workspaces/nimbalyst,type=bind,consistency=cached",
-    "target=/workspaces/nimbalyst/node_modules,type=volume",
-    "target=/workspaces/nimbalyst/packages/electron/node_modules,type=volume",
-    "target=/workspaces/nimbalyst/packages/runtime/node_modules,type=volume",
-    "target=/workspaces/nimbalyst/packages/collabv3/node_modules,type=volume",
-    "target=/workspaces/nimbalyst/packages/extension-sdk/node_modules,type=volume",
-    "target=/workspaces/nimbalyst/packages/ios/node_modules,type=volume"
+    "source=${localWorkspaceFolder},target=/workspaces/alran,type=bind,consistency=cached",
+    "target=/workspaces/alran/node_modules,type=volume",
+    "target=/workspaces/alran/packages/electron/node_modules,type=volume",
+    "target=/workspaces/alran/packages/runtime/node_modules,type=volume",
+    "target=/workspaces/alran/packages/collabv3/node_modules,type=volume",
+    "target=/workspaces/alran/packages/extension-sdk/node_modules,type=volume",
+    "target=/workspaces/alran/packages/ios/node_modules,type=volume"
   ],
   "runArgs": [
     "--shm-size=2g",

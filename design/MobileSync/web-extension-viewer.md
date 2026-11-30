@@ -31,11 +31,11 @@ planStatus:
 
 ## Problem
 
-When users share files via Nimbalyst's share system, the viewer page currently renders content as static HTML in a sandboxed iframe. This works for sessions and markdown, but files that use extension custom editors (`.excalidraw`, `.datamodel`, `.mockup.html`, `.csv`) lose their native rendering. An Excalidraw diagram shared as a link should render as an interactive (read-only) Excalidraw canvas, not a JSON blob.
+When users share files via Alran's share system, the viewer page currently renders content as static HTML in a sandboxed iframe. This works for sessions and markdown, but files that use extension custom editors (`.excalidraw`, `.datamodel`, `.mockup.html`, `.csv`) lose their native rendering. An Excalidraw diagram shared as a link should render as an interactive (read-only) Excalidraw canvas, not a JSON blob.
 
 ## Vision
 
-A lightweight "web runtime" hosted on Cloudflare that can load blessed Nimbalyst extension bundles and render them read-only in the browser. The same React components that power the desktop editor render the shared content on the web -- pixel-perfect fidelity with no Electron dependency.
+A lightweight "web runtime" hosted on Cloudflare that can load blessed Alran extension bundles and render them read-only in the browser. The same React components that power the desktop editor render the shared content on the web -- pixel-perfect fidelity with no Electron dependency.
 
 ```
 User shares .excalidraw file
@@ -53,8 +53,8 @@ User shares .excalidraw file
 Understanding this is key to designing the web equivalent:
 
 1. **Extension bundles** are ES modules (`dist/index.js`) built with Vite
-2. Extensions declare **externals** (React, Lexical, `@nimbalyst/runtime`) -- these are NOT bundled
-3. At runtime, the host exposes externals via `window.__nimbalyst_extensions` object
+2. Extensions declare **externals** (React, Lexical, `@alran/runtime`) -- these are NOT bundled
+3. At runtime, the host exposes externals via `window.__alran_extensions` object
 4. **es-module-shims** resolves bare specifiers (`import React from 'react'`) through an import map pointing to blob URLs that re-export from the window object
 5. Extensions export a `components` map -- the host looks up the component name from the manifest and renders it with `{ host: EditorHost }` props
 6. `useEditorLifecycle(host, { applyContent, getCurrentContent, parse, serialize })` handles the content loading/saving lifecycle
@@ -95,7 +95,7 @@ POST /share              -- Upload encrypted content (existing, reused as-is)
 GET /share/{id}          -- Serve viewer HTML page (existing, extended with new viewer_type branch)
 GET /share/{id}/content  -- Serve encrypted content bytes (existing, reused as-is)
 
-R2 Bucket (nimbalyst-session-shares)
+R2 Bucket (alran-session-shares)
   shares/{shareId}.bin   -- Encrypted content (existing, same format)
 
 D1 Table (shared_sessions)
@@ -136,13 +136,13 @@ The Worker serves a viewer HTML page that:
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Nimbalyst</title>
+  <title>Alran</title>
   <link rel="stylesheet" href="/viewer/shell.css">
   <!-- Extension CSS loaded dynamically based on viewer_type -->
 </head>
 <body>
   <div id="viewer-chrome">
-    <!-- Minimal header: Nimbalyst logo, theme toggle, "Open in Nimbalyst" link -->
+    <!-- Minimal header: Alran logo, theme toggle, "Open in Alran" link -->
   </div>
   <div id="viewer-root"></div>
 
@@ -154,7 +154,7 @@ The Worker serves a viewer HTML page that:
       "react-dom": "/viewer/deps/react-dom.js",
       "react-dom/client": "/viewer/deps/react-dom-client.js",
       "react/jsx-runtime": "/viewer/deps/react-jsx-runtime.js",
-      "@nimbalyst/extension-sdk": "/viewer/deps/extension-sdk-shim.js"
+      "@alran/extension-sdk": "/viewer/deps/extension-sdk-shim.js"
     }
   }
   </script>
@@ -307,7 +307,7 @@ Not all extensions make sense for web viewing. "Blessed" extensions are those th
 
 The mindmap extension is the ideal first candidate because it exercises every part of the web runtime:
 
-1. **External extension** -- lives in its own repo (`nimbalyst-mindmap`), distributed through the marketplace as a `.nimext` bundle. Proves the web runtime works for third-party extensions, not just built-ins.
+1. **External extension** -- lives in its own repo (`alran-mindmap`), distributed through the marketplace as a `.nimext` bundle. Proves the web runtime works for third-party extensions, not just built-ins.
 2. **Uses ****`useEditorLifecycle`** -- calls `loadContent`, `parse`, `applyContent`, `markDirty`, theme tracking. The `ReadOnlyEditorHost` shim must satisfy the full lifecycle hook.
 3. **React Flow canvas** -- renders an interactive spatial canvas (`@xyflow/react`). Read-only mode means pan/zoom still works but editing is disabled. Visually impressive.
 4. **Markdown-based format** -- content is human-readable YAML frontmatter + indented markdown. Easy to inspect and debug during development.
@@ -320,9 +320,9 @@ The mindmap extension is the ideal first candidate because it exercises every pa
 **Decision:** Start by reusing the existing desktop extension bundles (`dist/index.js`) directly on the web. The viewer shell provides all the externals that the desktop build expects via import map:
 
 - React, ReactDOM (ship production builds as static assets)
-- `@nimbalyst/extension-sdk` (small, no platform deps -- ship as-is or provide a thin shim)
-- `@nimbalyst/runtime` (web shim exporting only what extensions actually import)
-- `@nimbalyst/editor-context` (web shim)
+- `@alran/extension-sdk` (small, no platform deps -- ship as-is or provide a thin shim)
+- `@alran/runtime` (web shim exporting only what extensions actually import)
+- `@alran/editor-context` (web shim)
 - Lexical + @lexical/* (only if the specific extension imports them)
 
 This means no separate build step, bundles are always in sync with desktop, and the marketplace `.nimext` package is the single source of truth. If bundle sizes or shim complexity prove problematic for specific extensions, we can add optimized viewer builds later as a targeted optimization.
@@ -392,18 +392,18 @@ Content-Security-Policy:
 2. Desktop reads file content
 3. Desktop encrypts with AES-256-GCM (reuses existing `encryptContent`)
 4. Desktop uploads to R2 via `POST /share` with `viewer_type: "mindmap"` header
-5. Desktop copies `https://share.nimbalyst.com/share/{id}````````#key````````={key}` to clipboard
+5. Desktop copies `https://share.alran.dev/share/{id}````````#key````````={key}` to clipboard
 6. Toast: "Link copied"
 
 ### Browser (Viewing)
 
 1. Recipient opens share URL
-2. Sees branded loading screen with Nimbalyst logo
+2. Sees branded loading screen with Alran logo
 3. Browser decrypts content (< 1 second)
 4. Extension viewer bundle loads and renders
 5. Recipient sees the mindmap / diagram / spreadsheet
 6. Theme toggle available (dark/light)
-7. "Open in Nimbalyst" link for desktop users
+7. "Open in Alran" link for desktop users
 
 ### Loading Performance
 
@@ -420,7 +420,7 @@ Preloading: the shell HTML can include `<link rel="modulepreload">` for the exte
 
 The web viewer infrastructure has broader applications:
 
-1. **Embeddable widgets** -- `<iframe src="share.nimbalyst.com/share/abc123#key=xyz">` lets users embed diagrams in Notion, blogs, docs
+1. **Embeddable widgets** -- `<iframe src="share.alran.dev/share/abc123#key=xyz">` lets users embed diagrams in Notion, blogs, docs
 2. **Public portfolios** -- A collection of shared files as a simple website
 3. **Documentation sites** -- Share data models, architecture diagrams, mockups as living docs
 4. **Mobile web viewer** -- iOS/Android users can view shared content without installing the app
@@ -438,11 +438,11 @@ The web viewer infrastructure has broader applications:
 
 ## Remaining Open Questions
 
-1. **What `@nimbalyst/runtime` exports do extensions actually use?** Need to audit the mindmap extension's imports to know what the web shim must provide. If it's only `useEditorLifecycle` (from extension-sdk, not runtime), the shim may be trivial.
+1. **What `@alran/runtime` exports do extensions actually use?** Need to audit the mindmap extension's imports to know what the web shim must provide. If it's only `useEditorLifecycle` (from extension-sdk, not runtime), the shim may be trivial.
 
 2. **Bundle size budget?** Excalidraw is ~800KB gzipped. Is that acceptable for a share link? For reference, Google Docs viewer loads ~2MB+ of JS.
 
-3. **How should public (non-encrypted) shares work?** Options: separate endpoint (`POST /share/public`), a flag on the existing endpoint, or a separate URL scheme (`share.nimbalyst.com/public/{id}` vs `/share/{id}#key=...`). Needs design when we get there.
+3. **How should public (non-encrypted) shares work?** Options: separate endpoint (`POST /share/public`), a flag on the existing endpoint, or a separate URL scheme (`share.alran.dev/public/{id}` vs `/share/{id}#key=...`). Needs design when we get there.
 
 4. **Read-only flag adoption in extensions.** `EditorHost.readonly` is a new field. Existing extensions need to check it and disable editing UI. For the proof of concept, we only need Mindmap to support it. Other extensions can adopt it as they're added to the blessed list.
 

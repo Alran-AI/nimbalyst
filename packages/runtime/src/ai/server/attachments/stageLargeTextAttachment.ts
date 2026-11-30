@@ -31,7 +31,7 @@ export async function stageLargeTextAttachment(
   const randomSuffix = crypto.randomBytes(8).toString('hex');
   const stagedPath = path.join(
     ownerDirectory,
-    `nimbalyst-attachment-${Date.now()}-${randomSuffix}-${safeFilename(filename)}`,
+    `alran-attachment-${Date.now()}-${randomSuffix}-${safeFilename(filename)}`,
   );
   await fs.promises.writeFile(stagedPath, text, 'utf-8');
   stagedAttachmentRegistry.register(options.sessionId, {

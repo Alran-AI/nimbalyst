@@ -1,27 +1,27 @@
-import type { TeamJwt, TeamMemberId } from '@nimbalyst/runtime/auth/jwtScopes';
-import type { TrackerItem, TrackerIdentity } from '@nimbalyst/runtime/core/DocumentService';
-import { trackerRecordToItem, type TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-// Deep paths, not the `@nimbalyst/runtime/sync` barrel: that barrel also
+import type { TeamJwt, TeamMemberId } from '@alran/runtime/auth/jwtScopes';
+import type { TrackerItem, TrackerIdentity } from '@alran/runtime/core/DocumentService';
+import { trackerRecordToItem, type TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+// Deep paths, not the `@alran/runtime/sync` barrel: that barrel also
 // re-exports the revision-snapshot bridge and the session store, which reach
-// `@nimbalyst/extension-sdk` and `runtime/src/ai/server/` -- both forbidden in a
+// `@alran/extension-sdk` and `runtime/src/ai/server/` -- both forbidden in a
 // browser entry, and both otherwise invisible until the bundle gate fails.
 import {
   IndexedDbTrackerPersistence,
   type StoredTrackerItem,
-} from '@nimbalyst/tracker-engine';
-import { applyLabelDiff, projectLabelsToValues } from '@nimbalyst/tracker-engine';
+} from '@alran/tracker-engine';
+import { applyLabelDiff, projectLabelsToValues } from '@alran/tracker-engine';
 import {
   buildTrackerRoomId,
   type TrackerItemPayload,
-} from '@nimbalyst/tracker-engine';
+} from '@alran/tracker-engine';
 import {
   TrackerSyncEngine,
   type TrackerNavigationSyncHooks,
   type TrackerPresenceIdentity,
   type TrackerSchemaSyncHooks,
   type TrackerSyncEngineConfig,
-} from '@nimbalyst/tracker-engine';
-import type { TrackerAccessTermination } from '@nimbalyst/tracker-engine';
+} from '@alran/tracker-engine';
+import type { TrackerAccessTermination } from '@alran/tracker-engine';
 import type {
   TrackerBatchUpdateInput,
   TrackerCreateItemInput,
@@ -84,7 +84,7 @@ export interface BrowserTrackerDataSourceOptions {
 }
 
 const BROWSER_MUTATION_ERROR = 'Browser trackers only support team-shared mutations';
-const TRACKER_DATABASE_PREFIX = 'nimbalyst-tracker-v1:';
+const TRACKER_DATABASE_PREFIX = 'alran-tracker-v1:';
 
 function trackerDatabaseName(orgId: string, teamProjectId: string): string {
   return `${TRACKER_DATABASE_PREFIX}${orgId}:${teamProjectId}`;
@@ -595,7 +595,7 @@ export class BrowserTrackerDataSource implements TrackerDataSource {
     if (this.options.openTrackerBodyRoom) return this.options.openTrackerBodyRoom(documentId);
     // Lazy: only create-with-body needs a document room, and a static import
     // puts the whole document-sync client in the trackers-ui eager budget.
-    const { DocumentSyncProvider } = await import('@nimbalyst/runtime/sync/DocumentSync');
+    const { DocumentSyncProvider } = await import('@alran/runtime/sync/DocumentSync');
     return new DocumentSyncProvider({
       serverUrl: this.options.serverUrl,
       orgId: this.options.orgId,

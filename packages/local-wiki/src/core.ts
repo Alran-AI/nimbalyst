@@ -64,7 +64,7 @@ export interface MarkerData {
   tables?: Record<string, { order?: number }>;
 }
 
-export const MARKER_HEADER = '# Nimbalyst local wiki. The format is described in @nimbalyst/local-wiki FORMAT.md.\n';
+export const MARKER_HEADER = '# Alran local wiki. The format is described in @alran/local-wiki FORMAT.md.\n';
 
 export interface TableRows {
   header: string[];

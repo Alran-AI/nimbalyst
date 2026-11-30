@@ -1,7 +1,7 @@
 {
-  "name": "@nimbalyst/local-wiki",
+  "name": "@alran/local-wiki",
   "version": "0.1.0",
-  "description": "Read and write a Nimbalyst local wiki folder: markdown pages, CSV table types, trash. Pure TypeScript over node:fs.",
+  "description": "Read and write a Alran local wiki folder: markdown pages, CSV table types, trash. Pure TypeScript over node:fs.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",

@@ -4,7 +4,7 @@
  * Captures the data model canvas as a PNG image.
  */
 
-import { screenshotService } from '@nimbalyst/extension-sdk';
+import { screenshotService } from '@alran/extension-sdk';
 
 /**
  * Capture the data model canvas as a base64-encoded PNG

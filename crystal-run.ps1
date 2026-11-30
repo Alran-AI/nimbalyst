@@ -1,5 +1,5 @@
 # crystal-run.ps1 - Windows equivalent of crystal-run.sh
-# Run Nimbalyst in development mode with smart rebuild detection
+# Run Alran in development mode with smart rebuild detection
 
 $ErrorActionPreference = "Stop"
 
@@ -190,7 +190,7 @@ Write-Host "Killing any existing dev processes from crystal-run..."
 $killedAny = $false
 
 # Kill Electron dev processes
-$electronProcesses = Get-Process -Name "electron", "Electron", "nimbalyst" -ErrorAction SilentlyContinue
+$electronProcesses = Get-Process -Name "electron", "Electron", "alran" -ErrorAction SilentlyContinue
 foreach ($proc in $electronProcesses) {
     try {
         $cmdLine = (Get-CimInstance Win32_Process -Filter "ProcessId = $($proc.Id)" -ErrorAction SilentlyContinue).CommandLine
@@ -435,7 +435,7 @@ try {
         Save-BuildHash "packages/extensions/pdf-viewer"
     }
 
-    Write-Host "Starting Nimbalyst on port $DEV_PORT with isolated user data..."
+    Write-Host "Starting Alran on port $DEV_PORT with isolated user data..."
     Push-Location (Join-Path $SCRIPT_DIR "packages/electron")
 
     $env:VITE_PORT = $DEV_PORT
@@ -451,7 +451,7 @@ try {
 
     Pop-Location
 
-    Write-Host "Nimbalyst has been launched!"
+    Write-Host "Alran has been launched!"
 } finally {
     Pop-Location
 }

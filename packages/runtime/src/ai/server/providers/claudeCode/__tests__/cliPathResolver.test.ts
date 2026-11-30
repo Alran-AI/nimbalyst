@@ -27,13 +27,13 @@ describe('resolveClaudeAgentCliPath (NIM-1573)', () => {
     await expect(resolveClaudeAgentCliPath()).resolves.toBe('/unpacked/claude');
   });
 
-  it('throws the honest "repair Nimbalyst" message, not the misleading SDK/libc error, when no binary exists', async () => {
+  it('throws the honest "repair Alran" message, not the misleading SDK/libc error, when no binary exists', async () => {
     resolvePathMock.mockReturnValue(undefined);
     describeMissingMock.mockReturnValue(
-      "Nimbalyst's bundled Claude runtime is missing -- reinstall or repair Nimbalyst."
+      "Alran's bundled Claude runtime is missing -- reinstall or repair Alran."
     );
 
-    await expect(resolveClaudeAgentCliPath()).rejects.toThrow(/repair Nimbalyst/i);
+    await expect(resolveClaudeAgentCliPath()).rejects.toThrow(/repair Alran/i);
     // Must not surface the old generic wording that led users nowhere.
     await expect(resolveClaudeAgentCliPath()).rejects.not.toThrow(/packaged-safe/i);
   });

@@ -18,7 +18,7 @@ export default defineConfig({
   build: {
     lib: {
       entry: resolve(__dirname, 'src/index.tsx'),
-      name: 'NimbalystKnowledgeExtension',
+      name: 'AlranKnowledgeExtension',
       formats: ['es'],
       fileName: () => 'index.js',
     },
@@ -28,9 +28,9 @@ export default defineConfig({
         'react-dom',
         'react/jsx-runtime',
         'react/jsx-dev-runtime',
-        /^@nimbalyst\/runtime/,
-        '@nimbalyst/extension-sdk',
-        '@nimbalyst/editor-context',
+        /^@alran\/runtime/,
+        '@alran/extension-sdk',
+        '@alran/editor-context',
       ],
       output: {
         globals: {

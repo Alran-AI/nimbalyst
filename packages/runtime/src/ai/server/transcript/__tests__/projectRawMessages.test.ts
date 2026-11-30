@@ -135,7 +135,7 @@ describe('projectRawMessagesToViewMessages', () => {
             item: {
               id: 'item_1',
               type: 'mcp_tool_call',
-              server: 'nimbalyst-mcp',
+              server: 'alran-mcp',
               tool: 'developer_git_commit_proposal',
               arguments: { commitMessage: 'feat: x', filesToStage: ['a.ts'] },
               status: 'in_progress',
@@ -151,7 +151,7 @@ describe('projectRawMessagesToViewMessages', () => {
       const names = toolCalls.map((m) => m.toolCall?.toolName).sort();
       expect(names).toEqual([
         'command_execution',
-        'mcp__nimbalyst-mcp__developer_git_commit_proposal',
+        'mcp__alran-mcp__developer_git_commit_proposal',
       ]);
     });
 
@@ -165,7 +165,7 @@ describe('projectRawMessagesToViewMessages', () => {
             item: {
               id: 'item_0',
               type: 'mcp_tool_call',
-              server: 'nimbalyst-mcp',
+              server: 'alran-mcp',
               tool: 'developer_git_commit_proposal',
               arguments: { commitMessage: 'first commit', filesToStage: ['a.ts'] },
               status: 'in_progress',
@@ -180,7 +180,7 @@ describe('projectRawMessagesToViewMessages', () => {
             item: {
               id: 'item_0',
               type: 'mcp_tool_call',
-              server: 'nimbalyst-mcp',
+              server: 'alran-mcp',
               tool: 'developer_git_commit_proposal',
               result: {
                 content: [{ type: 'text', text: 'Auto-committed 1 file(s).\nCommit hash: first123' }],
@@ -198,7 +198,7 @@ describe('projectRawMessagesToViewMessages', () => {
             item: {
               id: 'item_0',
               type: 'mcp_tool_call',
-              server: 'nimbalyst-mcp',
+              server: 'alran-mcp',
               tool: 'developer_git_commit_proposal',
               arguments: { commitMessage: 'second commit', filesToStage: ['b.ts'] },
               status: 'in_progress',
@@ -213,7 +213,7 @@ describe('projectRawMessagesToViewMessages', () => {
             item: {
               id: 'item_0',
               type: 'mcp_tool_call',
-              server: 'nimbalyst-mcp',
+              server: 'alran-mcp',
               tool: 'developer_git_commit_proposal',
               result: {
                 content: [{ type: 'text', text: 'Auto-committed 1 file(s).\nCommit hash: second456' }],
@@ -285,7 +285,7 @@ describe('projectRawMessagesToViewMessages', () => {
                 id: 'item_1',
                 type: 'mcpToolCall',
                 status: 'completed',
-                server: 'nimbalyst-mcp',
+                server: 'alran-mcp',
                 tool: 'developer_git_log',
                 arguments: { limit: 5 },
                 result: { content: [{ type: 'text', text: 'log output' }] },
@@ -300,7 +300,7 @@ describe('projectRawMessagesToViewMessages', () => {
       expect(vms.find(m => m.type === 'user_message')?.text).toBe('Hello codex');
       expect(vms.find(m => m.type === 'assistant_message')?.text).toBe('Sure -- hi back!');
       const toolCall = vms.find(m => m.type === 'tool_call');
-      expect(toolCall?.toolCall?.toolName).toBe('mcp__nimbalyst-mcp__developer_git_log');
+      expect(toolCall?.toolCall?.toolName).toBe('mcp__alran-mcp__developer_git_log');
     });
 
     it('projects synthetic AskUserQuestion result rows onto app-server tool calls', async () => {
@@ -317,7 +317,7 @@ describe('projectRawMessagesToViewMessages', () => {
                 id: 'call_question_123',
                 type: 'mcpToolCall',
                 status: 'in_progress',
-                server: 'nimbalyst',
+                server: 'alran',
                 tool: 'AskUserQuestion',
                 arguments: {
                   questions: [
@@ -336,7 +336,7 @@ describe('projectRawMessagesToViewMessages', () => {
           id: 2,
           source: 'claude-code',
           content: JSON.stringify({
-            type: 'nimbalyst_tool_result',
+            type: 'alran_tool_result',
             tool_use_id: 'call_question_123',
             result: JSON.stringify({
               answers: { commit_scope: 'Everything' },
@@ -351,7 +351,7 @@ describe('projectRawMessagesToViewMessages', () => {
       const vms = await projectRawMessagesToViewMessages(messages, 'openai-codex');
 
       const toolCall = vms.find(m => m.type === 'tool_call');
-      expect(toolCall?.toolCall?.toolName).toBe('mcp__nimbalyst__AskUserQuestion');
+      expect(toolCall?.toolCall?.toolName).toBe('mcp__alran__AskUserQuestion');
       expect(toolCall?.toolCall?.providerToolCallId).toMatch(/^nimtc\|call_question_123\|/);
       expect(toolCall?.toolCall?.status).toBe('completed');
       expect(JSON.parse(toolCall?.toolCall?.result as string)).toMatchObject({
@@ -419,7 +419,7 @@ describe('projectRawMessagesToViewMessages', () => {
           source: 'claude-code',
           direction: 'output',
           content: JSON.stringify({
-            type: 'nimbalyst_tool_use',
+            type: 'alran_tool_use',
             id: PROPOSAL_ID,
             name: 'developer_git_commit_proposal',
             input: {
@@ -437,7 +437,7 @@ describe('projectRawMessagesToViewMessages', () => {
     function committedResponse(id: number): RawMessage {
       return raw({
         id,
-        source: 'nimbalyst',
+        source: 'alran',
         direction: 'output',
         content: JSON.stringify({
           type: 'git_commit_proposal_response',
@@ -455,7 +455,7 @@ describe('projectRawMessagesToViewMessages', () => {
     function errorResponse(id: number): RawMessage {
       return raw({
         id,
-        source: 'nimbalyst',
+        source: 'alran',
         direction: 'output',
         content: JSON.stringify({
           type: 'git_commit_proposal_response',
@@ -568,7 +568,7 @@ describe('projectRawMessagesToViewMessages', () => {
               {
                 type: 'tool_use',
                 id: 'toolu_shot',
-                name: 'mcp__nimbalyst__capture_editor_screenshot',
+                name: 'mcp__alran__capture_editor_screenshot',
                 input: { filePath: '/tmp/a.mockup.html' },
               },
             ],
@@ -582,7 +582,7 @@ describe('projectRawMessagesToViewMessages', () => {
     const vms = await projectRawMessagesToViewMessages(messages, 'claude-code');
 
     const toolCall = vms.find((m) => m.type === 'tool_call');
-    expect(toolCall?.toolCall?.toolName).toBe('mcp__nimbalyst__capture_editor_screenshot');
+    expect(toolCall?.toolCall?.toolName).toBe('mcp__alran__capture_editor_screenshot');
     expect(toolCall?.toolCall?.status).toBe('completed');
     const blocks = JSON.parse(toolCall?.toolCall?.result as string);
     expect(blocks[0].type).toBe('image');

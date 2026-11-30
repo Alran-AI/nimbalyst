@@ -156,7 +156,7 @@ describe('fuzzyFilterDocuments', () => {
     { name: 'ClaudeCodeProvider.tsx', path: 'packages/runtime/src/ai/server/providers/ClaudeCodeProvider.tsx' },
     { name: 'ClaudePanel.tsx', path: 'packages/electron/src/renderer/components/AIModels/panels/ClaudePanel.tsx' },
     { name: 'tracker-bugs.md', path: 'packages/electron/assets/tracker-bugs.md' },
-    { name: 'Bugs.md', path: 'nimbalyst-local/Bugs.md' },
+    { name: 'Bugs.md', path: 'alran-local/Bugs.md' },
     { name: 'OpenAIProvider.tsx', path: 'packages/runtime/src/ai/server/providers/OpenAIProvider.tsx' },
   ];
 

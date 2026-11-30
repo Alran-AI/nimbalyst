@@ -6,7 +6,7 @@
  * types (no team room carries them), so local types are registered with the
  * team lane's sharing; nothing here talks to a team.
  */
-import { BrowserTrackerSchemaStore, parseBuiltinTrackers } from '@nimbalyst/collab-bundle/trackers-ui';
+import { BrowserTrackerSchemaStore, parseBuiltinTrackers } from '@alran/collab-bundle/trackers-ui';
 import type { WikiTypeInfo } from '../api/client';
 
 const NOT_A_TABLE_COLUMN = new Set(['description', 'created', 'updated']);

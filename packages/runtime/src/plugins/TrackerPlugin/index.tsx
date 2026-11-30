@@ -585,7 +585,7 @@ function TrackerPlugin(): JSX.Element | null {
   // replaced in-place by a `TrackerReferenceNode` pointing at the new item.
   const [converting, setConverting] = useState(false);
   const handleConvertToReference = useCallback(async (nodeKey: string, data: TrackerItemData) => {
-    const createFn = (window as any).__nimbalystCreateTrackerItem as
+    const createFn = (window as any).__alranCreateTrackerItem as
       | ((item: {
           type: string;
           title: string;
@@ -827,7 +827,7 @@ export { TrackerPlugin };
  * via `setExtensionLexicalExtension('tracker', ...)`.
  */
 export const TrackerLexicalExtension = defineExtension({
-  name: '@nimbalyst/tracker',
+  name: '@alran/tracker',
   nodes: [TrackerItemNode],
 });
 
@@ -894,9 +894,9 @@ export { TrackerDocumentHeader, shouldRenderTrackerHeader } from './documentHead
 
 // Export data models
 export { ModelLoader, loadBuiltinTrackers } from './models/ModelLoader';
-export type { TrackerDataModel, FieldDefinition, TrackerSharing, TrackerSharingPolicy, TrackerSchemaRole } from '@nimbalyst/tracker-schema';
-export { parseTrackerYAML } from '@nimbalyst/tracker-schema';
-export { globalRegistry, getRoleField, getFieldByRole } from '@nimbalyst/tracker-schema';
+export type { TrackerDataModel, FieldDefinition, TrackerSharing, TrackerSharingPolicy, TrackerSchemaRole } from '@alran/tracker-schema';
+export { parseTrackerYAML } from '@alran/tracker-schema';
+export { globalRegistry, getRoleField, getFieldByRole } from '@alran/tracker-schema';
 
 // Export components
 export { StatusBar } from './components/StatusBar';

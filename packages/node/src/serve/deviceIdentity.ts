@@ -14,7 +14,7 @@
  * never address twice.
  */
 
-import type { DeviceInfo } from '@nimbalyst/runtime/sync/types';
+import type { DeviceInfo } from '@alran/runtime/sync/types';
 import type { NodeSyncConfig } from '../config.js';
 
 export interface HeadlessDeviceOptions {
@@ -46,7 +46,7 @@ export function createHeadlessDeviceInfo(
 
   return () => ({
     deviceId: sync.deviceId,
-    name: sync.deviceName || 'Nimbalyst node',
+    name: sync.deviceName || 'Alran node',
     type: 'headless',
     platform,
     appVersion: options.appVersion,

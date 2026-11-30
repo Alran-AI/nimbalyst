@@ -5,9 +5,9 @@
  * export computed from every page's links.
  */
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
-import type { LocalPage } from '@nimbalyst/local-wiki';
-import { NIMBALYST_MARK_SVG, NIMBALYST_SITE_URL, type StaticSiteLink } from '@nimbalyst/local-wiki/browser';
-import { MaterialSymbol } from '@nimbalyst/runtime-source/ui/icons/MaterialSymbol';
+import type { LocalPage } from '@alran/local-wiki';
+import { ALRAN_MARK_SVG, ALRAN_SITE_URL, type StaticSiteLink } from '@alran/local-wiki/browser';
+import { MaterialSymbol } from '@alran/runtime-source/ui/icons/MaterialSymbol';
 import { staticLinks, staticPages, staticRoutePath, staticSiteTitle, type StaticRoute } from '../api/staticSite';
 import { currentTheme, onThemeChange, setTheme } from '../theme';
 
@@ -111,9 +111,9 @@ export function StaticSidebar({ activeId, navigate }: { activeId: string | null;
       <ul className="m-0 min-h-0 flex-1 list-none overflow-auto px-1 pb-3">{(children.get(null) ?? []).map((page) => row(page, 0))}</ul>
       <div className="flex items-center gap-2 border-t border-nim px-3 py-2 text-[13px]">
         <RouteLink route={{ kind: 'types' }} navigate={navigate} className="text-nim-muted hover:text-nim">Types</RouteLink>
-        <a href={NIMBALYST_SITE_URL} target="_blank" rel="noopener" className="wiki-static-made-with ml-auto flex items-center gap-1.5 text-xs text-nim-faint hover:text-nim">
-          <span className="flex" dangerouslySetInnerHTML={{ __html: NIMBALYST_MARK_SVG }} />
-          Made with Nimbalyst
+        <a href={ALRAN_SITE_URL} target="_blank" rel="noopener" className="wiki-static-made-with ml-auto flex items-center gap-1.5 text-xs text-nim-faint hover:text-nim">
+          <span className="flex" dangerouslySetInnerHTML={{ __html: ALRAN_MARK_SVG }} />
+          Made with Alran
         </a>
       </div>
     </nav>

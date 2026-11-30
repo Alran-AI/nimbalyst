@@ -2,7 +2,7 @@
  * Looking at the machine: is a port open, and which process holds it.
  *
  * `isPortOpen` is the readiness check for a target with a `port`, and the
- * cheap first half of spotting a copy started outside Nimbalyst. `findListenerPid`
+ * cheap first half of spotting a copy started outside Alran. `findListenerPid`
  * names the process, using `lsof` (or `netstat` on Windows).
  */
 import { execFile } from 'node:child_process';
@@ -106,7 +106,7 @@ export interface StopExternalOptions {
 }
 
 /**
- * Stop a process that was started outside Nimbalyst: SIGTERM, then SIGKILL if
+ * Stop a process that was started outside Alran: SIGTERM, then SIGKILL if
  * it is still there after `graceMs`. Only the one pid: this app did not start
  * it and knows nothing about its process group. Returns whether it is gone.
  */

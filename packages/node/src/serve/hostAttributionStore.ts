@@ -25,7 +25,7 @@ import type {
   CreateSessionPayload,
   SessionStore,
   UpdateSessionMetadataPayload,
-} from '@nimbalyst/runtime/ai/adapters/sessionStore';
+} from '@alran/runtime/ai/adapters/sessionStore';
 
 export function withHostAttribution(store: SessionStore, hostDeviceId: string): SessionStore {
   return {

@@ -15,7 +15,7 @@
 import type {
   ItemPlacementNode,
   TeamClientMessage,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 
 export interface ItemPlacementCallbacks {
   /** Full placement list for this project (teamSync or itemPlacementIndexSync). */

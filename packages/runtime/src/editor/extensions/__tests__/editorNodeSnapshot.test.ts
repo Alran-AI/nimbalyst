@@ -1,9 +1,9 @@
 /**
- * Regression guard for the node set the Nimbalyst editor instantiates.
+ * Regression guard for the node set the Alran editor instantiates.
  *
  * Phase 7 collapsed `EditorNodes.ts` + `pluginRegistry.getAllNodes()` into
  * a single composed dependency graph rooted in
- * `NimbalystEditorExtensions.ts`. The composer pulls each node from the
+ * `AlranEditorExtensions.ts`. The composer pulls each node from the
  * extension that owns it; dropping an extension from the `dependencies`
  * list silently drops every node that extension declared, which would only
  * surface at runtime as "unknown node type" exceptions during import.
@@ -17,13 +17,13 @@
 import { describe, expect, it } from 'vitest';
 import { buildEditorFromExtensions } from '@lexical/extension';
 
-import { buildNimbalystRootExtension } from '../NimbalystEditorExtensions';
+import { buildAlranRootExtension } from '../AlranEditorExtensions';
 import '../registerBuiltinExtensions';
 
 /**
  * Node types that the editor MUST register. Includes Lexical built-ins
  * (root, text, paragraph, linebreak, tab, artificial) plus every node
- * owned by a Nimbalyst built-in extension. Sorted alphabetically.
+ * owned by a Alran built-in extension. Sorted alphabetically.
  */
 const EXPECTED_NODE_TYPES = [
   'action-button',
@@ -79,9 +79,9 @@ const EXPECTED_NODE_TYPES = [
   'transclusion',
 ];
 
-describe('Nimbalyst editor node-set snapshot', () => {
+describe('Alran editor node-set snapshot', () => {
   it('registers exactly the expected node set in standalone mode', () => {
-    const root = buildNimbalystRootExtension({ editable: true });
+    const root = buildAlranRootExtension({ editable: true });
     const editor = buildEditorFromExtensions(root);
     try {
       const registered = Array.from(editor._nodes.keys()).sort();
@@ -94,7 +94,7 @@ describe('Nimbalyst editor node-set snapshot', () => {
   it('registers the same node set when collaboration mode is on', () => {
     // Collaboration mode swaps out HistoryExtension but must not move
     // any node-bearing extension out of the dependency graph.
-    const root = buildNimbalystRootExtension({
+    const root = buildAlranRootExtension({
       editable: true,
       collaboration: true,
     });

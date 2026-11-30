@@ -1,6 +1,6 @@
 # Minimal Extension Example
 
-This is the simplest possible Nimbalyst extension. It registers a custom editor for `.minimal` files.
+This is the simplest possible Alran extension. It registers a custom editor for `.minimal` files.
 
 ## Structure
 

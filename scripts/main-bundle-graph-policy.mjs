@@ -4,7 +4,7 @@ export const MAIN_BUNDLE_GRAPH_CATEGORIES = [
   {
     name: 'collab-client/docs-ui',
     test: (p) => p.includes('collab-client/src/docs-ui/')
-      || p.includes('@nimbalyst/collab-client/docs-ui'),
+      || p.includes('@alran/collab-client/docs-ui'),
   },
   { name: 'runtime/src/editor', test: (p) => p.includes('runtime/src/editor/') },
   { name: '@lexical/*', test: (p) => p.includes('@lexical/') },

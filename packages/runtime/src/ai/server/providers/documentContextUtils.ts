@@ -120,7 +120,7 @@ export function buildUserMessageAddition(
   }
 
   const userMessageAddition = parts.join('\n\n');
-  const messageWithContext = `${message}\n\n<NIMBALYST_SYSTEM_MESSAGE>\n${userMessageAddition}\n</NIMBALYST_SYSTEM_MESSAGE>`;
+  const messageWithContext = `${message}\n\n<ALRAN_SYSTEM_MESSAGE>\n${userMessageAddition}\n</ALRAN_SYSTEM_MESSAGE>`;
 
   return {
     userMessageAddition,

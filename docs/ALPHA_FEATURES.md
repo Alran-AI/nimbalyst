@@ -1,6 +1,6 @@
 # Alpha Features System
 
-This document describes how to work with the alpha features system in Nimbalyst.
+This document describes how to work with the alpha features system in Alran.
 
 ## Overview
 
@@ -73,7 +73,7 @@ function MyComponent() {
 
 ```typescript
 import { window } from 'electron';
-import type { AlphaFeatureTag } from '@nimbalyst/shared/alphaFeatures';
+import type { AlphaFeatureTag } from '@alran/shared/alphaFeatures';
 
 async function checkFeature(tag: AlphaFeatureTag): Promise<boolean> {
   const features = await window.electronAPI.invoke('alpha-features:get');
@@ -167,7 +167,7 @@ if (isEnabled) {
 The system includes validation to catch unregistered feature tags during development:
 
 ```typescript
-import { validateAlphaFeatureTags } from '@nimbalyst/shared/alphaFeatures';
+import { validateAlphaFeatureTags } from '@alran/shared/alphaFeatures';
 
 const result = validateAlphaFeatureTags(['blitz', 'super-loops', 'unknown-tag']);
 if (!result.valid) {

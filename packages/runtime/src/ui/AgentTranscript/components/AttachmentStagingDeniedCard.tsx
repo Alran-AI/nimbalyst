@@ -66,7 +66,7 @@ export function AttachmentStagingDeniedCard({
                 checked={addGitignore}
                 onChange={(event) => setAddGitignore(event.target.checked)}
               />
-              Add nimbalyst-local/attachments/ to .gitignore
+              Add alran-local/attachments/ to .gitignore
             </label>
           )}
           {error && <p className="select-text m-0 mt-2 text-sm text-[var(--nim-error)]">{error}</p>}

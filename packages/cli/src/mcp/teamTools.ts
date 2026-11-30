@@ -14,11 +14,11 @@
  * - `listPublishedComments` and `diffPublishedPage`: reviewers' threads and
  *   team-side edits on the published pages, mapped back to the local files
  *   (localWiki/publishedComments.ts).
- * - `openUrl`: opens a Nimbalyst console page in the user's browser, and
+ * - `openUrl`: opens a Alran console page in the user's browser, and
  *   nothing else.
  */
 import { CliError, usageError } from '../cli/exitCodes.js';
-import { fetchUserInfo, nimbalystDeviceLogin, type UserInfo } from '../cloud/auth.js';
+import { fetchUserInfo, alranDeviceLogin, type UserInfo } from '../cloud/auth.js';
 import { resolveServer } from '../cloud/config.js';
 import { loadCredentials } from '../cloud/credentials.js';
 import { clearPendingSignIn, loadPendingSignIn, savePendingSignIn } from '../cloud/pendingSignIn.js';
@@ -37,7 +37,7 @@ export const PUBLISH_TOOL_NAME = 'publishLocalWikiToTeam';
 export const COMMENTS_TOOL_NAME = 'listPublishedComments';
 export const DIFF_TOOL_NAME = 'diffPublishedPage';
 
-export const CONSOLE_ORIGIN = 'https://console.nimbalyst.com';
+export const CONSOLE_ORIGIN = 'https://console.alran.dev';
 
 /**
  * Only the console's own pages. On Windows the opener goes through `cmd`, so
@@ -52,7 +52,7 @@ export function checkConsoleUrl(raw: unknown): string {
     throw usageError(`Not a URL: ${raw}`);
   }
   if (url.origin !== CONSOLE_ORIGIN || url.username || url.password) {
-    throw usageError(`openUrl only opens Nimbalyst console pages (${CONSOLE_ORIGIN}/...). Give the user this link instead: ${raw}`);
+    throw usageError(`openUrl only opens Alran console pages (${CONSOLE_ORIGIN}/...). Give the user this link instead: ${raw}`);
   }
   if (/[\s"&<>^|%]/.test(url.href.replace(/%[0-9A-Fa-f]{2}/g, ''))) {
     throw usageError(`openUrl refuses this URL's characters. Give the user the link instead: ${raw}`);
@@ -68,7 +68,7 @@ interface SignInPrompt {
 export interface TeamToolOptions {
   /** Tests replace the browser, the device flow and identity lookup. */
   openUrl?: (url: string) => void;
-  deviceLogin?: typeof nimbalystDeviceLogin;
+  deviceLogin?: typeof alranDeviceLogin;
   userInfo?: (server: string) => Promise<UserInfo | undefined>;
   /** How long a follow-up `teamSignIn` call waits for approval before answering pending. */
   pollWaitMs?: number;
@@ -77,7 +77,7 @@ export interface TeamToolOptions {
 
 function signInTool(options: TeamToolOptions): McpTool {
   const open = options.openUrl ?? openBrowser;
-  const deviceLogin = options.deviceLogin ?? nimbalystDeviceLogin;
+  const deviceLogin = options.deviceLogin ?? alranDeviceLogin;
   const userInfo = options.userInfo ?? fetchUserInfo;
   const pollWaitMs = options.pollWaitMs ?? 20_000;
   let flow: { server: string; prompt: SignInPrompt; done: Promise<void>; error?: Error; finished: boolean } | null = null;
@@ -135,8 +135,8 @@ function signInTool(options: TeamToolOptions): McpTool {
     definition: {
       name: SIGN_IN_TOOL_NAME,
       description:
-        "Sign this machine's local wiki server in to Nimbalyst Teams, so moveLocalWikiToTeam can write to the team project. " +
-        'This is a separate approval from the nimbalyst-team server\'s /mcp sign-in; it is the same sign-in `nim login` uses. ' +
+        "Sign this machine's local wiki server in to Alran Teams, so moveLocalWikiToTeam can write to the team project. " +
+        'This is a separate approval from the alran-team server\'s /mcp sign-in; it is the same sign-in `nim login` uses. ' +
         'The first call opens the approval page in the browser and returns state pending with the code the page shows; ask the user to approve, then call again. ' +
         'Returns state signedIn (with the email) once approved, or right away when already signed in. Pass restart: true to start over with a new code.',
       inputSchema: {
@@ -191,16 +191,16 @@ function moveTool(context: LocalWikiContext, options: TeamToolOptions): McpTool 
       name: MOVE_TOOL_NAME,
       description:
         "Move this project's whole local wiki into the team project this repository is bound to: pages, hierarchy, order, typed pages, their types and fields, with links between pages rewritten to the team pages. " +
-        'Needs teamSignIn first and a bound repository (pages_status on nimbalyst-team says bound). Run with dryRun: true first and show the user the counts. ' +
+        'Needs teamSignIn first and a bound repository (pages_status on alran-team says bound). Run with dryRun: true first and show the user the counts. ' +
         'Page text goes straight from the files to the server and is not returned; the result has counts, the Home link, and any errors. ' +
-        'The local files are never deleted. After a verified import the local wiki is marked as moved (migratedTo in .nimbalyst/local-wiki.json) and its Home gets a line pointing at the team wiki. ' +
+        'The local files are never deleted. After a verified import the local wiki is marked as moved (migratedTo in .alran/local-wiki.json) and its Home gets a line pointing at the team wiki. ' +
         'Safe to run again: an interrupted move resumes and updates instead of duplicating.',
       inputSchema: {
         type: 'object',
         properties: {
           project: {
             type: 'object',
-            description: 'The team project, { orgId, projectId }, when the repository resolves to several. Default: .nimbalyst/wiki.json, else the repository binding.',
+            description: 'The team project, { orgId, projectId }, when the repository resolves to several. Default: .alran/wiki.json, else the repository binding.',
             properties: { orgId: { type: 'string' }, projectId: { type: 'string' } },
             required: ['orgId', 'projectId'],
           },
@@ -255,7 +255,7 @@ function publishTool(context: LocalWikiContext, options: TeamToolOptions): McpTo
         "Publish this project's local wiki one way into a team project, so invited reviewers can read and comment on it in the browser. The local files stay the source of truth; run it again after changing them. " +
         'Pages with export: false (and pages under them) and person fields are left out. A page someone edited in the team is not overwritten and is listed in bodyEdited: make the file hold the team text (diffPublishedPage shows the difference; publish takes the page back once it shows none), then edit the file and publish as usual. ' +
         'A page deleted locally since the last publish goes to team Trash (a typed page is archived), unless it was edited in the team; removals lists each. More removals than 3 pages and 10% of the published pages are held as pending until confirmRemovals: true, which needs confirmation from the user. orphanedThreads lists open comments whose quoted text is gone after this publish: resolve or answer them. ' +
-        'The first time, pass init: true: it uses the team project this repository is bound to, or binds `project`, or creates a project (team admins) in `orgId`, records it in .nimbalyst/local-wiki.json and publishes. Needs teamSignIn first. Refuses a wiki that was moved with moveLocalWikiToTeam. ' +
+        'The first time, pass init: true: it uses the team project this repository is bound to, or binds `project`, or creates a project (team admins) in `orgId`, records it in .alran/local-wiki.json and publishes. Needs teamSignIn first. Refuses a wiki that was moved with moveLocalWikiToTeam. ' +
         'Page text goes from the files to the server and is not returned.',
       inputSchema: {
         type: 'object',
@@ -345,7 +345,7 @@ function openUrlTool(options: TeamToolOptions): McpTool {
     definition: {
       name: OPEN_URL_TOOL_NAME,
       description:
-        `Open a Nimbalyst console page (${CONSOLE_ORIGIN}/...) in the user's web browser, such as the homeLink a team tool returned. ` +
+        `Open a Alran console page (${CONSOLE_ORIGIN}/...) in the user's web browser, such as the homeLink a team tool returned. ` +
         'Any other URL is refused; give it to the user instead.',
       inputSchema: {
         type: 'object',

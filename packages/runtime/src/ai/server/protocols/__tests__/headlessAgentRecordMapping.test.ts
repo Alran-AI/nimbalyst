@@ -218,14 +218,14 @@ describe('HeadlessAgentRawParser transcript projection', () => {
       (historical[0] as Extract<typeof historical[number], { type: 'tool_call_completed' }>).result ?? '',
     ) as { changes: Array<Record<string, unknown>> };
     expect(result.changes).toEqual([{
-      path: '/private/tmp/nimbalyst-grok-acp-edit.XuwVSl/acp-edit.txt',
+      path: '/private/tmp/alran-grok-acp-edit.XuwVSl/acp-edit.txt',
       kind: 'update',
       beforeContent: '',
       afterContent: 'alpha\n',
     }]);
   });
 
-  // Nimbalyst's own prompt rows share `source = 'grok-build'` with the agent's
+  // Alran's own prompt rows share `source = 'grok-build'` with the agent's
   // records, so this parser is the only thing that can project them. Drop them
   // and the durable-prompt widget the user must answer -- Grok's native
   // question, and every ToolPermission request -- never reaches the transcript,
@@ -239,7 +239,7 @@ describe('HeadlessAgentRawParser transcript projection', () => {
 
     const started = await parser.parseMessage(
       outputRow({
-        type: 'nimbalyst_tool_use',
+        type: 'alran_tool_use',
         id: 'call-x-0',
         name: 'AskUserQuestion',
         input: { questions: [{ header: 'Question', question: 'Choose one', options: [], multiSelect: false }] },
@@ -254,7 +254,7 @@ describe('HeadlessAgentRawParser transcript projection', () => {
 
     const completed = await parser.parseMessage(
       outputRow({
-        type: 'nimbalyst_tool_result',
+        type: 'alran_tool_result',
         tool_use_id: 'call-x-0',
         result: JSON.stringify({ answers: { 'Choose one': 'Alpha' }, cancelled: false }),
         is_error: false,

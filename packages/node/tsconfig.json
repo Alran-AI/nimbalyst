@@ -1,7 +1,7 @@
 {
   // Deliberately does NOT extend the repo root tsconfig.
   //
-  // The root config maps `@nimbalyst/runtime/*` straight at runtime SOURCE and
+  // The root config maps `@alran/runtime/*` straight at runtime SOURCE and
   // uses `moduleResolution: bundler`. Both are wrong here: this package is a
   // plain Node process that must consume the `node` export condition runtime
   // publishes (`dist-node/`), because that is the artifact a headless host will

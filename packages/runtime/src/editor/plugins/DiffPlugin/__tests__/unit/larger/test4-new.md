@@ -23,7 +23,7 @@ The 412MB app.asar file contains massive amounts of unnecessary code that can be
 | --- | --- | --- | --- |
 | 3,847 | core-js | ES polyfills | **REMOVABLE** - Electron has modern JS |
 | 1,996 | react-syntax-highlighter | Code highlighting | **OPTIMIZABLE** - Too many languages |
-| 1,755 | @nimbalyst | Our code | Necessary |
+| 1,755 | @alran | Our code | Necessary |
 | 1,708 | openai | OpenAI SDK | Necessary |
 | 817 | libphonenumber-js | Phone validation | **OPTIMIZABLE** - Only need basic detection |
 | 789 | rexical | Lexical editor | Necessary |

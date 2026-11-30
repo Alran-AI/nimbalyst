@@ -57,7 +57,7 @@ export function resolveCanvasKey(
   if (mod) {
     if (key === "g") id = event.shiftKey ? "ungroup" : "group";
     else if (key === "l" && event.shiftKey)
-      id = ctx.selection.some((node) => node["x-nimbalyst"]?.locked !== true)
+      id = ctx.selection.some((node) => node["x-alran"]?.locked !== true)
         ? "lock"
         : "unlock";
     else if (!event.shiftKey)

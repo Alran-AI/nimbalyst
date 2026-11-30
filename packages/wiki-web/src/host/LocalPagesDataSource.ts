@@ -11,8 +11,8 @@ import type {
   CollabDocsDataSource,
   CollabDocsSnapshot,
   SharedDocument,
-} from '@nimbalyst/collab-bundle/docs-ui';
-import type { LocalPage, LocalWikiCommand } from '@nimbalyst/local-wiki';
+} from '@alran/collab-bundle/docs-ui';
+import type { LocalPage, LocalWikiCommand } from '@alran/local-wiki';
 import { wikiApi, wikiChanges } from '../api/client';
 
 type PageSearchRequest = Parameters<NonNullable<CollabDocsDataSource['searchPages']>>[0];

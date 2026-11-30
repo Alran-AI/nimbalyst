@@ -12,7 +12,7 @@
  * have separate protocol layers (CodexACPProtocol vs. CodexSDKProtocol) and
  * separate raw event parsers (CodexACPRawParser vs. CodexRawParser).
  *
- * See plan: nimbalyst-local/plans/codex-acp-provider-integration.md
+ * See plan: alran-local/plans/codex-acp-provider-integration.md
  */
 
 import path from 'path';

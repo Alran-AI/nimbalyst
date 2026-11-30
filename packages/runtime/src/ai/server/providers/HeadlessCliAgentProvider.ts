@@ -214,7 +214,7 @@ export abstract class HeadlessCliAgentProvider extends BaseAgentProvider {
    * Build the child environment from the user's login shell plus the enhanced
    * PATH, then scrub provider API keys.
    *
-   * The scrub is the `ANTHROPIC_API_KEY` rule from CLAUDE.md: Nimbalyst must
+   * The scrub is the `ANTHROPIC_API_KEY` rule from CLAUDE.md: Alran must
    * never let an unrelated key in the user's shell become an implicit billing
    * source. Vendor-specific keys (`CURSOR_API_KEY`, `XAI_API_KEY`) are scrubbed
    * for the same reason — the user's CLI login is the only credential these

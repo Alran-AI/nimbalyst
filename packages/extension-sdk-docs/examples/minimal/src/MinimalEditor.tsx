@@ -1,6 +1,6 @@
 import React, { useRef, useReducer } from 'react';
-import { useEditorLifecycle } from '@nimbalyst/extension-sdk';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
+import { useEditorLifecycle } from '@alran/extension-sdk';
+import type { EditorHostProps } from '@alran/extension-sdk';
 
 /**
  * A minimal custom editor component.

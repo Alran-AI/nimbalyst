@@ -19,7 +19,7 @@
  */
 
 import type { TrackerRecord } from '../../../core/TrackerRecord';
-import { getRoleField, globalRegistry } from '@nimbalyst/tracker-schema';
+import { getRoleField, globalRegistry } from '@alran/tracker-schema';
 import { getCollectionField, isCollectionType } from './trackerCollections';
 import { normalizeRelationshipValue } from './trackerRelationships';
 

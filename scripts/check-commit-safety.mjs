@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Pre-commit / pre-merge-commit gate. Refuses a commit when the index:
-//   - stages anything under nimbalyst-local/ or any agent-mistakes.md
+//   - stages anything under alran-local/ or any agent-mistakes.md
 //   - stages a NEW path that matches a .gitignore rule (it had to be force-added)
 //   - stages more than LARGE_COMMIT_FILE_LIMIT files, on clones that opted in with
-//     `git config nimbalyst.commitSizeLimit true` (NIMBALYST_LARGE_COMMIT=1 overrides)
+//     `git config alran.devmitSizeLimit true` (ALRAN_LARGE_COMMIT=1 overrides)
 //
 // It diffs the whole index against HEAD, so a merge in progress is measured by
 // what the merge commit will actually contain, not by the files the user

@@ -1,5 +1,5 @@
 /**
- * The one header strip that sits above editor content in every Nimbalyst host.
+ * The one header strip that sits above editor content in every Alran host.
  *
  * Desktop's `UnifiedEditorHeaderBar` invented this shape -- a 36px row, the
  * breadcrumb on the left taking all the pressure, a fixed-size action cluster on

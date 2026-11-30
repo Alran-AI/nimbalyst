@@ -227,7 +227,7 @@ const x: number = 5;
       const target = `Use \`\`modified code with \`backticks\` inside\`\`.`;
 
       const result = setupMarkdownDiffTest(original, target);
-      // Nimbalyst's exporter, which writes documents. Upstream's exporter
+      // Alran's exporter, which writes documents. Upstream's exporter
       // fences each diff-split code node separately.
       const actualMarkdown = result.diffEditor.getEditorState().read(() => {
         return $convertToEnhancedMarkdownString(MARKDOWN_TEST_TRANSFORMERS, {

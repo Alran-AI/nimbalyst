@@ -1,7 +1,7 @@
 /**
  * Which team project a command addresses, resolved the way the plugin's
  * `connect` skill does: `repo` is `git remote get-url origin`, and
- * `.nimbalyst/wiki.json` (`{ orgId, projectId }`) is an optional pin sent as
+ * `.alran/wiki.json` (`{ orgId, projectId }`) is an optional pin sent as
  * `project`. The pin only picks among projects the caller can already reach;
  * it never grants access.
  */
@@ -19,7 +19,7 @@ export interface ProjectPin {
 export interface TeamsTarget {
   /** The tools' `repo` argument; absent for a checkout with no `origin`. */
   repo?: string;
-  /** Directory `.nimbalyst/wiki.json` lives in (git toplevel, or the start dir). */
+  /** Directory `.alran/wiki.json` lives in (git toplevel, or the start dir). */
   root: string;
   /** Sent as `project`; from --org/--project, else wiki.json unless --repo was given. */
   project?: ProjectPin;
@@ -42,7 +42,7 @@ export function locateCheckout(startDir: string): { root: string; origin?: strin
 }
 
 export function wikiFilePath(root: string): string {
-  return path.join(root, '.nimbalyst', 'wiki.json');
+  return path.join(root, '.alran', 'wiki.json');
 }
 
 export function readProjectPin(root: string): ProjectPin | undefined {
@@ -104,7 +104,7 @@ export function resolveTeamsTarget(
   const project = readProjectPin(root);
   if (!repo && !project) {
     throw usageError(
-      `No team project for ${root}: it has no 'origin' remote and no .nimbalyst/wiki.json pin. Pass --repo, or --org and --project.`,
+      `No team project for ${root}: it has no 'origin' remote and no .alran/wiki.json pin. Pass --repo, or --org and --project.`,
     );
   }
   return { root, repo, project, projectSource: project ? 'wiki.json' : undefined };

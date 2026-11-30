@@ -17,8 +17,8 @@ import type {
   DecisionBlockSource,
   DecisionRatingTally,
   FeedbackAnswer,
-} from "@nimbalyst/collab-protocol";
-import { decisionRatingScaleValues } from "@nimbalyst/collab-protocol";
+} from "@alran/collab-protocol";
+import { decisionRatingScaleValues } from "@alran/collab-protocol";
 
 interface RatingProps {
   source: DecisionBlockSource;

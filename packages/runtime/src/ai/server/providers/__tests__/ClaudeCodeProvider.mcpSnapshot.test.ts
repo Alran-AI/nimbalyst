@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('electron', async () => ({
-  app: { ...(await import('../../../../../../electron/test-stubs/privateUserData')).testApp,
+  app: { ...(await import('../../../../../test-stubs/privateUserData')).testApp,
     isPackaged: false,
   },
 }));
@@ -67,13 +67,13 @@ describe('ClaudeCodeProvider MCP snapshot (NIM-1988)', () => {
   it('keeps SDK MCP options byte-stable when a server connects mid-session', async () => {
     let extensionServerConnected = false;
     const loadLiveMcpServers = vi.fn(async () => ({
-      nimbalyst: {
+      alran: {
         type: 'sse',
         url: 'http://127.0.0.1:3456/mcp/core',
       },
       ...(extensionServerConnected
         ? {
-            'nimbalyst-example': {
+            'alran-example': {
               type: 'sse',
               url: 'http://127.0.0.1:3456/mcp/ext/example',
             },
@@ -95,10 +95,10 @@ describe('ClaudeCodeProvider MCP snapshot (NIM-1988)', () => {
     const turn1Bytes = JSON.stringify(turn1.options.mcpServers);
     const turn2Bytes = JSON.stringify(turn2.options.mcpServers);
 
-    expect(Object.keys(turn1.options.mcpServers!)).toEqual(['nimbalyst']);
+    expect(Object.keys(turn1.options.mcpServers!)).toEqual(['alran']);
     expect(loadLiveMcpServers).toHaveBeenCalledTimes(1);
     // This exact byte equality is the real cache invariant. Re-loading the live
-    // map here would add nimbalyst-example and force a tools_changed full-prefix
+    // map here would add alran-example and force a tools_changed full-prefix
     // miss on the resumed turn.
     expect(turn2Bytes).toBe(turn1Bytes);
   });

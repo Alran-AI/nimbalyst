@@ -14,7 +14,7 @@ import {
 
 /**
  * Loads AI sessions, the files those sessions edited, and tracker items from
- * Nimbalyst's local database via the read-only `host.data.query` API.
+ * Alran's local database via the read-only `host.data.query` API.
  *
  * This is the LEGACY bounded snapshot that feeds the original graph canvas. It
  * keeps a fixed cap on purpose — the canvas force-layout is what the cap exists

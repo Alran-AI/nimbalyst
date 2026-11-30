@@ -342,7 +342,7 @@ export function validateTrackerYAML(yamlString: string): { valid: boolean; error
 // ---------------------------------------------------------------------------
 
 /**
- * Parse the LOCAL COPY of the predicate registry (`.nimbalyst/predicates.yaml`).
+ * Parse the LOCAL COPY of the predicate registry (`.alran/predicates.yaml`).
  *
  * The file is a copy, never the distribution mechanism: per decision 12 the
  * room owns the registry and publishes it like a type definition, and this file
@@ -379,7 +379,7 @@ export function parsePredicateRegistryYAML(yamlString: string): PredicateRegistr
 }
 
 /**
- * Serialize a registry to the `.nimbalyst/predicates.yaml` shape. Relations
+ * Serialize a registry to the `.alran/predicates.yaml` shape. Relations
  * carry no qualifiers, so a retired `qualifiers` block an older registry still
  * holds is dropped here rather than written back.
  */
@@ -397,7 +397,7 @@ export function serializePredicateRegistryYAML(predicates: readonly PredicateDef
 // ---------------------------------------------------------------------------
 
 /**
- * Parse the local copy of the label registry (`.nimbalyst/labels.yaml`). An
+ * Parse the local copy of the label registry (`.alran/labels.yaml`). An
  * empty file is an empty registry. Cross-registry checks are left to callers
  * that hold the predicate registry.
  */
@@ -423,7 +423,7 @@ export function parseLabelRegistryYAML(yamlString: string): LabelRegistryValidat
   return validateLabelRegistry(data);
 }
 
-/** Serialize a registry to the `.nimbalyst/labels.yaml` shape. */
+/** Serialize a registry to the `.alran/labels.yaml` shape. */
 export function serializeLabelRegistryYAML(registry: LabelRegistry): string {
   return yaml.dump(
     { labels: registry.labels, properties: registry.properties, claimProperties: registry.claimProperties },

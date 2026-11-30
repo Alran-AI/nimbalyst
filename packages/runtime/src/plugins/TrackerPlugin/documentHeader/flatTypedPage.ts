@@ -1,5 +1,5 @@
 /**
- * Typed pages of a Local wiki (`@nimbalyst/local-wiki` FORMAT.md) keep their
+ * Typed pages of a Local wiki (`@alran/local-wiki` FORMAT.md) keep their
  * type and fields flat at the top of the frontmatter:
  *
  *   ---
@@ -13,7 +13,7 @@
  * Local wiki folder the host registered, or when the frontmatter carries an
  * `id` and the type is a registered tracker type. Edits are written back flat.
  */
-import { globalRegistry } from '@nimbalyst/tracker-schema';
+import { globalRegistry } from '@alran/tracker-schema';
 import { applyFrontmatterOps, type FrontmatterOp } from './frontmatterSource';
 import { EXTENSION_OWNED_KEYS, LEGACY_KEY_TO_TYPE, extractFrontmatter, type TrackerFrontmatter } from './frontmatterUtils';
 import { isInLocalWikiRoot, setLocalWikiRoot } from '../../../core/localWikiRoots';

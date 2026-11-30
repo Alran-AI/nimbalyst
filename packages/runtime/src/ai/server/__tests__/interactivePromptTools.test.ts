@@ -15,7 +15,7 @@ import {
 import { applyToolResultToToolCall } from '../providers/claudeCode/toolChunkUtils';
 
 const MCP_ACK =
-  'MCP tool "nimbalyst - AskUserQuestion (MCP)" is still running after 120s. '
+  'MCP tool "alran - AskUserQuestion (MCP)" is still running after 120s. '
   + 'It was moved to the background as task bq7x2k and keeps running; you\'ll receive a '
   + 'notification with the result when it completes.';
 
@@ -41,7 +41,7 @@ describe('isBackgroundedToolAck', () => {
 
 describe('applyToolResultToToolCall', () => {
   it('leaves an interactive prompt pending on a background acknowledgement', () => {
-    const toolCall: any = { name: 'mcp__nimbalyst__AskUserQuestion', arguments: { questions: [] } };
+    const toolCall: any = { name: 'mcp__alran__AskUserQuestion', arguments: { questions: [] } };
 
     const { isBackgroundAck } = applyToolResultToToolCall(toolCall, MCP_ACK, false);
 
@@ -50,7 +50,7 @@ describe('applyToolResultToToolCall', () => {
   });
 
   it('still applies the acknowledgement to a non-interactive tool', () => {
-    const toolCall: any = { name: 'mcp__nimbalyst-trackers__tracker_list', arguments: {} };
+    const toolCall: any = { name: 'mcp__alran-trackers__tracker_list', arguments: {} };
 
     const { isBackgroundAck } = applyToolResultToToolCall(toolCall, MCP_ACK, false);
 
@@ -59,7 +59,7 @@ describe('applyToolResultToToolCall', () => {
   });
 
   it('applies the real answer once the prompt settles', () => {
-    const toolCall: any = { name: 'mcp__nimbalyst__AskUserQuestion', arguments: {} };
+    const toolCall: any = { name: 'mcp__alran__AskUserQuestion', arguments: {} };
     const answer = JSON.stringify({ answers: { 'Pick one': 'A' } });
 
     applyToolResultToToolCall(toolCall, MCP_ACK, false);
@@ -73,14 +73,14 @@ describe('applyToolResultToToolCall', () => {
 describe('isInteractiveWidgetTool', () => {
   it('matches bare and MCP-prefixed prompt tools only', () => {
     expect(isInteractiveWidgetTool('AskUserQuestion')).toBe(true);
-    expect(isInteractiveWidgetTool('mcp__nimbalyst__developer_git_commit_proposal')).toBe(true);
-    expect(isInteractiveWidgetTool('mcp__nimbalyst-trackers__tracker_list')).toBe(false);
+    expect(isInteractiveWidgetTool('mcp__alran__developer_git_commit_proposal')).toBe(true);
+    expect(isInteractiveWidgetTool('mcp__alran-trackers__tracker_list')).toBe(false);
     expect(isInteractiveWidgetTool(undefined)).toBe(false);
   });
 });
 
 describe('partitionUnansweredQuestions', () => {
-  const question = (id: string, result?: string, toolName = 'mcp__nimbalyst__AskUserQuestion') =>
+  const question = (id: string, result?: string, toolName = 'mcp__alran__AskUserQuestion') =>
     ({ type: 'tool_call', toolCall: { toolName, providerToolCallId: id, result } });
   const user = { type: 'user_message' };
 
@@ -90,7 +90,7 @@ describe('partitionUnansweredQuestions', () => {
       question('q1'),
       question('q2', JSON.stringify({ answers: { a: 'b' } })),
       question('perm', undefined, 'ToolPermission'),
-      question('q3', undefined, 'mcp__nimbalyst__PromptForUserInput'),
+      question('q3', undefined, 'mcp__alran__PromptForUserInput'),
       user,
       question('q4'),
     ]);

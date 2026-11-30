@@ -6,10 +6,10 @@
  * pulling the tracker grid, while `trackers-ui` (where a marks view renders)
  * shares this one module instance, and with it the installed source.
  */
-export * from '@nimbalyst/collab-client/pages';
+export * from '@alran/collab-client/pages';
 // The request/response matcher the desktop's TeamSync uses for the same query.
-export { onTeamPageMarksChanged, TeamPageMarksRequests } from '@nimbalyst/runtime/sync/teamPageMarks';
-export type { TeamPageMarksFilters, TeamPageMarksResult } from '@nimbalyst/runtime/sync/teamPageMarks';
+export { onTeamPageMarksChanged, TeamPageMarksRequests } from '@alran/runtime/sync/teamPageMarks';
+export type { TeamPageMarksFilters, TeamPageMarksResult } from '@alran/runtime/sync/teamPageMarks';
 // And for the team's page links index (a typed page's Links section).
-export { onTeamPageLinksChanged, TeamPageLinksRequests } from '@nimbalyst/runtime/sync/teamPageLinks';
-export type { TeamPageLinksFilters, TeamPageLinksResult } from '@nimbalyst/runtime/sync/teamPageLinks';
+export { onTeamPageLinksChanged, TeamPageLinksRequests } from '@alran/runtime/sync/teamPageLinks';
+export type { TeamPageLinksFilters, TeamPageLinksResult } from '@alran/runtime/sync/teamPageLinks';

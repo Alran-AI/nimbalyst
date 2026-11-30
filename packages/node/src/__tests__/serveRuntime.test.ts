@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import type { CreateSessionRequest, SessionControlMessage } from '@nimbalyst/runtime/sync/types';
+import type { CreateSessionRequest, SessionControlMessage } from '@alran/runtime/sync/types';
 import { createServeRuntime, type ServeRuntimeDeps } from '../serve/serveRuntime.js';
 import type { PendingPrompt, QueuedPromptStore } from '../serve/queuedPrompts.js';
 import type { WorkspaceMapping } from '../serve/workspaces.js';
@@ -11,7 +11,7 @@ const CHECKOUT_DIR = '/workspace/stravu-editor';
 
 const MAPPING: WorkspaceMapping = {
   projectId: PROJECT_ID,
-  repoUrl: 'https://github.com/nimbalyst/nimbalyst.git',
+  repoUrl: 'https://github.com/Alran-AI/nimbalyst.git',
   branch: 'main',
   checkoutDir: CHECKOUT_DIR,
 };

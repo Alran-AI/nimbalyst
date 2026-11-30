@@ -32,7 +32,7 @@ import {
   globalRegistry,
   resolveKnownStatusCategory,
   type StatusCategory,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getNodeByKey } from 'lexical';
 

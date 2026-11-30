@@ -2,7 +2,7 @@
  * Output rendering: table (TTY default), --json (the stable agent contract,
  * shape = TrackerRecord), --csv, and --quiet (ids only).
  */
-import type { IssueKeyStatus, TrackerRecord } from '@nimbalyst/tracker-core';
+import type { IssueKeyStatus, TrackerRecord } from '@alran/tracker-core';
 import type {
   ImporterInfo,
   ImporterSearchResult,
@@ -14,7 +14,7 @@ import {
   resolveDisplayIssueKey,
   TRACKER_LOCAL_ISSUE_KEY_MESSAGE,
   TRACKER_UNASSIGNED_ISSUE_KEY_MESSAGE,
-} from '@nimbalyst/tracker-core';
+} from '@alran/tracker-core';
 import { bold, dim, colorStatus, gray } from './colors.js';
 import { relativeFromNow } from './time.js';
 

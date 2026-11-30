@@ -85,7 +85,7 @@ describe('HeadlessBodyNodes', () => {
       nodes: [...HeadlessBodyNodes],
       onError: (err: Error) => errors.push(err),
     });
-    const markdown = '[Ship it.[GH](nimbalyst://cite/s/prompt/p "by=Greg")]{decided by="Greg"} and [Docs](https://x.dev "cite")';
+    const markdown = '[Ship it.[GH](alran://cite/s/prompt/p "by=Greg")]{decided by="Greg"} and [Docs](https://x.dev "cite")';
     editor.update(() => {
       $convertFromEnhancedMarkdownString(markdown, getEditorTransformers(), undefined, true, false);
     }, { discrete: true });

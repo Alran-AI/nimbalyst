@@ -34,7 +34,7 @@ function registerKeyTimeStampTracker(): void {
 }
 
 export const TabFocusExtension = defineExtension({
-  name: '@nimbalyst/editor/tab-focus',
+  name: '@alran/editor/tab-focus',
   register: (editor) => {
     if (!hasRegisteredKeyDownListener) {
       registerKeyTimeStampTracker();

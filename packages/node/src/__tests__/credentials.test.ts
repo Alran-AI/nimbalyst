@@ -31,7 +31,7 @@ let directory: string;
 let credentialPath: string;
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'nimbalyst-node-credential-'));
+  directory = mkdtempSync(join(tmpdir(), 'alran-node-credential-'));
   credentialPath = join(directory, 'node-credential.json');
   writeFileSync(credentialPath, JSON.stringify(BASE));
 });

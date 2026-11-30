@@ -5,11 +5,11 @@ description: Create structured plan documents and track work items using YAML fr
 
 # Planning and Tracking System
 
-Nimbalyst uses structured markdown documents with YAML frontmatter for planning and tracking work.
+Alran uses structured markdown documents with YAML frontmatter for planning and tracking work.
 
 ## Plan Documents
 
-Plans live in `nimbalyst-local/plans/` with YAML frontmatter:
+Plans live in `alran-local/plans/` with YAML frontmatter:
 
 ```yaml
 ---
@@ -50,7 +50,7 @@ planStatus:
 
 ## Tracking Items
 
-Track bugs, tasks, ideas, and other items in `nimbalyst-local/tracker/`:
+Track bugs, tasks, ideas, and other items in `alran-local/tracker/`:
 
 ```markdown
 - [Brief description] #[type][id:[idPrefix]_[ulid] status:[default-status] priority:medium created:YYYY-MM-DD]
@@ -58,7 +58,7 @@ Track bugs, tasks, ideas, and other items in `nimbalyst-local/tracker/`:
 
 ### CRITICAL: Custom Tracker Types
 
-**Before creating any tracker item, always check `.nimbalyst/trackers/*.yaml` in the workspace root for custom tracker type definitions.** Each YAML file defines a tracker type with:
+**Before creating any tracker item, always check `.alran/trackers/*.yaml` in the workspace root for custom tracker type definitions.** Each YAML file defines a tracker type with:
 - `type`: The type name used in `#[type][...]` syntax (e.g., `devblog-post`)
 - `idPrefix`: The prefix for generated IDs (e.g., `dev` produces `dev_abc123`)
 - `fields`: Available fields including status options with custom values
@@ -76,7 +76,7 @@ Track bugs, tasks, ideas, and other items in `nimbalyst-local/tracker/`:
 
 ### Custom Tracker Types (per-workspace)
 
-Defined in `.nimbalyst/trackers/*.yaml`. Examples:
+Defined in `.alran/trackers/*.yaml`. Examples:
 - **feature-requests.md** (`#feature-request`, prefix: `feat`)
 - **tech-debt.md** (`#tech-debt`, prefix: `debt`)
 - **devblog-posts.md** (`#devblog-post`, prefix: `dev`)
@@ -89,16 +89,16 @@ Defined in `.nimbalyst/trackers/*.yaml`. Examples:
 - **Progress updates**: When completing work, update plan status and progress
 - **Implementation**: Use /implement to execute a plan with progress tracking
 - **Board cleanup**: Use /session-cleanup to tidy the Sessions board -- fix session phases, mark finished work complete, and flag old sessions to archive
-- **Getting more from Nimbalyst**: Use /planning:nimbalyst-coach to review this project and recent sessions and suggest extensions, features, and agent-instruction changes
+- **Getting more from Alran**: Use /planning:alran-coach to review this project and recent sessions and suggest extensions, features, and agent-instruction changes
 
 ## File Naming
 
-- Plans: `nimbalyst-local/plans/[descriptive-name].md` (kebab-case)
-- Trackers: `nimbalyst-local/tracker/[type]s.md` (pluralize the type name)
+- Plans: `alran-local/plans/[descriptive-name].md` (kebab-case)
+- Trackers: `alran-local/tracker/[type]s.md` (pluralize the type name)
 
 ## Best Practices
 
-- Always check `.nimbalyst/trackers/` for custom types before using built-in types
+- Always check `.alran/trackers/` for custom types before using built-in types
 - Keep plans focused on a single objective
 - Update progress regularly as work proceeds
 - Use appropriate priorities (low, medium, high, critical)

@@ -1,8 +1,8 @@
-# @nimbalyst/node
+# @alran/node
 
-Run a Nimbalyst agent session from a plain Node process. No Electron, no renderer.
+Run a Alran agent session from a plain Node process. No Electron, no renderer.
 
-This is the first consumer of `@nimbalyst/runtime`'s `node` export condition. It imports only deep `node`-condition subpaths — never the `@nimbalyst/runtime` barrel, which drags in the whole Lexical editor tree and is not emitted into `dist-node/` at all.
+This is the first consumer of `@alran/runtime`'s `node` export condition. It imports only deep `node`-condition subpaths — never the `@alran/runtime` barrel, which drags in the whole Lexical editor tree and is not emitted into `dist-node/` at all.
 
 ## Build from a checkout
 
@@ -11,8 +11,8 @@ Run these commands from the repository root:
 ```sh
 pnpm install --frozen-lockfile
 pnpm run build:workspace-deps
-pnpm --filter @nimbalyst/runtime run build:node
-pnpm --filter @nimbalyst/node run build
+pnpm --filter @alran/runtime run build:node
+pnpm --filter @alran/node run build
 ```
 
 The Node package builds explicitly after runtime's Node exports and declarations exist. It does not compile during installation, when those artifacts are absent in a clean checkout.
@@ -20,7 +20,7 @@ The Node package builds explicitly after runtime's Node exports and declarations
 ## What it does
 
 ```
-nimbalyst-node --config ./nimbalyst-node.config.json \
+alran-node --config ./alran-node.config.json \
                --workspace /path/to/repo \
                --prompt "list the files in this directory"
 ```
@@ -32,7 +32,7 @@ Add `--session <id>` to continue an existing session. The `providerSessionId` is
 ## `serve`: a headless device on the user's personal sync
 
 ```sh
-nimbalyst-node serve --config ./nimbalyst-node.config.json
+alran-node serve --config ./alran-node.config.json
 ```
 
 Long-running. Joins the user's personal index room as a device of type `headless`, claims create-session requests addressed to its `deviceId`, checks out the mapped repository branch, runs Claude Code turns, streams the transcript back through the session room, and drains queued prompts. `SIGTERM` exits 0; a revoked credential exits 3; a missing argument exits 2.
@@ -47,11 +47,11 @@ Anthropic authentication is likewise not this package's business: the container 
 
 ### Configuration for `serve`
 
-Two extra keys, on top of `databasePath` and `trust.mode`. See `nimbalyst-node.serve.config.example.json`.
+Two extra keys, on top of `databasePath` and `trust.mode`. See `alran-node.serve.config.example.json`.
 
 | Key | Meaning |
 | --- | --- |
-| `sync.serverUrl` | Collab server origin, e.g. `https://sync.nimbalyst.com`. |
+| `sync.serverUrl` | Collab server origin, e.g. `https://sync.alran.dev`. |
 | `sync.credentialPath` | `node-credential.json`. Rewritten atomically on every refresh. |
 | `sync.encryptionKeySeed` | Base64 seed the personal-sync AES key is derived from. |
 | `sync.personalOrgId` / `sync.personalUserId` | The user's **personal** org and member id. A team member id here derives a different key and silently makes every synced row undecryptable. |
@@ -69,7 +69,7 @@ A create-session request carries the **requester's** workspace path as `projectI
   "workspaces": [
     {
       "projectId": "/Users/someone/sources/stravu-editor",
-      "repoUrl": "https://github.com/nimbalyst/nimbalyst.git",
+      "repoUrl": "https://github.com/Alran-AI/nimbalyst.git",
       "branch": "main",
       "checkoutDir": "/workspace/stravu-editor"
     }
@@ -115,11 +115,11 @@ A refresh has three outcomes, and the line between them is **whether the request
 
 ## Configuration
 
-`--config` is required and has no default. Provider API keys and MCP servers must be explicitly provisioned in that file. The agent child receives only OS/runtime environment locations plus Nimbalyst's managed options; ambient provider keys and endpoint overrides are excluded. CLI OAuth login can still use the current user's credential store.
+`--config` is required and has no default. Provider API keys and MCP servers must be explicitly provisioned in that file. The agent child receives only OS/runtime environment locations plus Alran's managed options; ambient provider keys and endpoint overrides are excluded. CLI OAuth login can still use the current user's credential store.
 
 ```json
 {
-  "databasePath": "./data/nimbalyst.sqlite",
+  "databasePath": "./data/alran.sqlite",
   "trust": { "mode": "bypass-all" }
 }
 ```
@@ -135,7 +135,7 @@ A refresh has three outcomes, and the line between them is **whether the request
 
 `trust.mode` grants the agent the operating-system user's permissions. `--workspace` sets the working directory; it does not confine file access. Use a disposable isolated environment for untrusted repositories, and keep unrelated workspaces and privileged credentials outside it.
 
-Headless runs disable implicit MCP discovery and user/project/local settings sources, including executable repository hooks and automatic `CLAUDE.md` project-instruction loading. The SDK also receives `skills: []`, `agents: {}`, and `plugins: []`; Nimbalyst's extension plugin loader is skipped. Only the `mcpServers` map you provision is supplied to the SDK. Desktop configuration discovery is unaffected.
+Headless runs disable implicit MCP discovery and user/project/local settings sources, including executable repository hooks and automatic `CLAUDE.md` project-instruction loading. The SDK also receives `skills: []`, `agents: {}`, and `plugins: []`; Alran's extension plugin loader is skipped. Only the `mcpServers` map you provision is supplied to the SDK. Desktop configuration discovery is unaffected.
 
 ## Schema
 

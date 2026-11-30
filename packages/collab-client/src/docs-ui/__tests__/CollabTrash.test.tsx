@@ -3,13 +3,13 @@ import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { atom, createStore, Provider } from 'jotai';
-import type { CollabHost } from '@nimbalyst/collab-client/core';
-import type { CollabDocsSession, SharedDocument } from '@nimbalyst/collab-client/docs';
+import type { CollabHost } from '@alran/collab-client/core';
+import type { CollabDocsSession, SharedDocument } from '@alran/collab-client/docs';
 import { CollabDocsUIProvider } from '../CollabDocsUIProvider';
 import { CollabSidebar } from '../CollabSidebar';
 import { findPageNode, type CollabPageActionRequest } from '../usePageActionRequest';
 
-vi.mock('@nimbalyst/runtime/ui/icons/MaterialSymbol', () => ({
+vi.mock('@alran/runtime/ui/icons/MaterialSymbol', () => ({
   MaterialSymbol: ({ icon }: { icon: string }) => <span data-icon={icon} />,
 }));
 

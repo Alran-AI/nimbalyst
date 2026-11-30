@@ -9,11 +9,11 @@
  */
 
 import React from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import {
   describePersonalViewClauses,
   type PersonalViewClause,
-} from '@nimbalyst/collab-client/trackers';
+} from '@alran/collab-client/trackers';
 
 export interface PersonalClauseNoticeProps {
   clauses: readonly PersonalViewClause[];

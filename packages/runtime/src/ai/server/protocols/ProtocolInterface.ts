@@ -1,7 +1,7 @@
 /**
  * Protocol Interface - Runtime re-export
  *
- * The protocol contract is now owned by `@nimbalyst/extension-sdk`. This
+ * The protocol contract is now owned by `@alran/extension-sdk`. This
  * file remains as a runtime-side re-export so existing imports across
  * the runtime keep working without source churn.
  *
@@ -12,7 +12,7 @@
  *
  * For new code, prefer importing directly from the SDK:
  *
- *     import type { AgentProtocol, ProtocolEvent } from '@nimbalyst/extension-sdk/agents';
+ *     import type { AgentProtocol, ProtocolEvent } from '@alran/extension-sdk/agents';
  */
 
 export type {
@@ -25,4 +25,4 @@ export type {
   ToolResult,
   MCPServerConfig,
   RawProtocolSession,
-} from '@nimbalyst/extension-sdk/agents';
+} from '@alran/extension-sdk/agents';

@@ -1,10 +1,10 @@
 {
   "name": "feedback",
   "version": "1.0.0",
-  "description": "Guided bug reporting and feature request workflow for Nimbalyst",
+  "description": "Guided bug reporting and feature request workflow for Alran",
   "author": {
-    "name": "Nimbalyst",
-    "url": "https://nimbalyst.com"
+    "name": "Alran",
+    "url": "https://alran.dev"
   },
   "keywords": ["feedback", "bug-report", "feature-request", "github", "issues"]
 }

@@ -1,4 +1,4 @@
-# Dev Container for Nimbalyst E2E Testing
+# Dev Container for Alran E2E Testing
 # Based on Node.js 24 with Electron and Playwright dependencies
 
 FROM mcr.microsoft.com/devcontainers/javascript-node:24
@@ -52,4 +52,4 @@ RUN corepack enable
 ENV pnpm_config_store_dir=/root/.local/share/pnpm/store
 
 # Set working directory
-WORKDIR /workspaces/nimbalyst
+WORKDIR /workspaces/alran

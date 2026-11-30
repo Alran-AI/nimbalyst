@@ -2,7 +2,7 @@ import { LexicalEditor } from "lexical";
 import { ReplacementLike, resolveReplacementTexts } from "../../DiffPlugin/core/diffUtils";
 import { $setFrontmatter, FrontmatterData, parseFrontmatter } from "../../../markdown/FrontmatterUtils";
 
-// `\r?\n` tolerates Windows CRLF (nimbalyst#68).
+// `\r?\n` tolerates Windows CRLF (alran#68).
 const FRONTMATTER_BLOCK_REGEX = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
 
 function extractFrontmatterBlock(markdown: string): { block: string; start: number; end: number } | null {

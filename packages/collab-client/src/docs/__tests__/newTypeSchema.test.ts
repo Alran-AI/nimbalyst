@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { parseTrackerTypeYAML, serializeTrackerYAML, type TrackerDataModel } from '@nimbalyst/tracker-schema';
+import { parseTrackerTypeYAML, serializeTrackerYAML, type TrackerDataModel } from '@alran/tracker-schema';
 import { buildNewTypeSchema, newTypeIdFromName, validateNewTypeDraft, type NewTypeDraft } from '../newTypeSchema';
 import { buildCollabTypeResolver } from '../collabTypeResolver';
 

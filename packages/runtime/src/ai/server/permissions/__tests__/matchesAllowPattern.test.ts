@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { matchesAllowPattern } from '../toolPermissionHelpers';
 
-// Regression coverage for nimbalyst#152. tsahilevi and Lawrence-Dawson both
+// Regression coverage for alran#152. tsahilevi and Lawrence-Dawson both
 // reported that permission dialogs kept appearing for tools that were
 // pre-approved in their global `~/.claude/settings.json` allow list. Root
 // cause: the patternChecker used `Array.prototype.includes(pattern)` which
@@ -29,7 +29,7 @@ describe('matchesAllowPattern (issue #152)', () => {
 
     it('matches deeper-subcommand candidates against subcommand allows', () => {
       // User allow-listed `git diff` but a `git diff --stat HEAD` call
-      // generates the same `Bash(git diff:*)` pattern in Nimbalyst, so
+      // generates the same `Bash(git diff:*)` pattern in Alran, so
       // exact equality already handles this case. The interesting one is
       // multi-word subcommands like `npm run build` against `npm run`.
       expect(matchesAllowPattern('Bash(npm run build:*)', 'Bash(npm run:*)')).toBe(true);

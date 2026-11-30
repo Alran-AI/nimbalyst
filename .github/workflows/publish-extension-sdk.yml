@@ -1,7 +1,7 @@
 name: Publish Extension SDK to npm
 
 # Triggered manually only. Tag-based triggers used to live here, but
-# pushing `extension-sdk-v*` tags to nimbalyst/nimbalyst polluted the
+# pushing `extension-sdk-v*` tags to alran/alran polluted the
 # repo's `releases.atom` feed: electron-updater's GitHub provider
 # reads that feed and picks the topmost <entry>, so a stray SDK tag
 # at the top of the feed 404'd the desktop app's update check.
@@ -43,7 +43,7 @@ jobs:
   # release candidate never runs with publish authority. This job holds none:
   # no environment, no id-token.
   verify:
-    name: Verify @nimbalyst/extension-sdk
+    name: Verify @alran/extension-sdk
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -92,13 +92,13 @@ jobs:
         run: pnpm pack --dry-run
 
   publish:
-    name: Publish @nimbalyst/extension-sdk
+    name: Publish @alran/extension-sdk
     needs: verify
     if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     # Adding this environment changes npm's OIDC subject claim from a ref-based
     # subject to an environment-based one. The npm trusted-publisher config for
-    # @nimbalyst/extension-sdk must name `npm-publish` before this lands, or
+    # @alran/extension-sdk must name `npm-publish` before this lands, or
     # publishing fails to authenticate. There is no npm write token here and
     # one must never be added as a workaround -- see MAINTAINERS.md.
     environment: npm-publish
@@ -157,5 +157,5 @@ jobs:
       - name: Summary
         run: |
           VERSION=$(node -p "require('./packages/extension-sdk/package.json').version")
-          echo "Published @nimbalyst/extension-sdk@$VERSION"
-          echo "https://www.npmjs.com/package/@nimbalyst/extension-sdk/v/$VERSION"
+          echo "Published @alran/extension-sdk@$VERSION"
+          echo "https://www.npmjs.com/package/@alran/extension-sdk/v/$VERSION"

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   CANVAS_NODE_RANK_FIELD,
-  NIMBALYST_CANVAS_NAMESPACE,
+  ALRAN_CANVAS_NAMESPACE,
   canvasRankBetween,
   parseCanvasDocument,
   serializeCanvasDocument,
@@ -193,7 +193,7 @@ describe('canvas <-> React Flow mapping', () => {
         },
         card('note', {
           x: 400,
-          [NIMBALYST_CANVAS_NAMESPACE]: {
+          [ALRAN_CANVAS_NAMESPACE]: {
             reference: { kind: 'native', nativeKind: 'sticky' },
           },
         }),
@@ -329,7 +329,7 @@ describe('canvas <-> React Flow mapping', () => {
       { x: 0, y: 0 },
       'UI patterns'
     );
-    // The spec fields are for the other tool; `x-nimbalyst` is what we read.
+    // The spec fields are for the other tool; `x-alran` is what we read.
     expect(file.type).toBe('file');
     expect(file.file).toBe('docs/UI_PATTERNS.md');
     expect(canvasCardKind(file)).toBe('reference');
@@ -337,24 +337,24 @@ describe('canvas <-> React Flow mapping', () => {
       kind: 'file',
       path: 'docs/UI_PATTERNS.md',
     });
-    expect(file[NIMBALYST_CANVAS_NAMESPACE]?.label).toBe('UI patterns');
+    expect(file[ALRAN_CANVAS_NAMESPACE]?.label).toBe('UI patterns');
 
     // A shared document has no spec type of its own, so it rides as a link
     // carrying its URI rather than as an unresolvable `file`.
     const shared = createReferenceCanvasNode(
       document,
-      { kind: 'doc', uri: 'nimbalyst://doc/org-1/doc-1' },
+      { kind: 'doc', uri: 'alran://doc/org-1/doc-1' },
       { x: 0, y: 0 }
     );
     expect(shared.type).toBe('link');
-    expect(shared.url).toBe('nimbalyst://doc/org-1/doc-1');
+    expect(shared.url).toBe('alran://doc/org-1/doc-1');
     expect(canvasCardKind(shared)).toBe('reference');
     expect(canvasCardReference(shared)).toEqual({
       kind: 'doc',
-      uri: 'nimbalyst://doc/org-1/doc-1',
+      uri: 'alran://doc/org-1/doc-1',
     });
     // No label offered means no empty label written into the file.
-    expect(shared[NIMBALYST_CANVAS_NAMESPACE]).not.toHaveProperty('label');
+    expect(shared[ALRAN_CANVAS_NAMESPACE]).not.toHaveProperty('label');
 
     // Centred on the point, and never colliding with what is already there.
     expect(file.x).toBe(-file.width / 2);
@@ -389,7 +389,7 @@ describe('canvasNodeDraggable', () => {
       nodes: [
         card('free'),
         card('pinned', {
-          [NIMBALYST_CANVAS_NAMESPACE]: { locked: true },
+          [ALRAN_CANVAS_NAMESPACE]: { locked: true },
         } as Partial<CanvasAnyNode>),
       ],
       edges: [],
@@ -455,10 +455,10 @@ describe('canvasClickSelection', () => {
     const grouped = [
       card('frame', {
         type: 'group',
-        [NIMBALYST_CANVAS_NAMESPACE]: { group: 'g1' },
+        [ALRAN_CANVAS_NAMESPACE]: { group: 'g1' },
       } as Partial<CanvasAnyNode>),
       card('sibling', {
-        [NIMBALYST_CANVAS_NAMESPACE]: { group: 'g1' },
+        [ALRAN_CANVAS_NAMESPACE]: { group: 'g1' },
       } as Partial<CanvasAnyNode>),
       card('loner'),
     ];
@@ -507,7 +507,7 @@ describe('canvasClickSelection', () => {
 describe('canvasDragFollowers', () => {
   const grouped = (id: string, group: string, rest: object = {}) =>
     card(id, {
-      [NIMBALYST_CANVAS_NAMESPACE]: { group },
+      [ALRAN_CANVAS_NAMESPACE]: { group },
       ...rest,
     } as Partial<CanvasAnyNode>);
 
@@ -533,13 +533,13 @@ describe('canvasDragFollowers', () => {
       card('pinned', {
         x: 200,
         y: 20,
-        [NIMBALYST_CANVAS_NAMESPACE]: { locked: true },
+        [ALRAN_CANVAS_NAMESPACE]: { locked: true },
       } as Partial<CanvasAnyNode>),
       grouped('member', 'g1', { x: 900, y: 900 }),
       grouped('pinned-member', 'g1', {
         x: 1200,
         y: 900,
-        [NIMBALYST_CANVAS_NAMESPACE]: { group: 'g1', locked: true },
+        [ALRAN_CANVAS_NAMESPACE]: { group: 'g1', locked: true },
       }),
     ];
 

@@ -15,7 +15,7 @@ import {
 } from '../trackerColumns';
 import { resolveTrackerOrderingValue } from '../../models/trackerOrdering';
 import { globalRegistry } from '../../models';
-import { emptyLabelRegistry, type TrackerDataModel } from '@nimbalyst/tracker-schema';
+import { emptyLabelRegistry, type TrackerDataModel } from '@alran/tracker-schema';
 import type { TrackerRecord } from '../../../../core/TrackerRecord';
 
 describe('trackerColumns', () => {
@@ -103,7 +103,7 @@ describe('trackerColumns', () => {
       fields: {},
       system: {
         workspace: '/repo',
-        documentPath: 'nimbalyst-local/plans/branching.md',
+        documentPath: 'alran-local/plans/branching.md',
         lineNumber: 0,
         createdAt: '2026-07-08',
         updatedAt: '2026-07-08T00:00:00.000Z',
@@ -166,7 +166,7 @@ describe('trackerColumns', () => {
  * The cross-tracker "All" view resolves its columns with the empty type, because no
  * single schema describes a mixed list. Its columns therefore have to be role-backed:
  * two types can both have a due date and store it under different field names, and
- * nothing on screen reveals which field a column actually read (nimbalyst#1129).
+ * nothing on screen reveals which field a column actually read (alran#1129).
  */
 describe('cross-tracker column resolution', () => {
   const conventional: TrackerDataModel = {
@@ -237,7 +237,7 @@ describe('cross-tracker column resolution', () => {
 /**
  * The Type column used to read a hardcoded map of the seven built-in types, so a
  * workspace running custom types got an empty glyph on most of its rows
- * (nimbalyst#1422). Identity now comes from the type's own schema, and the
+ * (alran#1422). Identity now comes from the type's own schema, and the
  * column can print the name instead when a glyph cannot carry ~30 types.
  */
 describe('type column identity and display', () => {

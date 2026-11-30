@@ -4,14 +4,14 @@
  * The tree's own drag already puts the document id on `text/plain`, and that is
  * enough for the tree itself: a folder drop knows which org it is in because it
  * is the same tree. It is not enough for anyone else. A bare id names nothing
- * addressable -- `nimbalyst://doc/<orgId>/<documentId>` needs the org -- and a
+ * addressable -- `alran://doc/<orgId>/<documentId>` needs the org -- and a
  * card built from one would be titled with a UUID.
  *
  * So the org and the human title ride along under their own MIME type. Kept
  * here rather than in the sidebar so the reader and the writer cannot drift:
  * a drop target that guesses at this shape gets a card pointing at nothing.
  */
-export declare const COLLAB_DOCUMENT_DRAG_TYPE = "application/x-nimbalyst-collab-document";
+export declare const COLLAB_DOCUMENT_DRAG_TYPE = "application/x-alran-collab-document";
 export interface CollabDocumentDragPayload {
     orgId: string;
     documentId: string;

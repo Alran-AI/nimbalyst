@@ -1,10 +1,10 @@
 {
   "name": "animation",
   "version": "1.0.0",
-  "description": "Step-based animated explainer diagrams (.anim.json) for Nimbalyst",
+  "description": "Step-based animated explainer diagrams (.anim.json) for Alran",
   "author": {
-    "name": "Nimbalyst",
-    "url": "https://nimbalyst.com"
+    "name": "Alran",
+    "url": "https://alran.dev"
   },
   "keywords": ["animation", "diagram", "explainer", "timeline", "svg", "motion"]
 }

@@ -295,7 +295,7 @@ describe('$insertTrackerReference', () => {
 
     const markdown = editor.getEditorState().read(() =>
       $convertToMarkdownString([TrackerReferenceTransformer]));
-    expect(markdown).toBe('See [KB-1](nimbalyst://KB-1) \n\n[KB-2](nimbalyst://KB-2 "view=card") ');
+    expect(markdown).toBe('See [KB-1](alran://KB-1) \n\n[KB-2](alran://KB-2 "view=card") ');
   });
 });
 

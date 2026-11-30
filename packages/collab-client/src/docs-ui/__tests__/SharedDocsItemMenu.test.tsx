@@ -3,12 +3,12 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { atom, createStore, Provider } from 'jotai';
-import type { CollabHost } from '@nimbalyst/collab-client/core';
-import type { CollabDocsSession, SharedDocument, SharedFolder } from '@nimbalyst/collab-client/docs';
+import type { CollabHost } from '@alran/collab-client/core';
+import type { CollabDocsSession, SharedDocument, SharedFolder } from '@alran/collab-client/docs';
 import { CollabDocsUIProvider } from '../CollabDocsUIProvider';
 import { SharedDocsListView } from '../SharedDocsListView';
 
-vi.mock('@nimbalyst/runtime/ui/icons/MaterialSymbol', () => ({
+vi.mock('@alran/runtime/ui/icons/MaterialSymbol', () => ({
   MaterialSymbol: ({ icon }: { icon: string }) => <span data-icon={icon} />,
 }));
 

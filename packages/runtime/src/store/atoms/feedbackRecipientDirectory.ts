@@ -8,6 +8,6 @@
  */
 
 import { atom } from 'jotai';
-import type { FeedbackRequestRecipient } from '@nimbalyst/collab-protocol';
+import type { FeedbackRequestRecipient } from '@alran/collab-protocol';
 
 export const feedbackRecipientDirectoryAtom = atom<FeedbackRequestRecipient[]>([]);

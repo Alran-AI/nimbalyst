@@ -23,9 +23,9 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { DocRevisionMetadata } from '@nimbalyst/collab-protocol';
-import { CollabHistoryError } from '@nimbalyst/runtime/sync/collabHistoryClient';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import type { DocRevisionMetadata } from '@alran/collab-protocol';
+import { CollabHistoryError } from '@alran/runtime/sync/collabHistoryClient';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { getRelativeTimeString } from '../time';
 import {
   loadCollabHistoryCompare,

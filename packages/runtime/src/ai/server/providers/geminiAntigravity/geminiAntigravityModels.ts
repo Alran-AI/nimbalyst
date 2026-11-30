@@ -20,7 +20,7 @@
  * The catalog spans several vendors (Antigravity also fronts Anthropic and
  * OpenAI models). This is the *Gemini* provider, so only Google-served entries
  * are offered; surfacing the others here would put the same model behind two
- * unrelated Nimbalyst providers with different billing stories.
+ * unrelated Alran providers with different billing stories.
  */
 
 import type { AntigravityModelInfo, AntigravityServerManager } from './AntigravityServerManager';

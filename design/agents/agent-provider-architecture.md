@@ -19,13 +19,13 @@ planStatus:
 ---
 # Agentic Provider Architecture
 
-This document is a reference for implementing a new **agent provider** in Nimbalyst. It is the architectural counterpart to `docs/AI_PROVIDER_TYPES.md` (which is end-user / product oriented) and walks through every seam a new agent has to fit through: session start and resume, prompt handling, transcript output, tool calling, MCP configuration, and file-edit tracking.
+This document is a reference for implementing a new **agent provider** in Alran. It is the architectural counterpart to `docs/AI_PROVIDER_TYPES.md` (which is end-user / product oriented) and walks through every seam a new agent has to fit through: session start and resume, prompt handling, transcript output, tool calling, MCP configuration, and file-edit tracking.
 
 A companion document, [`agent-providers-as-extensions.md`](./agent-providers-as-extensions.md), explores how the same surfaces could one day be exposed to extensions.
 
 ## 1. Two-layer abstraction
 
-Nimbalyst splits an agent into **two stacked interfaces**, not one. New providers fill in both.
+Alran splits an agent into **two stacked interfaces**, not one. New providers fill in both.
 
 | Layer | File | Lifetime | Purpose |
 | --- | --- | --- | --- |
@@ -86,15 +86,15 @@ The shape is consistent regardless of transport: the adapter wraps process / soc
 
 Two stores, two scopes:
 
-- **Database (`ai_sessions` table)** — durable. One row per Nimbalyst session. Holds `provider`, `model`, `provider_session_id` (the platform-native ID returned by the protocol), `workspace_id`, `parent_session_id`, `worktree_id`, `mode`, and JSONB `metadata`. See `AISessionsRepository` (`packages/runtime/src/storage/repositories/AISessionsRepository.ts`).
+- **Database (`ai_sessions` table)** — durable. One row per Alran session. Holds `provider`, `model`, `provider_session_id` (the platform-native ID returned by the protocol), `workspace_id`, `parent_session_id`, `worktree_id`, `mode`, and JSONB `metadata`. See `AISessionsRepository` (`packages/runtime/src/storage/repositories/AISessionsRepository.ts`).
 - **In-memory caches** — non-durable. `ProviderFactory.providers` keyed by `${type}-${sessionId}` (`ProviderFactory.ts:15`). Each protocol may also hold transport state (active subprocess, active queries).
 
-The Nimbalyst `sessionId` is the canonical ID the rest of the system uses (UI, transcript, file tracking). The `provider_session_id` is platform-specific and belongs to the protocol — never assume the formats are interchangeable.
+The Alran `sessionId` is the canonical ID the rest of the system uses (UI, transcript, file tracking). The `provider_session_id` is platform-specific and belongs to the protocol — never assume the formats are interchangeable.
 
 ### 3.2 Starting a new session
 
 1. UI / IPC asks for a session: `SessionHandlers.ts` calls `SessionManager.createSession({...})`.
-2. `SessionManager` writes a row to `ai_sessions` and returns a Nimbalyst `sessionId`.
+2. `SessionManager` writes a row to `ai_sessions` and returns a Alran `sessionId`.
 3. On first prompt: `ProviderFactory.createProvider(type, sessionId)` instantiates an `AIProvider`. The factory caches it.
 4. `provider.initialize(config)` is called once with `apiKeys`, settings, ports for internal MCP servers, etc. (`ProviderConfig` in `packages/runtime/src/ai/server/types.ts`).
 5. `provider.sendMessage(text, documentContext, sessionId, ..., workspacePath, attachments)` runs.
@@ -150,7 +150,7 @@ Attachments worth noting:
 
 ## 5. Transcript output
 
-Nimbalyst's transcript is a two-tier system; new providers feed the bottom tier and get the top tier for free.
+Alran's transcript is a two-tier system; new providers feed the bottom tier and get the top tier for free.
 
 ```
 provider.sendMessage()
@@ -212,7 +212,7 @@ Agent providers don't need to register or describe tools to the SDK — the SDK 
 Agent tool calls go through:
 
 - The agent SDK's own permission mode (`'ask' | 'auto' | 'plan'`), passed in `SessionOptions.permissionMode`.
-- Nimbalyst's `AgentToolHooks` (`packages/runtime/src/ai/server/permissions/AgentToolHooks.ts`) for SDKs that support hooks (Claude SDK).
+- Alran's `AgentToolHooks` (`packages/runtime/src/ai/server/permissions/AgentToolHooks.ts`) for SDKs that support hooks (Claude SDK).
 - `ToolPermissionService` (`packages/runtime/src/ai/server/permissions/ToolPermissionService.ts`) for our durable allow/deny rules.
 
 When permission needs user input, providers emit an **interactive prompt** canonical event (`InteractivePromptCreatedDescriptor`) — the renderer renders the AskUserQuestion / ToolPermission widget, and the response flows back via `resolveAskUserQuestion` (see `AskUserQuestionProvider` in `AIProvider.ts:22`) or the tool-permission IPC. New providers integrate by:
@@ -225,11 +225,11 @@ When permission needs user input, providers emit an **interactive prompt** canon
 
 ## 7. MCP configuration
 
-A new agent provider gets MCP for free if it can accept a `mcpServers` map shaped like the Claude SDK's. `McpConfigService` (`packages/runtime/src/ai/server/services/McpConfigService.ts`) builds that map: it injects ports for internal MCP servers (nimbalyst-mcp, session-naming, extension-dev, super-loop-progress, session-context, meta-agent) and runs loader functions for user/workspace config. In Electron, the loader is overridden in `packages/electron/src/main/index.ts` (`setMCPConfigLoader`) to point at `packages/electron/src/main/services/MCPConfigService.ts`, which adds platform-specific command resolution (e.g. `npx → npx.cmd` on Windows) via `processServerConfigForRuntime`.
+A new agent provider gets MCP for free if it can accept a `mcpServers` map shaped like the Claude SDK's. `McpConfigService` (`packages/runtime/src/ai/server/services/McpConfigService.ts`) builds that map: it injects ports for internal MCP servers (alran-mcp, session-naming, extension-dev, super-loop-progress, session-context, meta-agent) and runs loader functions for user/workspace config. In Electron, the loader is overridden in `packages/electron/src/main/index.ts` (`setMCPConfigLoader`) to point at `packages/electron/src/main/services/MCPConfigService.ts`, which adds platform-specific command resolution (e.g. `npx → npx.cmd` on Windows) via `processServerConfigForRuntime`.
 
 Sources, in priority order (later wins):
 
-1. **Built-in Nimbalyst servers** (HTTP/SSE on localhost, ports injected into the provider at init).
+1. **Built-in Alran servers** (HTTP/SSE on localhost, ports injected into the provider at init).
 2. **User config** at `~/.config/claude/mcp.json`.
 3. **Workspace config** at `<workspace>/.mcp.json`.
 4. **Extension plugins** loaded via `PluginLoader` (`packages/runtime/src/ai/server/mcp/PluginLoader.ts`) — currently used by the Claude SDK's plugin system; see [`design/Extensions/claude-sdk-plugin-integration.md`](../Extensions/claude-sdk-plugin-integration.md).

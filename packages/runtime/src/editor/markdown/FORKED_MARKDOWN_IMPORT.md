@@ -25,7 +25,7 @@ import and export call upstream `@lexical/markdown` directly:
 | `MarkdownTransformers.ts` | Mostly thin re-exports of upstream `BOLD_*`, `ITALIC_*`, `STRIKETHROUGH`, `HIGHLIGHT`, `INLINE_CODE`, plus our own `HEADING`, `QUOTE`, `CODE` (with a `'plain'` no-language sentinel) and `LINK` (regex with `(?<!!)` to skip image syntax). |
 | `MarkdownStreamProcessor.ts` | AI streaming markdown into a live editor; not in upstream. |
 | `FrontmatterUtils.ts` | YAML frontmatter parse/serialize and root-state storage; not in upstream. |
-| `HashtagTransformer.ts`, `HorizontalRuleTransformer.ts`, `core-transformers.ts` | Nimbalyst node + transformer composition; not in upstream. |
+| `HashtagTransformer.ts`, `HorizontalRuleTransformer.ts`, `core-transformers.ts` | Alran node + transformer composition; not in upstream. |
 
 ## NCR encoding for literal `*` and `_`
 
@@ -44,7 +44,7 @@ affect flanking) and are converted back to literal characters by upstream's
 `unescapeText` after emphasis processing, so a literal `*` adjacent to bold
 or italic markers round-trips losslessly. This is the **only** reason we no
 longer need a forked importer; without this export change, switching to
-upstream import re-introduces drift on real Nimbalyst plan documents.
+upstream import re-introduces drift on real Alran plan documents.
 
 ## What was deleted
 

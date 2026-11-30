@@ -1,4 +1,4 @@
-# Nimbalyst User Documentation
+# Alran User Documentation
 
 ## Custom Trackers
 
@@ -7,10 +7,10 @@
 
 ### Example Trackers
 
-Ready-to-use tracker definitions you can copy to `.nimbalyst/trackers/`:
+Ready-to-use tracker definitions you can copy to `.alran/trackers/`:
 
 - [**character.yaml**](examples/character.yaml) - Track characters in books/movies/series
 - [**recipe.yaml**](examples/recipe.yaml) - Organize your recipe collection
 - [**research-paper.yaml**](examples/research-paper.yaml) - Track academic papers and research
 
-To use: Copy an example file to your workspace at `.nimbalyst/trackers/[filename].yaml` and restart Nimbalyst.
+To use: Copy an example file to your workspace at `.alran/trackers/[filename].yaml` and restart Alran.

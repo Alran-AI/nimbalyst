@@ -1,6 +1,6 @@
 # Mobile Sync Local Testing Guide
 
-This guide explains how to set up and test the Nimbalyst mobile sync system locally. The sync system consists of three main components:
+This guide explains how to set up and test the Alran mobile sync system locally. The sync system consists of three main components:
 
 1. **CollabV3 Server** - Cloudflare Workers-based sync server with Durable Objects
 2. **Desktop App** - Electron app that syncs AI sessions
@@ -18,11 +18,11 @@ This guide explains how to set up and test the Nimbalyst mobile sync system loca
 
 ```bash
 # 1. Install all dependencies from monorepo root
-cd /path/to/nimbalyst
+cd /path/to/alran
 npm install
 
 # 2. Build the runtime package (shared dependency)
-npm run build --workspace @nimbalyst/runtime
+npm run build --workspace @alran/runtime
 
 # 3. Start the CollabV3 sync server locally
 cd packages/collabv3
@@ -164,7 +164,7 @@ This starts a Vite dev server at `http://localhost:4102` with hot module replace
 
 **Browser Limitations:**
 - Capacitor native plugins (camera, secure storage) won't work
-- Deep links (`nimbalyst://`) won't work
+- Deep links (`alran://`) won't work
 - Use this for UI development only
 
 ### iOS Simulator Testing
@@ -190,8 +190,8 @@ For faster development with live reload on the simulator:
 
 ```typescript
 const config: CapacitorConfig = {
-  appId: 'com.nimbalyst.app',
-  appName: 'Nimbalyst',
+  appId: 'com.alran.app',
+  appName: 'Alran',
   webDir: 'dist',
   server: {
     url: 'http://localhost:4102',  // Your dev server
@@ -237,7 +237,7 @@ server: {
 
 ### Stytch Authentication in Browser Dev Mode
 
-When developing in the browser, Stytch OAuth won't work because deep links (`nimbalyst://`) can't redirect back to the browser. Instead, use the **dev session workflow**:
+When developing in the browser, Stytch OAuth won't work because deep links (`alran://`) can't redirect back to the browser. Instead, use the **dev session workflow**:
 
 1. Open the sync server's login page in a browser:
 ```
@@ -283,7 +283,7 @@ This allows testing sync functionality in the browser without native deep link s
 
 ## Desktop App (Electron)
 
-The main Nimbalyst editor with AI session sync capabilities.
+The main Alran editor with AI session sync capabilities.
 
 ### Starting the Desktop App
 
@@ -371,10 +371,10 @@ kill -9 <PID>
 **"Module not found" errors:**
 ```bash
 # Rebuild from monorepo root
-cd /path/to/nimbalyst
+cd /path/to/alran
 npm install
-npm run build --workspace @nimbalyst/runtime
-npm run cap:sync --workspace @nimbalyst/capacitor
+npm run build --workspace @alran/runtime
+npm run cap:sync --workspace @alran/capacitor
 ```
 
 **Pod install issues:**

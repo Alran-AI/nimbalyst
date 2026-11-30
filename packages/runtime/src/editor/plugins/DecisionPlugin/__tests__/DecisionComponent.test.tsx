@@ -176,7 +176,7 @@ items:
       privateResponses: { votes: [], canSeeAll: false, responseVersion: 0 },
     };
     let publish!: (
-      states: import("@nimbalyst/collab-protocol").DocumentDecisionDeliveryState[]
+      states: import("@alran/collab-protocol").DocumentDecisionDeliveryState[]
     ) => void;
     const requestDecision = vi.fn(async (command) => {
       const result = {
@@ -482,7 +482,7 @@ it("shows private save pending and errors without recording an optimistic answer
     if (command.operation === "list")
       return { ...authority, decisions: [state] };
     return new Promise<
-      import("@nimbalyst/collab-protocol").DocumentDecisionResult
+      import("@alran/collab-protocol").DocumentDecisionResult
     >((_resolve, reject) => {
       rejectAnswer = reject;
     });

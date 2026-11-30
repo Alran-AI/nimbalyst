@@ -25,7 +25,7 @@ try {
   assert.equal(metadata.sandboxVersion, process.argv[2]);
   assert.equal(metadata.controlProtocolVersion, 1);
   await rpc.utils.activateControlSession(metadata.runtimeIncarnationID);
-  const launched = await rpc.processes.start(['/usr/local/bin/nimbalyst-node', '--smoke'], { timeout: 30_000 });
+  const launched = await rpc.processes.start(['/usr/local/bin/alran-node', '--smoke'], { timeout: 30_000 });
   let status = launched;
   while (status.state === 'running') {
     await delay(100);

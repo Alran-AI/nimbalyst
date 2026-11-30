@@ -5,7 +5,7 @@
 
 set -e
 
-echo "=== Nimbalyst Alpha Release Channel - R2 Setup ==="
+echo "=== Alran Alpha Release Channel - R2 Setup ==="
 echo ""
 echo "This script will help you set up a Cloudflare R2 bucket for alpha releases."
 echo ""
@@ -32,7 +32,7 @@ echo ""
 
 # Generate a random bucket suffix for obscurity
 RANDOM_SUFFIX=$(openssl rand -hex 4)
-BUCKET_NAME="nimbalyst-alpha-updates-${RANDOM_SUFFIX}"
+BUCKET_NAME="alran-alpha-updates-${RANDOM_SUFFIX}"
 
 echo "Step 2: Create R2 bucket"
 echo "Bucket name: ${BUCKET_NAME}"
@@ -87,7 +87,7 @@ echo ""
 echo "Go to: https://dash.cloudflare.com/profile/api-tokens"
 echo "1. Click 'Create Token'"
 echo "2. Use 'Create Custom Token'"
-echo "3. Token name: nimbalyst-github-actions"
+echo "3. Token name: alran-github-actions"
 echo "4. Permissions: Account > R2 Storage > Edit"
 echo "5. Account Resources: Include > Specific account > [Your Account]"
 echo "6. Click 'Continue to summary' then 'Create Token'"

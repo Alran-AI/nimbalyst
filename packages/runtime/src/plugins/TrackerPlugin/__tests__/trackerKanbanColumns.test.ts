@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect, afterEach } from 'vitest';
 import type { TrackerRecord } from '../../../core/TrackerRecord';
-import { globalRegistry, type TrackerDataModel } from '@nimbalyst/tracker-schema';
+import { globalRegistry, type TrackerDataModel } from '@alran/tracker-schema';
 import {
   orderKanbanColumns,
   buildKanbanStatusColumns,

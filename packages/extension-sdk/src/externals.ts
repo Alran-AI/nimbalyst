@@ -1,7 +1,7 @@
 /**
  * Libraries that MUST be externalized by extensions.
  *
- * These libraries are provided by the Nimbalyst host and must not be bundled
+ * These libraries are provided by the Alran host and must not be bundled
  * by extensions. Bundling them would cause runtime errors due to:
  * - React: Multiple instances break hooks ("rendered more hooks than previous render")
  * - Lexical: Extensions contribute nodes to the host's editor instance
@@ -36,7 +36,7 @@ export const REQUIRED_EXTERNALS = [
  */
 export const EXTERNAL_PATTERNS = [
   /^@lexical\//,
-  /^@nimbalyst\/runtime/,
+  /^@alran\/runtime/,
   // y-protocols ships submodules like `y-protocols/awareness` and
   // `y-protocols/sync`. All of them must resolve to the host's copy.
   /^y-protocols(\/.*)?$/,
@@ -49,7 +49,7 @@ export const EXTERNAL_PATTERNS = [
 export const ROLLUP_EXTERNALS = [
   ...REQUIRED_EXTERNALS,
   ...EXTERNAL_PATTERNS,
-  '@nimbalyst/editor-context',
+  '@alran/editor-context',
 ] as const;
 
 export type RequiredExternal = (typeof REQUIRED_EXTERNALS)[number];

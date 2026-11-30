@@ -174,11 +174,11 @@ describe('searchableTextExtractor', () => {
       expect(r).toEqual({ searchableText: null, messageKind: 'system' });
     });
 
-    it('classifies nimbalyst_tool_use as tool', () => {
+    it('classifies alran_tool_use as tool', () => {
       const r = extractSearchable({
         source: 'claude-code',
         direction: 'output',
-        content: JSON.stringify({ type: 'nimbalyst_tool_use', name: 'Test', id: 't' }),
+        content: JSON.stringify({ type: 'alran_tool_use', name: 'Test', id: 't' }),
       });
       expect(r).toEqual({ searchableText: null, messageKind: 'tool' });
     });

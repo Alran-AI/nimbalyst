@@ -12,7 +12,7 @@
  */
 
 import React from 'react';
-import type { FeedbackAsk, FeedbackRequestRecipient } from '@nimbalyst/collab-protocol';
+import type { FeedbackAsk, FeedbackRequestRecipient } from '@alran/collab-protocol';
 import { FeedbackComposeMenu, FeedbackComposeMenuItem } from './FeedbackComposeMenu';
 
 function initials(name: string): string {

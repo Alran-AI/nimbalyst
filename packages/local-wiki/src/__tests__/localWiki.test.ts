@@ -87,7 +87,7 @@ describe('move and rename', () => {
     expect(await wiki!.resolvePageFile('Q', 'Q4 Plan/.assets/spec v2.pdf')).toBe(path.join(root, 'Archive/Q4 Plan/.assets/spec v2.pdf'));
     expect(await wiki!.resolvePageFile('R', 'Archive/Q4 Plan/.assets/spec v2.pdf')).toBe(path.join(root, 'Archive/Q4 Plan/.assets/spec v2.pdf'));
     expect(await wiki!.resolvePageFile('Q', '../../outside.txt')).toBeNull();
-    expect(await wiki!.resolvePageFile('Q', '../.nimbalyst-wiki.yaml')).toBeNull();
+    expect(await wiki!.resolvePageFile('Q', '../.alran-wiki.yaml')).toBeNull();
     expect(await wiki!.resolvePageFile('Q', 'Q4 Plan/.assets/missing.png')).toBeNull();
   });
 });
@@ -249,7 +249,7 @@ describe('names', () => {
     pages = (await wiki!.snapshot()).pages;
     expect(pages.find((p) => p.id === acme)!.title).toBe('ACME');
 
-    // A file renamed outside Nimbalyst takes its new name as its title.
+    // A file renamed outside Alran takes its new name as its title.
     await writeFile(path.join(root, 'Renamed.md'), await read('acme (2).md'));
     await rm(path.join(root, 'acme (2).md'));
     await wiki!.rescan();
@@ -300,7 +300,7 @@ describe('bodies', () => {
       const base = (await wiki!.readBody('X')).version;
       const results = await Promise.all([wiki!.writeBody('X', 'Mine\n', base), other.writeBody('X', 'Theirs\n', base)]);
       expect(results.filter((r) => r.ok)).toHaveLength(1);
-      expect(await exists(path.join(root, '.nimbalyst-wiki.lock'))).toBe(false);
+      expect(await exists(path.join(root, '.alran-wiki.lock'))).toBe(false);
     } finally {
       other.close();
     }
@@ -309,7 +309,7 @@ describe('bodies', () => {
   it('times out on a live write lock and takes over a stale one', async () => {
     await put('Page.md', '---\nid: X\n---\nOne\n');
     await open({ lockTimeoutMs: 100 });
-    const lock = path.join(root, '.nimbalyst-wiki.lock');
+    const lock = path.join(root, '.alran-wiki.lock');
     await writeFile(lock, JSON.stringify({ pid: process.pid, host: hostname(), acquiredAt: Date.now() }));
     await expect(wiki!.writeBody('X', 'Two\n', null)).rejects.toMatchObject({ code: 'exists' });
     expect(await read('Page.md')).toBe('---\nid: X\n---\nOne\n');
@@ -347,7 +347,7 @@ describe('trash', () => {
 });
 
 describe('editor pages', () => {
-  const lsAll = async (rel = '') => (await readdir(path.join(root, rel))).filter((n) => n !== '.nimbalyst-wiki.yaml').sort();
+  const lsAll = async (rel = '') => (await readdir(path.join(root, rel))).filter((n) => n !== '.alran-wiki.yaml').sort();
 
   it('creates a drawing with a sidecar, versions its raw text, and carries the sidecar through rename, move, trash and restore', async () => {
     await put('Home.md', '---\nid: H\n---\n');
@@ -450,7 +450,7 @@ describe('table types', () => {
     const reopened = await openWiki(root, { typesDir });
     expect(await reopened.wikiId()).toBe(id);
     reopened.close();
-    expect(await read('.nimbalyst-wiki.yaml')).toContain('order: 500');
+    expect(await read('.alran-wiki.yaml')).toContain('order: 500');
   });
 
   it('round-trips rows with quotes, newlines, commas and ; through the CSV', async () => {

@@ -6,12 +6,12 @@
  * link is an ordinary link.
  *
  * An `@` reference to a team page is a chip, not a link: it stores the page as
- * `nimbalyst://doc/<id>` (or a `collab://` uri), which no browser can follow.
+ * `alran://doc/<id>` (or a `collab://` uri), which no browser can follow.
  * The host's page reference opener takes the page id and decides where it goes.
  */
 
-import { parseCollabReferenceDocumentId } from '@nimbalyst/runtime/plugins/DocumentLinkPlugin/documentLinkPaths';
-import { setHostLinkOpener } from '@nimbalyst/runtime/editor/utils/workspaceLinkNavigation';
+import { parseCollabReferenceDocumentId } from '@alran/runtime/plugins/DocumentLinkPlugin/documentLinkPaths';
+import { setHostLinkOpener } from '@alran/runtime/editor/utils/workspaceLinkNavigation';
 
 /** Returns true when the host opened the link itself. */
 export type ConsoleLinkOpener = (href: string) => boolean;

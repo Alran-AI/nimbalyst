@@ -26,12 +26,12 @@ planStatus:
 >
 > The rest of the design — room topology, syncId cursors, server-allocated issue numbering, the two-layer metadata/Y.Doc split — is accurate. For the current model see [IDENTITY_AUTH_AND_ROOMS.md](../../docs/IDENTITY_AUTH_AND_ROOMS.md) section 6.
 
-A design for making Nimbalyst's tracker system fully realtime collaborative, enabling teams to share bug statuses, manage work items with list and kanban views, and tie tracker items to AI sessions and git commits. Essentially: a Linear-like experience built on top of the existing tracker + collabv3 infrastructure.
+A design for making Alran's tracker system fully realtime collaborative, enabling teams to share bug statuses, manage work items with list and kanban views, and tie tracker items to AI sessions and git commits. Essentially: a Linear-like experience built on top of the existing tracker + collabv3 infrastructure.
 
 ## Current State
 
 ### Tracker System (65% of unified refactor complete)
-- **5 built-in types**: plan, bug, task, idea, decision (YAML-defined in `.nimbalyst/trackers/`)
+- **5 built-in types**: plan, bug, task, idea, decision (YAML-defined in `.alran/trackers/`)
 - **Storage**: JSONB in PGLite `tracker_items` table, workspace-scoped
 - **Two modes**: inline (`#bug[...]` in markdown) and full-document (YAML frontmatter)
 - **UI**: TrackerBottomPanel with sortable/filterable table, inline popovers, document header status bars
@@ -68,7 +68,7 @@ There are two fundamentally different tracking modes with a clean separation:
 **Per-type sync policy:** Each tracker data model (YAML) gains a `sync` field controlling whether tracked items of that type sync:
 
 ```yaml
-# .nimbalyst/trackers/bug.yaml
+# .alran/trackers/bug.yaml
 type: bug
 sync:
   mode: shared          # shared | local | hybrid
@@ -418,7 +418,7 @@ This is a deliberate design choice. Inline trackers are low-friction personal an
 | 7: Session & Commit Linking | Not started | Links tracker items to AI sessions and git commits |
 | 8: Comments & Activity | Not started | Comment threads, activity log, notifications |
 
-**Key insight from rexical merge:** The `packages/rexical` package has been merged into `packages/runtime/src/editor/`. All references to "rexical" in this plan now refer to code at `packages/runtime/src/editor/`. The package name is `@nimbalyst/runtime`. This simplifies the build story for Phase 6 (document-linked items) and iOS mobile editing -- a single runtime package provides everything.
+**Key insight from rexical merge:** The `packages/rexical` package has been merged into `packages/runtime/src/editor/`. All references to "rexical" in this plan now refer to code at `packages/runtime/src/editor/`. The package name is `@alran/runtime`. This simplifies the build story for Phase 6 (document-linked items) and iOS mobile editing -- a single runtime package provides everything.
 
 ### Phase 0: Foundation - Stytch B2B -- COMPLETE (auth), REMAINING (team UX)
 - ~~Replace B2C Stytch project with B2B project (all-in, no dual auth)~~
@@ -508,7 +508,7 @@ Completed files:
 - `packages/runtime/src/sync/index.ts` -- Exports mapping utilities
 - `packages/electron/src/main/database/worker.js` -- Migration: adds `sync_status TEXT DEFAULT 'local'` column + index to `tracker_items`
 - `packages/electron/src/main/services/ElectronDocumentService.ts` -- `rowToTrackerItem()` reads collaborative fields + sync_status; new `updateTrackerItemSyncStatus()` method; new IPC handler `document-service:tracker-item-update-sync-status`
-- `.nimbalyst/trackers/*.yaml` (6 files) -- Added `sync:` section (bug/task/tech-debt/feature-request/user-story=shared, feedback=local)
+- `.alran/trackers/*.yaml` (6 files) -- Added `sync:` section (bug/task/tech-debt/feature-request/user-story=shared, feedback=local)
 
 **Not yet implemented (deferred):**
 - User field type resolution to team member identity (depends on Phase 0 Stytch B2B team UX)
@@ -578,7 +578,7 @@ A code-level security audit was conducted on 2026-02-23 covering all implementat
 
 ### Enterprise readiness gaps (required for team/enterprise customers)
 
-4. **SSO enforcement**: No org admin setting to require SSO and block magic-link/social login. Enterprise customers need all members to authenticate through corporate IdP. Stytch B2B supports SAML/OIDC natively; Nimbalyst needs to enforce it.
+4. **SSO enforcement**: No org admin setting to require SSO and block magic-link/social login. Enterprise customers need all members to authenticate through corporate IdP. Stytch B2B supports SAML/OIDC natively; Alran needs to enforce it.
 5. **Admin recovery key**: If an employee leaves and their ECDH private key is lost, documents/projects they held keys for become permanently inaccessible. Must wrap every project key for an org admin recovery key during distribution.
 6. **Key distribution audit trail**: `key_envelopes` table uses INSERT OR REPLACE with no history. SOC 2 / ISO 27001 require records of who was granted access, when, and by whom.
 7. **Key rotation on member removal**: Design exists but not implemented. Revoked user retains the old key and can decrypt all historical content.

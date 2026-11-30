@@ -2,8 +2,8 @@ import { act } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 
-import { asTeamMemberId } from '@nimbalyst/runtime/auth/jwtScopes';
-import type { EditorHost } from '@nimbalyst/extension-sdk/types/editor';
+import { asTeamMemberId } from '@alran/runtime/auth/jwtScopes';
+import type { EditorHost } from '@alran/extension-sdk/types/editor';
 import { mountExtensionEditor, type ExtensionEditorHandle } from '../mountExtensionEditor';
 import { BrowserEditorCapabilityError } from '../browserEditorCapabilities';
 
@@ -136,7 +136,7 @@ describe('the comments service the mount puts on the collaboration context', () 
     ],
     documentTitle: 'budget.csv',
     documentId: 'doc-1',
-    documentUri: 'nimbalyst://doc/doc-1',
+    documentUri: 'alran://doc/doc-1',
   };
 
   /**

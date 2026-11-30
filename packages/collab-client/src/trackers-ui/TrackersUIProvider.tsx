@@ -25,13 +25,13 @@
 
 import React, { createContext, useContext, useEffect, useMemo } from 'react';
 import { Provider as JotaiProvider } from 'jotai';
-import { store } from '@nimbalyst/runtime/store';
-import type { TeamMemberOption } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/TrackerFieldEditor';
+import { store } from '@alran/runtime/store';
+import type { TeamMemberOption } from '@alran/runtime/plugins/TrackerPlugin/components/TrackerFieldEditor';
 import type {
   TrackerDataSource,
   TrackerIdentity,
   TrackerViewMode,
-} from '@nimbalyst/collab-client/trackers';
+} from '@alran/collab-client/trackers';
 import { createTrackerDataStore, type TrackerDataStore } from './trackerDataStore';
 
 export interface TrackerUICapabilities {

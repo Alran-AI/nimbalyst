@@ -7,4 +7,4 @@ This directory should contain the extension icons in the following sizes:
 - icon48.png (48x48)
 - icon128.png (128x128)
 
-For now, you can use placeholder images or generate them from the Nimbalyst logo.
+For now, you can use placeholder images or generate them from the Alran logo.

@@ -15,7 +15,7 @@ import { createPersistentPromptStream } from '../sdkOptionsBuilder';
  * - isEnded() flips after end()
  * - calling end() lets the generator return
  *
- * See nimbalyst-local/plans/stream-closed-native-binary-investigation.md.
+ * See alran-local/plans/stream-closed-native-binary-investigation.md.
  */
 
 const makeMessage = () => ({

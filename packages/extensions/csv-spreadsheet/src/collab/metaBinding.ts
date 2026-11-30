@@ -2,7 +2,7 @@
  * Spreadsheet metadata <-> Y.Doc binding.
  *
  * Metadata used to sync only as a side effect of the CSV text: it lives in a
- * single `# nimbalyst: {...}` comment line, and that line is one line inside
+ * single `# alran: {...}` comment line, and that line is one line inside
  * the whole-file `Y.Text`. Two people formatting two *different* columns at the
  * same time therefore produced overlapping replacements of the same line, and
  * the merge kept a mangled or last-writer version rather than both formats.

@@ -1,21 +1,21 @@
 /**
- * Ambient type shim for the slice of @nimbalyst/runtime that this extension
+ * Ambient type shim for the slice of @alran/runtime that this extension
  * imports. The host injects the real implementation at runtime, exactly like
  * the electronAPI shim other extensions declare and the globals
  * shim in mockuplm.
  *
  * PRE-EXISTING ISSUE:
  * TranscriptMathHost.tsx imports two functions from the package root
- * @nimbalyst/runtime. With moduleResolution bundler, tsc resolves that
+ * @alran/runtime. With moduleResolution bundler, tsc resolves that
  * specifier through the runtime package "exports" field, which points types
  * at ./dist/index.d.ts. When dist is not built the workspace typecheck fails
- * with TS2307 Cannot find module @nimbalyst/runtime.
+ * with TS2307 Cannot find module @alran/runtime.
  *
  * A tsconfig paths mapping to ../../runtime/src/index.ts (the convention used
  * by packages/electron) does resolve the module, but it then deep-compiles the
  * entire runtime barrel under this extension's stricter tsconfig and pulls in
  * runtime-internal type support (prettier ambient decls, env.d.ts window
- * augmentations, the @nimbalyst/extension-sdk/agents subpath) that this small
+ * augmentations, the @alran/extension-sdk/agents subpath) that this small
  * extension has no reason to recompile. This ambient declaration is the
  * smallest fix: it types only the two functions actually used here, does not
  * depend on a built dist, and keeps this package's own strict settings intact.
@@ -23,7 +23,7 @@
  * Must NOT contain a top-level import or export; that would turn this file
  * into a module and the declaration would stop being ambient.
  */
-declare module '@nimbalyst/runtime' {
+declare module '@alran/runtime' {
   /**
    * A single transcript markdown contribution. Plugins are typed as unknown to
    * avoid pinning a unified/react-markdown version, mirroring the real runtime

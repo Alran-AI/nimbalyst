@@ -10,7 +10,7 @@ import { CitationNode } from '../../plugins/CitationPlugin/CitationNode';
 import { CITATION_TRANSFORMER } from '../../plugins/CitationPlugin/CitationTransformer';
 import { setExtensionContributions } from '../extensionContributionsStore';
 
-const NAME = '@nimbalyst/editor/citation';
+const NAME = '@alran/editor/citation';
 
 export const CitationExtension = defineExtension({
   name: NAME,

@@ -2,14 +2,14 @@
  * Types for custom editor extensions.
  *
  * The EditorHost interface is the primary API for custom editors.
- * External extensions should import from @nimbalyst/extension-sdk:
+ * External extensions should import from @alran/extension-sdk:
  *
  * ```typescript
- * import type { EditorHost, EditorHostProps } from '@nimbalyst/extension-sdk';
+ * import type { EditorHost, EditorHostProps } from '@alran/extension-sdk';
  * ```
  *
- * At runtime, Nimbalyst provides the implementation via the externals system.
- * Your extension code imports from @nimbalyst/runtime, which is externalized
+ * At runtime, Alran provides the implementation via the externals system.
+ * Your extension code imports from @alran/runtime, which is externalized
  * and provided by the host.
  */
 import type { Doc as YDoc } from 'yjs';
@@ -19,7 +19,7 @@ import type { CollaborationCommentsService } from './comments.js';
 /**
  * Connection status of a collaborative session.
  *
- * Mirrors `DocumentSyncStatus` in `@nimbalyst/runtime`. Extensions should treat
+ * Mirrors `DocumentSyncStatus` in `@alran/runtime`. Extensions should treat
  * any non-`'connected'` value as "not safe to assume the server has our
  * latest edits" for UI purposes; the underlying Y.Doc remains usable
  * regardless (CRDT updates queue locally until reconnection).
@@ -416,7 +416,7 @@ export interface DiffResult {
  *
  * @example
  * ```tsx
- * import type { EditorHostProps } from '@nimbalyst/extension-sdk';
+ * import type { EditorHostProps } from '@alran/extension-sdk';
  *
  * function MyEditor({ host }: EditorHostProps) {
  *   useEffect(() => {
@@ -529,6 +529,14 @@ export interface EditorHost {
     onThemeChanged(callback: (theme: string) => void): () => void;
     /** Workspace identifier (if in a workspace) */
     readonly workspaceId?: string;
+    /**
+     * Absolute path of the local project this editor's tab is open in. Pass it
+     * to `callBackendTool` and `sendPrompt`, which require a project. For a
+     * shared document this is the project the tab is open in; `workspaceId` is
+     * then an opaque collaboration scope key, not a path. Undefined for hosts
+     * with no local project, such as a history preview.
+     */
+    readonly workspacePath?: string;
     /**
      * Load file content from disk as a string.
      * Editor should call this on mount instead of receiving initialContent.
@@ -900,7 +908,7 @@ export interface EditorHostFileSystem {
     read(paths: string[]): Promise<ProjectFileSnapshot[]>;
     /**
      * Apply one labeled, compare-and-swap grouped write. Every change is recorded
-     * in Nimbalyst document history. The host refuses the write if any affected
+     * in Alran document history. The host refuses the write if any affected
      * file is dirty in an open editor or no longer matches its expected hash.
      */
     write(edit: ProjectFileEdit): Promise<ProjectFileWriteReceipt>;
@@ -932,7 +940,7 @@ export interface EditorHostProps {
  *
  * New pattern (recommended):
  * ```typescript
- * import type { EditorHostProps } from '@nimbalyst/runtime';
+ * import type { EditorHostProps } from '@alran/runtime';
  *
  * function MyEditor({ host }: EditorHostProps) {
  *   useEffect(() => {

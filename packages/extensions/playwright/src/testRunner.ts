@@ -7,7 +7,7 @@ import type {
   PlaywrightRunOutput,
   PlaywrightSuite,
 } from './types';
-import type { ExtensionStorage } from '@nimbalyst/extension-sdk';
+import type { ExtensionStorage } from '@alran/extension-sdk';
 
 const STORAGE_KEY_TREE = 'testTree';
 const STORAGE_KEY_LAST_RUN = 'lastRun';

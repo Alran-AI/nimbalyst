@@ -216,7 +216,7 @@ export function KanbanBoardPlugin(): JSX.Element | null {
     setCurrentEditCardKey(null);
   };
 
-  const editorContainer = document.querySelector('.nimbalyst-editor.active');
+  const editorContainer = document.querySelector('.alran-editor.active');
   const portalTarget = editorContainer || document.body;
 
   return (

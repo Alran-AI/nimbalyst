@@ -1,11 +1,11 @@
 import type { JSX } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import {
   isClauseComplete,
   OP_LABELS,
   UNARY_OPS,
   type TrackerFilterSet,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+} from '@alran/runtime/plugins/TrackerPlugin/models';
 import type { TrackerFilterField } from './trackerFilterFields';
 
 interface TrackerActiveFilterPillsProps {

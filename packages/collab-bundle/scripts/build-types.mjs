@@ -46,17 +46,17 @@ const EXTENSION_SDK_SOURCE_NAMES = {
 };
 
 function internalTarget(specifier) {
-  // A bare `@nimbalyst/tracker-schema` is not installed in the hosts; left as-is,
+  // A bare `@alran/tracker-schema` is not installed in the hosts; left as-is,
   // every label, predicate and schema type reaching them silently became `any`.
   // The bundle resolves it to the browser barrel (see vite.config.ts).
-  if (specifier === '@nimbalyst/tracker-schema') return path.join(internalRoot, 'tracker-schema/src/browser.d.ts');
+  if (specifier === '@alran/tracker-schema') return path.join(internalRoot, 'tracker-schema/src/browser.d.ts');
   // Every collab-client subpath the bundle reaches is a directory with an
   // index, as vite.config.ts and tsconfig.json resolve it.
-  const collabClient = specifier.match(/^@nimbalyst\/collab-client\/([a-z-]+(?:\/[A-Za-z-]+)*)$/);
+  const collabClient = specifier.match(/^@alran\/collab-client\/([a-z-]+(?:\/[A-Za-z-]+)*)$/);
   if (collabClient) {
     return path.join(internalRoot, 'collab-client/src', collabClient[1], 'index.d.ts');
   }
-  const runtime = specifier.match(/^@nimbalyst\/runtime\/(.+)$/);
+  const runtime = specifier.match(/^@alran\/runtime\/(.+)$/);
   if (runtime) {
     const direct = path.join(internalRoot, 'runtime/src', `${runtime[1]}.d.ts`);
     return fs.existsSync(direct)
@@ -65,7 +65,7 @@ function internalTarget(specifier) {
   }
   // The extension SDK reaches the published types the same way, so the public
   // `EditorHost` is the SDK's own declaration rather than a hand-kept copy.
-  const extensionSdk = specifier.match(/^@nimbalyst\/extension-sdk\/(.+)$/);
+  const extensionSdk = specifier.match(/^@alran\/extension-sdk\/(.+)$/);
   if (extensionSdk) {
     const subpath = EXTENSION_SDK_SOURCE_NAMES[extensionSdk[1]] ?? extensionSdk[1];
     const direct = path.join(internalRoot, 'extension-sdk/src', `${subpath}.d.ts`);
@@ -87,7 +87,7 @@ for (const declarationFile of declarationFiles(internalRoot)) {
   if (publicEntries.some((entry) => entry.generated === declarationFile)) continue;
   const source = fs.readFileSync(declarationFile, 'utf8');
   const rewritten = source.replace(
-    /(['"])(@nimbalyst\/(?:collab-client|runtime|extension-sdk)\/[^'"]+|@nimbalyst\/tracker-schema)\1/g,
+    /(['"])(@alran\/(?:collab-client|runtime|extension-sdk)\/[^'"]+|@alran\/tracker-schema)\1/g,
     (match, quote, specifier) => {
       const target = internalTarget(specifier);
       if (!target || !fs.existsSync(target)) {
@@ -102,7 +102,7 @@ for (const declarationFile of declarationFiles(internalRoot)) {
 for (const entry of publicEntries) {
   let publicTypes = fs.readFileSync(entry.generated, 'utf8');
   publicTypes = publicTypes.replace(
-    /(['"])(@nimbalyst\/(?:collab-client|runtime|extension-sdk)\/[^'"]+|@nimbalyst\/tracker-schema)\1/g,
+    /(['"])(@alran\/(?:collab-client|runtime|extension-sdk)\/[^'"]+|@alran\/tracker-schema)\1/g,
     (match, quote, specifier) => {
       const target = internalTarget(specifier);
       if (!target || !fs.existsSync(target)) {

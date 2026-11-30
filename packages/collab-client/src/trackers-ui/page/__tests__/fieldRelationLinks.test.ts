@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { FieldDefinition } from '@nimbalyst/tracker-schema';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
+import type { FieldDefinition } from '@alran/tracker-schema';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
 import { fieldRelationLinks } from '../fieldRelationLinks';
 
 const fieldsByType: Record<string, Array<{ name: string; type: string; predicate?: string; relationshipTypeKey?: string }>> = {

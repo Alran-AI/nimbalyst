@@ -126,7 +126,7 @@ describe('OpenAICodexProvider persistence', () => {
             item: {
               type: 'mcpToolCall',
               id: 'call_commit',
-              server: 'nimbalyst-mcp',
+              server: 'alran-mcp',
               tool: 'developer_git_commit_proposal',
               status: 'inProgress',
               arguments: {
@@ -148,7 +148,7 @@ describe('OpenAICodexProvider persistence', () => {
             item: {
               type: 'mcpToolCall',
               id: 'call_commit',
-              server: 'nimbalyst-mcp',
+              server: 'alran-mcp',
               tool: 'developer_git_commit_proposal',
               status: 'inProgress',
               arguments: {
@@ -323,7 +323,7 @@ describe('OpenAICodexProvider persistence', () => {
         metadata: {
           transport: 'app-server',
           method: 'mcpServer/startupStatus/updated',
-          params: { server: 'nimbalyst-mcp', status: 'ready' },
+          params: { server: 'alran-mcp', status: 'ready' },
         },
       },
     ];
@@ -387,7 +387,7 @@ describe('OpenAICodexProvider persistence', () => {
   });
 
   it('persists the session naming reminder as a tagged non-searchable input row', async () => {
-    // update_session_meta now rides on the eager core `nimbalyst` server (MCP
+    // update_session_meta now rides on the eager core `alran` server (MCP
     // consolidation Phase 5); registering it triggers the naming-reminder gate.
     configureMcpServers({ mcpServerPort: 41001 });
 

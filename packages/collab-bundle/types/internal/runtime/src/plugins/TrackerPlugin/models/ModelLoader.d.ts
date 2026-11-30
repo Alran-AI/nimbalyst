@@ -25,7 +25,7 @@ export declare function isTrackerPatchFileName(fileName: string): boolean;
  * Resolve a workspace schema file's content to a fully-resolved model,
  * whichever of the two on-disk shapes it is.
  *
- * Every reader of `.nimbalyst/trackers/*.yaml` must go through this. Running
+ * Every reader of `.alran/trackers/*.yaml` must go through this. Running
  * the full-model parser over a patch throws `Missing required field:
  * displayName` — which is how the renderer silently dropped every builtin
  * override on each workspace load, and how the Settings "Edit schema override"

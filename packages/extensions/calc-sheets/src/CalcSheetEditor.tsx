@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { IDisposable } from 'monaco-editor';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
-import { MonacoEditor, type MonacoEditorCollabConfig } from '@nimbalyst/runtime';
+import type { EditorHostProps } from '@alran/extension-sdk';
+import { MonacoEditor, type MonacoEditorCollabConfig } from '@alran/runtime';
 import { applyCalcSheetMonaco } from './calcSheetMonaco';
 import { evaluateCalcSheet } from './evaluator';
 import { parseCalcSheetDocument } from './parser';

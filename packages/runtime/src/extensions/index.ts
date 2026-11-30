@@ -1,7 +1,7 @@
 /**
  * Extension System
  *
- * Platform-agnostic extension loading system for Nimbalyst.
+ * Platform-agnostic extension loading system for Alran.
  * Extensions can provide custom editors, AI tools, and more.
  */
 
@@ -164,8 +164,8 @@ export type {
 } from './useCollaborativeEditor';
 
 // Collab content adapter factory + cross-process reconstruction (re-exported
-// from the SDK so the Electron main process can use them via @nimbalyst/runtime
-// without depending on @nimbalyst/extension-sdk directly).
+// from the SDK so the Electron main process can use them via @alran/runtime
+// without depending on @alran/extension-sdk directly).
 export {
   createTextCollabContentAdapter,
   reconstructCollabContentAdapterFromDescriptor,
@@ -173,7 +173,7 @@ export {
   type TextCollabContentAdapterOptions,
   type CollabAdapterDescriptor,
   type TextCollabAdapterDescriptor,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 // Extension Storage
 export {

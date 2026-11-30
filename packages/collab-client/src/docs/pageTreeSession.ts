@@ -6,7 +6,7 @@
  * Type-only and import-free of `session.ts` on purpose: that module brings
  * Jotai and the runtime store, which a worker cannot load or typecheck.
  */
-import type { PageSearchRequest, PageSearchResponse } from '@nimbalyst/collab-protocol';
+import type { PageSearchRequest, PageSearchResponse } from '@alran/collab-protocol';
 import type { SharedDocument, SharedItemPlacement, SharedParentKind } from './types';
 
 /** Same shape as `CollabPlacementWriteResult` in `session.ts`. */

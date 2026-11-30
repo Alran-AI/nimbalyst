@@ -3,7 +3,7 @@ import {
   asTeamJwt,
   asTeamMemberId,
   type TeamJwt,
-} from '@nimbalyst/runtime/auth/jwtScopes';
+} from '@alran/runtime/auth/jwtScopes';
 
 import { mountCollabEditor } from './mount';
 import type {
@@ -61,7 +61,7 @@ export type EditorBridgeMessage =
   | { type: 'flushCompleted'; requestId: string; result: CollabEditorFlushResult }
   | { type: 'error'; message: string; stack?: string };
 
-export interface NimbalystEditorBridgeApi {
+export interface AlranEditorBridgeApi {
   mount(request: BridgeMountRequest): void;
   provideTeamJwt(response: BridgeAuthResponse): void;
   flush(request: BridgeFlushRequest): Promise<CollabEditorFlushResult>;
@@ -147,7 +147,7 @@ export function installCollabEditorBridge(
     postMessage({ type: 'error', message: normalized.message, stack: normalized.stack });
   };
 
-  const api: NimbalystEditorBridgeApi = {
+  const api: AlranEditorBridgeApi = {
     mount(request) {
       try {
         if (request.source.kind !== 'team-room' || request.source.auth.scope !== 'team') {
@@ -227,11 +227,11 @@ export function installCollabEditorBridge(
     },
   };
 
-  (target as typeof target & { nimbalystEditor?: NimbalystEditorBridgeApi }).nimbalystEditor = api;
+  (target as typeof target & { alranEditor?: AlranEditorBridgeApi }).alranEditor = api;
 
   return () => {
     api.destroy();
-    const bridgeTarget = target as typeof target & { nimbalystEditor?: NimbalystEditorBridgeApi };
-    if (bridgeTarget.nimbalystEditor === api) delete bridgeTarget.nimbalystEditor;
+    const bridgeTarget = target as typeof target & { alranEditor?: AlranEditorBridgeApi };
+    if (bridgeTarget.alranEditor === api) delete bridgeTarget.alranEditor;
   };
 }

@@ -2,7 +2,7 @@
   "id": "light",
   "name": "Light",
   "version": "1.0.0",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "description": "Default light theme",
   "isDark": false,
   "colors": {

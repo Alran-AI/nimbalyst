@@ -1,4 +1,4 @@
-import { screenshotService } from '@nimbalyst/extension-sdk';
+import { screenshotService } from '@alran/extension-sdk';
 
 export function describeScreenshotCaptureError(error: unknown): string {
   if (error instanceof Error) {

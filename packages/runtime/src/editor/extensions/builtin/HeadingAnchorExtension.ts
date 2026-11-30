@@ -48,7 +48,7 @@ function recomputeHeadingIds(editor: LexicalEditor): void {
 }
 
 export const HeadingAnchorExtension = defineExtension({
-  name: '@nimbalyst/editor/heading-anchor',
+  name: '@alran/editor/heading-anchor',
   register: (editor) => {
     recomputeHeadingIds(editor);
     return editor.registerMutationListener(

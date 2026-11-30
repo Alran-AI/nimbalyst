@@ -1,7 +1,7 @@
 /**
- * Panel Types for Nimbalyst Extensions
+ * Panel Types for Alran Extensions
  *
- * Panels are non-file-based UIs that extensions can contribute to Nimbalyst.
+ * Panels are non-file-based UIs that extensions can contribute to Alran.
  * Unlike custom editors (which are tied to file types), panels provide
  * persistent interfaces for things like database browsers, deployment
  * dashboards, home automation controls, etc.
@@ -329,16 +329,16 @@ export interface PanelHost {
      */
     exec(command: string, options?: ExecOptions): Promise<ExecResult>;
     /**
-     * Read-only access to Nimbalyst's local PGLite database.
+     * Read-only access to Alran's local PGLite database.
      *
-     * Requires the extension to declare `"nimbalyst-database-read"` in
+     * Requires the extension to declare `"alran-database-read"` in
      * `permissions.catalog` in manifest.json. Queries run inside a
      * `READ ONLY` transaction with a bounded statement_timeout; any DML/DDL
      * is rejected by the planner.
      *
      * Tables and columns are not part of any stable contract -- this surface
      * is intended for built-in extensions today and will be redesigned when
-     * Nimbalyst's storage layer ports to native SQLite. Pin to the host
+     * Alran's storage layer ports to native SQLite. Pin to the host
      * version you tested against.
      */
     readonly data: ExtensionDataAccess;

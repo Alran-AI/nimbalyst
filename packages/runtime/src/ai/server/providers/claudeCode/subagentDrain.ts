@@ -107,7 +107,7 @@ export function shouldSettleTaskFromToolResult(
  * continuation turn for a BACKGROUNDED one — and that turn runs against a
  * control channel we tear down ~0.3s later, so every tool call needing a
  * permission decision is denied before canUseTool is ever reached. Recording the
- * notification is what lets Nimbalyst close the subprocess and deliver the
+ * notification is what lets Alran close the subprocess and deliver the
  * equivalent turn visibly instead.
  *
  * A FOREGROUND task must not qualify: it settled via its own tool_result, the
@@ -424,7 +424,7 @@ export const DEFAULT_SHELL_DRAIN_MS = 1_800_000;
 export function resolveShellDrainMs(
   env: NodeJS.ProcessEnv = process.env,
 ): number {
-  const raw = env.NIMBALYST_CC_SHELL_DRAIN_MS;
+  const raw = env.ALRAN_CC_SHELL_DRAIN_MS;
   const n = raw !== undefined ? Number(raw) : NaN;
   return Number.isFinite(n) && n > 0 ? n : DEFAULT_SHELL_DRAIN_MS;
 }

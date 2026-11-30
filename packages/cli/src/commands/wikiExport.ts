@@ -3,7 +3,7 @@
  * [--exclude-type <type>,...] [--keep-identity] [--tracker-items linked|none] [--assets <dir>] [--json]`:
  * the local wiki as a static website. See staticExport/exportSite.ts.
  *
- * Tracker items the app keeps, such as `nimbalyst://USR.64`, are looked up
+ * Tracker items the app keeps, such as `alran://USR.64`, are looked up
  * the way `nim tracker get` does (the running app, or its database read-only)
  * and carried when a page links to them. Without the app they stay text.
  */
@@ -24,8 +24,8 @@ const ISSUE_LABEL: Record<string, string> = {
   'excluded-page': 'links to a page left out (shown as text)',
   'missing-page': 'links to a page the wiki does not have (shown as text)',
   'outside-wiki': 'links to files outside the wiki folder, such as repository docs (shown as text)',
-  'app-only': 'nimbalyst:// or collab:// references (shown as text)',
-  outside: 'links to the Nimbalyst console',
+  'app-only': 'alran:// or collab:// references (shown as text)',
+  outside: 'links to the Alran console',
   'missing-file': 'links to files that do not exist',
 };
 

@@ -17,13 +17,13 @@
  * the attach step, without introducing a second definition of the signal.
  */
 
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
 import {
   PLAN_STATUS_DRIFT_SIGNAL_KIND,
   derivePlanStatusSignals,
   type PlanStatusDriftSignal,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models/planStatusIntegrity';
-import { getRecordStatus } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+} from '@alran/runtime/plugins/TrackerPlugin/models/planStatusIntegrity';
+import { getRecordStatus } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
 
 export interface PlanStatusDriftPresentation {
   /** Short chip label; phrased as a question because the signal can be wrong. */

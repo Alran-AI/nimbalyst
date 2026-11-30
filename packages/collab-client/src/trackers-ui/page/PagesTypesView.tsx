@@ -6,9 +6,9 @@
  * which view shows: the web console in the URL, the desktop in the tab.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { globalRegistry } from '@nimbalyst/tracker-schema';
-import { getRecordTitle } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { globalRegistry } from '@alran/tracker-schema';
+import { getRecordTitle } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { OntologyTypeMap } from '../ontology/LazyOntologyTypes';
 import { useTrackerDataSelector } from '../useTrackerData';
 import { buildPagesTypeMap, buildPagesTypeTable, type PagesTypeMapItem, type PagesTypeTableRow } from './pagesTypeMap';

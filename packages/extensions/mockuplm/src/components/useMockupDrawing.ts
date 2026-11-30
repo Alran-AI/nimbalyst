@@ -17,7 +17,7 @@ import {
   type RefObject,
   type WheelEvent as ReactWheelEvent,
 } from "react";
-import type { DrawingPath } from "@nimbalyst/runtime";
+import type { DrawingPath } from "@alran/runtime";
 
 export interface UseMockupDrawingOptions {
   iframeRef: RefObject<HTMLIFrameElement | null>;

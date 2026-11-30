@@ -227,7 +227,7 @@ function ProposalPanel({ proposal, graph, env, context, onClose, onOpenItem }: {
         {parsed.changes.length === 0 && (
           <div className="ontology-request">
             <strong>Waiting for an agent to draft changes.</strong>
-            <div>In a Nimbalyst agent session with the wiki skills, run /wiki:update and ask it to draft the pending ontology proposals.</div>
+            <div>In a Alran agent session with the wiki skills, run /wiki:update and ask it to draft the pending ontology proposals.</div>
             {request && <pre>{request}</pre>}
           </div>
         )}

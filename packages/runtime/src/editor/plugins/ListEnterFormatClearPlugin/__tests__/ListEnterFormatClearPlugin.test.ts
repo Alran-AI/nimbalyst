@@ -18,7 +18,7 @@ import {
 } from 'lexical';
 import { $clearFormatForListItemEnter } from '../index';
 
-// Regression coverage for nimbalyst#302. When the cursor sits at end-of-line
+// Regression coverage for alran#302. When the cursor sits at end-of-line
 // after a space that follows an inline-code text node inside a list item,
 // pressing Enter creates a new bullet still in inline-code format because
 // Lexical carries selection.format forward. The plugin clears the format

@@ -5,7 +5,7 @@ description: Create diagrams and visual drawings using Excalidraw (.excalidraw f
 
 # Excalidraw Diagrams
 
-Excalidraw is Nimbalyst's whiteboard-style diagram editor for creating flowcharts, architecture diagrams, system diagrams, and visual sketches.
+Excalidraw is Alran's whiteboard-style diagram editor for creating flowcharts, architecture diagrams, system diagrams, and visual sketches.
 
 ## STOP AFTER ONE PASS — Do Not Thrash
 
@@ -78,9 +78,9 @@ The Excalidraw extension provides these MCP tools for diagram manipulation:
 
 ## Workflow
 
-1. **Create file** - Create a new `.excalidraw` file or target an existing one. The file does not need to be open in Nimbalyst.
-2. **Use MCP tools** - Pass the file path directly to the Excalidraw MCP tools. Nimbalyst mounts a hidden editor automatically; do not call `extension_test_open_file` first because it creates and focuses a visible tab.
-3. **Verify visually (once)** - Use `mcp__nimbalyst__capture_editor_screenshot` a single time to confirm the diagram rendered
+1. **Create file** - Create a new `.excalidraw` file or target an existing one. The file does not need to be open in Alran.
+2. **Use MCP tools** - Pass the file path directly to the Excalidraw MCP tools. Alran mounts a hidden editor automatically; do not call `extension_test_open_file` first because it creates and focuses a visible tab.
+3. **Verify visually (once)** - Use `mcp__alran__capture_editor_screenshot` a single time to confirm the diagram rendered
 4. **Stop** - Report what you made and hand control back. Do not iterate on polish unless the user asks for changes. See "STOP AFTER ONE PASS" above.
 
 ## Diagrams for the Wiki

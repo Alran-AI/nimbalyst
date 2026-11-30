@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
-import type { PanelHost } from "@nimbalyst/extension-sdk";
+import type { PanelHost } from "@alran/extension-sdk";
 import { databaseAdapter } from "../../adapters/databaseAdapter";
 import { buildPrototypeModel } from "../model";
 

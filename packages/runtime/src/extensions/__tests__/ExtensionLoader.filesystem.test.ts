@@ -2,7 +2,7 @@ import type {
   ExtensionContext,
   ExtensionManifest,
   ExtensionModule,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 import { describe, expect, it, vi } from 'vitest';
 import { ExtensionLoader } from '../ExtensionLoader';
 import {
@@ -11,7 +11,7 @@ import {
 } from '../ExtensionPlatformService';
 
 const manifest: ExtensionManifest = {
-  id: 'com.nimbalyst.filesystem-test',
+  id: 'com.alran.filesystem-test',
   name: 'Filesystem Test',
   version: '1.0.0',
   main: 'dist/index.js',
@@ -55,13 +55,13 @@ describe('ExtensionLoader filesystem service', () => {
   it('searches the named project root instead of the window\'s first project', async () => {
     // #1299: automations in a second rail project were never found.
     const platform = makePlatform(async (context) => {
-      await context.services.filesystem.findFiles('nimbalyst-local/automations/*.md', '/ws/b');
+      await context.services.filesystem.findFiles('alran-local/automations/*.md', '/ws/b');
     });
     setExtensionPlatformService(platform);
 
     await new ExtensionLoader().loadExtensionFromPath('/extensions/test');
 
-    expect(platform.findFiles).toHaveBeenCalledWith('/ws/b', 'nimbalyst-local/automations/*.md');
+    expect(platform.findFiles).toHaveBeenCalledWith('/ws/b', 'alran-local/automations/*.md');
   });
 
   it('resolves relative paths against the window\'s current project on every call, not a cached one', async () => {

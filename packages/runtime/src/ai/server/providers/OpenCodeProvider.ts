@@ -1,7 +1,7 @@
 /**
  * OpenCode Agent Provider
  *
- * Integrates the open source OpenCode coding agent into Nimbalyst.
+ * Integrates the open source OpenCode coding agent into Alran.
  * OpenCode runs as a local HTTP+SSE server, and we communicate
  * via the @opencode-ai/sdk client library.
  *
@@ -516,7 +516,7 @@ export class OpenCodeProvider extends BaseAgentProvider {
       if (sessionId && session.id) {
         if (session.id !== existingSessionId) {
           console.log('[OPENCODE] Saving provider session ID:', {
-            nimbalystSessionId: sessionId,
+            alranSessionId: sessionId,
             openCodeSessionId: session.id,
           });
           this.sessions.setProviderSessionData(sessionId, {

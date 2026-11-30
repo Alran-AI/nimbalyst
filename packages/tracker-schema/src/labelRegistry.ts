@@ -7,7 +7,7 @@
  * tracker types (`extends`), because a tracker item has exactly one type and
  * relabeling must not mean moving it to another schema.
  *
- * The registry is `.nimbalyst/labels.yaml`, and like the predicate registry it
+ * The registry is `.alran/labels.yaml`, and like the predicate registry it
  * is a SCHEMA ARTIFACT the room owns and publishes on the schema lane under a
  * reserved type (`__labels__`, see `schemaSyncPayload.ts`). It has three
  * sections:
@@ -28,7 +28,7 @@
  * warning-only checks on stored values. Validating, merging, patching and
  * classifying a registry is authoring, in `labelRegistryAuthoring.ts`; the
  * package root re-exports only its `validateLabelRegistry`, and the rest is
- * imported from `@nimbalyst/tracker-schema/labelRegistryAuthoring`, so a
+ * imported from `@alran/tracker-schema/labelRegistryAuthoring`, so a
  * browser bundle that re-exports the root does not carry the merge and the
  * classifier.
  *

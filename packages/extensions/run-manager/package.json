@@ -1,5 +1,5 @@
 {
-  "name": "@nimbalyst/extension-run-manager",
+  "name": "@alran/extension-run-manager",
   "version": "0.1.0",
   "description": "Run Manager: start, stop and watch a project's long-running processes",
   "private": true,
@@ -14,7 +14,7 @@
     "test": "echo \"run-manager tests run via root vitest\""
   },
   "devDependencies": {
-    "@nimbalyst/extension-sdk": "workspace:*",
+    "@alran/extension-sdk": "workspace:*",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^4.2.0",

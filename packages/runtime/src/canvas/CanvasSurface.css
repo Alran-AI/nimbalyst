@@ -3,7 +3,7 @@
  *
  * Plain CSS over the canonical `--nim-*` variables rather than Tailwind
  * utilities: this module is published to the web console through
- * `@nimbalyst/collab-bundle`, where the desktop app's Tailwind content glob
+ * `@alran/collab-bundle`, where the desktop app's Tailwind content glob
  * does not reach. `user-select` is declared here as well as via `select-text`
  * for the same reason.
  */

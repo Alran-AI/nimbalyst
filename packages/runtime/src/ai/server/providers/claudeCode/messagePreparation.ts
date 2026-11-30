@@ -207,14 +207,14 @@ export function appendLargeAttachmentInstructions(
 
   const attachmentInstructions = `<LARGE_ATTACHMENTS>\nThe following attached files are too large to include inline. Use the Read tool to access their contents:\n${attachmentSection}\n</LARGE_ATTACHMENTS>`;
 
-  if (message.includes('</NIMBALYST_SYSTEM_MESSAGE>')) {
+  if (message.includes('</ALRAN_SYSTEM_MESSAGE>')) {
     return message.replace(
-      '</NIMBALYST_SYSTEM_MESSAGE>',
-      `\n\n${attachmentInstructions}\n</NIMBALYST_SYSTEM_MESSAGE>`
+      '</ALRAN_SYSTEM_MESSAGE>',
+      `\n\n${attachmentInstructions}\n</ALRAN_SYSTEM_MESSAGE>`
     );
   }
 
-  return `${message}\n\n<NIMBALYST_SYSTEM_MESSAGE>\n${attachmentInstructions}\n</NIMBALYST_SYSTEM_MESSAGE>`;
+  return `${message}\n\n<ALRAN_SYSTEM_MESSAGE>\n${attachmentInstructions}\n</ALRAN_SYSTEM_MESSAGE>`;
 }
 
 /**
@@ -233,12 +233,12 @@ export function appendFailedAttachmentNotice(
   const list = failedAttachments.map((filename) => `- ${filename}`).join('\n');
   const notice = `<UNAVAILABLE_ATTACHMENTS>\nThe user attached the following files, but they could not be delivered to you and are NOT present in this message:\n${list}\nDo not guess at their contents. Tell the user the attachment did not come through.\n</UNAVAILABLE_ATTACHMENTS>`;
 
-  if (message.includes('</NIMBALYST_SYSTEM_MESSAGE>')) {
+  if (message.includes('</ALRAN_SYSTEM_MESSAGE>')) {
     return message.replace(
-      '</NIMBALYST_SYSTEM_MESSAGE>',
-      `\n\n${notice}\n</NIMBALYST_SYSTEM_MESSAGE>`
+      '</ALRAN_SYSTEM_MESSAGE>',
+      `\n\n${notice}\n</ALRAN_SYSTEM_MESSAGE>`
     );
   }
 
-  return `${message}\n\n<NIMBALYST_SYSTEM_MESSAGE>\n${notice}\n</NIMBALYST_SYSTEM_MESSAGE>`;
+  return `${message}\n\n<ALRAN_SYSTEM_MESSAGE>\n${notice}\n</ALRAN_SYSTEM_MESSAGE>`;
 }

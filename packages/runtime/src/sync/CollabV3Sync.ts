@@ -6,7 +6,7 @@ import { createPendingSessionDeletes, sendIndexDelete } from './pendingSessionDe
 import { describeSocketClose, socketErrorMessage, type SocketCloseNext } from './socketCloseLog';
 import { createSessionQueueReconciler, mergeSessionIndexMetadata, type CachedSessionIndex } from './sessionIndexMetadata';
 import { buildClientMetadataFromCacheEntry, buildClientMetadataFromRaw, buildSessionRoomClientMetadata, changeCarriesClientMetadata, decryptClientMetadata, encryptClientMetadata, mergeBulkClientMetadata, mergePendingMetadataUpdate, resolveTranscriptSyncFlag } from './sessionClientMetadata';
-import { isRetainedSession, sessionActivityAt, SESSION_TRANSCRIPT_TTL_MS } from '@nimbalyst/collab-protocol';
+import { isRetainedSession, sessionActivityAt, SESSION_TRANSCRIPT_TTL_MS } from '@alran/collab-protocol';
 /**
  * CollabV3 Sync Provider
  *
@@ -139,7 +139,7 @@ import type {
   IndexPublishOutcome,
 } from './types';
 import { filterSessionsForPersonalSync } from './types';
-import type { FleetActivitySnapshot, PushRejectionCause } from '@nimbalyst/collab-protocol';
+import type { FleetActivitySnapshot, PushRejectionCause } from '@alran/collab-protocol';
 import type { SyncedReadReceipt } from '../readReceipts/readReceipts';
 import { aesGcmEncrypt } from './aesGcm';
 

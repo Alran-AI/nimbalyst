@@ -20,12 +20,12 @@
 import { readFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import yaml from 'js-yaml';
-import type { LocalTrackerCommand, LocalWiki, LocalWikiCommand } from '@nimbalyst/local-wiki';
+import type { LocalTrackerCommand, LocalWiki, LocalWikiCommand } from '@alran/local-wiki';
 import { HttpError, readBytes, readJson, sendJson } from './http.js';
 import type { ChangeStream } from './events.js';
 import { streamWikiFile } from './static.js';
 
-/** Bumped when a route or payload changes incompatibly; `@nimbalyst/wiki-web` checks it. */
+/** Bumped when a route or payload changes incompatibly; `@alran/wiki-web` checks it. */
 export const WIKI_API_VERSION = 1;
 
 /** Largest file a page accepts through the browser view (decided 2026-10-13). */

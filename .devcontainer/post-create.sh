@@ -1,10 +1,10 @@
 #!/bin/bash
-# Post-create script for Nimbalyst dev container
+# Post-create script for Alran dev container
 # This runs after the container is created
 
 set -e
 
-echo "=== Nimbalyst Dev Container Setup ==="
+echo "=== Alran Dev Container Setup ==="
 
 # CRITICAL: Isolate ALL node_modules from the host bind mount BEFORE pnpm install.
 # Without this, pnpm install puts linux-arm64 native binaries (esbuild, electron,

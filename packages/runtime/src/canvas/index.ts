@@ -4,7 +4,7 @@
  * `CanvasSurface` / `CanvasEditor` are deliberately NOT re-exported here: this
  * barrel is imported at renderer startup to register the collab codec, and
  * exporting the surface would drag `@xyflow/react` and the whole card tree into
- * that path. Import them from `@nimbalyst/runtime/canvas/CanvasEditor`.
+ * that path. Import them from `@alran/runtime/canvas/CanvasEditor`.
  */
 export * from './CanvasDocument';
 export * from './canvasRank';

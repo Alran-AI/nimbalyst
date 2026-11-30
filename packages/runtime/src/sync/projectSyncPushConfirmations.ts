@@ -1,4 +1,4 @@
-import type { ProjectSyncResponseMessage } from '@nimbalyst/collab-protocol';
+import type { ProjectSyncResponseMessage } from '@alran/collab-protocol';
 
 /** A pushed file, by the hash the client sent. */
 export interface PushedFileRef {

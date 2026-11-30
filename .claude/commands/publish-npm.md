@@ -1,15 +1,15 @@
 ---
 description: Republish the npm packages (nim CLI + wiki-web, or the extension SDK) whose source changed since their last publish
 argument-hint: "[cli|sdk] [patch|minor|major|X.Y.Z] [--check]"
-allowed-tools: Bash, Read, Edit, mcp__nimbalyst__AskUserQuestion, mcp__nimbalyst__developer_git_commit_proposal
+allowed-tools: Bash, Read, Edit, mcp__alran__AskUserQuestion, mcp__alran__developer_git_commit_proposal
 ---
 
 Publish the npm packages this repo ships, but only the ones whose source changed since their last publish. Publishing runs in GitHub Actions with npm Trusted Publishing; this command checks, bumps, commits and dispatches. It never publishes from this machine and never uses an npm token.
 
 | Group | Packages (one shared version) | Workflow |
 | --- | --- | --- |
-| `cli` | `@nimbalyst/cli` (`nim`) and `@nimbalyst/wiki-web` (the `nim wiki serve` browser app) | `publish-cli.yml` |
-| `sdk` | `@nimbalyst/extension-sdk` | `publish-extension-sdk.yml` |
+| `cli` | `@alran/cli` (`nim`) and `@alran/wiki-web` (the `nim wiki serve` browser app) | `publish-cli.yml` |
+| `sdk` | `@alran/extension-sdk` | `publish-extension-sdk.yml` |
 
 Arguments: `$ARGUMENTS`. A group name limits the run to that group. A bump (`patch`, the default, `minor`, `major`, or an exact `X.Y.Z`) sets the new version. `--check` reports and stops.
 
@@ -43,12 +43,12 @@ If every group is up to date, say so and stop. With `--check`, stop here.
 
 Show the current and new version and confirm with AskUserQuestion before editing.
 
-- **cli**: set the same `version` in `packages/cli/package.json`, `packages/wiki-web/package.json` and the four nimbalyst-wiki plugin manifests (`plugin.json` under `.claude-plugin/` and `.codex-plugin/` in `plugins/nimbalyst-wiki` and `plugins/nimbalyst-wiki-team`), then run `node scripts/build-wiki-plugin.mjs` so the plugin's `.mcp.json`, `.codex-mcp.json` and `hooks/hooks.json` pin `@nimbalyst/cli@X.Y.Z`. The plugin runs that exact CLI through npx, and `build-wiki-plugin.mjs --check` refuses a plugin and CLI on different versions. `nim --version` comes from the CLI's package.json at build time.
-- **sdk**: set `version` in `packages/extension-sdk/package.json`, add a section to `packages/extension-sdk/CHANGELOG.md` (what an extension author can now do, one line per change, from the commits in step 1), and add a row to its version table. Ask for the minimum app version if `nimbalyst.minAppVersion` should change.
+- **cli**: set the same `version` in `packages/cli/package.json`, `packages/wiki-web/package.json` and the four alran-wiki plugin manifests (`plugin.json` under `.claude-plugin/` and `.codex-plugin/` in `plugins/alran-wiki` and `plugins/alran-wiki-team`), then run `node scripts/build-wiki-plugin.mjs` so the plugin's `.mcp.json`, `.codex-mcp.json` and `hooks/hooks.json` pin `@alran/cli@X.Y.Z`. The plugin runs that exact CLI through npx, and `build-wiki-plugin.mjs --check` refuses a plugin and CLI on different versions. `nim --version` comes from the CLI's package.json at build time.
+- **sdk**: set `version` in `packages/extension-sdk/package.json`, add a section to `packages/extension-sdk/CHANGELOG.md` (what an extension author can now do, one line per change, from the commits in step 1), and add a row to its version table. Ask for the minimum app version if `alran.minAppVersion` should change.
 
 No entry in the root `CHANGELOG.md`: these packages release independently of the app.
 
-Commit only those files (for cli, with the regenerated plugin configs) with `mcp__nimbalyst__developer_git_commit_proposal`, message `chore: release @nimbalyst/cli and @nimbalyst/wiki-web X.Y.Z` (or `chore: release @nimbalyst/extension-sdk X.Y.Z`). Then push, after asking, as in step 2.
+Commit only those files (for cli, with the regenerated plugin configs) with `mcp__alran__developer_git_commit_proposal`, message `chore: release @alran/cli and @alran/wiki-web X.Y.Z` (or `chore: release @alran/extension-sdk X.Y.Z`). Then push, after asking, as in step 2.
 
 Never create a `cli-v*` or `sdk-v*` git tag. The workflows are manual for that reason: a stray tag at the top of the repo's releases feed breaks the desktop app's update check.
 
@@ -57,14 +57,14 @@ Never create a `cli-v*` or `sdk-v*` git tag. The workflows are manual for that r
 Cheaper than a failed workflow run. For **cli**:
 
 ```bash
-pnpm --filter @nimbalyst/cli run typecheck && pnpm --filter @nimbalyst/cli run test
-pnpm --filter @nimbalyst/wiki-web run build      # ends with its size budget check
-node scripts/build-wiki-plugin.mjs --check       # the plugin pins @nimbalyst/cli to its own version; they must match
+pnpm --filter @alran/cli run typecheck && pnpm --filter @alran/cli run test
+pnpm --filter @alran/wiki-web run build      # ends with its size budget check
+node scripts/build-wiki-plugin.mjs --check       # the plugin pins @alran/cli to its own version; they must match
 ```
 
 If the plugin check reports stale or a version mismatch, finish step 3's plugin part and commit the result before publishing, so the plugin pins the version being published.
 
-For **sdk**: `pnpm --filter @nimbalyst/extension-sdk run build`.
+For **sdk**: `pnpm --filter @alran/extension-sdk run build`.
 
 ## 5. Dry run in CI
 
@@ -85,7 +85,7 @@ Ask the user to confirm (AskUserQuestion: publish X.Y.Z to npm, or stop). Publis
 gh workflow run <workflow> --ref main -f version=X.Y.Z -f dry_run=false
 ```
 
-Watch it the same way. The cli workflow publishes wiki-web first, because `nim` tells users to install `@nimbalyst/wiki-web@<its own version>`, and skips any version already on npm, so a run that failed halfway can simply be re-run.
+Watch it the same way. The cli workflow publishes wiki-web first, because `nim` tells users to install `@alran/wiki-web@<its own version>`, and skips any version already on npm, so a run that failed halfway can simply be re-run.
 
 ## 7. Verify and report
 
@@ -93,10 +93,10 @@ From outside the repo:
 
 ```bash
 cd "$(mktemp -d)"
-npm view @nimbalyst/cli@X.Y.Z version && npm view @nimbalyst/wiki-web@X.Y.Z version
-npx -y @nimbalyst/cli@X.Y.Z --version
+npm view @alran/cli@X.Y.Z version && npm view @alran/wiki-web@X.Y.Z version
+npx -y @alran/cli@X.Y.Z --version
 ```
 
-The registry can take a few minutes to serve a new version. `npm view` can report the CLI while `npx -y --prefer-online @nimbalyst/cli@X.Y.Z --version` still fails with `ETARGET` on its pinned wiki-web; for 0.11.0 that lasted about 2.5 minutes. Wait until the npx command prints the version before staging the plugin mirror ([/ship](./ship.md)): the plugin runs that command for every user, and `stage-wiki-repo.mjs` refuses until it works. Report the version, the run URL, and the npm links (`https://www.npmjs.com/package/<name>/v/X.Y.Z`).
+The registry can take a few minutes to serve a new version. `npm view` can report the CLI while `npx -y --prefer-online @alran/cli@X.Y.Z --version` still fails with `ETARGET` on its pinned wiki-web; for 0.11.0 that lasted about 2.5 minutes. Wait until the npx command prints the version before staging the plugin mirror ([/ship](./ship.md)): the plugin runs that command for every user, and `stage-wiki-repo.mjs` refuses until it works. Report the version, the run URL, and the npm links (`https://www.npmjs.com/package/<name>/v/X.Y.Z`).
 
 **First publish, or an OIDC failure** (`ENEEDAUTH`, `404` on publish, "no trusted publisher"): Trusted Publishing must be configured on npmjs.com for each package, naming this repository, the workflow file and the `npm-publish` environment. A `403 ... OIDC permission denied for this action` with correct fields means the trusted publisher only allows staged publishing: tick direct publish under **Allowed actions** on that page (the default for publishers created since September 2026). A package that has never been published needs its first version published by hand before that is possible. That is the one step the user runs, because it needs their npm login and one-time password: build and pack as in step 4, then `npm publish <tarball> --access public` from outside the repo. Never add an npm token to the repository or the workflow as a workaround.

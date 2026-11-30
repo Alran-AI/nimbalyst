@@ -22,7 +22,7 @@ export function bindMockupFrame(
         injectTheme(iframeDoc, theme);
         const style = iframeDoc.createElement("style");
         style.textContent = `
-          .nimbalyst-selected {
+          .alran-selected {
             outline: 2px solid #007AFF !important;
             outline-offset: 2px !important;
             box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.2) !important;

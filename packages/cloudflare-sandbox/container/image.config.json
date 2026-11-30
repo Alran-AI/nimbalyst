@@ -17,14 +17,14 @@
   "node": {
     "version": "24.21.0",
     "tarballSha256": "fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6",
-    "installPrefix": "/opt/nimbalyst/node"
+    "installPrefix": "/opt/alran/node"
   },
   "app": {
-    "prefix": "/opt/nimbalyst/app",
-    "dataDir": "/var/lib/nimbalyst",
+    "prefix": "/opt/alran/app",
+    "dataDir": "/var/lib/alran",
     "workspaceDir": "/workspace",
-    "user": "nimbalyst",
+    "user": "alran",
     "uid": 10001
   },
-  "imageName": "nimbalyst/sandbox-node"
+  "imageName": "alran/sandbox-node"
 }

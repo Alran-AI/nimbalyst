@@ -48,13 +48,13 @@ All the wiring is in place but **codex is not honoring the inline `--config hook
 
 Files involved:
 
-- `packages/electron/resources/codex-pre-edit-hook.mjs` — Node script. Reads stdin payload, extracts paths from apply_patch DSL (`*** Add/Update/Delete File:`), snapshots each path's content to `<NIMBALYST_PRE_EDIT_DIR>/<sha1(path)>.json`. Always emits `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}`. **Verified working when invoked directly via `ELECTRON_RUN_AS_NODE=1 <electron> <hook.mjs>` with stdin payload.**
+- `packages/electron/resources/codex-pre-edit-hook.mjs` — Node script. Reads stdin payload, extracts paths from apply_patch DSL (`*** Add/Update/Delete File:`), snapshots each path's content to `<ALRAN_PRE_EDIT_DIR>/<sha1(path)>.json`. Always emits `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}`. **Verified working when invoked directly via `ELECTRON_RUN_AS_NODE=1 <electron> <hook.mjs>` with stdin payload.**
 - `packages/electron/src/main/services/ai/codexPreEditHookPath.ts` — resolves the script path in dev (via `getPackageRoot() + resources/`) and packaged (via `process.resourcesPath`).
 - `packages/electron/src/main/index.ts:~1429` — registers `OpenAICodexProvider.setPreEditHookScriptPathResolver(resolveCodexPreEditHookScriptPath)` and `setPreEditSidecarDirResolver(sessionId => userData/codex-pre-edit-snapshots/<safeId>)`.
 - `OpenAICodexProvider.ts`:
   - New static fields `preEditHookScriptPathResolver` and `preEditSidecarDirResolver` plus setters
   - `buildCodexConfigOverrides` injects `configOverrides.hooks = { PreToolUse: [{ matcher: '^apply_patch$', hooks: [{ type: 'command', command: '"<execPath>" "<hookPath>"' }] }] }`
-  - `sendMessage` adds `NIMBALYST_PRE_EDIT_DIR` and `ELECTRON_RUN_AS_NODE=1` to `codexEnv` per session
+  - `sendMessage` adds `ALRAN_PRE_EDIT_DIR` and `ELECTRON_RUN_AS_NODE=1` to `codexEnv` per session
   - `maybeBuildFileChangePreEditSnapshot` reads from sidecar (`<dir>/<sha1(path)>.json`) before falling back to disk-read
 - `packages/electron/package.json` — added `resources/codex-pre-edit-hook.mjs` to `extraResources`
 
@@ -199,7 +199,7 @@ The only reason to keep the hook plumbing alive is if app-server migration is ju
   - Added `maybeBuildFileChangePostEditSnapshot` method
   - Added two static resolver fields + setters (`preEditHookScriptPathResolver`, `preEditSidecarDirResolver`)
   - `buildCodexConfigOverrides` now injects `hooks.PreToolUse` when resolver returns a path
-  - `sendMessage` now layers `NIMBALYST_PRE_EDIT_DIR` and `ELECTRON_RUN_AS_NODE=1` into codexEnv per session
+  - `sendMessage` now layers `ALRAN_PRE_EDIT_DIR` and `ELECTRON_RUN_AS_NODE=1` into codexEnv per session
   - `maybeBuildFileChangePreEditSnapshot` reads sidecar first, deletes after consuming, falls back to disk
   - Diagnostic logs at config-build and env-build time
 - `packages/electron/src/main/services/ai/MessageStreamingHandler.ts` — added `case 'post_edit_snapshot'` that writes via `historyManager.createSnapshot(absPath, content, 'ai-edit', desc, { sessionId, toolUseId })`

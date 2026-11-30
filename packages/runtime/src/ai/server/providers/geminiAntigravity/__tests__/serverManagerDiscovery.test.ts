@@ -142,7 +142,7 @@ describe('AntigravityServerManager running hub discovery', () => {
   // The hub listens on both a TLS and a plain-HTTP port, and their numeric
   // order is incidental to the IDE build: observed inverted 2026-09-15, where
   // 1792 spoke plain HTTP and 51717 spoke TLS. Picking the lower port made
-  // every RPC fail the TLS handshake, discovery returned null, and Nimbalyst
+  // every RPC fail the TLS handshake, discovery returned null, and Alran
   // would spawn a second language_server rather than attach to the user's
   // running editor. macOS already probes each listener; Windows must too.
   it('attaches to the Windows hub port that answers, not the lowest-numbered one', async () => {

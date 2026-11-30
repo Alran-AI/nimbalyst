@@ -12,7 +12,7 @@ import {
  * This function provides a fallback path for packaged builds.
  *
  * NIM-1573: when no bundled binary can be resolved, throw the honest
- * "repair Nimbalyst" message (which names the interrupted-self-update case when
+ * "repair Alran" message (which names the interrupted-self-update case when
  * detected) rather than a generic error. The run path relies on this so it can
  * fail honestly instead of leaking undefined to the SDK, which then emits a
  * misleading libc/musl ReferenceError.

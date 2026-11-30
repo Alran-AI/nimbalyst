@@ -19,8 +19,8 @@
  * file.
  */
 import type { ComponentProps } from 'react';
-import type { ExtensionEditorComponent } from '@nimbalyst/collab-bundle/editor';
-import type { ReadBodyResult, WriteBodyResult } from '@nimbalyst/local-wiki';
+import type { ExtensionEditorComponent } from '@alran/collab-bundle/editor';
+import type { ReadBodyResult, WriteBodyResult } from '@alran/local-wiki';
 import type { WikiFeedEvent } from '../api/client';
 
 export type EditorHost = ComponentProps<ExtensionEditorComponent>['host'];

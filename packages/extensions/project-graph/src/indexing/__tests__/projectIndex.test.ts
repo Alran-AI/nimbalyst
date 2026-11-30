@@ -718,10 +718,10 @@ describe('resolving a file: reference', () => {
     // A session's `linkedTrackerItemIds` can carry `file:` refs whose target
     // has not been indexed. No source owns a `file:` id, so without this the
     // affordance behind an unresolved endpoint silently did nothing.
-    const resolved = await index.resolveNode('file:nimbalyst-local/plans/a.md');
+    const resolved = await index.resolveNode('file:alran-local/plans/a.md');
 
-    expect(asked).toBe('plan:nimbalyst-local/plans/a.md');
-    expect(resolved?.id).toBe('plan:nimbalyst-local/plans/a.md');
+    expect(asked).toBe('plan:alran-local/plans/a.md');
+    expect(resolved?.id).toBe('plan:alran-local/plans/a.md');
   });
 
   it('returns null for a file identity no source can claim, without throwing', async () => {

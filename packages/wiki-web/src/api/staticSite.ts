@@ -2,19 +2,19 @@
  * A static export (`nim wiki export --static`): the files under `_wiki/` in
  * place of the `nim wiki serve` API, and routes that are the export's page
  * folders (`/competitors/acme/`) rather than `/page/<id>`. Every exported page
- * sets `window.__NIMBALYST_WIKI_STATIC__` before the app loads; without it the
+ * sets `window.__ALRAN_WIKI_STATIC__` before the app loads; without it the
  * app talks to the server as always. Nothing here writes.
  */
-import { searchDocs, type SearchDoc, type StaticSiteConfig, type StaticSiteLink, type StaticSiteManifest } from '@nimbalyst/local-wiki/browser';
-import type { LocalPage, LocalSearchHit, LocalWikiSnapshot } from '@nimbalyst/local-wiki';
+import { searchDocs, type SearchDoc, type StaticSiteConfig, type StaticSiteLink, type StaticSiteManifest } from '@alran/local-wiki/browser';
+import type { LocalPage, LocalSearchHit, LocalWikiSnapshot } from '@alran/local-wiki';
 
 declare global {
   interface Window {
-    __NIMBALYST_WIKI_STATIC__?: StaticSiteConfig;
+    __ALRAN_WIKI_STATIC__?: StaticSiteConfig;
   }
 }
 
-export const staticConfig: StaticSiteConfig | null = typeof window === 'undefined' ? null : window.__NIMBALYST_WIKI_STATIC__ ?? null;
+export const staticConfig: StaticSiteConfig | null = typeof window === 'undefined' ? null : window.__ALRAN_WIKI_STATIC__ ?? null;
 export const staticBasePath = staticConfig?.basePath ?? '/';
 
 export function isStaticSite(): boolean {

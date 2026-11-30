@@ -10,7 +10,7 @@
  * the API-billed and subscription-billed paths once it has messages).
  *
  * Rollout is phased (see NIM-806 and
- * `nimbalyst-local/plans/terminal-session-type.md` → "Execution Modes, Safety,
+ * `alran-local/plans/terminal-session-type.md` → "Execution Modes, Safety,
  * and Fallback (B3 rollout)"):
  *
  * - Phase 0 (this file, initial): provider identity + model catalog wiring so

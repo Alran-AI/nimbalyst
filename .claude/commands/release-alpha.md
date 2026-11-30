@@ -118,7 +118,7 @@ Do **not** run `/promote-public-release` until the alpha prerelease build is gre
      git push origin v[VERSION]
      ```
    - Provide the Actions URL:
-     `https://github.com/nimbalyst/nimbalyst/actions`
+     `https://github.com/Alran-AI/nimbalyst/actions`
 
 7. **Done**:
    - Remind the user that the tag push publishes a GitHub prerelease for alpha users.
@@ -128,7 +128,7 @@ Valid release types: `patch`, `minor`, `major`
 
 ## Changelog entry style
 
-Aim for the original Nimbalyst changelog voice (see `[0.42.60]`, `[0.43.0]`, `[0.45.x]`): one short bullet per change, no paragraphs.
+Aim for the original Alran changelog voice (see `[0.42.60]`, `[0.43.0]`, `[0.45.x]`): one short bullet per change, no paragraphs.
 
 ### Good (target style)
 

@@ -20,7 +20,7 @@ export interface ServeToolOptions {
   location?: string;
   /** The current project, when the server can be re-pointed (useLocalWiki); wins over startDir/location. */
   workspace?: () => Workspace;
-  /** Built wiki-web folder; the plugin ships one. Otherwise an installed `@nimbalyst/wiki-web` is looked up. */
+  /** Built wiki-web folder; the plugin ships one. Otherwise an installed `@alran/wiki-web` is looked up. */
   assetsDir?: string;
   version: string;
   /** Tests skip launching a browser. */

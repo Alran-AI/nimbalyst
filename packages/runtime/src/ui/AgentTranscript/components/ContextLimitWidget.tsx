@@ -111,7 +111,7 @@ export const ContextLimitWidget: React.FC<ContextLimitWidgetProps> = ({
 
       {isLastMessage && !onCompact && (
         <div className="context-limit-unsupported text-[var(--nim-text-faint)] text-[0.8rem]">
-          This provider cannot compact from Nimbalyst. Start a new session to continue.
+          This provider cannot compact from Alran. Start a new session to continue.
         </div>
       )}
     </div>

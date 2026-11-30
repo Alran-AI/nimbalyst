@@ -10,8 +10,8 @@
  * the site is hosted.
  */
 import { Marked, type Tokens } from 'marked';
-import { encodeLinkPath, type LocalPage, type StaticSiteConfig } from '@nimbalyst/local-wiki';
-import { formatTextColorStyle, parseTextColorOpenTag } from '@nimbalyst/runtime/core/textColorSyntax';
+import { encodeLinkPath, type LocalPage, type StaticSiteConfig } from '@alran/local-wiki';
+import { formatTextColorStyle, parseTextColorOpenTag } from '@alran/runtime/core/textColorSyntax';
 import { linkBase, resolveRelative } from './bodyLinks.js';
 
 export function escapeHtml(text: string): string {
@@ -143,7 +143,7 @@ export function renderShell(template: string, wikiTitle: string, page: ShellPage
     `<meta property="og:site_name" content="${escapeHtml(wikiTitle)}" />`,
     `<style>${PRERENDER_CSS}</style>`,
     // Read by the app before it loads any data; `<` is escaped so no value can close the tag.
-    `<script>window.__NIMBALYST_WIKI_STATIC__=${JSON.stringify(config).replace(/</g, '\\u003c')}</script>`,
+    `<script>window.__ALRAN_WIKI_STATIC__=${JSON.stringify(config).replace(/</g, '\\u003c')}</script>`,
   ].join('\n    ');
   // Rebase only the app template, before adding the page's relative links.
   let html = template.replace(/\b(src|href)=(['"])\/(?!\/)([^'"]*)\2/g,

@@ -14,7 +14,7 @@ describe('JsonRpcClient spawn failure', () => {
     // A missing cwd is the real-world trigger: Node fails the chdir and reports
     // it as ENOENT against the command, even though the command exists.
     const child = spawn(process.execPath, ['-e', ''], {
-      cwd: '/nimbalyst-nonexistent-workspace-for-test',
+      cwd: '/alran-nonexistent-workspace-for-test',
       stdio: ['pipe', 'pipe', 'pipe'],
     }) as ChildProcessWithoutNullStreams;
 

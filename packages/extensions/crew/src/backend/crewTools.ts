@@ -65,7 +65,7 @@ export const CREW_AGENT_TOOL_DESCRIPTORS: CrewToolDescriptor[] = [
   },
   {
     name: CREW_AGENT_TOOLS.journalAppend,
-    description: 'Add a mid-shift entry to your journal (nimbalyst-local/crew/<you>/journal.md). Your end-of-shift summary is journaled automatically; use this for things worth remembering before then.',
+    description: 'Add a mid-shift entry to your journal (alran-local/crew/<you>/journal.md). Your end-of-shift summary is journaled automatically; use this for things worth remembering before then.',
     inputSchema: obj({ title: { type: 'string' }, text: { type: 'string' } }, ['text']),
   },
   {
@@ -116,7 +116,7 @@ for (const tool of CREW_AGENT_TOOL_DESCRIPTORS) tool.audience = tool.name === CR
 // Hiring happens from the user's own session (`/crew:hire`), so every session sees it.
 CREW_AGENT_TOOL_DESCRIPTORS.push({
   name: CREW_AGENT_TOOLS.hire,
-  description: 'Add a crew member by writing its definition file (nimbalyst-local/crew/<slug>.md). Pass the whole file: YAML frontmatter under a `crew:` key, then the job instructions as the markdown body. Confirm the draft with the user first. If it does not validate, the error names each bad field; fix those and call again.',
+  description: 'Add a crew member by writing its definition file (alran-local/crew/<slug>.md). Pass the whole file: YAML frontmatter under a `crew:` key, then the job instructions as the markdown body. Confirm the draft with the user first. If it does not validate, the error names each bad field; fix those and call again.',
   inputSchema: obj({
     definition: { type: 'string', description: 'The complete definition file, starting with `---`.' },
     slug: { type: 'string', description: 'Optional file name (lowercase letters, digits, dashes). Defaults to one derived from crew.name.' },
@@ -240,7 +240,7 @@ export function createCrewToolHandlers(runtime: CrewRuntime, service: CrewServic
         slug: definition.slug,
         name: definition.name,
         role: definition.role,
-        path: `nimbalyst-local/crew/${definition.slug}.md`,
+        path: `alran-local/crew/${definition.slug}.md`,
         paused: definition.paused === true,
       };
     },

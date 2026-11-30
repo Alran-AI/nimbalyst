@@ -16,7 +16,7 @@ import type {
   CollaborativeCommentThread,
   CommentCapabilities,
   MountedCommentAnchorAdapter,
-} from "@nimbalyst/extension-sdk";
+} from "@alran/extension-sdk";
 import { createMockupCommentSource } from "../mockupCommentSource";
 import { createMockupPinAnchorAdapter, mockupPinAnchor } from "../mockupPinAnchor";
 import { createInMemoryMockupPinStore, type MockupPinStore } from "../mockupPinStore";

@@ -1,9 +1,9 @@
 {
-  "id": "com.nimbalyst.mockuplm",
+  "id": "com.alran.mockuplm",
   "name": "MockupLM",
   "version": "1.0.5",
   "description": "Visual UX mockup creation with HTML/CSS for planning and design",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "apiVersion": "1.0.0",
   "marketplace": {
@@ -24,8 +24,8 @@
     "screenshots": [
       {
         "alt": "Team dashboard mockup with stats cards and deployment table",
-        "src": "screenshots/com.nimbalyst.mockuplm-0-dark.png",
-        "srcLight": "screenshots/com.nimbalyst.mockuplm-0-light.png",
+        "src": "screenshots/com.alran.mockuplm-0-dark.png",
+        "srcLight": "screenshots/com.alran.mockuplm-0-light.png",
         "fileToOpen": "samples/demo.mockup.html"
       }
     ]

@@ -3,7 +3,7 @@
  *
  * `CLAUDE_CONFIG_DIR` relocates the CLI's entire user-level config root —
  * credentials, settings.json, projects/ transcripts, plugins/, commands/,
- * skills/, history.jsonl, the user CLAUDE.md, all of it. Anything Nimbalyst
+ * skills/, history.jsonl, the user CLAUDE.md, all of it. Anything Alran
  * reads out of that root has to go through here, or it silently reads a
  * different (usually abandoned) directory than the CLI writes.
  *

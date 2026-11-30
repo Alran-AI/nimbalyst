@@ -1,5 +1,5 @@
 /**
- * Crew member definition files: `nimbalyst-local/crew/<slug>.md`.
+ * Crew member definition files: `alran-local/crew/<slug>.md`.
  *
  * The frontmatter holds one `crew:` object whose keys map 1:1 onto
  * `CrewMemberDefinition` (`avatar` <-> `avatarPath`); the markdown body is
@@ -24,7 +24,7 @@ import type {
 } from '../shared/types';
 import { CREW_WEEKDAYS, parseLocalTime, parseQuietHours } from './crewTime';
 
-export const CREW_DIR = path.join('nimbalyst-local', 'crew');
+export const CREW_DIR = path.join('alran-local', 'crew');
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 

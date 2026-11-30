@@ -9,13 +9,13 @@
  *   if (mcpConfig && !every(s => s.type === 'sdk' && s.name === 'claude-vscode'))
  *     fail("You cannot dynamically configure MCP servers when an enterprise MCP config is present")
  *
- * Nimbalyst omits strict mode under lockdown, which clears the first guard. The
+ * Alran omits strict mode under lockdown, which clears the first guard. The
  * second still rejects ANY server we pass — the Agent SDK serializes its
  * `mcpServers` option into `--mcp-config`, so both provider paths are affected,
  * and the only name the allowlist admits is the VS Code extension's own. We do
- * not impersonate it. So on these machines Nimbalyst launches with no MCP config
+ * not impersonate it. So on these machines Alran launches with no MCP config
  * at all: the session runs on the enterprise's servers, and the UI says which
- * Nimbalyst tools are unavailable.
+ * Alran tools are unavailable.
  *
  * Managed-settings roots are hardcoded in the binary with no env override:
  *
@@ -25,7 +25,7 @@
  *
  * Since CLI 2.1.271, unreadable or malformed managed files retain exclusive
  * control too. Fail closed unless the file is absent. The probe is cached for
- * the Nimbalyst process lifetime.
+ * the Alran process lifetime.
  */
 
 import { readFileSync } from 'node:fs';
@@ -62,7 +62,7 @@ const defaultReadFile = (filePath: string): string => readFileSync(filePath, 'ut
 let cached: boolean | undefined;
 
 /**
- * True when this machine has an enterprise MCP config, i.e. Nimbalyst must not
+ * True when this machine has an enterprise MCP config, i.e. Alran must not
  * pass any MCP servers to Claude Code.
  */
 export function hasEnterpriseManagedMcpConfig(deps: EnterpriseMcpConfigDeps = {}): boolean {

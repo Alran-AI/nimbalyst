@@ -22,7 +22,7 @@
 
 ## Expanded Ideas (March 2026)
 
-Researched against top VSCode extensions (173M+ Python, 48M Prettier, 42M GitLens, 41M Copilot, 8M Thunder Client), top Obsidian plugins (3.8M Dataview, 2.4M Calendar, 2.2M Kanban/Style Settings, 1.9M Iconize, 1.3M Omnisearch), and top Claude Code MCP servers (Context7, GitHub, Sentry, Linear). Each idea notes the **Nimbalyst advantage** -- why it's better here than in VSCode/Obsidian.
+Researched against top VSCode extensions (173M+ Python, 48M Prettier, 42M GitLens, 41M Copilot, 8M Thunder Client), top Obsidian plugins (3.8M Dataview, 2.4M Calendar, 2.2M Kanban/Style Settings, 1.9M Iconize, 1.3M Omnisearch), and top Claude Code MCP servers (Context7, GitHub, Sentry, Linear). Each idea notes the **Alran advantage** -- why it's better here than in VSCode/Obsidian.
 
 Full detailed breakdown with priority tiers is in `plans/extension-marketplace-and-ideas.md`.
 
@@ -153,7 +153,7 @@ Full detailed breakdown with priority tiers is in `plans/extension-marketplace-a
 - **HomeKit Controller** -- Visual panel with room layouts and device controls. (Already have MCP)
 - **MQTT Dashboard** -- Connect to brokers, subscribe to topics, visualize messages.
 - **Bluetooth LE Explorer** -- Scan and interact with BLE devices.
-- **3D Model Viewer** -- OBJ/GLTF/STL viewing. (nimbalyst-three-d exists)
+- **3D Model Viewer** -- OBJ/GLTF/STL viewing. (alran-three-d exists)
 
 ### Finance & Business
 - **Invoice Generator** -- Professional invoices with PDF export. AI auto-fills from project data.
@@ -165,12 +165,12 @@ Full detailed breakdown with priority tiers is in `plans/extension-marketplace-a
 - **Interactive Tutorial Builder** -- Step-by-step coding tutorials with executable examples.
 - **Code Playground** -- Run code snippets in sandboxed environments. (VSCode Code Runner: 10M)
 
-### Nimbalyst-Unique Opportunities
+### Alran-Unique Opportunities
 These leverage capabilities no other editor has:
 
-- **Session Analytics Dashboard** -- Visualize AI session patterns, cost tracking, productivity metrics. Only Nimbalyst tracks sessions this deeply.
+- **Session Analytics Dashboard** -- Visualize AI session patterns, cost tracking, productivity metrics. Only Alran tracks sessions this deeply.
 - **Workstream Burndown** -- Multi-session project tracking with velocity metrics. Workstream architecture is unique.
-- **Extension Builder** -- Build extensions for Nimbalyst inside Nimbalyst. Dog-food the system.
+- **Extension Builder** -- Build extensions for Alran inside Alran. Dog-food the system.
 - **AI Session Replay** -- Replay sessions step-by-step for review or tutorials. Transcript data is uniquely rich.
 - **Cross-File Refactoring Visualizer** -- Visualize refactoring impact before committing. Combines file watcher + diff + AI.
 - **Document-First API Designer** -- Write API docs in Lexical, AI generates OpenAPI spec + implementation.
@@ -179,7 +179,7 @@ These leverage capabilities no other editor has:
 - **Workspace Template Marketplace** -- Pre-configured workspace setups with file structure, extensions, and AI prompts.
 - **AI-Powered File Organization** -- AI suggests organization, detects duplicates, proposes folder improvements.
 
-## Nimbalyst Strengths for Extensions
+## Alran Strengths for Extensions
 
 Extensions that leverage these core capabilities are likely to be most successful:
 
@@ -193,7 +193,7 @@ Extensions that leverage these core capabilities are likely to be most successfu
 
 ## Priority Tiers
 
-**Tier 1 -- Build ASAP (massive demand, strong Nimbalyst advantage):**
+**Tier 1 -- Build ASAP (massive demand, strong Alran advantage):**
 1. Theme Pack (Catppuccin, Dracula, Nord, One Dark) -- Low effort, high install count
 2. HTTP Client (.http files + AI) -- Thunder Client has 8M installs
 3. Wiki Links + Backlinks -- Obsidian's core draw, millions of users
@@ -209,4 +209,4 @@ Extensions that leverage these core capabilities are likely to be most successfu
 9. Session Analytics Dashboard
 10. AI Prompt Library
 11. Extension Builder
-12. 3D Model Viewer (nimbalyst-three-d already exists)
+12. 3D Model Viewer (alran-three-d already exists)

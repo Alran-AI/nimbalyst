@@ -8,15 +8,15 @@ import { join } from 'node:path';
 
 const image = process.argv[2];
 assert.ok(image && !image.startsWith('-'), 'pass a local image name or digest');
-const name = `nimbalyst-launcher-tls-${randomUUID()}`;
-const fixture = mkdtempSync(join(tmpdir(), 'nimbalyst-launcher-tls-'));
+const name = `alran-launcher-tls-${randomUUID()}`;
+const fixture = mkdtempSync(join(tmpdir(), 'alran-launcher-tls-'));
 const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8', timeout: 60_000, maxBuffer: 1024 * 1024 });
 try {
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', join(fixture, 'key.pem'), '-out', join(fixture, 'ca.pem'), '-days', '1', '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost'], { stdio: 'pipe' });
   writeFileSync(join(fixture, 'client.mjs'), `
     import assert from 'node:assert/strict';
     import { execFileSync } from 'node:child_process';
-    assert.equal(process.env.NIMBALYST_SMOKE_ENV_SENTINEL, undefined);
+    assert.equal(process.env.ALRAN_SMOKE_ENV_SENTINEL, undefined);
     assert.equal(process.env.NODE_TLS_REJECT_UNAUTHORIZED, undefined);
     const url = process.argv[2];
     assert.equal(await (await fetch(url)).text(), 'tls-ok');
@@ -46,8 +46,8 @@ try {
       socket.on('data', () => socket.end());
     });
     await new Promise(resolve => server.listen(0, '0.0.0.0', resolve));
-    const child = spawn('/opt/nimbalyst/bin/nimbalyst-node', ['--smoke', 'https://localhost:' + server.address().port + '/'], {
-      env: { ...process.env, NIMBALYST_SMOKE_ENV_SENTINEL: 'fixture', NODE_EXTRA_CA_CERTS: '/does-not-exist', NODE_TLS_REJECT_UNAUTHORIZED: '0' }, stdio: 'inherit',
+    const child = spawn('/opt/alran/bin/alran-node', ['--smoke', 'https://localhost:' + server.address().port + '/'], {
+      env: { ...process.env, ALRAN_SMOKE_ENV_SENTINEL: 'fixture', NODE_EXTRA_CA_CERTS: '/does-not-exist', NODE_TLS_REJECT_UNAUTHORIZED: '0' }, stdio: 'inherit',
     });
     const code = await new Promise(resolve => child.on('exit', resolve));
     server.closeAllConnections(); server.close(); process.exit(code ?? 1);
@@ -56,16 +56,16 @@ try {
   docker('exec', '--user', '0', name, 'mkdir', '-p', '/etc/cloudflare/certs', '/tmp/tls-fixture');
   docker('cp', fixture + '/.', name + ':/tmp/tls-fixture');
   docker('cp', join(fixture, 'ca.pem'), name + ':/etc/cloudflare/certs/cloudflare-containers-ca.crt');
-  docker('cp', join(fixture, 'client.mjs'), name + ':/opt/nimbalyst/app/nimbalyst-smoke.mjs');
+  docker('cp', join(fixture, 'client.mjs'), name + ':/opt/alran/app/alran-smoke.mjs');
   // Opt in while iterating red-to-green without a full image rebuild. Final
   // acceptance leaves the image's shipped launcher untouched.
   if (process.argv.includes('--working-tree')) {
-    const launcher = new URL('../bin/nimbalyst-node', import.meta.url);
+    const launcher = new URL('../bin/alran-node', import.meta.url);
     writeFileSync(join(fixture, 'launcher'), readFileSync(launcher), { mode: 0o755 });
-    docker('cp', join(fixture, 'launcher'), name + ':/opt/nimbalyst/bin/nimbalyst-node');
+    docker('cp', join(fixture, 'launcher'), name + ':/opt/alran/bin/alran-node');
   }
   docker('exec', '--user', '0', name, 'chmod', '-R', 'a+rX', '/tmp/tls-fixture');
-  process.stdout.write(docker('exec', name, '/opt/nimbalyst/node/bin/node', '/tmp/tls-fixture/server.mjs'));
+  process.stdout.write(docker('exec', name, '/opt/alran/node/bin/node', '/tmp/tls-fixture/server.mjs'));
 } finally {
   try { docker('rm', '--force', name); } catch (error) {
     if (!/No such container/i.test(String(error.stderr ?? error.message))) throw error;

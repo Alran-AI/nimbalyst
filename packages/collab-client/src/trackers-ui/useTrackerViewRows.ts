@@ -9,11 +9,11 @@
  */
 
 import { useMemo } from 'react';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import type { Readiness } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerReadiness';
-import type { TrackerIdentity } from '@nimbalyst/runtime/core/DocumentService';
-import { resolveColumnsForType } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
-import { compareRecords, filterTrackerRecords } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerRowData';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import type { Readiness } from '@alran/runtime/plugins/TrackerPlugin/models/trackerReadiness';
+import type { TrackerIdentity } from '@alran/runtime/core/DocumentService';
+import { resolveColumnsForType } from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
+import { compareRecords, filterTrackerRecords } from '@alran/runtime/plugins/TrackerPlugin/components/trackerRowData';
 import {
   filterTrackerItems,
   findPersonalViewClauses,
@@ -21,7 +21,7 @@ import {
   withoutPersonalViewClauses,
   type PersonalViewClause,
   type SavedViewDefinition,
-} from '@nimbalyst/collab-client/trackers';
+} from '@alran/collab-client/trackers';
 import {
   useTrackerUICapabilities,
   type TrackerUICapabilities,

@@ -1,6 +1,6 @@
-# `@nimbalyst/extension-sdk`
+# `@alran/extension-sdk`
 
-Build Nimbalyst extensions with a stable TypeScript contract and Vite helpers.
+Build Alran extensions with a stable TypeScript contract and Vite helpers.
 
 This package provides:
 
@@ -12,7 +12,7 @@ This package provides:
 ## Install
 
 ```bash
-npm install --save-dev @nimbalyst/extension-sdk typescript vite
+npm install --save-dev @alran/extension-sdk typescript vite
 ```
 
 If your extension renders React UI, also install:
@@ -26,7 +26,7 @@ npm install --save-dev @vitejs/plugin-react
 
 ```ts
 import react from '@vitejs/plugin-react';
-import { createExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+import { createExtensionConfig } from '@alran/extension-sdk/vite';
 
 export default createExtensionConfig({
   entry: './src/index.tsx',
@@ -40,7 +40,7 @@ Use the `useEditorLifecycle` hook to handle all editor lifecycle concerns (loadi
 
 ```tsx
 import { useRef } from 'react';
-import { useEditorLifecycle, type EditorHostProps } from '@nimbalyst/extension-sdk';
+import { useEditorLifecycle, type EditorHostProps } from '@alran/extension-sdk';
 
 export function ExampleEditor({ host }: EditorHostProps) {
   const dataRef = useRef<MyData>(defaultData);
@@ -65,11 +65,11 @@ See the [custom editors guide](packages/extension-sdk-docs/custom-editors.md) fo
 
 ## Shared Editor Components
 
-Extensions can use the host's built-in `MonacoEditor` (code) and `MarkdownEditor` (rich text) instead of bundling their own. These are provided at runtime via the externals system with zero bundle size impact. The `MarkdownEditor` is pre-configured with toolbar, image handling, and other Nimbalyst platform features.
+Extensions can use the host's built-in `MonacoEditor` (code) and `MarkdownEditor` (rich text) instead of bundling their own. These are provided at runtime via the externals system with zero bundle size impact. The `MarkdownEditor` is pre-configured with toolbar, image handling, and other Alran platform features.
 
 ```tsx
-import { MonacoEditor } from '@nimbalyst/runtime';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
+import { MonacoEditor } from '@alran/runtime';
+import type { EditorHostProps } from '@alran/extension-sdk';
 
 // Use as a full file editor
 export const MyCodeEditor = ({ host }: EditorHostProps) => {
@@ -80,8 +80,8 @@ export const MyCodeEditor = ({ host }: EditorHostProps) => {
 For embedded read-only panels, use `createReadOnlyHost`:
 
 ```tsx
-import { MonacoEditor } from '@nimbalyst/runtime';
-import { createReadOnlyHost } from '@nimbalyst/extension-sdk';
+import { MonacoEditor } from '@alran/runtime';
+import { createReadOnlyHost } from '@alran/extension-sdk';
 
 const previewHost = createReadOnlyHost(code, {
   fileName: 'preview.tsx',
@@ -91,12 +91,12 @@ const previewHost = createReadOnlyHost(code, {
 <MonacoEditor host={previewHost} fileName="preview.tsx" />
 ```
 
-Type imports for props: `MonacoEditorProps`, `MonacoEditorConfig`, `MarkdownEditorProps`, `MarkdownEditorConfig` from `@nimbalyst/extension-sdk`.
+Type imports for props: `MonacoEditorProps`, `MonacoEditorConfig`, `MarkdownEditorProps`, `MarkdownEditorConfig` from `@alran/extension-sdk`.
 
 ## Tracker References
 
 Custom editors and panels can link their own data to tracker items without
-querying Nimbalyst's internal tracker store. Persist only the reference keys
+querying Alran's internal tracker store. Persist only the reference keys
 returned by the picker; chips resolve live metadata and open the item through
 the host's contextual navigation.
 
@@ -104,7 +104,7 @@ the host's contextual navigation.
 import {
   TrackerReferenceChip,
   TrackerReferencePicker,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 <TrackerReferencePicker
   value={trackerRefs}
@@ -131,7 +131,7 @@ read-only mutation state. `TrackerReferenceChip` supports `default` and
 import type {
   ExtensionAITool,
   ExtensionToolResult,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 export const aiTools: ExtensionAITool[] = [
   {

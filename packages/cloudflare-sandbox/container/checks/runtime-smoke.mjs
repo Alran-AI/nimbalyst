@@ -10,8 +10,8 @@ import { build } from 'esbuild';
 
 const image = process.argv[2];
 assert.ok(image && !image.startsWith('-'), 'pass a local image name or digest');
-const name = `nimbalyst-image-smoke-${randomUUID()}`;
-const fixture = mkdtempSync(join(tmpdir(), 'nimbalyst-runtime-ca-'));
+const name = `alran-image-smoke-${randomUUID()}`;
+const fixture = mkdtempSync(join(tmpdir(), 'alran-runtime-ca-'));
 const imageConfig = JSON.parse(readFileSync(new URL('../image.config.json', import.meta.url), 'utf8'));
 const probe = await build({
   entryPoints: [fileURLToPath(new URL('./preview-control-probe.mjs', import.meta.url))],
@@ -35,11 +35,11 @@ try {
   // The preview inherits tini as PID 1; verify both init and the actual server.
   const status = docker('exec', name, 'cat', '/proc/1/status');
   assert.equal(status.match(/^Uid:\s+(.+)$/m)?.[1].trim().split(/\s+/).join(','), '10001,10001,10001,10001', 'the control service must run as uid 10001');
-  const apiSmoke = execFileSync('docker', ['exec', '-i', name, '/opt/nimbalyst/node/bin/node', '--input-type=module', '-', imageConfig.sandbox.sdkVersion], {
+  const apiSmoke = execFileSync('docker', ['exec', '-i', name, '/opt/alran/node/bin/node', '--input-type=module', '-', imageConfig.sandbox.sdkVersion], {
     encoding: 'utf8', timeout: 60_000, maxBuffer: 1024 * 1024, input: probe.outputFiles[0].text,
   });
   process.stdout.write(apiSmoke);
-  const trust = JSON.parse(docker('exec', name, '/opt/nimbalyst/node/bin/node', '-e', `
+  const trust = JSON.parse(docker('exec', name, '/opt/alran/node/bin/node', '-e', `
     const fs = require('node:fs');
     const file = fs.statSync('/etc/ssl/certs/ca-certificates.crt');
     let writableDirectory = false;
@@ -47,7 +47,7 @@ try {
     console.log(JSON.stringify({uid:file.uid,gid:file.gid,mode:file.mode & 511,writableDirectory}));
   `));
   assert.deepEqual(trust, { uid: 0, gid: 10001, mode: 0o664, writableDirectory: false }, 'only the root-owned CA bundle should grant runtime-group write access');
-  const serverUid = docker('exec', name, '/opt/nimbalyst/node/bin/node', '--input-type=module', '-e', `
+  const serverUid = docker('exec', name, '/opt/alran/node/bin/node', '--input-type=module', '-e', `
     import fs from 'node:fs';
     for (const pid of fs.readdirSync('/proc').filter(name => /^\\d+$/.test(name))) {
       try {
@@ -58,7 +58,7 @@ try {
     }
   `).trim();
   assert.equal(serverUid, '10001,10001,10001,10001', 'the preview server child must run as uid 10001');
-  const smoke = docker('exec', '--env', 'NIMBALYST_SMOKE_ENV_SENTINEL=synthetic-marker', name, '/opt/nimbalyst/bin/nimbalyst-node', '--smoke');
+  const smoke = docker('exec', '--env', 'ALRAN_SMOKE_ENV_SENTINEL=synthetic-marker', name, '/opt/alran/bin/alran-node', '--smoke');
   assert.ok(smoke.includes('[smoke] all checks passed'), smoke);
   // The runner reads its own /proc/self/status; this asserts the line it
   // reported, so a smoke build that silently lost the check cannot pass here.

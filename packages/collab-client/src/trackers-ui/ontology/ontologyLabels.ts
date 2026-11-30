@@ -21,7 +21,7 @@ import {
   type LabelDefinition,
   type LabelRegistry,
   type LabelRole,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 import { byTitle, type OntologyRecordLike } from './ontologyRecords';
 
 /** The tracker type whose items carry labels. */

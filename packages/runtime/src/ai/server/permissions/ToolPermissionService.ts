@@ -699,7 +699,7 @@ export class ToolPermissionService {
    * Poll for permission response messages in the session
    *
    * This enables mobile and cross-device responses by checking for
-   * nimbalyst_tool_result messages in the session's message log.
+   * alran_tool_result messages in the session's message log.
    *
    * Uses exponential backoff and auto-stops if request is resolved via IPC.
    *
@@ -729,13 +729,13 @@ export class ToolPermissionService {
         // so in a long session it would never reach an answer written late.
         const messages = await AgentMessagesRepository.listTail(sessionId, pollLimit);
 
-        // Look for a nimbalyst_tool_result that matches our requestId
+        // Look for a alran_tool_result that matches our requestId
         for (const msg of messages) {
           try {
             const content = JSON.parse(msg.content);
 
-            // Primary: nimbalyst_tool_result format
-            if (content.type === 'nimbalyst_tool_result' && content.tool_use_id === requestId) {
+            // Primary: alran_tool_result format
+            if (content.type === 'alran_tool_result' && content.tool_use_id === requestId) {
               const result = typeof content.result === 'string' ? JSON.parse(content.result) : content.result;
 
               if (!this.isValidPermissionResponse(result)) {
@@ -750,7 +750,7 @@ export class ToolPermissionService {
               if (pending) {
                 pending.resolve({ decision: result.decision, scope: result.scope });
                 this.pendingPermissions.delete(requestId);
-                this.securityLogger('[ToolPermissionService] Found nimbalyst_tool_result response', {
+                this.securityLogger('[ToolPermissionService] Found alran_tool_result response', {
                   requestId,
                   decision: result.decision,
                   scope: result.scope,

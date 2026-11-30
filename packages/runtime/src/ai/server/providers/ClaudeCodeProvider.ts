@@ -75,7 +75,7 @@ import {
 import { capClaudeCodeChunkForStorage } from '../../../storage/toolOutputBudget';
 import {
   INTERNAL_MCP_TOOLS,
-  NIMBALYST_HANDLED_TOOLS,
+  ALRAN_HANDLED_TOOLS,
   SDK_NATIVE_TOOLS,
   TEAM_TOOLS,
 } from './claudeCode/toolPolicy';
@@ -1237,7 +1237,7 @@ export class ClaudeCodeProvider extends BaseAgentProvider {
                 }
 
                 // The CLI emits ScheduleWakeup tool calls but its tool_result is informational only --
-                // nothing in the SDK actually fires the wakeup. Route through Nimbalyst's
+                // nothing in the SDK actually fires the wakeup. Route through Alran's
                 // SessionWakeupScheduler so the prompt is re-queued at fire time.
                 if (toolName === 'ScheduleWakeup' && sessionId && workspacePath) {
                   this.handleScheduleWakeupTool(sessionId, workspacePath, args || {}).catch(err => {
@@ -1246,9 +1246,9 @@ export class ClaudeCodeProvider extends BaseAgentProvider {
                 }
 
                 const isSdkNativeTool = SDK_NATIVE_TOOLS.includes(toolName);
-                const isNimbalystHandled = NIMBALYST_HANDLED_TOOLS.includes(toolName);
-                if (!toolName || isMcp || isSdkNativeTool || isNimbalystHandled || isSubagent) {
-                  // Handled by SDK, a subagent spawn, or a Nimbalyst side-effect handler above
+                const isAlranHandled = ALRAN_HANDLED_TOOLS.includes(toolName);
+                if (!toolName || isMcp || isSdkNativeTool || isAlranHandled || isSubagent) {
+                  // Handled by SDK, a subagent spawn, or a Alran side-effect handler above
                 } else if (this.toolHandler) {
                   // Unknown, non-MCP, non-whitelisted tool. Almost always means Anthropic
                   // added a new CLI-native tool we haven't added to SDK_NATIVE_TOOLS yet.
@@ -2483,7 +2483,7 @@ export class ClaudeCodeProvider extends BaseAgentProvider {
     // CLI queues its own task-notification continuation turn, which would run
     // against the torn-down control channel (every canUseTool/hook request
     // fails with "Stream closed") and the process leaks. The continuation is
-    // delivered by Nimbalyst below instead. NIM-1470.
+    // delivered by Alran below instead. NIM-1470.
     if (query && typeof query.close === 'function') {
       try {
         query.close();
@@ -3059,7 +3059,7 @@ export class ClaudeCodeProvider extends BaseAgentProvider {
       pending.resolve(answers);
       this.pendingAskUserQuestions.delete(questionId);
 
-      // Log as nimbalyst_tool_result to complete the tool call
+      // Log as alran_tool_result to complete the tool call
       // This sets toolCall.result which changes widget from interactive to completed
       if (sessionId) {
         this.logAgentMessage(
@@ -3067,7 +3067,7 @@ export class ClaudeCodeProvider extends BaseAgentProvider {
           'claude-code',
           'output',
           JSON.stringify({
-            type: 'nimbalyst_tool_result',
+            type: 'alran_tool_result',
             tool_use_id: questionId,
             result: JSON.stringify({ answers, respondedAt: Date.now(), respondedBy })
           })
@@ -3153,7 +3153,7 @@ export class ClaudeCodeProvider extends BaseAgentProvider {
       return;
     }
 
-    // Persist the response as nimbalyst_tool_result for widget rendering
+    // Persist the response as alran_tool_result for widget rendering
     if (this.permissionService && sessionId) {
       this.logAgentMessage(
         sessionId,
@@ -3254,12 +3254,12 @@ export class ClaudeCodeProvider extends BaseAgentProvider {
         // so in a long session it would never reach an answer written late.
         const messages = await AgentMessagesRepository.listTail(sessionId, 50);
 
-        // Look for a nimbalyst_tool_result that matches our requestId
+        // Look for a alran_tool_result that matches our requestId
         for (const msg of messages) {
           try {
             const content = JSON.parse(msg.content);
-            // Check for new nimbalyst_tool_result format
-            if (content.type === 'nimbalyst_tool_result' && content.tool_use_id === requestId) {
+            // Check for new alran_tool_result format
+            if (content.type === 'alran_tool_result' && content.tool_use_id === requestId) {
               // Found a response - parse the result and resolve
               const result = typeof content.result === 'string' ? JSON.parse(content.result) : content.result;
               const pending = this.permissions.pendingToolPermissions.get(requestId);
@@ -3269,7 +3269,7 @@ export class ClaudeCodeProvider extends BaseAgentProvider {
                   scope: result.scope
                 });
                 this.permissions.pendingToolPermissions.delete(requestId);
-                this.logSecurity('[pollForPermissionResponse] Found nimbalyst_tool_result:', {
+                this.logSecurity('[pollForPermissionResponse] Found alran_tool_result:', {
                   requestId,
                   decision: result.decision,
                   scope: result.scope,

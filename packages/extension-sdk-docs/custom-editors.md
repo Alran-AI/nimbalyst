@@ -4,17 +4,17 @@ Custom editors are the most powerful extension type. They let you create entirel
 
 ## How Custom Editors Work
 
-When a user opens a file, Nimbalyst checks if any extension has registered a custom editor for that file type. If found, your React component is rendered instead of the default editor.
+When a user opens a file, Alran checks if any extension has registered a custom editor for that file type. If found, your React component is rendered instead of the default editor.
 
-Your component receives a single `host` prop from Nimbalyst. The host handles loading, saving, dirty tracking, file change notifications, and optional features like diff mode.
+Your component receives a single `host` prop from Alran. The host handles loading, saving, dirty tracking, file change notifications, and optional features like diff mode.
 
 ## The useEditorLifecycle Hook
 
 The recommended way to build custom editors is with the `useEditorLifecycle` hook. It replaces all manual `EditorHost` subscription boilerplate (loading, saving, echo detection, file watching, diff mode, theme) with a single hook call.
 
 ```tsx
-import { useEditorLifecycle } from '@nimbalyst/extension-sdk';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
+import { useEditorLifecycle } from '@alran/extension-sdk';
+import type { EditorHostProps } from '@alran/extension-sdk';
 
 export function MyEditor({ host }: EditorHostProps) {
   const editorRef = useRef<MyEditorAPI>(null);
@@ -147,7 +147,7 @@ interface EditorHost {
 
 ### Content Ownership
 
-Nimbalyst editors use a **host-driven save model** where the editor owns its content state:
+Alran editors use a **host-driven save model** where the editor owns its content state:
 
 1. **Initial load**: The hook calls `host.loadContent()` and passes the result to your `applyContent` callback
 2. **Dirty tracking**: Call `markDirty()` when the user makes changes
@@ -197,7 +197,7 @@ export const components = {
 
 ### Using CSS Variables
 
-Nimbalyst provides CSS variables for theming. Always use these instead of hardcoded colors:
+Alran provides CSS variables for theming. Always use these instead of hardcoded colors:
 
 ```css
 .my-editor {
@@ -308,7 +308,7 @@ function parseContentLazy(content: string) {
 
 ## Undo/Redo Support
 
-Nimbalyst doesn't provide built-in undo for custom editors. Implement your own:
+Alran doesn't provide built-in undo for custom editors. Implement your own:
 
 ```tsx
 import { useState, useCallback } from 'react';
@@ -375,8 +375,8 @@ A complete example using `useEditorLifecycle`:
 
 ```tsx
 import React, { useRef } from 'react';
-import { useEditorLifecycle } from '@nimbalyst/extension-sdk';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
+import { useEditorLifecycle } from '@alran/extension-sdk';
+import type { EditorHostProps } from '@alran/extension-sdk';
 
 export function TableEditor({ host }: EditorHostProps) {
   const dataRef = useRef<string[][]>([]);
@@ -456,7 +456,7 @@ The adapter is the per-extension contract that lets the host operate on your Y.D
 ### The Contract
 
 ```ts
-import type { CollabContentAdapter } from '@nimbalyst/extension-sdk';
+import type { CollabContentAdapter } from '@alran/extension-sdk';
 
 export const MyCollabContentAdapter: CollabContentAdapter = {
   documentType: 'my-format',           // matches the shared doc's documentType
@@ -493,10 +493,10 @@ export const MyCollabContentAdapter: CollabContentAdapter = {
 
 ### Registering the Adapter
 
-Call `context.services.collab.registerContentAdapter(...)` from your extension's `activate()`. The host owns the registry; you only need types from `@nimbalyst/extension-sdk`.
+Call `context.services.collab.registerContentAdapter(...)` from your extension's `activate()`. The host owns the registry; you only need types from `@alran/extension-sdk`.
 
 ```ts
-import type { ExtensionContext } from '@nimbalyst/extension-sdk';
+import type { ExtensionContext } from '@alran/extension-sdk';
 import { MyCollabContentAdapter } from './collab/MyCollabContentAdapter';
 
 export async function activate(context: ExtensionContext) {
@@ -572,7 +572,7 @@ Adapters are client-only code (main process, renderer, extension SDK). They are 
 Use the host-owned screenshot service for editor screenshots, including toolbar actions. Do not use `html2canvas`, clone the workspace DOM, or mount a private screenshot renderer inside the working window.
 
 ```tsx
-import { screenshotService } from '@nimbalyst/extension-sdk';
+import { screenshotService } from '@alran/extension-sdk';
 
 // Captures the visible, clipped region in this window (base64 PNG).
 // Includes browser-composited iframe content, WebGL, canvas, and overlays.

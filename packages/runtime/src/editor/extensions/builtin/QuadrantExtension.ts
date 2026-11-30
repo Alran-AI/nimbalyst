@@ -19,7 +19,7 @@ import { INSERT_QUADRANT_COMMAND } from '../../plugins/QuadrantPlugin/QuadrantCo
 import '../../plugins/QuadrantPlugin/quadrantBlockMenu';
 import { setExtensionContributions } from '../extensionContributionsStore';
 
-const NAME = '@nimbalyst/editor/quadrant';
+const NAME = '@alran/editor/quadrant';
 
 export const QuadrantExtension = defineExtension({
   name: NAME,

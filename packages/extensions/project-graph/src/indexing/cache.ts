@@ -10,7 +10,7 @@
  * So every failure here is swallowed deliberately rather than surfaced — the
  * one thing that must not happen is a caching problem blocking a load.
  */
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 import type { ProjectGraphEdge, ProjectGraphNode } from '../types';
 import type { SourceCoverage } from './types';
 

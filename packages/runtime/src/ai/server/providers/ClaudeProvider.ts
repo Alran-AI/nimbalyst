@@ -153,7 +153,7 @@ export class ClaudeProvider extends BaseAIProvider {
               // Text document attachment. Without this branch the only signal
               // that reaches Claude is the `@filename` token rendered into
               // msg.content, and the agent reports "file does not exist." See
-              // nimbalyst#239. Emit a text-source document block so the file
+              // alran#239. Emit a text-source document block so the file
               // contents land in-context the same way the claude-code path
               // (messagePreparation.ts) handles documents.
               try {
@@ -253,7 +253,7 @@ export class ClaudeProvider extends BaseAIProvider {
           // Text document attachment on the current outgoing message. Mirrors
           // the past-message branch above. Without this, only the `@filename`
           // token reaches Claude and the agent answers "file does not exist."
-          // See nimbalyst#239.
+          // See alran#239.
           try {
             const textContent = await fs.readFile(attachment.filepath, 'utf-8');
             content.push({
@@ -339,10 +339,10 @@ export class ClaudeProvider extends BaseAIProvider {
       // Anthropic deprecated `temperature` for `claude-opus-4-7` and is
       // expected to do so on future reasoning Opus releases. Sending it
       // returns HTTP 400 `"temperature is deprecated for this model"`,
-      // which surfaces in Nimbalyst as a misleading "Test Connection:
+      // which surfaces in Alran as a misleading "Test Connection:
       // Failed" against valid API keys -- users blame their key. The
       // default model on a fresh install is Opus 4.7, so every new user
-      // hits this until they switch to Sonnet. See nimbalyst#199.
+      // hits this until they switch to Sonnet. See alran#199.
       if (ClaudeProvider.supportsTemperature(modelId)) {
         apiRequest.temperature = this.config.temperature || 0;
       }
@@ -999,7 +999,7 @@ export class ClaudeProvider extends BaseAIProvider {
    * user-configured `temperature` for new Claude models; if Anthropic
    * deprecates it on a future model the denylist is updated in a follow-up
    * PR (the failure mode is a loud HTTP 400 with a clear message, not
-   * silent loss of a sampling parameter). See nimbalyst#199.
+   * silent loss of a sampling parameter). See alran#199.
    *
    * Static + exported for unit testing without instantiating the provider.
    *

@@ -30,7 +30,7 @@ import type {
   CollaborationCommentsService,
   CommentMember,
   MountedCommentAnchorAdapter,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 import type { CanvasDocument } from './CanvasDocument';
 import {

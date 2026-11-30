@@ -34,6 +34,6 @@ export function createStderrLogger(
       .filter(([, value]) => value !== undefined)
       .map(([key, value]) => ` ${key}=${render(value)}`)
       .join('');
-    write(`[nimbalyst-node] ${event}${rendered}\n`);
+    write(`[alran-node] ${event}${rendered}\n`);
   };
 }

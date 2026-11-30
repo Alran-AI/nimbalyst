@@ -1,15 +1,15 @@
 /**
  * Where the sync server lives and where `nim login` keeps its tokens.
  *
- * This is the Nimbalyst Teams path to the collab server, separate from the
+ * This is the Alran Teams path to the collab server, separate from the
  * desktop-loopback gateway the tracker commands use. Nothing here reads the
- * Nimbalyst app's userData.
+ * Alran app's userData.
  */
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { usageError } from '../cli/exitCodes.js';
 
-export const DEFAULT_SERVER = 'https://sync.nimbalyst.com';
+export const DEFAULT_SERVER = 'https://sync.alran.dev';
 
 /**
  * The earlier GitHub sign-in for `nim login` (GitHub device flow). Off unless
@@ -64,10 +64,10 @@ export function resolveConfigDir(): string {
   if (process.env.NIM_CONFIG_DIR) return process.env.NIM_CONFIG_DIR;
   const home = os.homedir();
   if (process.platform === 'win32') {
-    return path.join(process.env.APPDATA || path.join(home, 'AppData', 'Roaming'), 'nimbalyst-cli');
+    return path.join(process.env.APPDATA || path.join(home, 'AppData', 'Roaming'), 'alran-cli');
   }
   if (process.platform === 'darwin') {
-    return path.join(home, 'Library', 'Application Support', 'nimbalyst-cli');
+    return path.join(home, 'Library', 'Application Support', 'alran-cli');
   }
-  return path.join(process.env.XDG_CONFIG_HOME || path.join(home, '.config'), 'nimbalyst-cli');
+  return path.join(process.env.XDG_CONFIG_HOME || path.join(home, '.config'), 'alran-cli');
 }

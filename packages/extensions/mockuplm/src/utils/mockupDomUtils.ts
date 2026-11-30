@@ -21,7 +21,7 @@ export interface MockupRenderResult {
   scriptsRan: boolean;
 }
 
-const SCRIPT_PROBE_FLAG = '__nimbalystMockupScriptProbe';
+const SCRIPT_PROBE_FLAG = '__alranMockupScriptProbe';
 
 /** Whether the author's mockup has any script at all to be blocked. */
 export function mockupHasScript(html: string): boolean {

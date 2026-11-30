@@ -4,7 +4,7 @@
  * Deliberately free of registry state — no Map, no listeners, no active theme.
  * Importing this module runs nothing but two object literals, so hosts that
  * only need the palette (the web console) can take the colors without also
- * booting the desktop theme registry and its `@nimbalyst/extension-sdk` edge.
+ * booting the desktop theme registry and its `@alran/extension-sdk` edge.
  * `registry.ts` is the only consumer that layers mutable state on top.
  */
 

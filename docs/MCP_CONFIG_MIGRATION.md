@@ -2,7 +2,7 @@
 
 ## Overview
 
-Nimbalyst now uses `~/.claude.json` as the primary location for user-scope MCP server configurations, matching the Claude Code CLI behavior. This ensures full compatibility between Nimbalyst and the `claude` CLI command.
+Alran now uses `~/.claude.json` as the primary location for user-scope MCP server configurations, matching the Claude Code CLI behavior. This ensures full compatibility between Alran and the `claude` CLI command.
 
 ## What Changed
 
@@ -17,7 +17,7 @@ Nimbalyst now uses `~/.claude.json` as the primary location for user-scope MCP s
 
 ## Migration Process
 
-The migration happens automatically when Nimbalyst starts:
+The migration happens automatically when Alran starts:
 
 1. **First Read**: When `MCPConfigService.readUserMCPConfig()` is called
 2. **Check Primary**: Looks for `mcpServers` in `~/.claude.json`
@@ -26,7 +26,7 @@ The migration happens automatically when Nimbalyst starts:
 5. **Cleanup**: Deletes the legacy file after successful migration
 6. **Preserve**: Keeps all existing Claude Code settings in `~/.claude.json`
 
-**Important**: The legacy location was Nimbalyst-only (never used by Claude Code CLI). After migration, the legacy file is deleted to prevent it from interfering with future reads (e.g., when the user intentionally deletes all servers).
+**Important**: The legacy location was Alran-only (never used by Claude Code CLI). After migration, the legacy file is deleted to prevent it from interfering with future reads (e.g., when the user intentionally deletes all servers).
 
 ## File Structure
 
@@ -66,10 +66,10 @@ The migration happens automatically when Nimbalyst starts:
 ## Compatibility
 
 ### With Claude Code CLI
-The `claude mcp list` command now correctly reads MCP servers configured in Nimbalyst, and vice versa. Both applications share the same `~/.claude.json` file.
+The `claude mcp list` command now correctly reads MCP servers configured in Alran, and vice versa. Both applications share the same `~/.claude.json` file.
 
 ### Backward Compatibility
-- Nimbalyst reads from legacy location only if `mcpServers` key doesn't exist in `~/.claude.json`
+- Alran reads from legacy location only if `mcpServers` key doesn't exist in `~/.claude.json`
 - After successful migration, the legacy file is deleted to prevent conflicts
 - An empty `mcpServers: {}` is respected as a valid user choice (no re-migration)
 - All writes go to `~/.claude.json` going forward
@@ -129,7 +129,7 @@ interface ClaudeConfig {
 ## Known Issues
 
 ### Project-Specific Local Scope
-The `claude` CLI also supports a project-specific local scope in `~/.claude.json` → `projects["/absolute/path"]` → `mcpServers`. This is not yet implemented in Nimbalyst but could be added in the future.
+The `claude` CLI also supports a project-specific local scope in `~/.claude.json` → `projects["/absolute/path"]` → `mcpServers`. This is not yet implemented in Alran but could be added in the future.
 
 ## References
 

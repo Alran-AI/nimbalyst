@@ -96,18 +96,18 @@ describe('bundled channel binding resolution', () => {
   });
 });
 
-describe('NIMBALYST_BETTER_SQLITE3_NATIVE', () => {
+describe('ALRAN_BETTER_SQLITE3_NATIVE', () => {
   afterEach(() => {
-    delete process.env.NIMBALYST_BETTER_SQLITE3_NATIVE;
+    delete process.env.ALRAN_BETTER_SQLITE3_NATIVE;
   });
 
   it('rejects a path that does not exist instead of handing it to the loader', () => {
     const missing = path.join(scratch(), 'nope.node');
-    process.env.NIMBALYST_BETTER_SQLITE3_NATIVE = missing;
+    process.env.ALRAN_BETTER_SQLITE3_NATIVE = missing;
     useBundledSqlite(resourcesWithRealBinding());
 
     expect(() => openDatabase(path.join(scratch(), 'x.db'))).toThrow(
-      /NIMBALYST_BETTER_SQLITE3_NATIVE points at a file that does not exist/,
+      /ALRAN_BETTER_SQLITE3_NATIVE points at a file that does not exist/,
     );
   });
 });
@@ -144,7 +144,7 @@ describe('npm channel without better-sqlite3 installed', () => {
 
   it('says the package is optional and what to do, when a command needs the database', async () => {
     const { loadSqliteCtor } = await import('../nativeBinding.js');
-    expect(() => loadSqliteCtor()).toThrow(/better-sqlite3 is not installed[\s\S]*optional dependency of @nimbalyst\/cli/);
+    expect(() => loadSqliteCtor()).toThrow(/better-sqlite3 is not installed[\s\S]*optional dependency of @alran\/cli/);
   });
 
   it('still runs commands that do not open the database', async () => {

@@ -81,7 +81,7 @@ describe('CrossSessionToolWidget', () => {
 
   it('renders the resolved child session name for send_prompt', () => {
     renderWidget(
-      toolMessage('mcp__nimbalyst-host__send_prompt', {
+      toolMessage('mcp__alran-host__send_prompt', {
         sessionId: CHILD,
         prompt: 'Approved — proceed to the next step',
       }),

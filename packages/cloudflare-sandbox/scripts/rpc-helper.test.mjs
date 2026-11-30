@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { runManagerRPC, controlFailure } from './rpc-helper.mjs';
 
 test('private control uses explicit config, confirms stop, and disposes after RPC failure', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'nimbalyst-rpc-helper-'));
+  const dir = await mkdtemp(join(tmpdir(), 'alran-rpc-helper-'));
   const configPath = join(dir, 'wrangler.json');
   let opened = 0;
   let disposed = 0;
@@ -16,7 +16,7 @@ test('private control uses explicit config, confirms stop, and disposes after RP
   try {
     await writeFile(configPath, JSON.stringify({
       account_id: 'a'.repeat(32), compatibility_date: '2026-09-09',
-      services: [{ binding: 'Manager', service: 'nimbalyst-sandbox-test', entrypoint: 'SandboxManager', remote: true }],
+      services: [{ binding: 'Manager', service: 'alran-sandbox-test', entrypoint: 'SandboxManager', remote: true }],
     }));
     const createProxy = async options => {
       opened++;
@@ -54,29 +54,29 @@ test('private control uses explicit config, confirms stop, and disposes after RP
     await assert.rejects(runManagerRPC({ configPath, operation: 'stop', discardEphemeralData: true }, createProxy), /RPC failed/);
     assert.deepEqual(calls, [{ discardEphemeralData: true }]);
     assert.equal(disposed, 2);
-    const provision = { files: [{ path: '/home/nimbalyst/config', content: 'secret' }], allowedHosts: ['github.com'] };
+    const provision = { files: [{ path: '/home/alran/config', content: 'secret' }], allowedHosts: ['github.com'] };
     for (const [operation, request, running] of [
       ['provision', provision, false],
-      ['startNode', { configPath: '/home/nimbalyst/config' }, true],
+      ['startNode', { configPath: '/home/alran/config' }, true],
       ['nodeStatus', undefined, true],
       ['stopNode', { discardEphemeralData: true }, false],
     ]) {
       assert.deepEqual(await runManagerRPC({ configPath, operation, request }, createProxy), { node: { running } });
     }
-    assert.deepEqual(calls.slice(1), [provision, { configPath: '/home/nimbalyst/config' }, { discardEphemeralData: true }]);
+    assert.deepEqual(calls.slice(1), [provision, { configPath: '/home/alran/config' }, { discardEphemeralData: true }]);
     await assert.rejects(runManagerRPC({ configPath, operation: 'stopNode', request: {} }, createProxy), /confirmation/);
     assert.equal(disposed, 6);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
 test('child protocol suppresses Wrangler diagnostics without breaking write callbacks', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'nimbalyst-rpc-protocol-'));
+  const dir = await mkdtemp(join(tmpdir(), 'alran-rpc-protocol-'));
   try {
     const configPath = join(dir, 'wrangler.json');
     const wranglerModulePath = join(dir, 'wrangler-fixture.mjs');
     await writeFile(configPath, JSON.stringify({
       account_id: 'a'.repeat(32), compatibility_date: '2026-09-09',
-      services: [{ binding: 'Manager', service: 'nimbalyst-sandbox-test', entrypoint: 'SandboxManager', remote: true }],
+      services: [{ binding: 'Manager', service: 'alran-sandbox-test', entrypoint: 'SandboxManager', remote: true }],
     }));
     await writeFile(wranglerModulePath, `
       await new Promise(resolve => process.stdout.write('synthetic-auth-secret', resolve));
@@ -97,7 +97,7 @@ test('child protocol suppresses Wrangler diagnostics without breaking write call
       child.on('error', reject);
       child.on('close', code => resolve({ code, stdout, stderr }));
     });
-    child.stdin.end(JSON.stringify({ configPath, wranglerModulePath, operation: 'provision', request: { files: [{ path: '/home/nimbalyst/config', content: 's'.repeat(100000) }], allowedHosts: [] } }));
+    child.stdin.end(JSON.stringify({ configPath, wranglerModulePath, operation: 'provision', request: { files: [{ path: '/home/alran/config', content: 's'.repeat(100000) }], allowedHosts: [] } }));
     const output = await result;
     assert.equal(output.code, 0);
     assert.deepEqual(JSON.parse(output.stdout), { success: true, data: { state: 'stopped' } });
@@ -118,13 +118,13 @@ test('node failure frames retain only fixed reasons', () => {
 });
 
 test('child failures distinguish expired SSO, missing consent, and invalid config without diagnostics', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'nimbalyst-rpc-failures-'));
+  const dir = await mkdtemp(join(tmpdir(), 'alran-rpc-failures-'));
   try {
     const configPath = join(dir, 'wrangler.json');
     const wranglerModulePath = join(dir, 'wrangler-fixture.mjs');
     const config = {
       account_id: 'a'.repeat(32), compatibility_date: '2026-09-09',
-      services: [{ binding: 'Manager', service: 'nimbalyst-sandbox-test', entrypoint: 'SandboxManager', remote: true }],
+      services: [{ binding: 'Manager', service: 'alran-sandbox-test', entrypoint: 'SandboxManager', remote: true }],
     };
     await writeFile(configPath, JSON.stringify(config));
     await writeFile(wranglerModulePath, `
@@ -166,7 +166,7 @@ test('child failures distinguish expired SSO, missing consent, and invalid confi
     for (const malformed of [
       { ...config, main: 'unreviewed-worker.js' },
       { ...config, services: [null] },
-      { ...config, services: 'nimbalyst-sandbox-test' },
+      { ...config, services: 'alran-sandbox-test' },
       null,
     ]) {
       await writeFile(configPath, JSON.stringify(malformed));

@@ -10,7 +10,7 @@
  *
  * Logic and contracts only -- no React, no DOM.
  */
-import { type PageMarkEntry } from '@nimbalyst/collab-protocol';
+import { type PageMarkEntry } from '@alran/collab-protocol';
 export type PageMarkKind = 'decided' | 'open';
 /** Where the page holding a mark lives. `page` is a plain team page. */
 export type PageMarkPageKind = 'page' | 'typed-page' | 'type-page' | 'personal-page';

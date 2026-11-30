@@ -1,16 +1,16 @@
 /**
  * Session index round-trip fixture (local-only, no Wrangler/Electron app required).
  *
- * Build: pnpm --filter @nimbalyst/runtime run build:node
+ * Build: pnpm --filter @alran/runtime run build:node
  * Run:   node packages/ios/scripts/session-index-fixture.cjs [--self-test]
- * Swift: cd packages/ios/NimbalystNative && swift test --filter SessionIndexRoundTripTests
+ * Swift: cd packages/ios/AlranNative && swift test --filter SessionIndexRoundTripTests
  * The first stdout line is the ephemeral loopback port; provider logs use stderr.
  * The fixture imports dist-node/CollabV3Sync.js directly because the current
  * runtime package's /sync export points at its browser build. It derives the
  * same AES-GCM key as CryptoManager(seed: "test-seed", userId: "test-user"):
- * PBKDF2-SHA256, salt "nimbalyst:test-user", 100000 iterations, 32 bytes.
+ * PBKDF2-SHA256, salt "alran:test-user", 100000 iterations, 32 bytes.
  *
- * Server model, derived from nimbalyst-collab's IndexRoom.ts / IndexReplication.ts
+ * Server model, derived from alran-collab's IndexRoom.ts / IndexReplication.ts
  * and collab-protocol/fixtures (wire envelope templates are loaded below):
  * - Only desktop indexUpdate/indexBatchUpdate/indexClientMetadataPatch packets
  *   create normal rows. Full writes replace identity/title/provider/timestamps;
@@ -61,7 +61,7 @@
  *   newer clear, reproducing an ungated publisher's ordering without changing
  *   the clear payload. Default mode asserts the provider logged its gate drop.
  * --mutation=stale-revision falsely labels old ciphertext as head+1 (row failure).
- * Pass the same choices to Swift via NIMBALYST_INDEX_FIXTURE_MUTATION=<choice>.
+ * Pass the same choices to Swift via ALRAN_INDEX_FIXTURE_MUTATION=<choice>.
  * Unset that variable for the restored green run. The revision mutation proves
  * the row assertion detects stale ingestion; it does NOT remove Swift's guard
  * or claim execution of a historical pre-fix binary. Normal /replay carries the
@@ -345,11 +345,11 @@ function receive(ws, message, mutationDelivery) {
 async function main() {
   const startupTimeout = setTimeout(() => { console.error('fixture startup timed out'); process.exit(1); }, 6000);
   const runtimePath = path.resolve(__dirname, '../../runtime/dist-node/sync/CollabV3Sync.js');
-  assert(fs.existsSync(runtimePath), `Missing runtime Node build: ${runtimePath}. Run pnpm --filter @nimbalyst/runtime run build:node from the repository root.`);
+  assert(fs.existsSync(runtimePath), `Missing runtime Node build: ${runtimePath}. Run pnpm --filter @alran/runtime run build:node from the repository root.`);
   const { createCollabV3Sync } = await import(require('node:url').pathToFileURL(runtimePath).href);
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const port = server.address().port;
-  const encryptionKey = await crypto.webcrypto.subtle.importKey('raw', crypto.pbkdf2Sync('test-seed', 'nimbalyst:test-user', 100000, 32, 'sha256'), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const encryptionKey = await crypto.webcrypto.subtle.importKey('raw', crypto.pbkdf2Sync('test-seed', 'alran:test-user', 100000, 32, 'sha256'), 'AES-GCM', false, ['encrypt', 'decrypt']);
   provider = createCollabV3Sync({ serverUrl: `ws://127.0.0.1:${port}`, orgId: 'test-org', personalMemberId: 'test-user',
     getJwt: async () => `header.${Buffer.from(JSON.stringify({ sub: 'test-user' })).toString('base64url')}.signature`,
     encryptionKey, deviceInfo: { deviceId: 'desktop', name: 'Fixture desktop', type: 'desktop', platform: 'macos' } });

@@ -1,4 +1,4 @@
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 import type { ProjectGraphEdge, ProjectGraphNode, ProjectGraphSnapshot, GraphNodeTypeSchema } from '../types';
 import { gitAdapter } from './gitAdapter';
 import { planAdapter } from './planAdapter';

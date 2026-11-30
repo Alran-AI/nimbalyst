@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Standalone MCP stdio server for Nimbalyst
+ * Standalone MCP stdio server for Alran
  * This can be spawned by Codex as an MCP server
  */
 
@@ -24,7 +24,7 @@ function debug(...args: any[]): void {
   }
 }
 
-debug('Starting Nimbalyst MCP stdio server...');
+debug('Starting Alran MCP stdio server...');
 
 // Define available tools
 const tools: Tool[] = [
@@ -208,7 +208,7 @@ async function handleToolCall(name: string, args: ToolArgs): Promise<any> {
 async function startServer(): Promise<void> {
   const server = new Server(
     {
-      name: 'nimbalyst-mcp',
+      name: 'alran-mcp',
       version: '1.0.0'
     },
     {

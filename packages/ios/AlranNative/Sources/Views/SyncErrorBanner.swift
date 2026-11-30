@@ -1,0 +1,152 @@
+import SwiftUI
+
+/// Renders `SyncManager.syncError` beneath the auth-degraded banner.
+///
+/// The sync layer keeps a single error slot, so this is deliberately one banner
+/// that updates in place rather than a stack: a burst of transport failures is
+/// one thing the user needs to know, not five. A transport error clears when the
+/// index socket reconnects; any error clears when the user acts on it.
+///
+/// The copy, symbol and coalescing rule are in `SyncErrorPresentation`, which is
+/// unit tested; this view is not.
+struct SyncErrorBanner: View {
+    let error: SyncError
+    /// Clears the error. Also invoked after a retry, so the banner does not sit
+    /// there while the retry is in flight — a failed retry posts a new error.
+    let onDismiss: () -> Void
+    /// Copies the diagnostics report for a bug report; nil hides the affordance.
+    var onCopyDiagnostics: (() -> Void)? = nil
+
+    var body: some View {
+        Group {
+            switch SyncErrorPresentation.severity(for: error.kind) {
+            case .caution: cautionStrip
+            case .failure: failureBanner
+            }
+        }
+        .contextMenu {
+            if let onCopyDiagnostics {
+                Button("Copy Diagnostics", systemImage: "doc.on.doc", action: onCopyDiagnostics)
+            }
+        }
+    }
+
+    /// A caution usually resolves itself on reconnect, so it is a quiet
+    /// one-line strip rather than a tinted banner.
+    private var cautionStrip: some View {
+        HStack(alignment: .center, spacing: 8) {
+            Image(systemName: SyncErrorPresentation.symbolName(for: error.kind))
+                .font(.caption2)
+                .foregroundStyle(AlranColors.warning)
+
+            (Text(SyncErrorPresentation.title(for: error.kind)).fontWeight(.medium)
+                .foregroundColor(AlranColors.textMuted)
+             + Text("  " + error.message).foregroundColor(AlranColors.textFaint))
+                .font(.caption2)
+                .lineLimit(1)
+                .truncationMode(.tail)
+
+            Spacer(minLength: 4)
+
+            actionButton
+                .buttonStyle(.borderless)
+                .foregroundStyle(AlranColors.textMuted)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 5)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AlranColors.backgroundSecondary)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(SyncErrorPresentation.accessibilityLabel(for: error))
+        .accessibilityIdentifier("sync-error-banner")
+    }
+
+    private var actionButton: some View {
+        Button(SyncErrorPresentation.actionLabel(for: error)) {
+            // Clear first: a retry that fails synchronously publishes a new
+            // error, and clearing afterwards would erase it.
+            onDismiss()
+            error.retry?()
+        }
+        .font(.caption2)
+        .fontWeight(.semibold)
+        .accessibilityIdentifier(
+            SyncErrorPresentation.showsRetry(for: error)
+                ? "sync-error-retry"
+                : "sync-error-dismiss"
+        )
+    }
+
+    private var failureBanner: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: SyncErrorPresentation.symbolName(for: error.kind))
+                .font(.subheadline)
+                .foregroundStyle(AlranColors.error)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(SyncErrorPresentation.title(for: error.kind))
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(AlranColors.text)
+                Text(error.message)
+                    .font(.caption)
+                    .foregroundStyle(AlranColors.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            if let onCopyDiagnostics {
+                Button(action: onCopyDiagnostics) {
+                    Image(systemName: "doc.on.doc")
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(AlranColors.textMuted)
+                .accessibilityLabel("Copy diagnostics")
+                .accessibilityIdentifier("sync-error-copy-diagnostics")
+            }
+
+            actionButton
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .tint(AlranColors.error)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AlranColors.error.opacity(0.18))
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(AlranColors.error.opacity(0.45))
+                .frame(height: 0.5)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(SyncErrorPresentation.accessibilityLabel(for: error))
+        .accessibilityIdentifier("sync-error-banner")
+    }
+}
+
+/// Observes `SyncManager` so the banner appears and clears with `syncError`.
+/// `MainNavigationView` holds an optional manager, and an `@ObservedObject` can
+/// only be bound to a non-optional one.
+struct SyncErrorBannerHost: View {
+    @ObservedObject var syncManager: SyncManager
+    var onCopyDiagnostics: (() -> Void)? = nil
+
+    var body: some View {
+        Group {
+            if let error = syncManager.syncError {
+                SyncErrorBanner(error: error, onDismiss: {
+                    syncManager.clearSyncError()
+                }, onCopyDiagnostics: onCopyDiagnostics)
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        // Keyed on the coalesce key, not the error id: a repeat of the same
+        // failure updates in place instead of re-animating.
+        .animation(
+            .easeInOut(duration: 0.25),
+            value: SyncErrorPresentation.coalesceKey(for: syncManager.syncError)
+        )
+    }
+}

@@ -20,7 +20,7 @@
  * wrappers directly.
  */
 
-import type { ExtensionAITool, AIToolContext } from '@nimbalyst/extension-sdk';
+import type { ExtensionAITool, AIToolContext } from '@alran/extension-sdk';
 import {
   clickInBrowserSession,
   createBrowserSession,

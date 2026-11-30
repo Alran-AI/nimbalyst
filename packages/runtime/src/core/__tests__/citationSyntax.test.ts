@@ -27,7 +27,7 @@ describe('citationSyntax', () => {
     const markdown = formatCitationMarkdown(citation);
     expect(markdown).not.toContain('\n');
     // New citations are console links; the session, kind and key are in the path.
-    expect(markdown.startsWith('[GH](https://console.nimbalyst.com/app/cite/sess%2F1%20%28a%29/answer/toolu_01AB "')).toBe(true);
+    expect(markdown.startsWith('[GH](https://console.alran.dev/app/cite/sess%2F1%20%28a%29/answer/toolu_01AB "')).toBe(true);
 
     const found = findCitations(`Text ${markdown} more`);
     expect(found).toHaveLength(1);
@@ -36,8 +36,8 @@ describe('citationSyntax', () => {
   });
 
   it.each([
-    ['a console link', 'https://console.nimbalyst.com/app/cite/s/prompt/p1'],
-    ['a legacy nimbalyst:// link', 'nimbalyst://cite/s/prompt/p1'],
+    ['a console link', 'https://console.alran.dev/app/cite/s/prompt/p1'],
+    ['a legacy alran:// link', 'alran://cite/s/prompt/p1'],
   ])('reads %s and writes it back byte for byte while it still describes the citation', (_name, href) => {
     const raw = 'quote=\'kept as written\' by=Greg unknown=1';
     const markdown = `[G](${href} "${raw}")`;
@@ -50,13 +50,13 @@ describe('citationSyntax', () => {
     );
     // Pointing at another input writes the new form.
     const moved = { ...occurrence.citation, key: 'p2' } as Citation;
-    expect(formatCitationMarkdown(moved, occurrence.rawTitle, occurrence.rawHref)).toContain('(https://console.nimbalyst.com/app/cite/s/prompt/p2 ');
+    expect(formatCitationMarkdown(moved, occurrence.rawTitle, occurrence.rawHref)).toContain('(https://console.alran.dev/app/cite/s/prompt/p2 ');
   });
 
-  it('round-trips a citation of a Claude Code session, which never equals the same key in a Nimbalyst session', () => {
+  it('round-trips a citation of a Claude Code session, which never equals the same key in a Alran session', () => {
     const terminal = createHumanCitation({ agent: 'claude-code', sessionId: 'cc-1', inputKind: 'prompt', key: 'u-1', by: 'Dana Lee', quote: 'Use Flagship' });
     const markdown = formatCitationMarkdown(terminal);
-    expect(markdown.startsWith('[DL](https://console.nimbalyst.com/app/cite/claude-code/cc-1/prompt/u-1 "')).toBe(true);
+    expect(markdown.startsWith('[DL](https://console.alran.dev/app/cite/claude-code/cc-1/prompt/u-1 "')).toBe(true);
     const [found] = findCitations(markdown);
     expect(found.citation).toEqual(terminal);
     expect(formatCitationMarkdown(found.citation, found.rawTitle, found.rawHref)).toBe(markdown);
@@ -75,10 +75,10 @@ describe('citationSyntax', () => {
     expect(markdown).toBe('[X](https://x.dev/a%20%28b%29 "cite")');
     expect(findCitations(markdown)[0].citation).toEqual(source);
     expect(findCitations('[plain](https://x.dev) [titled](https://x.dev "Docs") ![img](a.png "cite")')).toEqual([]);
-    expect(parseCitationLink('x', 'nimbalyst://NIM-1')).toBeNull();
-    expect(parseCitationLink('x', 'nimbalyst://cite/s/vote/k')).toBeNull();
+    expect(parseCitationLink('x', 'alran://NIM-1')).toBeNull();
+    expect(parseCitationLink('x', 'alran://cite/s/vote/k')).toBeNull();
     // Other console links are page links, not citations.
-    expect(parseCitationLink('x', 'https://console.nimbalyst.com/app/page/abc')).toBeNull();
+    expect(parseCitationLink('x', 'https://console.alran.dev/app/page/abc')).toBeNull();
   });
 
   it('skips citations in code and summarizes the rest for the Sources line', () => {
@@ -87,7 +87,7 @@ describe('citationSyntax', () => {
     const renamed = formatCitationMarkdown(createHumanCitation({ sessionId: 's', inputKind: 'prompt', key: 'q', by: 'Greg', email: 'G@x.dev' }));
     const doc = formatCitationMarkdown({ kind: 'source', target: 'collab://doc/abc', label: 'Spec' });
     // An older citation with no email joins the same person by name.
-    const legacy = '[GH](nimbalyst://cite/s/answer/k "by=\'Greg Hinkle\'")';
+    const legacy = '[GH](alran://cite/s/answer/k "by=\'Greg Hinkle\'")';
     const markdown = [`One ${human} two ${renamed} \`${human}\``, '```', human, '```', `Three ${legacy} ${doc}`].join('\n');
     const found = findCitations(markdown);
     expect(found.map((o) => o.line)).toEqual([1, 1, 5, 5]);

@@ -61,7 +61,7 @@ import {
   writeSync,
 } from 'node:fs';
 import * as path from 'node:path';
-import { decodeNodeAccessTokenClaims } from '@nimbalyst/runtime/sync/nodeCredentialToken';
+import { decodeNodeAccessTokenClaims } from '@alran/runtime/sync/nodeCredentialToken';
 
 /**
  * `node-credential.json` on disk. Written by the desktop at provisioning time
@@ -101,7 +101,7 @@ export class CredentialRevokedError extends Error {
 }
 
 function fail(message: string): never {
-  throw new Error(`[nimbalyst-node] ${message}`);
+  throw new Error(`[alran-node] ${message}`);
 }
 
 export function readCredentialFile(credentialPath: string): NodeCredential {
@@ -399,7 +399,7 @@ export function createCredentialRefresher(
       });
       revoke(
         'rotation_unresolved',
-        '[nimbalyst-node] a credential rotation was interrupted and cannot be resumed safely. '
+        '[alran-node] a credential rotation was interrupted and cannot be resumed safely. '
         + 'The desktop must re-provision this node.',
       );
     }
@@ -432,7 +432,7 @@ export function createCredentialRefresher(
     function uncertain(detail: string): never {
       revoke(
         'rotation_uncertain',
-        `[nimbalyst-node] the credential rotation could not be resolved (${detail}). `
+        `[alran-node] the credential rotation could not be resolved (${detail}). `
         + 'The refresh token may already be spent, so it will not be presented again. '
         + 'The desktop must re-provision this node.',
       );
@@ -472,7 +472,7 @@ export function createCredentialRefresher(
         // destroying a replacement issued in the meantime.
         revoke(
           reason,
-          `[nimbalyst-node] node credential rejected (${reason}). `
+          `[alran-node] node credential rejected (${reason}). `
           + 'The desktop must re-provision this node.',
         );
       }
@@ -541,7 +541,7 @@ export function createCredentialRefresher(
       });
       revoke(
         'rotation_unpersisted',
-        '[nimbalyst-node] the rotated credential could not be written to '
+        '[alran-node] the rotated credential could not be written to '
         + `${options.credentialPath} (${(error as Error).message}). `
         + 'The token on disk is spent. The desktop must re-provision this node.',
       );

@@ -15,7 +15,7 @@ export default defineConfig({
       fileName: () => 'backend.js',
     },
     rollupOptions: {
-      external: [/^node:/, ...builtinModules, /^@nimbalyst\//],
+      external: [/^node:/, ...builtinModules, /^@alran\//],
       output: { inlineDynamicImports: true },
     },
     target: 'node18',

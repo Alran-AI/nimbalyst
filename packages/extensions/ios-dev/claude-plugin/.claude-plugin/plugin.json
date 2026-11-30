@@ -1,10 +1,10 @@
 {
   "name": "ios-dev",
   "version": "0.1.0",
-  "description": "iOS development tools for Nimbalyst including XcodeGen, simulator management, and deployment",
+  "description": "iOS development tools for Alran including XcodeGen, simulator management, and deployment",
   "author": {
-    "name": "Nimbalyst",
-    "url": "https://nimbalyst.com"
+    "name": "Alran",
+    "url": "https://alran.dev"
   },
   "keywords": ["ios", "xcode", "xcodegen", "simulator", "fastlane", "swift"]
 }

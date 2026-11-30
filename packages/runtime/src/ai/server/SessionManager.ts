@@ -543,8 +543,8 @@ export function transformAgentMessagesToUI(agentMessages: any[]): Message[] {
               isAuthError,
               errorMessage: errorContent
             });
-          } else if (parsed.type === 'nimbalyst_tool_use') {
-            // Nimbalyst-specific tool call (e.g., AskUserQuestion, ToolPermission)
+          } else if (parsed.type === 'alran_tool_use') {
+            // Alran-specific tool call (e.g., AskUserQuestion, ToolPermission)
             // These are our own tool calls that won't conflict with SDK messages
             // Skip if we already have a tool with this ID (deduplication)
             if (parsed.id && allToolMessages.has(parsed.id)) {
@@ -569,8 +569,8 @@ export function transformAgentMessagesToUI(agentMessages: any[]): Message[] {
             }
 
             uiMessages.push(toolMessage);
-          } else if (parsed.type === 'nimbalyst_tool_result') {
-            // Nimbalyst-specific tool result - find corresponding nimbalyst_tool_use and add result
+          } else if (parsed.type === 'alran_tool_result') {
+            // Alran-specific tool result - find corresponding alran_tool_use and add result
             const toolUseId = parsed.tool_use_id || parsed.id;
             const toolMsg = allToolMessages.get(toolUseId);
             if (toolMsg && toolMsg.toolCall) {
@@ -580,7 +580,7 @@ export function transformAgentMessagesToUI(agentMessages: any[]): Message[] {
               }
             }
           } else if (parsed.type === 'git_commit_proposal_response' && parsed.proposalId) {
-            // Git commit proposal response (source=nimbalyst) - match to the tool call
+            // Git commit proposal response (source=alran) - match to the tool call
             // by proposalId (which equals the tool_use ID). This handles the case where
             // the Claude Code SDK doesn't emit a tool_result (e.g., session ended after commit).
             // "committed" takes priority over "cancelled" for duplicate responses.

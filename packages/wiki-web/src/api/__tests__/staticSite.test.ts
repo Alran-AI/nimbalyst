@@ -32,7 +32,7 @@ describe.each([undefined, '/', '/docs/', '/product/docs/'])('static site at %s',
   const base = basePath ?? '/';
   beforeEach(() => {
     vi.resetModules();
-    vi.stubGlobal('window', { __NIMBALYST_WIKI_STATIC__: { format: 1, dataPath: `${base}_wiki/`, ...(basePath ? { basePath } : {}) } });
+    vi.stubGlobal('window', { __ALRAN_WIKI_STATIC__: { format: 1, dataPath: `${base}_wiki/`, ...(basePath ? { basePath } : {}) } });
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
       const name = url.replace(`${base}_wiki/`, '');
       return name in files ? new Response(JSON.stringify(files[name])) : new Response('missing', { status: 404 });

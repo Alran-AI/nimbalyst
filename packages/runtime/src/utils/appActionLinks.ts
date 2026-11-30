@@ -18,7 +18,7 @@ export function isAppActionHref(href?: string | null): href is string {
 
   try {
     const parsed = new URL(href.trim());
-    return parsed.protocol === 'nimbalyst:' && parsed.host === 'action';
+    return parsed.protocol === 'alran:' && parsed.host === 'action';
   } catch {
     return false;
   }

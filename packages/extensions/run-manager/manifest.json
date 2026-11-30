@@ -1,9 +1,9 @@
 {
-  "id": "com.nimbalyst.run",
+  "id": "com.alran.run",
   "name": "Run Manager (Alpha)",
   "version": "0.1.0",
   "description": "Start, stop and watch a project's long-running processes, such as dev servers. Each run target is a named command that runs in a terminal tab; agents can start it, read its log and stop it.",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "styles": "dist/index.css",
   "apiVersion": "1.0.0",
@@ -22,7 +22,7 @@
         "enablement": {
           "default": "disabled",
           "promptOn": "firstUse",
-          "purpose": "Run this project's run targets in terminal tabs, check whether their ports are in use, and read and write the run targets file (.nimbalyst/run.json)."
+          "purpose": "Run this project's run targets in terminal tabs, check whether their ports are in use, and read and write the run targets file (.alran/run.json)."
         }
       }
     ],

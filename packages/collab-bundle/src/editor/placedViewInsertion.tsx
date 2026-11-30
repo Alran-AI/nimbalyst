@@ -18,11 +18,11 @@ import React from 'react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { COMMAND_PRIORITY_EDITOR } from 'lexical';
 
-import { registerExtensionEditorComponent } from '@nimbalyst/runtime/editor/extensions/extensionEditorComponentsStore';
-import { setExtensionContributions } from '@nimbalyst/runtime/editor/extensions/extensionContributionsStore';
-import { $insertPlacedView, INSERT_PLACED_VIEW_COMMAND } from '@nimbalyst/runtime/editor/plugins/EmbedPlugin/placedViewInsert';
-import { buildPlacedViewCommandEntries } from '@nimbalyst/runtime/editor/plugins/EmbedPlugin/placedViewCommandEntries';
-import type { UserCommand } from '@nimbalyst/runtime/editor/types/PluginTypes';
+import { registerExtensionEditorComponent } from '@alran/runtime/editor/extensions/extensionEditorComponentsStore';
+import { setExtensionContributions } from '@alran/runtime/editor/extensions/extensionContributionsStore';
+import { $insertPlacedView, INSERT_PLACED_VIEW_COMMAND } from '@alran/runtime/editor/plugins/EmbedPlugin/placedViewInsert';
+import { buildPlacedViewCommandEntries } from '@alran/runtime/editor/plugins/EmbedPlugin/placedViewCommandEntries';
+import type { UserCommand } from '@alran/runtime/editor/types/PluginTypes';
 
 import type { PlacedViewTypeSource } from './types';
 

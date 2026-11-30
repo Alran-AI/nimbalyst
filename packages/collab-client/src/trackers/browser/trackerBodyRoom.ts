@@ -4,7 +4,7 @@
  * codec; `trackers-ui` must carry no Lexical graph, lazy or not.
  */
 import type { Doc } from 'yjs';
-import type { DocumentSyncStatus } from '@nimbalyst/runtime/sync/documentSyncTypes';
+import type { DocumentSyncStatus } from '@alran/runtime/sync/documentSyncTypes';
 
 /** The slice of `DocumentSyncProvider` a body seed needs. */
 export interface TrackerBodyRoom {

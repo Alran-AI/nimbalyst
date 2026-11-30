@@ -122,7 +122,7 @@ A page titled "Product map" under Product, one box per Module page, grouped by `
 
 ## Home
 
-Replace Nimbalyst's starter text (setup step 4). The dashboard, top to bottom:
+Replace Alran's starter text (setup step 4). The dashboard, top to bottom:
 
 ````markdown
 <What the project is, in one or two sentences, and who it serves.> <What this wiki is for, one sentence.>
@@ -270,7 +270,7 @@ The base guide's defaults on each host. A row the team changed in its guide repl
 
 Everything above works in the Team section and in Personal. Fill in Home's parts this way:
 
-- **Product map:** create it with `createSharedDoc` (`documentType: html`, `parentFolderId` = Product, `initialContent` = the whole page), with each box's `href` the Module page's `link`. Embed it alone in its paragraph: Team `[Product map](nimbalyst://doc/<documentId>?orgId=<orgId> "embedType=.html")`, Personal `[Product map](https://console.nimbalyst.com/app/page/<id> "embedType=.html")`. Its height follows its content.
+- **Product map:** create it with `createSharedDoc` (`documentType: html`, `parentFolderId` = Product, `initialContent` = the whole page), with each box's `href` the Module page's `link`. Embed it alone in its paragraph: Team `[Product map](alran://doc/<documentId>?orgId=<orgId> "embedType=.html")`, Personal `[Product map](https://console.alran.dev/app/page/<id> "embedType=.html")`. Its height follows its content.
 - **Initiatives:** a placed view of the Initiative type: `[Initiatives](<viewLink> "cols=title,status,health,owner,target filter=status:active|proposed sort=target:asc")`.
 - **Decisions and open questions:** the open marks view, then the decided one, each a link alone in its paragraph (`openMarksViewLink` from `listPages`, and the same link with `kind=decided`).
 - **Modules, All initiatives, Competitors:** placed views of their type, with the columns in the table above.

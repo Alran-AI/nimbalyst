@@ -70,7 +70,7 @@ describe('buildMcpSessionStatusSnapshot', () => {
   });
 
   it('reports a server withheld for authorization, which never enters the snapshot', () => {
-    // nimbalyst#1057. Servers dropped for failing the OAuth check are removed
+    // alran#1057. Servers dropped for failing the OAuth check are removed
     // before `configuredNames` is computed, so the absent diff cannot see them:
     // the baseline it compares against already had them deleted. They arrive on
     // their own channel and are the one case the user can act on directly.

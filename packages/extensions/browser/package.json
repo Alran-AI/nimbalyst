@@ -1,7 +1,7 @@
 {
-  "name": "@nimbalyst/extension-browser",
+  "name": "@alran/extension-browser",
   "version": "1.0.0",
-  "description": "Browser extension for Nimbalyst -- WebContentsView-backed editor for HTML files and browser sessions",
+  "description": "Browser extension for Alran -- WebContentsView-backed editor for HTML files and browser sessions",
   "main": "dist/index.mjs",
   "type": "module",
   "scripts": {
@@ -12,7 +12,7 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@nimbalyst/extension-sdk": "workspace:*",
+    "@alran/extension-sdk": "workspace:*",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.2",

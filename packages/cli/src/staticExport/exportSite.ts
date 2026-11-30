@@ -2,7 +2,7 @@
  * `nim wiki export --static <dir>`: the wiki as a folder of static files any
  * host can serve. The browser app is the same build `nim wiki serve` uses; it
  * reads the files under `_wiki/` instead of the API (see `staticSite.ts` in
- * `@nimbalyst/local-wiki` for the layout) and shows every page read-only.
+ * `@alran/local-wiki` for the layout) and shows every page read-only.
  *
  * What a reader must not see is left out before anything is written:
  * - pages with `export: false` in their frontmatter, and everything under them;
@@ -25,11 +25,11 @@ import { existsSync, statSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import { isExportOptOut, stripIdentity } from './visibility.js';
-import { HTML_EMBED_SHELL_CSP, HTML_EMBED_SHELL_HTML } from '@nimbalyst/collab-protocol';
+import { HTML_EMBED_SHELL_CSP, HTML_EMBED_SHELL_HTML } from '@alran/collab-protocol';
 import {
   findLinks,
-  NIMBALYST_MARK_SVG,
-  NIMBALYST_SITE_URL,
+  ALRAN_MARK_SVG,
+  ALRAN_SITE_URL,
   STATIC_SITE_DATA_DIR,
   STATIC_SITE_FORMAT,
   type LocalPage,
@@ -40,7 +40,7 @@ import {
   type StaticSiteConfig,
   type StaticSiteLink,
   type StaticSiteManifest,
-} from '@nimbalyst/local-wiki';
+} from '@alran/local-wiki';
 import { typeDefinitions, WIKI_API_VERSION } from '../serve/api.js';
 import { rewriteBodyLinks, trackerRef, type LinkIssue, type OutsideRefs } from './bodyLinks.js';
 import { describe, escapeHtml, pageHref, renderBodyHtml, renderShell, type PrerenderSite } from './prerender.js';
@@ -48,7 +48,7 @@ import { assignSitePaths, normalizeBasePath, rootPrefix } from './sitePaths.js';
 
 export interface StaticExportOptions {
   wiki: LocalWiki;
-  /** The built `@nimbalyst/wiki-web` (its `dist`). */
+  /** The built `@alran/wiki-web` (its `dist`). */
   assetsDir: string;
   outDir: string;
   nimVersion: string;
@@ -166,7 +166,7 @@ export async function exportStaticSite(options: StaticExportOptions): Promise<St
   const excludedTypes = new Set(options.excludeTypes ?? []);
   const allTypeDefs = await typeDefinitions(wiki);
   const unknownType = [...excludedTypes].find((typeId) => !allTypeDefs.some((def) => def.typeId === typeId));
-  if (unknownType) throw new StaticExportError(`No type ${unknownType} in .nimbalyst/trackers.`);
+  if (unknownType) throw new StaticExportError(`No type ${unknownType} in .alran/trackers.`);
   // Only types whose items live in the wiki; bugs, tasks and other app types have nothing to show here.
   const typeDefs = allTypeDefs.filter((def) => def.wikiType && !excludedTypes.has(def.typeId));
   const typeById = new Map(typeDefs.map((def) => [def.typeId, def]));
@@ -533,7 +533,7 @@ export async function exportStaticSite(options: StaticExportOptions): Promise<St
 }
 
 function layout(nav: string, article: string): string {
-  const made = `<a class="wiki-static-made-with" href="${NIMBALYST_SITE_URL}" target="_blank" rel="noopener">${NIMBALYST_MARK_SVG}<span>Made with Nimbalyst</span></a>`;
+  const made = `<a class="wiki-static-made-with" href="${ALRAN_SITE_URL}" target="_blank" rel="noopener">${ALRAN_MARK_SVG}<span>Made with Alran</span></a>`;
   return `<div class="wiki-static-prerender"><nav class="wiki-static-nav">${nav}${made}</nav><article class="wiki-static-article">${article}</article></div>`;
 }
 

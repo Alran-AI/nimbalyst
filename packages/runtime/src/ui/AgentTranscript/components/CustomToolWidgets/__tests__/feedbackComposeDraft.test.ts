@@ -10,7 +10,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import type { FeedbackAsk, FeedbackRequestRecipient } from '@nimbalyst/collab-protocol';
+import type { FeedbackAsk, FeedbackRequestRecipient } from '@alran/collab-protocol';
 import {
   addRecipient,
   confirmPublish,

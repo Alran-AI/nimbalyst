@@ -1,8 +1,8 @@
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, basename } from "node:path";
-import type { EncryptedAttachment } from "@nimbalyst/runtime/sync/types";
-import type { ChatAttachment } from "@nimbalyst/runtime/ai/server/types";
+import type { EncryptedAttachment } from "@alran/runtime/sync/types";
+import type { ChatAttachment } from "@alran/runtime/ai/server/types";
 
 /** A private per-turn directory; untrusted filenames never become paths. */
 export async function stageRemoteAttachments(
@@ -31,7 +31,7 @@ export async function stageRemoteAttachments(
       throw new Error("Attachments exceed the 8 MB limit.");
   }
   if (!envelopes.length) return { attachments: [], dispose: async () => {} };
-  const directory = await mkdtemp(join(tmpdir(), "nimbalyst-attachments-"));
+  const directory = await mkdtemp(join(tmpdir(), "alran-attachments-"));
   const dispose = () => rm(directory, { recursive: true, force: true });
   try {
     const attachments: ChatAttachment[] = [];

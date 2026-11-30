@@ -6,7 +6,7 @@
  * type's glyph, color and name all come from the type's own schema, with a
  * visible fallback for a type that declares none. The column used to read a
  * hardcoded map of the seven built-in types, so a workspace running custom types
- * got a blank indicator on most of its rows (nimbalyst#1422).
+ * got a blank indicator on most of its rows (alran#1422).
  */
 
 import React from 'react';

@@ -147,7 +147,7 @@ export interface FrontmatterParseResult {
  * Extract YAML frontmatter from markdown content with error details
  */
 export function extractFrontmatterWithError(content: string): FrontmatterParseResult {
-  // `\r?\n` tolerates Windows CRLF (nimbalyst#68).
+  // `\r?\n` tolerates Windows CRLF (alran#68).
   const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---/;
   const match = content.match(frontmatterRegex);
 
@@ -346,7 +346,7 @@ export function updateFieldInFrontmatter(
     noRefs: true,
   });
 
-  // `\r?\n` tolerates Windows CRLF (nimbalyst#68).
+  // `\r?\n` tolerates Windows CRLF (alran#68).
   const frontmatterRegex = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
   const hasFrontmatter = frontmatterRegex.test(content);
 

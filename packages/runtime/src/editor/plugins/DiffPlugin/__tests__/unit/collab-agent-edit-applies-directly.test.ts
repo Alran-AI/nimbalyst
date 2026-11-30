@@ -112,7 +112,7 @@ describe('agent edits by document kind', () => {
       expect(markdown(page)).toContain('Ship the beta on Monday.');
 
       expect(agentEditsApplyDirectly('/workspace/docs/my-wiki-old/Plan.md')).toBe(false);
-      expect(agentEditsApplyDirectly('/workspace/nimbalyst-local/wiki/Plan.md')).toBe(false);
+      expect(agentEditsApplyDirectly('/workspace/alran-local/wiki/Plan.md')).toBe(false);
     } finally {
       setLocalWikiRoot('/workspace', null);
     }

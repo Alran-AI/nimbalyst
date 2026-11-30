@@ -60,7 +60,7 @@ export class HeadlessLexicalYDoc {
     docMap.set(rootId, opts.doc);
 
     this.editor = createHeadlessEditor({
-      namespace: opts.namespace ?? 'nimbalyst-headless-body',
+      namespace: opts.namespace ?? 'alran-headless-body',
       nodes: [...opts.nodes],
       onError: (err: Error) => {
         // Surface but do not throw -- a single failed merge should not

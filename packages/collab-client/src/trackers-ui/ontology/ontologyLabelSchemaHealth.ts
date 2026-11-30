@@ -5,7 +5,7 @@
  * ids nothing declares, broader cycles, and labels that look like duplicates.
  * Loaded with the type pages and the inspector, not with every tracker surface.
  */
-import { DEFAULT_LABEL_BASE_FIELD_NAMES, effectiveProperties, type LabelRegistry } from '@nimbalyst/tracker-schema';
+import { DEFAULT_LABEL_BASE_FIELD_NAMES, effectiveProperties, type LabelRegistry } from '@alran/tracker-schema';
 import { claimPredicate, plural, withHealthIds, type HealthDraft, type HealthItem } from './ontologyKnowledge';
 import { isSymmetric, labelHealthContext, propertyValueCount, type LabelHealthInput } from './ontologyLabelHealth';
 import { labelName, LABELED_TYPE } from './ontologyLabels';

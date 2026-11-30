@@ -6,7 +6,7 @@
  * skipped the schema, navigation and saved-view pushes.
  */
 import { describe, expect, it } from 'vitest';
-import { asTeamJwt, asTeamMemberId, MAX_TRACKER_ITEM_PAYLOAD_BYTES } from '@nimbalyst/collab-protocol';
+import { asTeamJwt, asTeamMemberId, MAX_TRACKER_ITEM_PAYLOAD_BYTES } from '@alran/collab-protocol';
 import { TrackerSyncEngine, type TrackerSyncEngineConfig } from '../TrackerSyncEngine';
 import { InMemoryTrackerPersistence } from '../trackerPersistence';
 import { encodeTrackerPayloadPlaintext, TrackerPayloadTooLargeError } from '../trackerEnvelopeCodec';

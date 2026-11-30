@@ -7,7 +7,7 @@ index 4395f5170cbd97676af7a8f0e188078bf69be42b..619332a79caad2717eea26df63ed1474
            $moveSelectionToPreviousNode(anchorNodeKey, editorState);
          }
 +      } else {
-+        // NIMBALYST PATCH (NIM-2005): a freshly mounted editor has no committed
++        // ALRAN PATCH (NIM-2005): a freshly mounted editor has no committed
 +        // selection, so it seeds one from the DOM caret during this very
 +        // update. When the Yjs sync then deletes that node, the recovery above
 +        // was skipped and Lexical's end-of-update validation threw

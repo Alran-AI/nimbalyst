@@ -15,8 +15,8 @@ import { $getRoot, defineExtension, type LexicalEditor } from "lexical";
 import { describe, expect, it } from "vitest";
 
 const tableObserverTeardownExtension = defineExtension({
-  name: "@nimbalyst/test/table-observer-teardown",
-  namespace: "NimbalystTableObserverTeardownTest",
+  name: "@alran/test/table-observer-teardown",
+  namespace: "AlranTableObserverTeardownTest",
   nodes: [TableNode, TableRowNode, TableCellNode],
   onError: (error: Error) => {
     throw error;

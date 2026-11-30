@@ -15,12 +15,12 @@
 
 import type { JSX, ReactNode } from 'react';
 import { useRef } from 'react';
-import type { TrackerReferenceNodeRendererProps } from '@nimbalyst/runtime/plugins/TrackerLinkPlugin/TrackerReferenceNodeRenderer';
+import type { TrackerReferenceNodeRendererProps } from '@alran/runtime/plugins/TrackerLinkPlugin/TrackerReferenceNodeRenderer';
 import {
   useTrackerReferenceEditorFocus,
   useTrackerReferenceNodeSelected,
-} from '@nimbalyst/runtime/plugins/TrackerLinkPlugin/TrackerReferenceNodeRenderer';
-import { TrackerReferenceReadOnlyChip } from '@nimbalyst/runtime/plugins/TrackerLinkPlugin/TrackerReferenceReadOnlyChip';
+} from '@alran/runtime/plugins/TrackerLinkPlugin/TrackerReferenceNodeRenderer';
+import { TrackerReferenceReadOnlyChip } from '@alran/runtime/plugins/TrackerLinkPlugin/TrackerReferenceReadOnlyChip';
 
 import type { TrackerItem } from '../../trackers/dataSource';
 import { LiveCard } from './TrackerReferenceCard';

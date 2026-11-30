@@ -7,7 +7,7 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { CollabTypeTreeResolver } from '../docs/collabTree';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 
 export interface SetPageTypeDialogProps {
   pageTitle: string;

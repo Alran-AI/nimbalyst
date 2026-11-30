@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import type { DecisionVote } from "@nimbalyst/collab-protocol";
+import type { DecisionVote } from "@alran/collab-protocol";
 import {
   parseDecisionFence,
   reconcileDecisionFence,

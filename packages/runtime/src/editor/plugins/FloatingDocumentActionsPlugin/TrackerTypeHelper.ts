@@ -35,7 +35,7 @@ export function getBuiltInFullDocumentTrackerTypes(): TrackerTypeInfo[] {
  * Get the current tracker type from markdown content
  */
 export function getCurrentTrackerTypeFromMarkdown(markdown: string): string | null {
-  // `\r?\n` tolerates Windows CRLF (nimbalyst#68).
+  // `\r?\n` tolerates Windows CRLF (alran#68).
   const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---/;
   const match = markdown.match(frontmatterRegex);
 
@@ -150,7 +150,7 @@ export function applyTrackerTypeToMarkdown(
 
   const yamlContent = yamlLines.join('\n');
 
-  // `\r?\n` tolerates Windows CRLF (nimbalyst#68).
+  // `\r?\n` tolerates Windows CRLF (alran#68).
   const frontmatterRegex = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
   const hasFrontmatter = frontmatterRegex.test(markdown);
 
@@ -196,7 +196,7 @@ export function getModelDefaults(trackerType: string): Record<string, any> {
  * Remove tracker type from markdown content
  */
 export function removeTrackerTypeFromMarkdown(markdown: string): string {
-  // `\r?\n` tolerates Windows CRLF (nimbalyst#68).
+  // `\r?\n` tolerates Windows CRLF (alran#68).
   const frontmatterRegex = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
   return markdown.replace(frontmatterRegex, '');
 }

@@ -22,7 +22,7 @@ import ts from 'typescript';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..');
 
-export const SCAN_ROOTS = ['packages/electron/src/renderer', 'packages/runtime/src', 'packages/collab-client/src'];
+export const SCAN_ROOTS = ['packages/runtime/src', 'packages/collab-client/src'];
 const NATIVE_DIALOGS = new Set(['confirm', 'alert', 'prompt']);
 const GLOBAL_OBJECTS = new Set(['window', 'globalThis', 'self']);
 

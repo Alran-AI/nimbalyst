@@ -165,7 +165,7 @@ export function CanvasContextMenu({
   onAddComment,
 }: CanvasContextMenuProps) {
   const open = anchor !== null;
-  const screen = ctx.selection.length === 1 ? ctx.selection[0]['x-nimbalyst']?.screen : null;
+  const screen = ctx.selection.length === 1 ? ctx.selection[0]['x-alran']?.screen : null;
   const sourcePath = screen && typeof screen === 'object' && 'sourcePath' in screen && typeof screen.sourcePath === 'string' ? screen.sourcePath.trim() : '';
 
   const reference = useMemo<VirtualElement | null>(

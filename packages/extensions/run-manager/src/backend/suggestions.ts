@@ -1,6 +1,6 @@
 /**
  * Run targets offered from `package.json` scripts when the project has no
- * `.nimbalyst/run.json` yet. Only scripts that conventionally stay running are
+ * `.alran/run.json` yet. Only scripts that conventionally stay running are
  * offered. Nothing is written until the user accepts one.
  */
 import type { RunTarget } from '../shared/types';

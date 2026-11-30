@@ -17,7 +17,7 @@
  *      `aiProviders.openai-codex.transport = 'sdk'` setting
  *
  * Do not remove without first migrating both points above. See
- * `nimbalyst-local/plans/codex-app-server-protocol-migration.md` for context.
+ * `alran-local/plans/codex-app-server-protocol-migration.md` for context.
  *
  * This adapter isolates all SDK-specific details:
  * - Client initialization

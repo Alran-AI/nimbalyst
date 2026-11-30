@@ -13,7 +13,7 @@
  * - Server subprocess lifecycle (spawn, reference counting, shutdown)
  * - Session creation/resumption via the SDK
  * - SSE event parsing and conversion to protocol events
- * - Custom Nimbalyst plugin integration for file edit tracking
+ * - Custom Alran plugin integration for file edit tracking
  */
 
 import { ChildProcess, spawn } from 'child_process';
@@ -184,7 +184,7 @@ export class OpenCodeServerManager {
     if (OpenCodeServerManager.startupTimeoutOverrideMs != null) {
       return OpenCodeServerManager.startupTimeoutOverrideMs;
     }
-    const raw = process.env.NIMBALYST_OPENCODE_STARTUP_TIMEOUT_MS;
+    const raw = process.env.ALRAN_OPENCODE_STARTUP_TIMEOUT_MS;
     const parsed = raw ? parseInt(raw, 10) : NaN;
     if (Number.isFinite(parsed) && parsed > 0) return parsed;
     return DEFAULT_STARTUP_TIMEOUT_MS;
@@ -448,7 +448,7 @@ export class OpenCodeServerManager {
 }
 
 /**
- * Convert a Nimbalyst-style OpenCode model id (e.g. `opencode:anthropic/claude-sonnet-4-5`
+ * Convert a Alran-style OpenCode model id (e.g. `opencode:anthropic/claude-sonnet-4-5`
  * or just `anthropic/claude-sonnet-4-5`) into the `{ providerID, modelID }` shape
  * the OpenCode SDK expects in the prompt body. Returns null only for an absent
  * model or the explicit `default` sentinel and throws for malformed ids.
@@ -488,7 +488,7 @@ export function readAgentRole(options: SessionOptions | undefined): string | nul
 
 /**
  * Build the `parts` array for an OpenCode prompt body from the user's message
- * text plus any Nimbalyst attachments (paste-as-file, drag/drop, etc).
+ * text plus any Alran attachments (paste-as-file, drag/drop, etc).
  *
  * Attachments live on disk in app userData (outside the workspace), so they
  * cannot be reached by OpenCode's filesystem tools. We have to inline the
@@ -766,11 +766,11 @@ export class OpenCodeSDKProtocol implements AgentProtocol {
 
   // Pushes MCP servers from SessionOptions into the OpenCode server's
   // dynamic registration via POST /mcp. Without this, OpenCode never sees
-  // any of Nimbalyst's internal MCP tools (AskUserQuestion, tracker_*,
+  // any of Alran's internal MCP tools (AskUserQuestion, tracker_*,
   // capture_editor_screenshot, etc.) because the SDK has no per-session
   // MCP config -- registration is workspace-scoped at the server level.
   //
-  // Nimbalyst hands us configs in SSE shape ({ type: 'sse', url, headers? }).
+  // Alran hands us configs in SSE shape ({ type: 'sse', url, headers? }).
   // OpenCode wants HTTP/remote shape ({ type: 'remote', url, headers? }),
   // so we translate. Idempotent calls -- if the server is already
   // registered with the same name, the add is a no-op or replaces in place.

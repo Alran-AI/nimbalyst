@@ -11,7 +11,7 @@
  * host's pages and the tracker records under its `TrackersUIProvider`.
  */
 import React from 'react';
-import type { PageSearchRequest, PageSearchResponse } from '@nimbalyst/collab-protocol';
+import type { PageSearchRequest, PageSearchResponse } from '@alran/collab-protocol';
 import './PagesSearchView.css';
 import { type PagesSearchPageInput } from './pagesSearch';
 export type PagesSearchLane = 'team' | 'personal';

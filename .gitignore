@@ -165,13 +165,13 @@ bundle-analysis.json
 # Git worktrees
 worktrees/
 
-.nimbalyst/
-nimbalyst-local/
+.alran/
+alran-local/
 
-# Nimbalyst-generated agent/skill/plugin compatibility shims (regenerated on launch)
-.agents/skills/.nimbalyst-generated/
-.claude/plugins/.nimbalyst-generated/
-**/.nimbalyst-generated/
+# Alran-generated agent/skill/plugin compatibility shims (regenerated on launch)
+.agents/skills/.alran-generated/
+.claude/plugins/.alran-generated/
+**/.alran-generated/
 
 # Local design-system sync scratch dirs (component docs, previews, storybook
 # packaging). Regenerated on demand; never source.
@@ -180,7 +180,7 @@ nimbalyst-local/
 **/.ds-sync-*
 ds-bundle/*
 
-# Personal/agent plan documents (Nimbalyst planning feature stores these at
+# Personal/agent plan documents (Alran planning feature stores these at
 # workspace root; they're personal working files, not source).
 plans/
 
@@ -235,13 +235,13 @@ packages/android/app/google-services.json
 # Android signing keystores — never commit. Secrets come from 1Password via op run.
 *.jks
 *.keystore
-nimbalyst-android-upload.jks
+alran-android-upload.jks
 # op-run env template with resolved secrets (the op:// template itself is safe to commit)
 .env.android-signing.local
 
 # Generated bundle / packaged extension artifact
 packages/electron/index.js
-packages/browser-extension/nimbalyst-web-clipper.zip
+packages/browser-extension/alran-web-clipper.zip
 # Built-in extensions ship via build:extensions + electron-builder, not as committed .nimext blobs
 packages/electron/resources/bundled-extensions/*.nimext
 

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { DocRevisionMetadata } from '@nimbalyst/collab-protocol';
+import type { DocRevisionMetadata } from '@alran/collab-protocol';
 import { loadCollabHistoryCompare, planCollabHistoryCompare } from '../collabHistoryCompare';
 
 const rev = (revisionId: string, contentFormat = 'markdown') =>

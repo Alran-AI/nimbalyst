@@ -23,11 +23,11 @@ const DIRECTORY_PATH_TOOLS = new Set([
 
 /**
  * Normalize a tool name by stripping MCP prefixes and converting to lowercase
- * Handles patterns like: mcp__nimbalyst__glob -> glob, Glob -> glob
+ * Handles patterns like: mcp__alran__glob -> glob, Glob -> glob
  */
 function normalizeToolName(toolName: string): string {
   let name = toolName.toLowerCase();
-  // Strip mcp__*__ prefix (e.g., mcp__nimbalyst__glob -> glob)
+  // Strip mcp__*__ prefix (e.g., mcp__alran__glob -> glob)
   const mcpMatch = name.match(/^mcp__[^_]+__(.+)$/);
   if (mcpMatch) {
     name = mcpMatch[1];

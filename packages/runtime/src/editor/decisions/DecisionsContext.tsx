@@ -29,7 +29,7 @@ import {
   type DecisionVote,
   type DocumentDecisionDeliveryState,
   type DocumentDecisionAuthority,
-} from "@nimbalyst/collab-protocol";
+} from "@alran/collab-protocol";
 
 import {
   YDocDecisionRepository,

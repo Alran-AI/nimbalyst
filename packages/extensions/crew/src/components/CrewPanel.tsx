@@ -2,9 +2,9 @@
  * Crew panel root: the roster rail on the left, and on the right either the
  * first-run welcome, the selected member's desk, or the crew feed.
  */
-import type { PanelHostProps } from '@nimbalyst/extension-sdk';
+import type { PanelHostProps } from '@alran/extension-sdk';
 import { useEffect, useRef } from 'react';
-import { MaterialSymbol } from '@nimbalyst/extension-sdk';
+import { MaterialSymbol } from '@alran/extension-sdk';
 import { CrewProvider, useCrew } from './CrewContext';
 import { CrewDesk } from './CrewDesk';
 import { nextSeenState, type CrewSeenState } from './crewDeskModel';

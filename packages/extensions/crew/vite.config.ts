@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react';
-import { createExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+import { createExtensionConfig } from '@alran/extension-sdk/vite';
 
 // Panel bundle (dist/index.js + dist/index.css). The backend module is a
 // separate build: vite.backend.config.ts.

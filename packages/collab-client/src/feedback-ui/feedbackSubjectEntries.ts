@@ -19,8 +19,8 @@
  * which are stable for a given request snapshot.
  */
 
-import type { FeedbackArtifact, FeedbackAskArtifact } from '@nimbalyst/collab-protocol';
-import { normalizeFeedbackArtifact } from '@nimbalyst/collab-protocol';
+import type { FeedbackArtifact, FeedbackAskArtifact } from '@alran/collab-protocol';
+import { normalizeFeedbackArtifact } from '@alran/collab-protocol';
 import type { FeedbackArtifactDetailEntry } from './FeedbackArtifactDetailPopover';
 
 /**

@@ -54,9 +54,9 @@ describe('TranscriptRuntime', () => {
           const args = { commitMessage: `commit ${turn}`, filesToStage: ['file.ts'] };
           const enriched = { ...args, filesToStage: ['/repo/file.ts'], repoPath: '/repo',
             targetWorktree: { path: '/repo', branch: 'feature' } };
-          const hostStart = { type: 'nimbalyst_tool_use', id,
+          const hostStart = { type: 'alran_tool_use', id,
             name: 'developer_git_commit_proposal', input: enriched };
-          const item = { type: 'mcpToolCall', id, server: 'nimbalyst',
+          const item = { type: 'mcpToolCall', id, server: 'alran',
             tool: 'developer_git_commit_proposal', arguments: args, status: 'inProgress' };
           const metadata = { transport: 'app-server', editGroupId: `nimtc|item_0|1792862293286|${turn}` };
           const start = { method: 'item/started', params: { turnId: `turn-${turn}`, item } };
@@ -89,9 +89,9 @@ describe('TranscriptRuntime', () => {
     const enriched = { ...args, filesToStage: ['/wt/file.ts'], repoPath: '/wt',
       targetWorktree: { path: '/wt', branch: 'feature' }, autoApproved: false };
     const sdkStart = { type: 'assistant', message: { id: 'msg_1', model: 'claude-opus-4-6', content: [
-      { type: 'tool_use', id, name: 'mcp__nimbalyst-mcp__developer_git_commit_proposal', input: args },
+      { type: 'tool_use', id, name: 'mcp__alran-mcp__developer_git_commit_proposal', input: args },
     ] } };
-    const hostStart = { type: 'nimbalyst_tool_use', id, name: 'developer_git_commit_proposal', input: enriched };
+    const hostStart = { type: 'alran_tool_use', id, name: 'developer_git_commit_proposal', input: enriched };
     const cases: Array<[string, unknown[][]]> = [
       ['SDK first, same batch', [[sdkStart, hostStart]]],
       ['SDK first, earlier batch', [[sdkStart], [hostStart]]],
@@ -260,7 +260,7 @@ describe('TranscriptRuntime', () => {
       });
     const toolCalls = 12_000;
     for (let i = 0; i < toolCalls; i++) {
-      const item = { type: 'mcpToolCall', id: `exec-${i}`, server: 'nimbalyst', tool: 'x', arguments: {} };
+      const item = { type: 'mcpToolCall', id: `exec-${i}`, server: 'alran', tool: 'x', arguments: {} };
       push('item/started', { ...item, status: 'inProgress', result: null });
       push('item/completed', { ...item, status: 'completed', result: { content: [{ type: 'text', text: 'ok' }] } });
     }
@@ -345,7 +345,7 @@ describe('TranscriptRuntime', () => {
         createdAt: new Date('2026-01-01'), metadata: { transport: 'app-server' },
       });
       const calls = Math.ceil(RAW_MESSAGE_PAGE_SIZE * 0.6);
-      const item = (i: number) => ({ type: 'mcpToolCall', id: `exec-${i}`, server: 'nimbalyst', tool: 'x', arguments: {} });
+      const item = (i: number) => ({ type: 'mcpToolCall', id: `exec-${i}`, server: 'alran', tool: 'x', arguments: {} });
       // Every start first, then every result, so later results land on page 2.
       for (let i = 0; i < calls; i++) push('item/started', { ...item(i), status: 'inProgress', result: null });
       for (let i = 0; i < calls; i++) {

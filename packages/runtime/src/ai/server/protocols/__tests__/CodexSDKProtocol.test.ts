@@ -271,7 +271,7 @@ describe('CodexSDKProtocol', () => {
   });
 
   it('inlines document attachments as additional text inputs', async () => {
-    const tmpFile = path.join(os.tmpdir(), `nimbalyst-codex-sdk-doc-${Date.now()}.txt`);
+    const tmpFile = path.join(os.tmpdir(), `alran-codex-sdk-doc-${Date.now()}.txt`);
     await fs.writeFile(tmpFile, 'attached notes', 'utf-8');
 
     const runStreamed = vi.fn(async () => ({

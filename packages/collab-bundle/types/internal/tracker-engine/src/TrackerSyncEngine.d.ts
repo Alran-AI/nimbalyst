@@ -37,7 +37,7 @@ import type { SyncId, TrackerItemPayload, TrackerRoomConfig, TrackerTransactionR
 import { type TrackerAccessTermination } from './trackerAccessTermination.js';
 import { type StrandedIdentityFacts } from './trackerIdentityRecovery.js';
 import { type TrackerPersistence } from './trackerPersistence.js';
-import { type TeamJwt, type TeamMemberId } from '@nimbalyst/collab-protocol';
+import { type TeamJwt, type TeamMemberId } from '@alran/collab-protocol';
 export type TrackerSyncStatus = 'disconnected' | 'connecting' | 'syncing' | 'connected' | 'error';
 /**
  * Material handed back to the host adapter for each item the engine
@@ -185,7 +185,7 @@ export interface TrackerSavedViewSyncHooks {
     markRejected?: (viewId: string, code: string) => Promise<unknown>;
 }
 export interface TrackerSyncEngineConfig {
-    /** WebSocket server URL, e.g. `wss://sync.nimbalyst.com`. */
+    /** WebSocket server URL, e.g. `wss://sync.alran.dev`. */
     serverUrl: string;
     /** B2B org ID; namespace prefix of the room ID. */
     orgId: string;

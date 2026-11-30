@@ -4,8 +4,8 @@
  * desktop app and the remote server. Every call opens the wiki fresh; see
  * localTools.ts for the plumbing.
  */
-import type { LocalPage, LocalWiki } from '@nimbalyst/local-wiki';
-import { DEFAULT_EDITOR_TYPES, orderBetween } from '@nimbalyst/local-wiki';
+import type { LocalPage, LocalWiki } from '@alran/local-wiki';
+import { DEFAULT_EDITOR_TYPES, orderBetween } from '@alran/local-wiki';
 import { usageError } from '../cli/exitCodes.js';
 import { buildTree, findPage, livePages, localPageUri, positionBeside, type TreeNode } from '../localWiki/tree.js';
 import { applyReplacements, ensureFolderPath, type Replacement } from '../localWiki/writes.js';

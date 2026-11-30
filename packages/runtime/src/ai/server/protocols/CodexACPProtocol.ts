@@ -5,7 +5,7 @@
  * `@zed-industries/codex-acp` binary) and speaks the ACP protocol over stdio
  * via JSON-RPC framing.
  *
- * ACP gives Nimbalyst native pre/post file-edit hooks (via the writeTextFile
+ * ACP gives Alran native pre/post file-edit hooks (via the writeTextFile
  * client method), so we can capture pre-edit baselines for diff rendering and
  * attribute edits to the producing session deterministically -- something the
  * @openai/codex-sdk transport doesn't expose.
@@ -103,11 +103,11 @@ interface ActiveTurnState {
   /** ACP session id (used for activeTurns keying and ACP-side correlation). */
   sessionId: string;
   /**
-   * Nimbalyst session id (passed via ProtocolMessage.sessionId). Hooks like
-   * onBeforeFileWrite/onTurnFilesEdited operate on Nimbalyst sessions
+   * Alran session id (passed via ProtocolMessage.sessionId). Hooks like
+   * onBeforeFileWrite/onTurnFilesEdited operate on Alran sessions
    * (session_files, document_history), so this is what they get.
    */
-  nimbalystSessionId?: string;
+  alranSessionId?: string;
   queue: AsyncEventQueue<ProtocolEvent>;
   latestUsage?: Usage;
   latestContext?: UsageUpdate;
@@ -225,8 +225,8 @@ export class CodexACPProtocol implements AgentProtocol {
   constructor(apiKey: string, deps?: CodexACPProtocolDeps) {
     this.apiKey = apiKey;
     this.spawnProcess = deps?.spawnProcess ?? spawn;
-    this.command = deps?.command || process.env.NIMBALYST_CODEX_ACP_COMMAND || CodexACPProtocol.resolveCodexAcpBinary() || 'codex-acp';
-    this.args = deps?.args ?? CodexACPProtocol.parseArgs(process.env.NIMBALYST_CODEX_ACP_ARGS);
+    this.command = deps?.command || process.env.ALRAN_CODEX_ACP_COMMAND || CodexACPProtocol.resolveCodexAcpBinary() || 'codex-acp';
+    this.args = deps?.args ?? CodexACPProtocol.parseArgs(process.env.ALRAN_CODEX_ACP_ARGS);
     this.extraEnv = deps?.env ?? {};
     this.onPermissionRequest = deps?.onPermissionRequest;
     this.onBeforeFileWrite = deps?.onBeforeFileWrite;
@@ -326,7 +326,7 @@ export class CodexACPProtocol implements AgentProtocol {
     const queue = new AsyncEventQueue<ProtocolEvent>();
     const turnState: ActiveTurnState = {
       sessionId: session.id,
-      nimbalystSessionId: message.sessionId,
+      alranSessionId: message.sessionId,
       queue,
       filesEditedThisTurn: new Set(),
     };
@@ -443,7 +443,7 @@ export class CodexACPProtocol implements AgentProtocol {
     const env = scrubProviderApiKeys({ ...process.env, ...this.extraEnv });
     // OPENAI_API_KEY is re-applied here, deliberately, after the scrub removed
     // it. Codex needs a key to authenticate, and this one is not ambient: it is
-    // the key the user explicitly configured in Nimbalyst settings, handed to
+    // the key the user explicitly configured in Alran settings, handed to
     // the constructor. The distinction is the whole point of the scrub -- a
     // configured key authenticates, one that merely happens to sit in the
     // user's shell never does. Do not fold this back into the merge above.
@@ -513,7 +513,7 @@ export class CodexACPProtocol implements AgentProtocol {
       await connection.initialize({
         protocolVersion: PROTOCOL_VERSION,
         clientInfo: {
-          name: 'nimbalyst',
+          name: 'alran',
           version: '1.0.0',
         },
         clientCapabilities: {
@@ -656,7 +656,7 @@ export class CodexACPProtocol implements AgentProtocol {
       const activeTurn = this.getActiveTurn();
       if (activeTurn) {
         try {
-          await this.onBeforeFileWrite(params.path, activeTurn.nimbalystSessionId);
+          await this.onBeforeFileWrite(params.path, activeTurn.alranSessionId);
         } catch {
           // Don't block the write if tagging fails
         }
@@ -1011,7 +1011,7 @@ export class CodexACPProtocol implements AgentProtocol {
       blocks.push({
         type: 'resource',
         resource: {
-          uri: 'nimbalyst://system-instructions',
+          uri: 'alran://system-instructions',
           text: systemPrompt,
           mimeType: 'text/plain',
         },
@@ -1065,7 +1065,7 @@ export class CodexACPProtocol implements AgentProtocol {
     sessionId: string,
     permissionMode: string
   ): Promise<void> {
-    // Map Nimbalyst permission modes to Codex ACP approval presets.
+    // Map Alran permission modes to Codex ACP approval presets.
     // Codex exposes approval as a config option (id: "mode") rather than
     // a standard ACP session mode.
     //
@@ -1112,7 +1112,7 @@ export class CodexACPProtocol implements AgentProtocol {
         const url = cfg.url as string;
         const headers = Object.entries(((cfg.headers ?? cfg.http_headers ?? {}) as Record<string, string>));
 
-        // Servers that need Nimbalyst's OAuth or a stdio bridge arrive already
+        // Servers that need Alran's OAuth or a stdio bridge arrive already
         // converted (to the gateway's stdio shim) by the main process; any URL
         // server reaching this point is passed to the agent as a remote server.
         const transport = ((cfg.type ?? cfg.transport ?? '')).toString().toLowerCase();

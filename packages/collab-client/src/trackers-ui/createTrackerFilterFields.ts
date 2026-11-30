@@ -1,12 +1,12 @@
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
 import {
   getCellValue,
   getFieldForColumn,
   type TrackerColumnDef,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
-import type { TrackerDataModel } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import { READINESS_FILTER_FIELD } from '@nimbalyst/tracker-schema';
-import { resolveRoleFieldName } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+} from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
+import type { TrackerDataModel } from '@alran/runtime/plugins/TrackerPlugin/models';
+import { READINESS_FILTER_FIELD } from '@alran/tracker-schema';
+import { resolveRoleFieldName } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
 import {
   getTrackerFilterValue,
   STATUS_CHANGED_FROM_FILTER_FIELD,

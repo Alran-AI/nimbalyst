@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { nimbalystExternalsPlugin } from '../externalsPlugin';
+import { alranExternalsPlugin } from '../externalsPlugin';
 
-describe('nimbalystExternalsPlugin runtime bridge', () => {
+describe('alranExternalsPlugin runtime bridge', () => {
   it('emits named exports for host-provided tracker reference APIs', async () => {
-    const plugin = nimbalystExternalsPlugin();
+    const plugin = alranExternalsPlugin();
     const resolveId = plugin.resolveId as (...args: unknown[]) => unknown;
     const load = plugin.load as (...args: unknown[]) => unknown;
 
-    const id = await resolveId('@nimbalyst/runtime', undefined, {});
-    expect(id).toBe('\0nimbalyst-external:@nimbalyst/runtime');
+    const id = await resolveId('@alran/runtime', undefined, {});
+    expect(id).toBe('\0alran-external:@alran/runtime');
 
     const source = await load(id);
     expect(source).toContain('export const TrackerReferenceChip');
@@ -19,12 +19,12 @@ describe('nimbalystExternalsPlugin runtime bridge', () => {
   });
 
   it('evaluates the react-dom bridge against the React 19 host export shape', async () => {
-    const plugin = nimbalystExternalsPlugin();
+    const plugin = alranExternalsPlugin();
     const resolveId = plugin.resolveId as (...args: unknown[]) => unknown;
     const load = plugin.load as (...args: unknown[]) => unknown;
 
     const id = await resolveId('react-dom', undefined, {});
-    expect(id).toBe('\0nimbalyst-external:react-dom');
+    expect(id).toBe('\0alran-external:react-dom');
 
     const source = await load(id);
     expect(typeof source).toBe('string');
@@ -43,7 +43,7 @@ describe('nimbalystExternalsPlugin runtime bridge', () => {
     };
 
     const executableSource = String(source)
-      .replace('export default __nimbalyst_mod__;', 'const __default__ = __nimbalyst_mod__;')
+      .replace('export default __alran_mod__;', 'const __default__ = __alran_mod__;')
       .replace(/export const (\w+) =/g, 'const $1 =');
     const evaluate = new Function(
       'window',
@@ -60,7 +60,7 @@ describe('nimbalystExternalsPlugin runtime bridge', () => {
     ) as (window: unknown) => unknown;
 
     const evaluated = evaluate({
-      __nimbalyst_extensions: {
+      __alran_extensions: {
         'react-dom': hostReactDOM,
       },
     });

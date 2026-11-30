@@ -257,23 +257,23 @@ Proxy Server (server/proxy.js):
 └── Middleware: express.json (50MB limit)
 
 
-INTEGRATION POINTS FOR NIMBALYST
+INTEGRATION POINTS FOR ALRAN
 ─────────────────────────────────────────────────────────────────────────────
 
 Data Format
-  └─ Plain HTML strings ✓ Compatible with Nimbalyst
+  └─ Plain HTML strings ✓ Compatible with Alran
 
 Web Components
   └─ Can register globally or conditionally ✓
 
 CSS/Theme
-  └─ Semantic tokens can bridge with Nimbalyst ✓
+  └─ Semantic tokens can bridge with Alran ✓
 
 AI Tools
-  └─ Tool pattern matches Nimbalyst's approach ✓
+  └─ Tool pattern matches Alran's approach ✓
 
 State
-  └─ Zustand coexists with Nimbalyst's state ✓
+  └─ Zustand coexists with Alran's state ✓
 
 Chat
   └─ Modular, can integrate into AI panel ✓

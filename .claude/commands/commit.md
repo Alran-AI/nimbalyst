@@ -38,7 +38,7 @@ Prepare a git commit following these steps:
   include the tracker reference on its own line in the proposed message
 - Prefer that system's canonical closing syntax, such as `Fixes #123`,
   `Closes ABC-123`, or similar
-- This applies to local Nimbalyst tracker items too, not just GitHub issues:
+- This applies to local Alran tracker items too, not just GitHub issues:
   a session-linked item closes on `Fixes NIM-123` and the session is marked
   complete. Omitting it strands the finished item in `in-review`
 - Use a neutral reference (`Refs ABC-123`) only when the commit does NOT

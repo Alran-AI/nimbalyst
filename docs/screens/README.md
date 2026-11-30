@@ -1,4 +1,4 @@
-# Nimbalyst screen inventory
+# Alran screen inventory
 
 Initial inventory organized by application navigation. Existing implementation entry points and historical staged captures provide a starting point; this is not a verified complete catalog.
 

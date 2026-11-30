@@ -1,4 +1,4 @@
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 import { relationshipFieldsOf, type TrackerFieldDefinition } from './trackerRelationships';
 
 /**

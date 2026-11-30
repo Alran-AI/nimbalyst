@@ -1,5 +1,5 @@
 /**
- * Public agent-provider surface for the Nimbalyst extension SDK.
+ * Public agent-provider surface for the Alran extension SDK.
  *
  * Extensions that ship an `AiAgentProviderContribution` import the
  * `AgentProtocol`, `AgentProtocolHost`, and supporting types from
@@ -9,7 +9,7 @@
  *       AgentProtocol,
  *       AgentProtocolHost,
  *       PermissionMode,
- *     } from '@nimbalyst/extension-sdk/agents';
+ *     } from '@alran/extension-sdk/agents';
  *
  * Ownership model (post Phase-4 dependency inversion):
  *

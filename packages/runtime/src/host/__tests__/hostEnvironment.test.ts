@@ -29,7 +29,7 @@ describe('HostEnvironment', () => {
     let packaged = false;
     const host: HostEnvironment = {
       isPackaged: () => packaged,
-      getAppPath: () => '/Applications/Nimbalyst.app/Contents/Resources/app.asar',
+      getAppPath: () => '/Applications/Alran.app/Contents/Resources/app.asar',
     };
     setHostEnvironment(host);
 
@@ -89,7 +89,7 @@ describe('HostEnvironment', () => {
 
 describe('claudeCodeEnvironment against an injected host', () => {
   it('takes the packaged branch and derives the unpacked sibling from the injected app path', async () => {
-    const fixture = mkdtempSync(path.join(tmpdir(), 'nimbalyst-host-environment-'));
+    const fixture = mkdtempSync(path.join(tmpdir(), 'alran-host-environment-'));
     try {
       setHostEnvironment({
         isPackaged: () => true,

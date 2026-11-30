@@ -170,14 +170,14 @@ describe('TeamSyncProvider folder refresh', () => {
     await provider.registerDocument('doc-v2', 'Sketch.excalidraw', 'excalidraw', null, {
       metadataVersion: 2,
       fileExtension: '.excalidraw',
-      editorId: 'com.nimbalyst.excalidraw',
+      editorId: 'com.alran.excalidraw',
     });
 
     expect(sent[0]).toMatchObject({
       type: 'docIndexRegister',
       metadataVersion: 2,
       fileExtension: '.excalidraw',
-      editorId: 'com.nimbalyst.excalidraw',
+      editorId: 'com.alran.excalidraw',
     });
     provider.destroy();
   });

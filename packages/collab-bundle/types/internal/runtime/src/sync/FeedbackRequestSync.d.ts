@@ -1,4 +1,4 @@
-import { type FeedbackAnswer, type FeedbackDiscussionComment, type FeedbackRequestCreateInput, type FeedbackRequestLifecycleStatus, type FeedbackRequestProgress, type FeedbackRequestReadModel, type RichCommentBody } from '@nimbalyst/collab-protocol';
+import { type FeedbackAnswer, type FeedbackDiscussionComment, type FeedbackRequestCreateInput, type FeedbackRequestLifecycleStatus, type FeedbackRequestProgress, type FeedbackRequestReadModel, type RichCommentBody } from '@alran/collab-protocol';
 import type { TeamJwt } from '../auth/jwtScopes';
 export interface FeedbackRequestTarget {
     orgId: string;

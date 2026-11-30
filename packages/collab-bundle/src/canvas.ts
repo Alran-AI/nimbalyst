@@ -20,7 +20,7 @@
  * third host neither of them asked for.
  */
 
-export { CanvasEditor } from '@nimbalyst/runtime/canvas/CanvasEditor';
+export { CanvasEditor } from '@alran/runtime/canvas/CanvasEditor';
 export {
   canvasCollabCodec,
   getCanvasCallbacks,
@@ -33,4 +33,4 @@ export {
   type CanvasDocReference,
   type CanvasDocumentTarget,
   type CanvasFileReference,
-} from '@nimbalyst/runtime/canvas';
+} from '@alran/runtime/canvas';

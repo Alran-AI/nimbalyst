@@ -39,7 +39,7 @@ describe('build context allowlist', () => {
   it('rejects paths that would escape the repository or reach private trees', () => {
     expect(() => normalizeStagedPath('/etc/passwd')).toThrow(/absolute/);
     expect(() => normalizeStagedPath('packages/../../secrets')).toThrow(/escapes/);
-    expect(() => normalizeStagedPath('nimbalyst-local/CURRENT_FOCUS.md')).toThrow(/private/);
+    expect(() => normalizeStagedPath('alran-local/CURRENT_FOCUS.md')).toThrow(/private/);
     expect(() => normalizeStagedPath('node_modules/better-sqlite3')).toThrow(/private/);
     expect(normalizeStagedPath('packages/node/src')).toBe('packages/node/src');
   });
@@ -53,12 +53,12 @@ describe('build context allowlist', () => {
   it('expands the workspace globs pnpm validates the lockfile against', () => {
     const listed = expandWorkspaceGlobs(
       ['packages/runtime', 'packages/extensions/*'],
-      (parent) => (parent === 'packages/extensions' ? ['nimbalyst-memory', 'nimbalyst-slides'] : []),
+      (parent) => (parent === 'packages/extensions' ? ['alran-memory', 'alran-slides'] : []),
     );
     expect(listed).toEqual([
       'packages/runtime',
-      'packages/extensions/nimbalyst-memory',
-      'packages/extensions/nimbalyst-slides',
+      'packages/extensions/alran-memory',
+      'packages/extensions/alran-slides',
     ]);
     expect(() => expandWorkspaceGlobs(['packages/**/deep'], () => [])).toThrow(/unsupported/);
   });

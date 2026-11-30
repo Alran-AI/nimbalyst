@@ -61,7 +61,7 @@ describe('external embed allowlist', () => {
     ['https://www.loom.com/share/0123456789abcdef0123456789abcdef?sid=x', 'https://www.loom.com/embed/0123456789abcdef0123456789abcdef'],
     [
       'https://www.figma.com/design/abc123DEF456/Spec?node-id=1-2',
-      `https://www.figma.com/embed?embed_host=nimbalyst&url=${encodeURIComponent('https://www.figma.com/design/abc123DEF456/Spec?node-id=1-2')}`,
+      `https://www.figma.com/embed?embed_host=alran&url=${encodeURIComponent('https://www.figma.com/design/abc123DEF456/Spec?node-id=1-2')}`,
     ],
   ])('maps %s to the provider embed URL', (url, embedUrl) => {
     expect(resolveExternalEmbed(url)?.embedUrl).toBe(embedUrl);

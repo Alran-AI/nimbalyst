@@ -1,10 +1,10 @@
 /**
  * The `nim wiki serve` HTTP server: loopback only, token on every request,
- * static `@nimbalyst/wiki-web` assets, REST over the library, SSE changes.
+ * static `@alran/wiki-web` assets, REST over the library, SSE changes.
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import type { LocalWiki } from '@nimbalyst/local-wiki';
+import type { LocalWiki } from '@alran/local-wiki';
 import { isAllowedOrigin, isLoopbackHost, newToken, sessionCookie, tokenSource } from './auth.js';
 import { handleApi } from './api.js';
 import { ChangeStream } from './events.js';

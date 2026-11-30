@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-const logPath = process.argv[2] ?? "/tmp/nimbalyst-claude-context-proxy.jsonl";
+const logPath = process.argv[2] ?? "/tmp/alran-claude-context-proxy.jsonl";
 
 if (!fs.existsSync(logPath)) {
   throw new Error(`Proxy log not found: ${logPath}`);

@@ -15,7 +15,7 @@ export interface RunActions {
   /** The first button: start, or stop. */
   primary: 'start' | 'stop';
   primaryEnabled: boolean;
-  /** Stopping it needs the user to confirm: Nimbalyst did not start it. */
+  /** Stopping it needs the user to confirm: Alran did not start it. */
   stopNeedsConfirmation: boolean;
   restartEnabled: boolean;
   logsEnabled: boolean;
@@ -27,7 +27,7 @@ export function actionsFor(run: Pick<RunView, 'status' | 'hasLogs' | 'externalPi
   const logsHint = run.hasLogs
     ? 'Logs'
     : run.status === 'external'
-      ? 'No logs: not started by Nimbalyst'
+      ? 'No logs: not started by Alran'
       : 'No logs yet: start the target first';
   switch (run.status) {
     case 'starting':

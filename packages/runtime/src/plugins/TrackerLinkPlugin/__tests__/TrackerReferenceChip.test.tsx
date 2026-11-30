@@ -11,7 +11,7 @@ import {
 import { TrackerReferenceChip } from '../TrackerReferenceChip';
 import { $getNodeByKey, $getRoot, $createParagraphNode, createEditor } from 'lexical';
 import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { globalRegistry, type PredicateDefinition } from '@nimbalyst/tracker-schema';
+import { globalRegistry, type PredicateDefinition } from '@alran/tracker-schema';
 import { $createTrackerReferenceNode, TrackerReferenceNode, TrackerReferenceNodeDecorator } from '../TrackerReferenceNode';
 import { setTrackerReferenceNodeRenderer } from '../TrackerReferenceNodeRenderer';
 import { setTrackerReferenceHomeScope } from '../trackerReferenceHref';
@@ -298,7 +298,7 @@ describe('TrackerReferenceChip', () => {
     ]);
     setTrackerReferenceLinksSource({ linkGroupsFor });
     const navigate = vi.fn();
-    window.addEventListener('nimbalyst:navigate-tracker-item', navigate);
+    window.addEventListener('alran:navigate-tracker-item', navigate);
 
     try {
       render(
@@ -325,7 +325,7 @@ describe('TrackerReferenceChip', () => {
     } finally {
       globalRegistry.unregister('preview-competitor');
       setTrackerReferenceLinksSource(null);
-      window.removeEventListener('nimbalyst:navigate-tracker-item', navigate);
+      window.removeEventListener('alran:navigate-tracker-item', navigate);
     }
   });
 
@@ -646,8 +646,8 @@ describe('TrackerReferenceChip', () => {
 });
 
 describe('a reference to another project', () => {
-  const OTHER = 'https://console.nimbalyst.com/org/org-1/project/elsewhere/trackers/item/NIM-1';
-  const HOME = 'https://console.nimbalyst.com/org/org-1/project/home/trackers/item/NIM-1';
+  const OTHER = 'https://console.alran.dev/org/org-1/project/elsewhere/trackers/item/NIM-1';
+  const HOME = 'https://console.alran.dev/org/org-1/project/home/trackers/item/NIM-1';
   afterEach(() => {
     setTrackerReferenceNodeRenderer(undefined);
     setTrackerReferenceHomeScope(undefined);
@@ -675,11 +675,11 @@ describe('a reference to another project', () => {
     expect(external.textContent).toContain('NIM-1');
   });
 
-  it('resolves this project\'s links, local links and nimbalyst:// links as before', () => {
+  it('resolves this project\'s links, local links and alran:// links as before', () => {
     setTrackerReferenceNodeRenderer(({ referenceKey }) => <span data-testid="local-chip">{referenceKey}</span>);
     setTrackerReferenceHomeScope({ orgId: 'org-1', projectId: 'home' });
     renderReference(HOME);
-    renderReference('https://console.nimbalyst.com/app/item/NIM-1');
+    renderReference('https://console.alran.dev/app/item/NIM-1');
     renderReference(null);
     expect(screen.getAllByTestId('local-chip')).toHaveLength(3);
     expect(screen.queryByTestId('tracker-reference-external')).toBeNull();

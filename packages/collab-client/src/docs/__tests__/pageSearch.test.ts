@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import type { PageSearchHit } from '@nimbalyst/collab-protocol';
+import type { PageSearchHit } from '@alran/collab-protocol';
 import { nameTypedHits, searchSectionPages } from '../pageSearch';
 import type { SharedDocument } from '../types';
 

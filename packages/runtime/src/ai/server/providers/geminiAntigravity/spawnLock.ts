@@ -2,7 +2,7 @@
  * Cross-process spawn lock for the Antigravity language server.
  *
  * The language server is a shared model endpoint bound to one --app_data_dir
- * and one ~/.gemini OAuth, not a per-instance resource. Whenever two Nimbalyst
+ * and one ~/.gemini OAuth, not a per-instance resource. Whenever two Alran
  * processes can start a turn at the same time -- a second dev instance
  * (`npm run dev:user2`), a packaged build running alongside dev, or the app
  * restarting while the old process is still winding down -- both can miss

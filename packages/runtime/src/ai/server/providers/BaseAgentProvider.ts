@@ -4,7 +4,7 @@
  * This intermediate class sits between BaseAIProvider and concrete agent implementations,
  * consolidating shared infrastructure that all agent providers need:
  * - Abort controller management
- * - Session ID mapping (Nimbalyst session ID <-> provider session ID)
+ * - Session ID mapping (Alran session ID <-> provider session ID)
  * - Permission management (pending requests, session cache, resolve/reject lifecycle)
  * - Permission response polling (for cross-device and mobile support)
  * - Security logging
@@ -31,29 +31,29 @@ import { AgentMessagesRepository } from '../../../storage/repositories/AgentMess
 
 export abstract class BaseAgentProvider extends BaseAIProvider {
   // Tools auto-allowed for the meta-agent profile. Child-session orchestration
-  // (meta-agent) + session-context reads live on the deferred `nimbalyst-host`
-  // server; update_session_meta + display glue on the eager core `nimbalyst`.
+  // (meta-agent) + session-context reads live on the deferred `alran-host`
+  // server; update_session_meta + display glue on the eager core `alran`.
   // spawn_session is deliberately omitted (it reparents the child out of the
   // meta-agent group — see metaAgentServer EXTENSION_META_AGENT_ALLOWED_TOOLS).
   protected static readonly META_AGENT_ALLOWED_TOOLS: string[] = [
-    'mcp__nimbalyst-host__list_spawned_sessions',
-    'mcp__nimbalyst-host__list_worktrees',
-    'mcp__nimbalyst-host__create_session',
-    'mcp__nimbalyst-host__get_session_status',
-    'mcp__nimbalyst-host__get_session_result',
-    'mcp__nimbalyst-host__list_queued_prompts',
-    'mcp__nimbalyst-host__consume_session_inbox',
-    'mcp__nimbalyst-host__send_prompt',
-    'mcp__nimbalyst-host__notify_user',
-    'mcp__nimbalyst-host__respond_to_prompt',
-    'mcp__nimbalyst-host__get_session_summary',
-    'mcp__nimbalyst-host__get_workstream_overview',
-    'mcp__nimbalyst-host__list_recent_sessions',
-    'mcp__nimbalyst-host__get_workstream_edited_files',
-    'mcp__nimbalyst__update_session_meta',
-    'mcp__nimbalyst__capture_editor_screenshot',
-    'mcp__nimbalyst__display_to_user',
-    'mcp__nimbalyst-situational__voice_agent_speak',
+    'mcp__alran-host__list_spawned_sessions',
+    'mcp__alran-host__list_worktrees',
+    'mcp__alran-host__create_session',
+    'mcp__alran-host__get_session_status',
+    'mcp__alran-host__get_session_result',
+    'mcp__alran-host__list_queued_prompts',
+    'mcp__alran-host__consume_session_inbox',
+    'mcp__alran-host__send_prompt',
+    'mcp__alran-host__notify_user',
+    'mcp__alran-host__respond_to_prompt',
+    'mcp__alran-host__get_session_summary',
+    'mcp__alran-host__get_workstream_overview',
+    'mcp__alran-host__list_recent_sessions',
+    'mcp__alran-host__get_workstream_edited_files',
+    'mcp__alran__update_session_meta',
+    'mcp__alran__capture_editor_screenshot',
+    'mcp__alran__display_to_user',
+    'mcp__alran-situational__voice_agent_speak',
     'TaskCreate', 'TaskGet', 'TaskUpdate', 'TaskList',
     'TodoRead', 'TodoWrite',
   ];
@@ -209,13 +209,13 @@ export abstract class BaseAgentProvider extends BaseAIProvider {
         // so in a long session it would never reach an answer written late.
         const messages = await AgentMessagesRepository.listTail(sessionId, pollLimit);
 
-        // Look for a nimbalyst_tool_result that matches our requestId
+        // Look for a alran_tool_result that matches our requestId
         for (const msg of messages) {
           try {
             const content = JSON.parse(msg.content);
 
-            // Primary: nimbalyst_tool_result format
-            if (content.type === 'nimbalyst_tool_result' && content.tool_use_id === requestId) {
+            // Primary: alran_tool_result format
+            if (content.type === 'alran_tool_result' && content.tool_use_id === requestId) {
               const result = typeof content.result === 'string' ? JSON.parse(content.result) : content.result;
 
               if (!BaseAgentProvider.isValidPermissionResponse(result)) {
@@ -227,7 +227,7 @@ export abstract class BaseAgentProvider extends BaseAIProvider {
               if (pending) {
                 pending.resolve({ decision: result.decision, scope: result.scope });
                 this.permissions.pendingToolPermissions.delete(requestId);
-                this.logSecurity('[BaseAgentProvider] Found nimbalyst_tool_result response', {
+                this.logSecurity('[BaseAgentProvider] Found alran_tool_result response', {
                   requestId,
                   decision: result.decision,
                   scope: result.scope,
@@ -402,7 +402,7 @@ export abstract class BaseAgentProvider extends BaseAIProvider {
     respondedBy: 'desktop' | 'mobile'
   ): string {
     return JSON.stringify({
-      type: 'nimbalyst_tool_result',
+      type: 'alran_tool_result',
       tool_use_id: requestId,
       result: JSON.stringify({
         decision: response.decision,
@@ -418,7 +418,7 @@ export abstract class BaseAgentProvider extends BaseAIProvider {
    */
   protected createPermissionCancellationMessage(requestId: string): string {
     return JSON.stringify({
-      type: 'nimbalyst_tool_result',
+      type: 'alran_tool_result',
       tool_use_id: requestId,
       result: JSON.stringify({
         decision: 'deny',

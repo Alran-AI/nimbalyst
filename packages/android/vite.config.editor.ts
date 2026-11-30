@@ -15,7 +15,7 @@ import { HTML_EMBED_SHELL_CSP, HTML_EMBED_SHELL_HTML } from '../collab-protocol/
  */
 export default defineConfig({
   plugins: [
-    // @nimbalyst/runtime value-imports @anthropic-ai/sdk, whose beta-sessions
+    // @alran/runtime value-imports @anthropic-ai/sdk, whose beta-sessions
     // code dynamically imports a Node-only agent toolset (node:fs/path/crypto
     // named imports), which is a hard build error in a browser bundle. It never
     // runs in the WebView, so resolve it to an empty module.
@@ -46,7 +46,7 @@ export default defineConfig({
       ],
     }),
     // The HTML embed sandbox shell and its CSP, served by native at
-    // `https://nimbalyst-embed.invalid/shell` (DocumentEditorWebView.kt).
+    // `https://alran-embed.invalid/shell` (DocumentEditorWebView.kt).
     {
       name: 'html-embed-shell',
       generateBundle() {
@@ -67,7 +67,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@nimbalyst/runtime': fileURLToPath(new URL('../runtime/src', import.meta.url)),
+      '@alran/runtime': fileURLToPath(new URL('../runtime/src', import.meta.url)),
     },
   },
   base: './',

@@ -8,7 +8,7 @@
  * is also kept in memory and offered whenever the plain text still matches it.
  */
 
-import { copyToClipboard, readClipboard } from '@nimbalyst/extension-sdk';
+import { copyToClipboard, readClipboard } from '@alran/extension-sdk';
 import type { CellStyle, CellColor } from '../types';
 import { INTERNAL_CLIPBOARD_MIME, type ClipboardInput, type CopyPayload } from './copyPayload';
 import type { HtmlCellStyle } from './htmlTable';

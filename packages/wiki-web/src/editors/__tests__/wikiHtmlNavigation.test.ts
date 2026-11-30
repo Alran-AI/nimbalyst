@@ -34,7 +34,7 @@ describe('openWikiHtmlLink', () => {
 
   it('opens tracker keys as items and other web links in a new tab', () => {
     const d = deps();
-    openWikiHtmlLink('nimbalyst://KB-12', { newTab: false, kind: 'nimbalyst' }, 'p-home', d);
+    openWikiHtmlLink('alran://KB-12', { newTab: false, kind: 'alran' }, 'p-home', d);
     expect(d.navigate).toHaveBeenCalledWith({ kind: 'item', id: 'item-12' }, { newTab: false });
     openWikiHtmlLink('https://d3js.org', { newTab: false, kind: 'web' }, 'p-home', d);
     expect(d.openExternal).toHaveBeenCalledWith('https://d3js.org');

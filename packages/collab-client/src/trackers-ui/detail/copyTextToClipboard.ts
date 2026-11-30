@@ -7,6 +7,6 @@
  * and clipboard support should load only when a copy action runs.
  */
 export async function copyTextToClipboard(text: string): Promise<void> {
-  const { copyToClipboard } = await import('@nimbalyst/runtime/utils/clipboard');
+  const { copyToClipboard } = await import('@alran/runtime/utils/clipboard');
   await copyToClipboard(text);
 }

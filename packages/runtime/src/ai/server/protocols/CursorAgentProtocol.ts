@@ -163,7 +163,7 @@ export class CursorAgentProtocol implements AgentProtocol {
     // to intercept (measured: a run without `--force` still edited the file).
     // `--force` makes that explicit rather than leaving it implicit, and
     // `--trust` avoids a workspace prompt no one can answer headlessly.
-    // Nimbalyst gates the turn up front instead; the settings panel says so.
+    // Alran gates the turn up front instead; the settings panel says so.
     args.push('--force', '--trust');
     // The prompt is positional; leading dashes must never become CLI options.
     args.push('--', prompt);

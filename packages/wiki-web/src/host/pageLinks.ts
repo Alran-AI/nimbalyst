@@ -4,8 +4,8 @@
  * defines and the library itself writes when it repairs links. The inverse of
  * `links.ts`.
  */
-import type { LocalPage } from '@nimbalyst/local-wiki';
-import type { PageLinkOption } from '@nimbalyst/collab-bundle/editor';
+import type { LocalPage } from '@alran/local-wiki';
+import type { PageLinkOption } from '@alran/collab-bundle/editor';
 
 function dirname(path: string): string {
   const slash = path.lastIndexOf('/');

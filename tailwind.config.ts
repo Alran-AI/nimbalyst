@@ -1,11 +1,11 @@
 /**
- * Nimbalyst Monorepo Tailwind Configuration
+ * Alran Monorepo Tailwind Configuration
  *
  * This is the shared Tailwind configuration for all packages in the monorepo.
  * Individual packages can extend this configuration as needed.
  *
  * Theme colors use CSS variables (--nim-*) which are defined in:
- * - /packages/runtime/src/editor/themes/NimbalystTheme.css (unified theme)
+ * - /packages/runtime/src/editor/themes/AlranTheme.css (unified theme)
  */
 
 import type { Config } from 'tailwindcss';
@@ -21,7 +21,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Nimbalyst theme colors - conventional naming that matches CSS/Tailwind mental models
+        // Alran theme colors - conventional naming that matches CSS/Tailwind mental models
         nim: {
           // Backgrounds (use: bg-nim, bg-nim-secondary, etc.)
           DEFAULT: 'var(--nim-bg)',

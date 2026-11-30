@@ -80,6 +80,6 @@ export function registerPlacedViewInsert(editor: LexicalEditor): () => void {
 }
 
 export const PlacedViewInsertExtension = defineExtension({
-  name: '@nimbalyst/editor/placed-view-insert',
+  name: '@alran/editor/placed-view-insert',
   register: registerPlacedViewInsert,
 });

@@ -13,7 +13,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('electron', async () => ({
-  app: { ...(await import('../../../../../../electron/test-stubs/privateUserData')).testApp, isPackaged: false },
+  app: { ...(await import('../../../../../test-stubs/privateUserData')).testApp, isPackaged: false },
 }));
 
 vi.mock('../claudeCode/cliPathResolver', () => ({

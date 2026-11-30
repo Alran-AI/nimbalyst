@@ -1,10 +1,10 @@
 {
   "name": "automations",
   "version": "1.0.0",
-  "description": "Create and manage scheduled automations in Nimbalyst",
+  "description": "Create and manage scheduled automations in Alran",
   "author": {
-    "name": "Nimbalyst",
-    "url": "https://nimbalyst.com"
+    "name": "Alran",
+    "url": "https://alran.dev"
   },
   "keywords": ["automation", "schedule", "cron", "ai-task"]
 }

@@ -5,9 +5,9 @@
  * through the host; the preview follows its model.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
-import { MonacoEditor } from '@nimbalyst/runtime';
-import { HtmlEmbedFrame } from '@nimbalyst/runtime-source/ui/htmlEmbed/HtmlEmbedFrame';
+import type { EditorHostProps } from '@alran/extension-sdk';
+import { MonacoEditor } from '@alran/runtime';
+import { HtmlEmbedFrame } from '@alran/runtime-source/ui/htmlEmbed/HtmlEmbedFrame';
 import { navigateFromHtml, useWikiHtmlEmbedTheme, WIKI_HTML_EMBED_SHELL_URL } from './htmlPages';
 
 const PREVIEW_DEBOUNCE_MS = 400;

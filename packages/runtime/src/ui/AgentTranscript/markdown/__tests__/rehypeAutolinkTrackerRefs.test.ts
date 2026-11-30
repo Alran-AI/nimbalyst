@@ -22,10 +22,10 @@ function linkedKeys(text: string, prefixes = PREFIXES): string[] {
 describe('rehypeAutolinkTrackerRefs key detection', () => {
   describe('should link (prefix in workspace)', () => {
     const cases: Array<[string, string[]]> = [
-      ['NIM-1639', ['nimbalyst://NIM-1639']],
-      ['see NIM-1639 and ENG-42 now', ['nimbalyst://NIM-1639', 'nimbalyst://ENG-42']],
-      ['(NIM-1)', ['nimbalyst://NIM-1']],
-      ['nim-12 lowercase normalizes', ['nimbalyst://NIM-12']],
+      ['NIM-1639', ['alran://NIM-1639']],
+      ['see NIM-1639 and ENG-42 now', ['alran://NIM-1639', 'alran://ENG-42']],
+      ['(NIM-1)', ['alran://NIM-1']],
+      ['nim-12 lowercase normalizes', ['alran://NIM-12']],
     ];
     it.each(cases)('links %j', (input, expected) => {
       expect(linkedKeys(input)).toEqual(expected);
@@ -59,7 +59,7 @@ describe('rehypeAutolinkTrackerRefs key detection', () => {
       nodes.map((n: any) =>
         n.type === 'text' ? n.value : `[${n.properties.href}]`,
       ),
-    ).toEqual(['fixed ', '[nimbalyst://NIM-7]', ' today']);
+    ).toEqual(['fixed ', '[alran://NIM-7]', ' today']);
   });
 });
 
@@ -83,7 +83,7 @@ describe('rehypeAutolinkTrackerRefs tree transform', () => {
     run(tree);
     const node = tree.children[0];
     expect(node.tagName).toBe('a');
-    expect(node.properties.href).toBe('nimbalyst://NIM-123');
+    expect(node.properties.href).toBe('alran://NIM-123');
   });
 
   it('leaves a key embedded in larger inline code untouched', () => {
@@ -119,7 +119,7 @@ describe('rehypeAutolinkTrackerRefs tree transform', () => {
         {
           type: 'element',
           tagName: 'a',
-          properties: { href: 'nimbalyst://NIM-9' },
+          properties: { href: 'alran://NIM-9' },
           children: [{ type: 'text', value: 'NIM-9' }],
         },
       ],

@@ -31,7 +31,7 @@
  *   SQL transaction when the caller asks for `persistedEnqueue` semantics.
  */
 import type { TrackerItemEnvelope, SyncId, TrackerItemPayload, TrackerTransactionRow, TrackerTransactionState, TrackerMutationRejectCode } from './trackerProtocol.js';
-import type { TeamMemberId } from '@nimbalyst/collab-protocol';
+import type { TeamMemberId } from '@alran/collab-protocol';
 /**
  * The pre-write state of a row, captured by `applyOptimistic` and handed
  * back to `rollbackOptimistic` if the server rejects the mutation. `null`

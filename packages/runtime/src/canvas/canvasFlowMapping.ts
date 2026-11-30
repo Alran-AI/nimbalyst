@@ -24,7 +24,7 @@ import type {
 import { isCanvasActivationZoom, type CanvasCardLod } from './canvasCardLod';
 import type { CanvasCardReference } from './canvasCallbacks';
 import {
-  NIMBALYST_CANVAS_NAMESPACE,
+  ALRAN_CANVAS_NAMESPACE,
   type CanvasAnyNode,
   type CanvasDocument,
   type CanvasEdge,
@@ -242,13 +242,13 @@ const NEW_CARD_SIZE: Record<string, { width: number; height: number }> = {
 export function canvasNodeReference(
   node: CanvasAnyNode
 ): CanvasNodeReference | undefined {
-  return node[NIMBALYST_CANVAS_NAMESPACE]?.reference;
+  return node[ALRAN_CANVAS_NAMESPACE]?.reference;
 }
 
 /**
  * Which card a node draws as.
  *
- * The `x-nimbalyst` reference wins when present, so a Nimbalyst-authored sticky
+ * The `x-alran` reference wins when present, so a Alran-authored sticky
  * note is a sticky note. A node with no reference falls back to its JSON Canvas
  * `type`, which is what makes a board written by another tool render as
  * something meaningful rather than a wall of placeholders.
@@ -293,9 +293,9 @@ export function canvasCardUrl(node: CanvasAnyNode): string {
   return typeof node.url === 'string' ? node.url : '';
 }
 
-/** The `x-nimbalyst` label, the spec `label`, or nothing. */
+/** The `x-alran` label, the spec `label`, or nothing. */
 export function canvasCardLabel(node: CanvasAnyNode): string {
-  const extensionLabel = node[NIMBALYST_CANVAS_NAMESPACE]?.label;
+  const extensionLabel = node[ALRAN_CANVAS_NAMESPACE]?.label;
   if (typeof extensionLabel === 'string' && extensionLabel)
     return extensionLabel;
   return typeof node.label === 'string' ? node.label : '';
@@ -414,7 +414,7 @@ export function toFlowNodes(
  * The `file` / `doc` reference a card mounts, or null for a native card.
  *
  * A plain-spec `type: "file"` node written by another tool carries no
- * `x-nimbalyst` block at all, and it is still a real reference to a real file --
+ * `x-alran` block at all, and it is still a real reference to a real file --
  * synthesising one here is what lets an Obsidian-authored board mount live
  * editors rather than showing placeholders.
  */
@@ -858,12 +858,12 @@ function translateNode(
 
 /** Whether the board has been told this card does not move. */
 export function isCanvasNodeLocked(node: CanvasAnyNode): boolean {
-  return node[NIMBALYST_CANVAS_NAMESPACE]?.locked === true;
+  return node[ALRAN_CANVAS_NAMESPACE]?.locked === true;
 }
 
 /** The group a card belongs to, or null for a card in no group. */
 function canvasNodeGroup(node: CanvasAnyNode): string | null {
-  const group = node[NIMBALYST_CANVAS_NAMESPACE]?.group;
+  const group = node[ALRAN_CANVAS_NAMESPACE]?.group;
   return typeof group === 'string' && group !== '' ? group : null;
 }
 
@@ -1051,7 +1051,7 @@ export function createNativeCanvasNode(
     y: toCanvasCoordinate(center.y - size.height / 2),
     width: size.width,
     height: size.height,
-    [NIMBALYST_CANVAS_NAMESPACE]: {
+    [ALRAN_CANVAS_NAMESPACE]: {
       reference: { kind: 'native' as const, nativeKind: kind },
     },
   };
@@ -1074,7 +1074,7 @@ export function createNativeCanvasNode(
  * The spec `type` is chosen so a plain JSON Canvas reader still shows something
  * true: a workspace file is a `file` node carrying its path, and a shared
  * document -- which the spec has no concept of -- is a `link` node carrying its
- * `nimbalyst://doc/...` URI. Both also carry the `x-nimbalyst` reference, which
+ * `alran://doc/...` URI. Both also carry the `x-alran` reference, which
  * is what `canvasCardKind` actually reads; the spec fields are for the other
  * tool's benefit, not ours.
  *
@@ -1096,7 +1096,7 @@ export function createReferenceCanvasNode(
     y: toCanvasCoordinate(center.y - size.height / 2),
     width: size.width,
     height: size.height,
-    [NIMBALYST_CANVAS_NAMESPACE]: {
+    [ALRAN_CANVAS_NAMESPACE]: {
       reference,
       ...(label ? { label } : {}),
     },
@@ -1191,7 +1191,7 @@ export function zoomViewportToScale(
 export function readCanvasViewport(
   document: CanvasDocument
 ): CanvasViewport | null {
-  const viewport = document[NIMBALYST_CANVAS_NAMESPACE]?.meta?.viewport;
+  const viewport = document[ALRAN_CANVAS_NAMESPACE]?.meta?.viewport;
   if (
     !viewport ||
     typeof viewport.x !== 'number' ||
@@ -1217,11 +1217,11 @@ export function withCanvasViewport(
   document: CanvasDocument,
   viewport: CanvasViewport
 ): CanvasDocument {
-  const namespace = document[NIMBALYST_CANVAS_NAMESPACE] ?? {};
+  const namespace = document[ALRAN_CANVAS_NAMESPACE] ?? {};
   const meta = namespace.meta ?? {};
   return {
     ...document,
-    [NIMBALYST_CANVAS_NAMESPACE]: {
+    [ALRAN_CANVAS_NAMESPACE]: {
       ...namespace,
       meta: {
         ...meta,

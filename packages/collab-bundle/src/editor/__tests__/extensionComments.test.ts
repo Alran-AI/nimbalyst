@@ -15,7 +15,7 @@ import type {
   CommentAnchor,
   CommentCapabilities,
   MountedCommentAnchorAdapter,
-} from '@nimbalyst/extension-sdk/types/comments';
+} from '@alran/extension-sdk/types/comments';
 
 import {
   createExtensionCommentsService,
@@ -62,7 +62,7 @@ function build(options: {
       currentUser: { id: 'member-ada', name: 'Ada' },
       documentId: 'doc-1',
       documentTitle: 'Sign in.mockup.html',
-      documentUri: `nimbalyst://doc/${crypto.randomUUID()}`,
+      documentUri: `alran://doc/${crypto.randomUUID()}`,
       instanceId: 'mount-1',
       getMembers: () => MEMBERS,
       getCapabilities: () => options.capabilities ?? { read: true, comment: true },

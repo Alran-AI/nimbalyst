@@ -6,14 +6,14 @@
  * web console's docs-ui bundle.
  */
 import React, { useMemo } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import { collabOpenOptions, type CollabOpenOptions } from '@nimbalyst/collab-client/core';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import { collabOpenOptions, type CollabOpenOptions } from '@alran/collab-client/core';
 import type {
   CollabTreeItemNode,
   CollabTreeNode,
   CollabTreeTypeNode,
   CollabTypeTreeResolver,
-} from '@nimbalyst/collab-client/docs';
+} from '@alran/collab-client/docs';
 import { FloatingPortal, useFloatingMenu, virtualElement } from '../ui-primitives/useFloatingMenu';
 
 /** The open typed page or type page, whose row reads as the open page's does. */

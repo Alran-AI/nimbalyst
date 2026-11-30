@@ -27,7 +27,7 @@
  * total transaction count, defeating coalescing. See NIM-431 for the full
  * rationale.
  *
- * See plan: `nimbalyst-local/plans/agent-message-write-coalescing.md`.
+ * See plan: `alran-local/plans/agent-message-write-coalescing.md`.
  * Tracker: NIM-340 (extends), NIM-431 (architecture decision).
  */
 

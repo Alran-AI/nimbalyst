@@ -1,20 +1,20 @@
 {
-  "id": "com.nimbalyst.automations",
+  "id": "com.alran.automations",
   "name": "Automations",
   "version": "1.0.4",
   "description": "Schedule recurring AI-powered tasks with file-based automation definitions",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "styles": "dist/index.css",
   "apiVersion": "1.0.0",
   "marketplace": {
-    "changelog": "1.0.4: An automation runs its AI session and writes its output in the project that contains it, and automations in every project open in a window's project rail run on schedule. Needed by Nimbalyst versions after 0.84.3. 1.0.3: A disabled automation no longer fires on its schedule, automations no longer rerun after a restart or overwrite their own report, output settings are respected, a hand-edited schedule no longer stops the scheduler, and Codex automations run with subscription auth.\n1.0.2: Scheduled interval automations now fire on time.\n1.0.1: Reliable automation status detection on Windows and consistent skill namespacing.",
+    "changelog": "1.0.4: An automation runs its AI session and writes its output in the project that contains it, and automations in every project open in a window's project rail run on schedule. Needed by Alran versions after 0.84.3. 1.0.3: A disabled automation no longer fires on its schedule, automations no longer rerun after a restart or overwrite their own report, output settings are respected, a hand-edited schedule no longer stops the scheduler, and Codex automations run with subscription auth.\n1.0.2: Scheduled interval automations now fire on time.\n1.0.1: Reliable automation status detection on Windows and consistent skill namespacing.",
     "categories": ["ai-tools"],
     "tags": ["automation", "scheduled-tasks", "agent", "workflow", "recurring"],
     "icon": "schedule",
     "featured": false,
     "tagline": "Run recurring AI workflows from markdown automation definitions",
-    "longDescription": "Define recurring automations in markdown and let Nimbalyst run them on a schedule. Use them for routine reviews, status updates, content refreshes, and any repeatable AI workflow that should happen without starting a new session manually.",
+    "longDescription": "Define recurring automations in markdown and let Alran run them on a schedule. Use them for routine reviews, status updates, content refreshes, and any repeatable AI workflow that should happen without starting a new session manually.",
     "highlights": [
       "Markdown-based automation definitions stored in your workspace",
       "Recurring AI workflows for routine checks and updates",
@@ -30,7 +30,7 @@
     "documentHeaders": [
       {
         "id": "automation-header",
-        "filePatterns": ["*/nimbalyst-local/automations/*.md"],
+        "filePatterns": ["*/alran-local/automations/*.md"],
         "displayName": "Automation Schedule",
         "component": "AutomationDocumentHeader",
         "priority": 100
@@ -42,7 +42,7 @@
       "automations.run"
     ],
     "fileIcons": {
-      "*/nimbalyst-local/automations/*.md": "auto_mode"
+      "*/alran-local/automations/*.md": "auto_mode"
     },
     "claudePlugin": {
       "path": "claude-plugin",

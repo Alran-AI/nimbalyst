@@ -66,7 +66,7 @@ import type {
   TrackerMutationRejectCode,
 } from './trackerProtocol.js';
 import { SYNC_ID_INITIAL, buildTrackerRoomId } from './trackerProtocol.js';
-import { appendSyncClientParams } from '@nimbalyst/collab-protocol';
+import { appendSyncClientParams } from '@alran/collab-protocol';
 import {
   encodeTrackerPayloadPlaintext,
   decodeTrackerEnvelopePlaintext,
@@ -89,7 +89,7 @@ import {
   type TrackerRowSnapshot,
   type TrackerTransactionOwner,
 } from './trackerPersistence.js';
-import { asTeamMemberId, type TeamJwt, type TeamMemberId } from '@nimbalyst/collab-protocol';
+import { asTeamMemberId, type TeamJwt, type TeamMemberId } from '@alran/collab-protocol';
 
 // ============================================================================
 // Public types
@@ -249,7 +249,7 @@ export interface TrackerSavedViewSyncHooks {
 }
 
 export interface TrackerSyncEngineConfig {
-  /** WebSocket server URL, e.g. `wss://sync.nimbalyst.com`. */
+  /** WebSocket server URL, e.g. `wss://sync.alran.dev`. */
   serverUrl: string;
 
   /** B2B org ID; namespace prefix of the room ID. */

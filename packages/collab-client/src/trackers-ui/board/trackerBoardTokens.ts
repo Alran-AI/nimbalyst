@@ -48,7 +48,7 @@ export const PRIORITY_COLORS: Record<string, string> = {
  * type with no color rather than as a missing entry. `trackerTypeIdentity.ts`
  * is dependency-free precisely so surfaces can consume it directly.
  */
-export { DEFAULT_TRACKER_TYPE_COLORS as TYPE_COLORS } from '@nimbalyst/tracker-schema';
+export { DEFAULT_TRACKER_TYPE_COLORS as TYPE_COLORS } from '@alran/tracker-schema';
 
 /** Fallback swatch for a value with no assigned color. */
 export const NEUTRAL_SWATCH = '#6b7280';

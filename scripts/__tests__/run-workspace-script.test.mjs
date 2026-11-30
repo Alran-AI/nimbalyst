@@ -80,9 +80,9 @@ test('keeps only workspaces defining the script', () => {
 
 test('consumers of an output producer wait for it, and producers start first', () => {
   const manifests = {
-    'packages/electron': { name: '@nimbalyst/electron' },
-    'packages/wiki-web': { name: '@nimbalyst/wiki-web', devDependencies: { '@nimbalyst/collab-bundle': 'workspace:*' } },
-    'packages/collab-bundle': { name: '@nimbalyst/collab-bundle' },
+    'packages/electron': { name: '@alran/electron' },
+    'packages/wiki-web': { name: '@alran/wiki-web', devDependencies: { '@alran/collab-bundle': 'workspace:*' } },
+    'packages/collab-bundle': { name: '@alran/collab-bundle' },
   };
   const { ordered, waitsFor } = orderForProducers(Object.keys(manifests), dir => manifests[dir]);
   assert.deepEqual(ordered, ['packages/collab-bundle', 'packages/electron', 'packages/wiki-web']);

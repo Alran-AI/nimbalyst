@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import type { PanelHostProps } from '@nimbalyst/extension-sdk';
+import type { PanelHostProps } from '@alran/extension-sdk';
 import type { GraphNodeTypeSchema, GraphViewDefinition, ProjectGraphNode, ProjectGraphSnapshot } from '../types';
 import { BUILTIN_NODE_TYPES, BUILTIN_VIEWS, TRACKER_CATEGORY } from '../schema';
 import { loadProjectGraphConfig, type ResolvedProjectGraphConfig } from '../config';
@@ -94,7 +94,7 @@ export function ProjectGraphPanel({ host, active = true }: PanelHostProps & { ac
     extraCategories: [],
     colorOverrides: {},
     hasProjectConfig: false,
-    configPath: '.nimbalyst/project-graph.json',
+    configPath: '.alran/project-graph.json',
   });
 
   useEffect(() => {

@@ -5,8 +5,8 @@ import { contentVersion } from './ids.js';
 import type { WikiIssue } from './types.js';
 
 /**
- * The slice of a tracker type definition (`.nimbalyst/trackers/*.yaml`) the
- * library needs. The full model lives in `@nimbalyst/tracker-schema`; this
+ * The slice of a tracker type definition (`.alran/trackers/*.yaml`) the
+ * library needs. The full model lives in `@alran/tracker-schema`; this
  * reader stays dependency-free so `nim` can load it without the app.
  */
 export interface WikiFieldDef {
@@ -26,7 +26,7 @@ export interface WikiTypeDef {
   storage: WikiTypeStorage;
   /**
    * True when the YAML declares `storage:` explicitly. Only these types keep
-   * their items in the wiki; every other type in `.nimbalyst/trackers` (bugs,
+   * their items in the wiki; every other type in `.alran/trackers` (bugs,
    * tasks, app-database types) is readable here but its items live in the app.
    */
   wikiType: boolean;
@@ -48,10 +48,10 @@ interface RawType {
 }
 
 /**
- * Field names a wiki type may not use. Nimbalyst's tracker model keeps these
+ * Field names a wiki type may not use. Alran's tracker model keeps these
  * keys for an item's own metadata (its activity log, comments, timestamps,
  * links), so a field with one of these names saves to the file but never shows
- * in a table or page header. Mirrors `NON_FIELD_KEYS` in @nimbalyst/tracker-core.
+ * in a table or page header. Mirrors `NON_FIELD_KEYS` in @alran/tracker-core.
  */
 export const RESERVED_FIELD_NAMES: readonly string[] = [
   'id', 'type', 'typeTags', 'issueNumber', 'issueKey', 'localKey', 'source', 'sourceRef',
@@ -133,7 +133,7 @@ export async function loadTypeDefs(
         issues.push({
           code: 'reserved-field',
           path: sourcePath,
-          message: `Field "${name}" of type ${typeId} uses a name Nimbalyst keeps for an item's own metadata, so its values are saved but never shown; rename the field`,
+          message: `Field "${name}" of type ${typeId} uses a name Alran keeps for an item's own metadata, so its values are saved but never shown; rename the field`,
         });
       }
     }

@@ -1,6 +1,6 @@
 /**
  * Public types. The document, placement and snapshot shapes mirror
- * `CollabDocsDataSource` (`@nimbalyst/collab-client/docs/dataSource.ts`)
+ * `CollabDocsDataSource` (`@alran/collab-client/docs/dataSource.ts`)
  * structurally, so a host adapter can hand them to the page-tree UI without
  * reshaping. They are restated here because this package must not depend on
  * the collab client.
@@ -269,7 +269,7 @@ export interface ActivityEntry {
 export type WatchFactory = (dir: string, onEvent: () => void) => { close(): void };
 
 export interface OpenWikiOptions {
-  /** `.nimbalyst/trackers` of the project. Without it no table types exist. */
+  /** `.alran/trackers` of the project. Without it no table types exist. */
   typesDir?: string | null;
   /**
    * Fix what the scan can fix: add missing ids, replace duplicate ids, repoint

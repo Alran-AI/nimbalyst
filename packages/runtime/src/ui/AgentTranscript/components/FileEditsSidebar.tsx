@@ -19,7 +19,7 @@ import {
   getFileDirectoryPaths,
   getWorkspaceRelativeFilePath,
   type FileDirectoryNode,
-} from '@nimbalyst/extension-sdk/file-tree';
+} from '@alran/extension-sdk/file-tree';
 import { getShowInFileBrowserLabel } from '../utils/fileBrowserLabel';
 
 interface FileEditsSidebarProps {
@@ -566,7 +566,7 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
 
     // Drag handler to enable dropping file as @-mention in AI input
     const handleDragStart = (e: React.DragEvent) => {
-      e.dataTransfer.setData('application/x-nimbalyst-file-mention', relativePath);
+      e.dataTransfer.setData('application/x-alran-file-mention', relativePath);
       e.dataTransfer.effectAllowed = 'copy';
     };
 

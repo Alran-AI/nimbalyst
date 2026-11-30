@@ -14,7 +14,7 @@
  * uses `remarkMath` + `rehypeKatex` (mounted by `TranscriptMathHost`), and
  * `remark-math` 6 does not implement the pandoc closing-followed-by-digit
  * rule, so text like `$7M in SaaS ARR ... $40M in ARR` is still collapsed as
- * KaTeX in the transcript. See nimbalyst/nimbalyst#462.
+ * KaTeX in the transcript. See alran/alran#462.
  *
  * The dominant false-positive pattern Greg s tests cover is the closing `$`
  * followed by a digit (currency followed by another currency amount). This
@@ -30,9 +30,9 @@
  *
  * A pair split across a single soft line break *is* escaped: remark-math pairs
  * any two `$` inside one paragraph, so `$990/mo.` + newline + `$1,500` was
- * rendering as math (nimbalyst/nimbalyst#1385).
+ * rendering as math (alran/alran#1385).
  *
- * Code is exempt (nimbalyst/nimbalyst#1373). A backslash is not an escape
+ * Code is exempt (alran/alran#1373). A backslash is not an escape
  * character inside `code` / `inlineCode`, so escaping there is not invisible
  * the way it is in prose: `awk '{print $1, $2}'` renders — and copies — as
  * `awk '{print \$1, \$2}'`, and the copied command no longer runs.
@@ -49,13 +49,13 @@ import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import type { Root, RootContent } from 'mdast';
 
-// The content may cross one soft line break (nimbalyst/nimbalyst#1385), but
+// The content may cross one soft line break (alran/alran#1385), but
 // never a blank line: that is a paragraph boundary, and remark-math will not
 // pair across it either.
 //
 // Neither delimiter may sit next to another `$`. To remark-math a `$$` run is
 // one display-math delimiter, never two inline ones, so a `$` drawn from such a
-// run is not a currency delimiter at all (nimbalyst/nimbalyst#1385). Without
+// run is not a currency delimiter at all (alran/alran#1385). Without
 // this, the second `$` of the opening `$$` in `$$5x + 1$$` read as a currency
 // opener — the closing `$` is followed by the digit that starts the formula.
 // The closing delimiter needs no `(?!\$)` of its own: `(?=\d)` already excludes

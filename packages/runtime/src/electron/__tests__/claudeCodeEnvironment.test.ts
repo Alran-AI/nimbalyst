@@ -8,7 +8,7 @@ const {
 } = vi.hoisted(() => ({
   existsSyncMock: vi.fn<(candidate: string) => boolean>(),
   readdirSyncMock: vi.fn<(dir: string) => string[]>(() => []),
-  getAppPathMock: vi.fn(() => '/Applications/Nimbalyst.app/Contents/Resources/app.asar'),
+  getAppPathMock: vi.fn(() => '/Applications/Alran.app/Contents/Resources/app.asar'),
 }));
 
 vi.mock('../../host/hostEnvironment', () => ({
@@ -29,7 +29,7 @@ vi.mock('fs', () => ({
 // The unpacked native package dir that resolveNativeBinaryPath targets for
 // darwin/arm64, given the mocked app path above.
 const UNPACKED_SDK_DIR =
-  '/Applications/Nimbalyst.app/Contents/Resources/app.asar.unpacked/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64';
+  '/Applications/Alran.app/Contents/Resources/app.asar.unpacked/node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64';
 
 describe('resolveClaudeCodeExecutablePath', () => {
   const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
@@ -164,14 +164,14 @@ describe('interrupted self-update detection (NIM-1573)', () => {
     existsSyncMock.mockReturnValue(false);
     readdirSyncMock.mockReturnValue([]);
     const base = environment.describeMissingClaudeRuntime();
-    expect(base).toMatch(/repair Nimbalyst/i);
+    expect(base).toMatch(/repair Alran/i);
     expect(base).not.toMatch(/orphan/i);
 
     // Orphan present -> message additionally names the interrupted self-update.
     existsSyncMock.mockImplementation((candidate: string) => candidate === UNPACKED_SDK_DIR);
     readdirSyncMock.mockReturnValue(['claude.old.1783585579626']);
     const withOrphan = environment.describeMissingClaudeRuntime();
-    expect(withOrphan).toMatch(/repair Nimbalyst/i);
+    expect(withOrphan).toMatch(/repair Alran/i);
     expect(withOrphan).not.toMatch(/interrupted/i);
     expect(withOrphan).toMatch(/preserved self-update/i);
   });

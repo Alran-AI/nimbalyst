@@ -1,5 +1,5 @@
 /**
- * What the nimbalyst-wiki plugin's hooks compute, with nothing that runs on
+ * What the alran-wiki plugin's hooks compute, with nothing that runs on
  * import. Two entries use it: wikiContextEntry.ts, bundled into the plugin as
  * scripts/wiki-context.mjs, and `nim hook` (commands/hook.ts), which the plugin
  * directory edition runs from the npm package instead of bundling.

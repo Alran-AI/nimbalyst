@@ -105,7 +105,7 @@ describe('ClaudeCodeProvider in-band session naming (NIM-1988)', () => {
  * #1177 — the git snapshot is the other mutable thing near the head of the
  * prompt. The CLI regenerated it from the live working tree on every resumed
  * turn, which invalidated the entire message prefix behind it (62.8% full
- * rewrite on resume turns vs 0.4% in-process). Nimbalyst now injects its own
+ * rewrite on resume turns vs 0.4% in-process). Alran now injects its own
  * snapshot, so it has to obey the same freeze invariant the naming decision
  * does: resolved once per session, then never re-read.
  */

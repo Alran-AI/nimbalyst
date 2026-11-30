@@ -4,7 +4,7 @@
  * (CrewRuntime), and registers the crew's agent tools plus the panel-only
  * tools the Crew panel calls.
  *
- * Everything Crew stores is a file under nimbalyst-local/crew/ or metadata on
+ * Everything Crew stores is a file under alran-local/crew/ or metadata on
  * sessions the host created for it. The data dir holds the token usage ledger
  * and a cache of held wakes.
  */

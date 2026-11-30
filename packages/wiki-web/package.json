@@ -1,20 +1,20 @@
 {
-  "name": "@nimbalyst/wiki-web",
+  "name": "@alran/wiki-web",
   "version": "0.12.7",
-  "description": "Browser app for `nim wiki serve`: shows a Nimbalyst local wiki folder in a browser. Static files only; nim serves them.",
+  "description": "Browser app for `nim wiki serve`: shows a Alran local wiki folder in a browser. Static files only; nim serves them.",
   "license": "MIT",
   "type": "module",
-  "nimbalystWikiApi": 1,
+  "alranWikiApi": 1,
   "files": [
     "dist"
   ],
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://github.com/nimbalyst/nimbalyst/tree/main/packages/wiki-web#readme",
+  "homepage": "https://github.com/Alran-AI/nimbalyst/tree/main/packages/wiki-web#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nimbalyst/nimbalyst.git",
+    "url": "https://github.com/Alran-AI/nimbalyst.git",
     "directory": "packages/wiki-web"
   },
   "scripts": {
@@ -45,14 +45,14 @@
     "@lexical/utils": "0.53.0",
     "@lexical/yjs": "0.53.0",
     "@monaco-editor/react": "^4.7.0",
-    "@nimbalyst/collab-bundle": "workspace:*",
-    "@nimbalyst/excalidraw-extension": "workspace:*",
-    "@nimbalyst/extension-calc-sheets": "workspace:*",
-    "@nimbalyst/extension-csv-spreadsheet": "workspace:*",
-    "@nimbalyst/extension-datamodellm": "workspace:*",
-    "@nimbalyst/local-wiki": "workspace:*",
-    "@nimbalyst/mockuplm": "workspace:*",
-    "@nimbalyst/web-editors": "workspace:*",
+    "@alran/collab-bundle": "workspace:*",
+    "@alran/excalidraw-extension": "workspace:*",
+    "@alran/extension-calc-sheets": "workspace:*",
+    "@alran/extension-csv-spreadsheet": "workspace:*",
+    "@alran/extension-datamodellm": "workspace:*",
+    "@alran/local-wiki": "workspace:*",
+    "@alran/mockuplm": "workspace:*",
+    "@alran/web-editors": "workspace:*",
     "@revolist/react-datagrid": "4.21.4",
     "@revolist/revogrid": "4.21.4",
     "@types/react": "^19.2.17",

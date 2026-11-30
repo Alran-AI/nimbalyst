@@ -10,7 +10,7 @@
 # Usage:
 #   bash packages/android/scripts/record-walkthrough.sh
 #   bash packages/android/scripts/record-walkthrough.sh --manual --device=<serial> --duration=120
-#   bash packages/android/scripts/record-walkthrough.sh --output=/tmp/nimbalyst.mp4
+#   bash packages/android/scripts/record-walkthrough.sh --output=/tmp/alran.mp4
 #
 # Play Console note: the store listing's promo video field takes a YouTube URL,
 # not a file. Upload the mp4 yourself and paste the link.
@@ -20,7 +20,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ANDROID_DIR="$(dirname "$SCRIPT_DIR")"
 APK="$ANDROID_DIR/app/build/outputs/apk/debug/app-debug.apk"
-APP_ID="com.nimbalyst.app"
+APP_ID="com.alran.app"
 ACTIVITY="$APP_ID/.MainActivity"
 OUTPUT="$ANDROID_DIR/screenshots/walkthrough.mp4"
 
@@ -58,7 +58,7 @@ if [ "$DURATION" -gt 180 ]; then
 fi
 
 mkdir -p "$(dirname "$OUTPUT")"
-DEVICE_MP4="/sdcard/nimbalyst-walkthrough.mp4"
+DEVICE_MP4="/sdcard/alran-walkthrough.mp4"
 
 EMULATOR_PID=""
 cleanup() {

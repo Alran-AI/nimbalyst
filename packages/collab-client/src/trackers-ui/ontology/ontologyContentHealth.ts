@@ -10,7 +10,7 @@
  * product label expects a market and a maker, so the old "no market" and
  * "no maker" reports keep working on today's data.
  */
-import type { LabelRegistry, PredicateDefinition } from '@nimbalyst/tracker-schema';
+import type { LabelRegistry, PredicateDefinition } from '@alran/tracker-schema';
 import { computeLabelHealth } from './ontologyLabelHealth';
 import {
   buildKnowledgeGraph,

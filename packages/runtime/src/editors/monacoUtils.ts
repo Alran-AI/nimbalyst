@@ -20,7 +20,7 @@ import { MONACO_LANGUAGE_BY_EXTENSION } from './monacoLanguages';
  * Monaco's `editor.defineTheme()` enforces `/^[a-z0-9\-]+$/` on theme
  * names and silently falls back to `vs` (light) in `setTheme()` when an
  * unknown name is passed. Our namespaced extension ids -- e.g.
- * `com.rosepinetheme.nimbalyst:rose-pine` -- contain `.` and `:`, which
+ * `com.rosepinetheme.alran:rose-pine` -- contain `.` and `:`, which
  * violate the regex.
  *
  * The manifest validator already pins `contribution.id` (the part after
@@ -59,14 +59,14 @@ const BUILTIN_THEME_TO_MONACO: Record<string, string> = {
 };
 
 /**
- * Map Nimbalyst theme to Monaco editor theme.
+ * Map Alran theme to Monaco editor theme.
  *
  * Resolution order for `extensionThemeId`:
  *   1. Built-in/legacy mapping in `BUILTIN_THEME_TO_MONACO`.
  *   2. Registry lookup -- if the theme is registered and carries a
  *      `monaco` definition, the namespaced theme id IS the Monaco theme
  *      name (the renderer bridge registers it under that id).
- *   3. Fallback to base Monaco theme using `isDark` / `nimbalystTheme`.
+ *   3. Fallback to base Monaco theme using `isDark` / `alranTheme`.
  *
  * Monaco built-in themes:
  *   - 'vs'        : light
@@ -74,7 +74,7 @@ const BUILTIN_THEME_TO_MONACO: Record<string, string> = {
  *   - 'hc-black'  : high contrast dark
  *   - 'hc-light'  : high contrast light
  */
-export function getMonacoTheme(nimbalystTheme: ConfigTheme, isDark?: boolean, extensionThemeId?: string): string {
+export function getMonacoTheme(alranTheme: ConfigTheme, isDark?: boolean, extensionThemeId?: string): string {
   if (extensionThemeId) {
     const builtin = BUILTIN_THEME_TO_MONACO[extensionThemeId];
     if (builtin) {
@@ -91,7 +91,7 @@ export function getMonacoTheme(nimbalystTheme: ConfigTheme, isDark?: boolean, ex
     }
   }
 
-  switch (nimbalystTheme) {
+  switch (alranTheme) {
     case 'light':
       return 'vs';
 

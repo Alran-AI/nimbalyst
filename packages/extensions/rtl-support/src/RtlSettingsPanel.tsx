@@ -1,5 +1,5 @@
 /**
- * RtlSettingsPanel — the extension settings panel inside Nimbalyst Settings.
+ * RtlSettingsPanel — the extension settings panel inside Alran Settings.
  *
  * Lets users configure RTL settings without editing JSON:
  *  - enabled (toggle)
@@ -36,7 +36,7 @@ export function RtlSettingsPanel({ theme }: RtlSettingsPanelProps) {
     saveSettings(next);
     setDebug(next.debug);
     // Notify the runtime API
-    const api = (globalThis as Record<string, unknown>).nimbalystRtlSupport as {
+    const api = (globalThis as Record<string, unknown>).alranRtlSupport as {
       updateSettings?: (s: Partial<RtlSettings>) => void;
     } | undefined;
     api?.updateSettings?.(next);

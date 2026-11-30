@@ -49,7 +49,7 @@ When running E2E tests for a new feature or bug fix, always show the results vis
      -vf "fps=10,scale=1080:-1:flags=lanczos" -loop 0 \
      e2e_test_output/videos/test-results.gif
    ```
-3. **Display inline** using `mcp__nimbalyst__display_to_user` with the GIF path
+3. **Display inline** using `mcp__alran__display_to_user` with the GIF path
 
 This lets the user see the test run directly in the conversation without opening external files.
 
@@ -132,7 +132,7 @@ background check.
 
 1. Make sure `pnpm run dev` is running (tests connect to the dev server on port 5273)
 2. Run the full suite: `pnpm exec playwright test --reporter=line`
-3. Review failures - known flaky tests are documented in the [e2e-test-inventory.md](./../nimbalyst-local/plans/e2e-test-inventory.md)
+3. Review failures - known flaky tests are documented in the [e2e-test-inventory.md](./../alran-local/plans/e2e-test-inventory.md)
 4. Fix any new failures before releasing
 
 ### Important Constraints
@@ -143,23 +143,23 @@ background check.
 
 ## Extension Tests (CDP-based)
 
-Extension tests are separate from E2E tests. They connect to a **running** Nimbalyst instance via CDP rather than launching a fresh Electron process. This is used for testing custom editors, panels, and AI tools provided by extensions.
+Extension tests are separate from E2E tests. They connect to a **running** Alran instance via CDP rather than launching a fresh Electron process. This is used for testing custom editors, panels, and AI tools provided by extensions.
 
 ### Key Differences from E2E Tests
 
 | | E2E Tests | Extension Tests |
 | --- | --- | --- |
 | **Config** | `playwright.config.ts` | `packages/electron/playwright-extension.config.ts` |
-| **How it runs** | Launches fresh Electron | Connects to running Nimbalyst via CDP |
+| **How it runs** | Launches fresh Electron | Connects to running Alran via CDP |
 | **Location** | `packages/electron/e2e/` | `packages/extensions/*/tests/` |
 | **Prerequisite** | Dev server on port 5273 | Full `pnpm run dev` with CDP on port 9222 |
 
 ### Writing Extension Tests
 
-Always import from `@nimbalyst/extension-sdk/testing`:
+Always import from `@alran/extension-sdk/testing`:
 
 ```typescript
-import { test, expect, extensionEditor } from '@nimbalyst/extension-sdk/testing';
+import { test, expect, extensionEditor } from '@alran/extension-sdk/testing';
 import * as path from 'path';
 
 const SAMPLE_FILE = path.resolve(__dirname, '../samples/demo.csv');
@@ -168,7 +168,7 @@ test.describe('My Extension', () => {
   test.describe.configure({ mode: 'serial' });
 
   test('loads and renders', async ({ page }) => {
-    // page is already connected to the correct Nimbalyst window
+    // page is already connected to the correct Alran window
     const editor = extensionEditor(page, 'com.my.extension');
     await expect(editor).toBeVisible();
   });
@@ -177,11 +177,11 @@ test.describe('My Extension', () => {
 
 ### Multi-Window: How the Correct Window is Found
 
-The `test` fixture from `@nimbalyst/extension-sdk/testing` automatically finds the Nimbalyst window whose workspace contains the test file. It does this by comparing `testInfo.file` against each window's `workspacePath` via CDP. This means:
+The `test` fixture from `@alran/extension-sdk/testing` automatically finds the Alran window whose workspace contains the test file. It does this by comparing `testInfo.file` against each window's `workspacePath` via CDP. This means:
 
 - **Never hardcode workspace paths** in test files
 - **Never grab the first CDP page** — always use the SDK fixture
-- Tests in external extension projects work automatically as long as the project is open in Nimbalyst
+- Tests in external extension projects work automatically as long as the project is open in Alran
 - Use `path.resolve(__dirname, '../samples/...')` for sample file paths — never absolute paths
 
 ### Running Extension Tests
@@ -199,9 +199,9 @@ pnpm run test:extensions --list
 
 ### Playwright Extension Panel
 
-The Playwright panel in Nimbalyst auto-detects extension tests and shows them alongside E2E tests. A config dropdown lets you switch between E2E and extension test configs. Clicking "Run" on an extension test automatically uses the correct config and environment.
+The Playwright panel in Alran auto-detects extension tests and shows them alongside E2E tests. A config dropdown lets you switch between E2E and extension test configs. Clicking "Run" on an extension test automatically uses the correct config and environment.
 
-> **Build first:** make sure `pnpm --filter @nimbalyst/electron run build` has been executed so `packages/electron/out/main/index.js` exists before launching the Electron project.
+> **Build first:** make sure `pnpm --filter @alran/electron run build` has been executed so `packages/electron/out/main/index.js` exists before launching the Electron project.
 
 Artifacts (traces, screenshots, videos) are captured on the first retry or failure and saved under `playwright-report/`.
 
@@ -227,7 +227,7 @@ Tests are organized by feature area under `packages/electron/e2e/` (29 spec file
 - `e2e/walkthroughs/` - Walkthrough system
 - `e2e/worktree/` - Git worktree integration
 
-See the full inventory with test counts and status at `nimbalyst-local/plans/e2e-test-inventory.md`.
+See the full inventory with test counts and status at `alran-local/plans/e2e-test-inventory.md`.
 
 ## Test Consolidation (Performance Critical)
 

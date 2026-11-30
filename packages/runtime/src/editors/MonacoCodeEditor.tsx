@@ -4,7 +4,7 @@
  * This component wraps Monaco Editor to provide:
  * - Normal editing mode with syntax highlighting
  * - Diff mode for AI-generated changes
- * - Same interface as NimbalystEditor for seamless TabEditor integration
+ * - Same interface as AlranEditor for seamless TabEditor integration
  *
  * Content Ownership Pattern:
  * - This editor OWNS its content state
@@ -132,7 +132,7 @@ export const MonacoCodeEditor: React.FC<MonacoCodeEditorProps> = ({
   // Get Monaco language from file extension
   const language = getMonacoLanguage(filePath);
 
-  // Get Monaco theme from Nimbalyst theme (with custom theme support for extensions)
+  // Get Monaco theme from Alran theme (with custom theme support for extensions)
   const monacoTheme = getMonacoTheme(theme, undefined, extensionThemeId);
 
   /**

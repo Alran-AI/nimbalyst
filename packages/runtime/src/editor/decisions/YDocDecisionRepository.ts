@@ -53,7 +53,7 @@ import type {
   DecisionResolvedValue,
   DecisionVote,
   FeedbackAnswer,
-} from "@nimbalyst/collab-protocol";
+} from "@alran/collab-protocol";
 
 /** Top-level container names, siblings of the Lexical root on the same Y.Doc. */
 export const DECISION_VOTES_KEY = "decisions";

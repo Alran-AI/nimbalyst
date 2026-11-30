@@ -12,8 +12,8 @@ import * as path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { initWiki, openWiki } from '@nimbalyst/local-wiki';
-import { PAGE_TOOL_NAMES, pageToolContract } from '@nimbalyst/collab-protocol';
+import { initWiki, openWiki } from '@alran/local-wiki';
+import { PAGE_TOOL_NAMES, pageToolContract } from '@alran/collab-protocol';
 import { handleMessage, runStdioServer } from '../stdioServer.js';
 import { TeamScopeRefusal, ToolMap, textResult } from '../toolMap.js';
 import { resolvePluginWorkspace } from '../pluginWorkspace.js';
@@ -42,15 +42,15 @@ beforeAll(async () => {
     external: ['better-sqlite3'],
     define: { __NIM_VERSION__: JSON.stringify('0.0.0-test') },
     alias: {
-      '@nimbalyst/tracker-core': path.join(repoRoot, 'packages/tracker-core/src/index.ts'),
-      '@nimbalyst/local-wiki': path.join(repoRoot, 'packages/local-wiki/src/index.ts'),
-      '@nimbalyst/collab-protocol': path.join(repoRoot, 'packages/collab-protocol/src/index.ts'),
-      '@nimbalyst/runtime/core/pageMarkSyntax': path.join(repoRoot, 'packages/runtime/src/core/pageMarkSyntax.ts'),
+      '@alran/tracker-core': path.join(repoRoot, 'packages/tracker-core/src/index.ts'),
+      '@alran/local-wiki': path.join(repoRoot, 'packages/local-wiki/src/index.ts'),
+      '@alran/collab-protocol': path.join(repoRoot, 'packages/collab-protocol/src/index.ts'),
+      '@alran/runtime/core/pageMarkSyntax': path.join(repoRoot, 'packages/runtime/src/core/pageMarkSyntax.ts'),
       // As in scripts/build.mjs: the session-inputs server `nim hook` runs.
-      '@nimbalyst/wiki-plugin/session-inputs': path.join(repoRoot, 'packages/extensions/knowledge/src/sessionInputs/server.ts'),
-      '@nimbalyst/runtime/core/citationSyntax': path.join(repoRoot, 'packages/runtime/src/core/citationSyntax.ts'),
-      '@nimbalyst/runtime/core/textColorSyntax': path.join(repoRoot, 'packages/runtime/src/core/textColorSyntax.ts'),
-      '@nimbalyst/runtime/editor/commenting/quoteMatch': path.join(repoRoot, 'packages/runtime/src/editor/commenting/quoteMatch.ts'),
+      '@alran/wiki-plugin/session-inputs': path.join(repoRoot, 'packages/extensions/knowledge/src/sessionInputs/server.ts'),
+      '@alran/runtime/core/citationSyntax': path.join(repoRoot, 'packages/runtime/src/core/citationSyntax.ts'),
+      '@alran/runtime/core/textColorSyntax': path.join(repoRoot, 'packages/runtime/src/core/textColorSyntax.ts'),
+      '@alran/runtime/editor/commenting/quoteMatch': path.join(repoRoot, 'packages/runtime/src/editor/commenting/quoteMatch.ts'),
     },
     logLevel: 'silent',
   });
@@ -101,7 +101,7 @@ describe('nim mcp over stdio', () => {
       call(6, 'initLocalWiki', {}),
       call(7, 'listPages', {}),
     ], empty);
-    const created = existsSync(path.join(empty, 'nimbalyst-local', 'wiki', 'Home.md'));
+    const created = existsSync(path.join(empty, 'alran-local', 'wiki', 'Home.md'));
     rmSync(empty, { recursive: true, force: true });
 
     expect(code).toBe(0);
@@ -114,7 +114,7 @@ describe('nim mcp over stdio', () => {
         result: {
           protocolVersion: '2025-06-18',
           capabilities: { tools: {} },
-          serverInfo: { name: 'nimbalyst-local', version: expect.any(String) },
+          serverInfo: { name: 'alran-local', version: expect.any(String) },
           instructions: LOCAL_SERVER_INSTRUCTIONS,
         },
       },
@@ -143,18 +143,18 @@ describe('nim mcp over stdio', () => {
   it('edits pages and typed pages in a local wiki, and refuses team scope', async () => {
     const project = realpathSync(mkdtempSync(path.join(tmpdir(), 'nim-mcp-wiki-')));
     try {
-      const dir = path.join(project, 'nimbalyst-local', 'wiki');
-      mkdirSync(path.join(project, '.nimbalyst', 'trackers'), { recursive: true });
+      const dir = path.join(project, 'alran-local', 'wiki');
+      mkdirSync(path.join(project, '.alran', 'trackers'), { recursive: true });
       writeFileSync(
-        path.join(project, '.nimbalyst', 'trackers', 'competitor.yaml'),
+        path.join(project, '.alran', 'trackers', 'competitor.yaml'),
         'type: competitor\ndisplayName: Competitor\nstorage: pages\nfields:\n  - name: title\n    type: string\n  - name: status\n    type: select\n  - name: activity\n    type: select\n',
       );
-      writeFileSync(path.join(project, '.nimbalyst', 'trackers', 'partner.yaml'), 'type: partner\ndisplayNamePlural: Partners\nstorage: table # one CSV\nfields:\n  - name: tier\n    type: select\n');
+      writeFileSync(path.join(project, '.alran', 'trackers', 'partner.yaml'), 'type: partner\ndisplayNamePlural: Partners\nstorage: table # one CSV\nfields:\n  - name: tier\n    type: select\n');
       await initWiki(dir);
       const wiki = await openWiki(dir);
       const home = (await wiki.command({ type: 'register-document', title: 'Home', parentFolderId: null, body: 'Welcome.\n' })).id!;
       // A type without `storage:` keeps its items in the app database; an existing page of it stays editable.
-      writeFileSync(path.join(project, '.nimbalyst', 'trackers', 'github-pr.yaml'), 'type: github-pr\ndisplayName: Pull request\n');
+      writeFileSync(path.join(project, '.alran', 'trackers', 'github-pr.yaml'), 'type: github-pr\ndisplayName: Pull request\n');
       const pr = (await wiki.command({ type: 'register-document', title: 'PR 1', parentFolderId: null, pageType: 'github-pr' })).id!;
       writeFileSync(path.join(dir, 'Partners.csv'), 'id,title,tier\nP1,Globex,gold\n');
       wiki.close();
@@ -188,12 +188,12 @@ describe('nim mcp over stdio', () => {
       expect(body(4).items.map((i: { title: string; status: string }) => [i.title, i.status])).toEqual([['Acme', 'active']]);
       for (const i of [5, 6]) {
         expect(results[i].isError).toBe(true);
-        expect(results[i].content[0].text).toContain('on the `nimbalyst-team` server');
+        expect(results[i].content[0].text).toContain('on the `alran-team` server');
       }
       expect(results[7].isError).toBe(true);
       expect(results[7].content[0].text).toContain('"bug" is not a wiki type');
       expect(results[8].isError).toBe(true);
-      expect(results[8].content[0].text).toContain('"github-pr" items live in the Nimbalyst app database');
+      expect(results[8].content[0].text).toContain('"github-pr" items live in the Alran app database');
       expect(results[8].content[0].text).toContain('storage: pages');
       expect(body(9)).toMatchObject({ id: pr, type: 'github-pr', status: 'merged' });
       // A drawing is its own file; its body is the raw file text.
@@ -204,7 +204,7 @@ describe('nim mcp over stdio', () => {
       expect(body(13).types.find((t: { type: string }) => t.type === 'competitor').problems).toEqual([expect.stringContaining('"activity"')]);
       expect(body(14)).toMatchObject({ type: 'partner', storage: 'pages', converted: ['P1'] });
       expect(body(15)).toMatchObject({ id: 'P1', title: 'Globex', storage: 'pages', path: 'Globex.md' });
-      expect(readFileSync(path.join(project, '.nimbalyst', 'trackers', 'partner.yaml'), 'utf8')).toContain('storage: pages # one CSV');
+      expect(readFileSync(path.join(project, '.alran', 'trackers', 'partner.yaml'), 'utf8')).toContain('storage: pages # one CSV');
     } finally {
       rmSync(project, { recursive: true, force: true });
     }
@@ -212,7 +212,7 @@ describe('nim mcp over stdio', () => {
 });
 
 describe('tool calls', () => {
-  const info = { name: 'nimbalyst-local', version: 'test' };
+  const info = { name: 'alran-local', version: 'test' };
   const tools = new ToolMap()
     .register({
       definition: { name: 'echo', description: 'Echo.', inputSchema: { type: 'object', properties: {} } },
@@ -240,7 +240,7 @@ describe('tool calls', () => {
     const [echo, refused, unknown] = written.trim().split('\n').map((line) => JSON.parse(line));
     expect(echo.result).toEqual({ content: [{ type: 'text', text: '{"a":1}' }] });
     expect(refused.result.isError).toBe(true);
-    expect(refused.result.content[0].text).toContain('Call `tracker_update` on the `nimbalyst-team` server');
+    expect(refused.result.content[0].text).toContain('Call `tracker_update` on the `alran-team` server');
     expect(unknown.error).toEqual({ code: -32602, message: 'Unknown tool: nope' });
   });
 
@@ -258,7 +258,7 @@ describe('re-pointing the server at another project', () => {
   const project = async (withWiki: boolean) => {
     const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'nim-mcp-repoint-')));
     projects.push(dir);
-    if (withWiki) await initWiki(path.join(dir, 'nimbalyst-local', 'wiki'));
+    if (withWiki) await initWiki(path.join(dir, 'alran-local', 'wiki'));
     return dir;
   };
   afterAll(() => {
@@ -273,8 +273,8 @@ describe('re-pointing the server at another project', () => {
     const a = await project(true);
     const b = await project(true);
     const empty = await project(false);
-    const wikiA = path.join(a, 'nimbalyst-local', 'wiki');
-    const wikiB = path.join(b, 'nimbalyst-local', 'wiki');
+    const wikiA = path.join(a, 'alran-local', 'wiki');
+    const wikiB = path.join(b, 'alran-local', 'wiki');
     const tools = createLocalToolMap(localWikiContext(a));
 
     expect((await run(tools, 'listPages')).body().wikiFolder).toBe(wikiA);
@@ -298,13 +298,13 @@ describe('re-pointing the server at another project', () => {
     const none = await run(tools, 'useLocalWiki', { folder: empty });
     expect(none.isError).toBe(true);
     expect(none.text).toContain('initLocalWiki');
-    expect(none.text).toContain(path.join(empty, 'nimbalyst-local', 'wiki'));
-    expect((await run(tools, 'initLocalWiki')).body().dir).toBe(path.join(empty, 'nimbalyst-local', 'wiki'));
+    expect(none.text).toContain(path.join(empty, 'alran-local', 'wiki'));
+    expect((await run(tools, 'initLocalWiki')).body().dir).toBe(path.join(empty, 'alran-local', 'wiki'));
   });
 
   it('useLocalWiki on a wiki folder that is its own git repository makes that folder the project', async () => {
     const outer = await project(true);
-    const wiki = path.join(outer, 'nimbalyst-local', 'wiki');
+    const wiki = path.join(outer, 'alran-local', 'wiki');
     execFileSync('git', ['init', '-q'], { cwd: wiki, stdio: 'ignore' });
     // Sandboxed: the repository is the temp wiki folder, never this checkout.
     expect(realpathSync(execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: wiki, encoding: 'utf8' }).trim())).toBe(wiki);
@@ -315,10 +315,10 @@ describe('re-pointing the server at another project', () => {
 
   it('pagesForFiles names the pages whose paths cover the given files, and which clock dated them', async () => {
     const dir = await project(true);
-    writeFileSync(path.join(dir, 'nimbalyst-local', 'wiki', 'Sync.md'), '---\nid: page-sync\npaths: [src/sync/**]\n---\n\nBody.\n');
+    writeFileSync(path.join(dir, 'alran-local', 'wiki', 'Sync.md'), '---\nid: page-sync\npaths: [src/sync/**]\n---\n\nBody.\n');
     const tools = createLocalToolMap(localWikiContext(dir));
     const result = (await run(tools, 'pagesForFiles', { files: ['src/sync/a.ts', 'README.md'] })).body();
-    expect(result).toMatchObject({ wikiFolder: path.join(dir, 'nimbalyst-local', 'wiki'), source: 'given' });
+    expect(result).toMatchObject({ wikiFolder: path.join(dir, 'alran-local', 'wiki'), source: 'given' });
     // Outside git there is no commit to compare, so nothing is stale and the page is dated by mtime.
     expect(result.pages).toEqual([expect.objectContaining({ id: 'page-sync', title: 'Sync', files: ['src/sync/a.ts'], stale: false, clock: 'mtime' })]);
     const none = await run(createLocalToolMap(localWikiContext(await project(false))), 'pagesForFiles', {});
@@ -332,7 +332,7 @@ describe('re-pointing the server at another project', () => {
     const page = (await run(tools, 'createSharedDoc', { title: 'Sync' })).body();
     const set = (await run(tools, 'setPageFields', { itemId: page.itemId ?? page.documentId, fields: { paths: ['src/sync/**', 'packages/sync'] } })).body();
     expect(set.fields.paths).toEqual(['src/sync/**', 'packages/sync']);
-    expect(readFileSync(path.join(dir, 'nimbalyst-local', 'wiki', 'Sync.md'), 'utf8')).toContain('src/sync/**');
+    expect(readFileSync(path.join(dir, 'alran-local', 'wiki', 'Sync.md'), 'utf8')).toContain('src/sync/**');
     const bad = (await run(tools, 'setPageFields', { itemId: set.itemId, fields: { paths: 'src/**' } })).body();
     expect(bad.ignored).toEqual(['paths']);
     expect(bad.fields.paths).toEqual(['src/sync/**', 'packages/sync']);
@@ -344,7 +344,7 @@ describe('re-pointing the server at another project', () => {
 
   it('wikiDoctor and listMarks answer over the local wiki, and ask for initLocalWiki without one', async () => {
     const dir = await project(true);
-    const wikiDir = path.join(dir, 'nimbalyst-local', 'wiki');
+    const wikiDir = path.join(dir, 'alran-local', 'wiki');
     writeFileSync(path.join(wikiDir, 'Storage.md'), '---\nid: page-storage\n---\n\n[Use SQLite.]{decided by=Dana on=2026-10-01 over=Postgres} [Backups?]{open}\n');
     const tools = createLocalToolMap(localWikiContext(dir));
     const doctor = (await run(tools, 'wikiDoctor', {})).body();
@@ -375,7 +375,7 @@ describe('re-pointing the server at another project', () => {
 
   it('sends the instructions it was given in initialize, and none when given none', async () => {
     const initialize = { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} };
-    const info = { name: 'nimbalyst-local', version: 'test' };
+    const info = { name: 'alran-local', version: 'test' };
     const bare = (await handleMessage(initialize, new ToolMap(), info)) as { result: Record<string, unknown> };
     expect(bare.result).not.toHaveProperty('instructions');
     const given = (await handleMessage(initialize, new ToolMap(), info, undefined, 'Read the wiki.')) as { result: { instructions: string } };
@@ -401,7 +401,7 @@ describe('re-pointing the server at another project', () => {
 });
 
 describe('plugin workspace', () => {
-  const pluginRoot = '/home/u/.codex/plugins/cache/nimbalyst/nimbalyst-wiki/0.3.0';
+  const pluginRoot = '/home/u/.codex/plugins/cache/alran/alran-wiki/0.3.0';
 
   it('uses Claude Code project, else Codex PWD only when started in the plugin directory', () => {
     expect(resolvePluginWorkspace({ CLAUDE_PROJECT_DIR: '/repo', PWD: '/other' }, pluginRoot, pluginRoot)).toBe('/repo');
@@ -416,7 +416,7 @@ describe('plugin update check', () => {
   const install: PluginInstall = {
     kind: 'plugin',
     agent: 'claude',
-    marketplace: 'nimbalyst',
+    marketplace: 'alran',
     version: '0.5.0',
     url: 'https://example.test/plugin.json',
   };
@@ -434,14 +434,14 @@ describe('plugin update check', () => {
       const tools = new ToolMap()
         .register({ definition: { name: 'ok', description: 'Ok.', inputSchema: { type: 'object', properties: {} } }, call: async () => textResult('done') })
         .register({ definition: { name: 'bad', description: 'Bad.', inputSchema: { type: 'object', properties: {} } }, call: async () => textResult('no', true) });
-      const info = { name: 'nimbalyst-local', version: 'test' };
+      const info = { name: 'alran-local', version: 'test' };
       const call = (id: number, name: string) => handleMessage({ jsonrpc: '2.0', id, method: 'tools/call', params: { name } }, tools, info, check.takeNotice) as Promise<any>;
 
       expect((await call(1, 'bad')).result.content).toHaveLength(1);
       const first = (await call(2, 'ok')).result.content;
       expect(first).toHaveLength(2);
-      expect(first[1].text).toContain('Nimbalyst Wiki 0.6.0 is available (installed: 0.5.0)');
-      expect(first[1].text).toContain('`claude plugin update nimbalyst-wiki@nimbalyst`');
+      expect(first[1].text).toContain('Alran Wiki 0.6.0 is available (installed: 0.5.0)');
+      expect(first[1].text).toContain('`claude plugin update alran-wiki@alran`');
       expect((await call(3, 'ok')).result.content).toHaveLength(1);
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -466,9 +466,9 @@ describe('plugin update check', () => {
       const fresh = startUpdateCheck({ install, env: {}, cacheFile, now: () => day - 1, fetchImpl: noFetch, log: () => {} });
       await fresh.settled;
       expect(fetched).toBe(false);
-      expect(fresh.takeNotice()).toContain('Nimbalyst Wiki 0.7.0');
+      expect(fresh.takeNotice()).toContain('Alran Wiki 0.7.0');
 
-      const optedOut = startUpdateCheck({ install, env: { NIMBALYST_WIKI_NO_UPDATE_CHECK: '1' }, cacheFile, now: () => 2 * day, fetchImpl: noFetch });
+      const optedOut = startUpdateCheck({ install, env: { ALRAN_WIKI_NO_UPDATE_CHECK: '1' }, cacheFile, now: () => 2 * day, fetchImpl: noFetch });
       await optedOut.settled;
       expect(fetched).toBe(false);
       expect(optedOut.takeNotice()).toBeNull();
@@ -502,9 +502,9 @@ describe('plugin update check', () => {
   it('detects which agent and marketplace installed the plugin, and skips anything else', async () => {
     const home = mkdtempSync(path.join(tmpdir(), 'nim-install-'));
     try {
-      const codexRoot = path.join(home, '.codex/plugins/cache/nimbalyst-wiki/nimbalyst-wiki/0.5.0');
-      const claudeRoot = path.join(home, '.claude/plugins/cache/nimbalyst/nimbalyst-wiki/0.5.0');
-      const otherRoot = path.join(home, '.claude/plugins/cache/someone-else/nimbalyst-wiki/0.5.0');
+      const codexRoot = path.join(home, '.codex/plugins/cache/alran-wiki/alran-wiki/0.5.0');
+      const claudeRoot = path.join(home, '.claude/plugins/cache/alran/alran-wiki/0.5.0');
+      const otherRoot = path.join(home, '.claude/plugins/cache/someone-else/alran-wiki/0.5.0');
       for (const root of [codexRoot, claudeRoot, otherRoot]) {
         for (const dirName of ['.claude-plugin', '.codex-plugin']) {
           mkdirSync(path.join(root, dirName), { recursive: true });
@@ -513,15 +513,15 @@ describe('plugin update check', () => {
       }
 
       const codex = detectPluginInstall({ PWD: '/repo' }, codexRoot, codexRoot);
-      expect(codex).toMatchObject({ agent: 'codex', marketplace: 'nimbalyst-wiki', version: '0.5.0' });
-      expect(codex?.url).toContain('nimbalyst-wiki/main/.codex-plugin/plugin.json');
-      // The `nimbalyst` marketplace installs from the generated mirror too, so it reads the mirror's manifest.
+      expect(codex).toMatchObject({ agent: 'codex', marketplace: 'alran-wiki', version: '0.5.0' });
+      expect(codex?.url).toContain('alran-wiki/main/.codex-plugin/plugin.json');
+      // The `alran` marketplace installs from the generated mirror too, so it reads the mirror's manifest.
       const claude = detectPluginInstall({ CLAUDE_PROJECT_DIR: '/repo' }, '/repo', claudeRoot);
-      expect(claude).toMatchObject({ agent: 'claude', marketplace: 'nimbalyst' });
-      expect(claude?.url).toBe('https://raw.githubusercontent.com/nimbalyst/nimbalyst-wiki/main/.claude-plugin/plugin.json');
+      expect(claude).toMatchObject({ agent: 'claude', marketplace: 'alran' });
+      expect(claude?.url).toBe('https://raw.githubusercontent.com/alran/alran-wiki/main/.claude-plugin/plugin.json');
 
       expect(detectPluginInstall({}, '/repo', otherRoot)).toBeNull();
-      expect(detectPluginInstall({}, '/repo', path.join(repoRoot, 'plugins/nimbalyst-wiki'))).toBeNull();
+      expect(detectPluginInstall({}, '/repo', path.join(repoRoot, 'plugins/alran-wiki'))).toBeNull();
 
       // `nim mcp` as each agent's plugin config starts it through npx, in the project: Claude Code
       // passes the plugin root; Codex can't, so its install is found under the CLI's own version.
@@ -533,25 +533,25 @@ describe('plugin update check', () => {
 
       const notice = startUpdateCheck({ install: { ...codex!, version: '0.4.0' }, env: {}, cacheFile: path.join(home, 'c.json'), now: () => 0, fetchImpl: manifestFetch('0.5.0'), log: () => {} });
       await notice.settled;
-      expect(notice.takeNotice()).toContain('run `codex plugin marketplace upgrade nimbalyst-wiki`, then start a new session');
+      expect(notice.takeNotice()).toContain('run `codex plugin marketplace upgrade alran-wiki`, then start a new session');
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
   });
 
   it('classifies the npm or pnpm install a running nim belongs to, and what npm cannot update', () => {
-    const bin = (...parts: string[]) => path.join(path.sep, ...parts, 'node_modules', '@nimbalyst', 'cli', 'dist', 'bin', 'cli.js');
+    const bin = (...parts: string[]) => path.join(path.sep, ...parts, 'node_modules', '@alran', 'cli', 'dist', 'bin', 'cli.js');
     expect(detectNpmInstall(bin('usr', 'local', 'lib'), '0.9.0')).toMatchObject({
       kind: 'npm',
       manager: 'npm',
       global: true,
-      packageDir: path.join(path.sep, 'usr', 'local', 'lib', 'node_modules', '@nimbalyst', 'cli'),
-      url: 'https://registry.npmjs.org/@nimbalyst/cli/latest',
+      packageDir: path.join(path.sep, 'usr', 'local', 'lib', 'node_modules', '@alran', 'cli'),
+      url: 'https://registry.npmjs.org/@alran/cli/latest',
     });
-    expect(detectNpmInstall(bin('home', 'me', 'Library', 'pnpm', 'global', '5', 'node_modules', '.pnpm', '@nimbalyst+cli@0.9.0'), '0.9.0')).toMatchObject({ manager: 'pnpm', global: true });
+    expect(detectNpmInstall(bin('home', 'me', 'Library', 'pnpm', 'global', '5', 'node_modules', '.pnpm', '@alran+cli@0.9.0'), '0.9.0')).toMatchObject({ manager: 'pnpm', global: true });
     expect(detectNpmInstall(bin('work', 'app'), '0.9.0')).toMatchObject({ manager: 'npm', global: false });
     expect(detectNpmInstall(bin('home', 'me', '.npm', '_npx', 'abc123'), '0.9.0')).toEqual({ kind: 'unmanaged', reason: 'npx' });
     expect(detectNpmInstall(path.join(packageDir, 'dist', 'bin', 'cli.js'), '0.9.0')).toEqual({ kind: 'unmanaged', reason: 'checkout' });
-    expect(detectNpmInstall(path.join(path.sep, 'Applications', 'Nimbalyst.app', 'Contents', 'Resources', 'nim', 'dist', 'bin', 'cli-bundled.js'), '0.9.0')).toEqual({ kind: 'unmanaged', reason: 'app' });
+    expect(detectNpmInstall(path.join(path.sep, 'Applications', 'Alran.app', 'Contents', 'Resources', 'nim', 'dist', 'bin', 'cli-bundled.js'), '0.9.0')).toEqual({ kind: 'unmanaged', reason: 'app' });
   });
 });

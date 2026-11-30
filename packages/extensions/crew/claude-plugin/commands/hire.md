@@ -10,7 +10,7 @@ A crew member is a long-running agent with a name, a role, a personality, a sche
 
 If the job above is empty, ask the user what the member should do. Then look at what already exists so the new member fits in:
 
-- Read the existing definitions in `nimbalyst-local/crew/*.md` (if any). Avoid a duplicate role, reuse the crew's quiet hours, and pick a color nobody else has.
+- Read the existing definitions in `alran-local/crew/*.md` (if any). Avoid a duplicate role, reuse the crew's quiet hours, and pick a color nobody else has.
 - If the job refers to project tools, files, or conventions, check them so the job description names real things.
 
 ## 2. Ask before you guess

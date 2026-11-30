@@ -130,7 +130,7 @@ export const ClaudeCodeDeps = {
   // Returns the frozen git snapshot for a workspace. #1177: we suppress the
   // CLI's own git-status block (CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS) because it
   // is rebuilt from the live working tree on every resumed turn and invalidates
-  // the prompt cache; this loader supplies a Nimbalyst-owned replacement that
+  // the prompt cache; this loader supplies a Alran-owned replacement that
   // the provider resolves once and never re-reads.
   gitContextLoader: null as GitContextLoader | null,
 
@@ -173,7 +173,7 @@ export const ClaudeCodeDeps = {
 
   PLAN_TRACKING_DEFAULT: true as const,
 
-  // When true, plans are saved to nimbalyst-local/plans/ with tracking frontmatter
+  // When true, plans are saved to alran-local/plans/ with tracking frontmatter
   planTrackingEnabled: true,
 
   // ---- Default Model ----

@@ -1,5 +1,5 @@
 {
-  "name": "@nimbalyst/tracker-core",
+  "name": "@alran/tracker-core",
   "version": "0.1.0",
   "description": "Pure tracker record, lifecycle, key, release, and readiness semantics",
   "license": "MIT",

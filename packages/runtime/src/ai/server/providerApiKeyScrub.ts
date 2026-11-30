@@ -1,7 +1,7 @@
 /**
  * Provider API keys that must never reach a CLI agent child process.
  *
- * CLAUDE.md's standing rule: Nimbalyst never lets a key that happens to be in
+ * CLAUDE.md's standing rule: Alran never lets a key that happens to be in
  * the user's shell become an implicit billing source. A `.env` file left over
  * from unrelated work once billed a user's personal Anthropic account $100+
  * because `process.env.ANTHROPIC_API_KEY` was picked up silently.

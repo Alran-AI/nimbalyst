@@ -146,7 +146,7 @@ function insertHtmlIntoEditor(editor: LexicalEditor, html: string): void {
 }
 
 export const MarkdownPasteExtension = defineExtension({
-  name: '@nimbalyst/editor/markdown-paste',
+  name: '@alran/editor/markdown-paste',
   config: { transformers: [] as Transformer[], minConfidenceScore: 15, uploadAsset: undefined } as MarkdownPasteConfig,
   register: (editor, config) => {
     return editor.registerCommand(

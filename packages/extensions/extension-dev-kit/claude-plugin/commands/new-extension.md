@@ -1,5 +1,5 @@
 ---
-description: Create a new Nimbalyst extension project from a starter scaffold
+description: Create a new Alran extension project from a starter scaffold
 allowed_tools:
   - Read
   - Write
@@ -10,7 +10,7 @@ allowed_tools:
 
 # /new-extension Command
 
-Scaffolds a new Nimbalyst extension project from a neutral starter scaffold and creates a development plan for user review before implementation begins.
+Scaffolds a new Alran extension project from a neutral starter scaffold and creates a development plan for user review before implementation begins.
 
 ## Workflow
 
@@ -57,7 +57,7 @@ Create these base files only:
 
 ```json
 {
-  "id": "com.nimbalyst.<extension-name>",
+  "id": "com.alran.<extension-name>",
   "name": "<Extension Name>",
   "version": "0.1.0",
   "description": "<Brief description - will be refined in planning>",
@@ -85,7 +85,7 @@ Create these base files only:
     "react": "^18.2.0"
   },
   "devDependencies": {
-    "@nimbalyst/extension-sdk": "^0.1.0",
+    "@alran/extension-sdk": "^0.1.0",
     "@types/react": "^18.2.0",
     "typescript": "^5.0.0",
     "vite": "^7.1.12"
@@ -117,7 +117,7 @@ Create these base files only:
 
 ```typescript
 import { defineConfig } from 'vite';
-import { createExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+import { createExtensionConfig } from '@alran/extension-sdk/vite';
 
 export default defineConfig(createExtensionConfig({
   entry: './src/index.ts',
@@ -328,12 +328,12 @@ When updating the manifest during implementation, use these schemas:
 
 ## Reference: useEditorLifecycle Hook
 
-Use the `useEditorLifecycle` hook from `@nimbalyst/extension-sdk` to handle all editor lifecycle concerns. It replaces manual `useEffect` subscriptions for loading, saving, file watching, echo detection, dirty state, diff mode, and theme tracking.
+Use the `useEditorLifecycle` hook from `@alran/extension-sdk` to handle all editor lifecycle concerns. It replaces manual `useEffect` subscriptions for loading, saving, file watching, echo detection, dirty state, diff mode, and theme tracking.
 
 ```tsx
 import { useRef } from 'react';
-import { useEditorLifecycle } from '@nimbalyst/extension-sdk';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
+import { useEditorLifecycle } from '@alran/extension-sdk';
+import type { EditorHostProps } from '@alran/extension-sdk';
 
 export function MyEditor({ host }: EditorHostProps) {
   const dataRef = useRef<MyData>(defaultData);
@@ -356,7 +356,7 @@ The hook uses pull/push callbacks -- content **never** lives in React state:
 
 Additional options: `binary` (for binary files), `onLoaded`, `onExternalChange`, `onSave` (custom save flow), `onDiffRequested` / `onDiffCleared` (custom diff handling).
 
-`@nimbalyst/runtime` is provided by the host at runtime -- do NOT add it to package.json dependencies.
+`@alran/runtime` is provided by the host at runtime -- do NOT add it to package.json dependencies.
 
 ## Key Principles
 

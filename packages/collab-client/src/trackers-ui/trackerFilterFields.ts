@@ -8,7 +8,7 @@
  * component a type dependency of two small ones.
  */
 
-import type { FieldType } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+import type { FieldType } from '@alran/runtime/plugins/TrackerPlugin/models';
 
 export interface TrackerFilterFieldOption {
   value: string;

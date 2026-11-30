@@ -4,7 +4,7 @@
  *
  * Extracted from TranscriptTransformer.transformInputMessage() and
  * transformOutputMessage(). Handles text, assistant, tool_use, tool_result,
- * subagent, nimbalyst_tool_use/result message types.
+ * subagent, alran_tool_use/result message types.
  *
  * Internal state (processedTextMessageIds) is scoped to the parser instance
  * and resets per batch. Cross-batch state (tool ID maps) is managed by
@@ -394,9 +394,9 @@ export class ClaudeCodeRawParser implements IRawMessageParser {
           text: parsed.result,
           createdAt: msg.createdAt,
         });
-      } else if (parsed.type === 'nimbalyst_tool_use') {
-        const nimbalystDescriptors = await this.parseNimbalystToolUse(msg, parsed, context);
-        descriptors.push(...nimbalystDescriptors);
+      } else if (parsed.type === 'alran_tool_use') {
+        const alranDescriptors = await this.parseAlranToolUse(msg, parsed, context);
+        descriptors.push(...alranDescriptors);
       } else if (parsed.type === 'git_commit_proposal_response' && parsed.proposalId) {
         const responseDescriptors = await this.parseGitCommitProposalResponse(parsed, context);
         descriptors.push(...responseDescriptors);
@@ -405,7 +405,7 @@ export class ClaudeCodeRawParser implements IRawMessageParser {
         || (parsed.type === 'request_user_input_response' && typeof parsed.promptId === 'string')
       ) {
         descriptors.push(...await this.parseQuestionResponse(parsed, context));
-      } else if (parsed.type === 'nimbalyst_tool_result') {
+      } else if (parsed.type === 'alran_tool_result') {
         const results = await this.parseToolResult({
           tool_use_id: parsed.tool_use_id || parsed.id,
           content: parsed.result,
@@ -513,11 +513,11 @@ export class ClaudeCodeRawParser implements IRawMessageParser {
     // Deduplicate: SDK sends streaming + accumulated chunks with the same tool_use
     if (toolId && context.hasToolCall(toolId)) return [];
 
-    // Cross-batch dedup: a prior batch (or a synthetic nimbalyst_tool_use row
+    // Cross-batch dedup: a prior batch (or a synthetic alran_tool_use row
     // written by an MCP handler such as developer_git_commit_proposal) may
     // already have produced a canonical event for this provider tool-call id.
     // Without this check the SDK's later assistant chunk for the same tool_use
-    // would create a duplicate. Parity with `parseNimbalystToolUse`.
+    // would create a duplicate. Parity with `parseAlranToolUse`.
     if (toolId) {
       const existing = await context.findByProviderToolCallId(toolId);
       if (existing) return [];
@@ -645,13 +645,13 @@ export class ClaudeCodeRawParser implements IRawMessageParser {
     }];
   }
 
-  private async parseNimbalystToolUse(
+  private async parseAlranToolUse(
     msg: RawMessage,
     parsed: any,
     context: ParseContext,
   ): Promise<CanonicalEventDescriptor[]> {
     // Deduplicate: the assistant message may already contain a tool_use block
-    // with the same ID that was processed before this nimbalyst_tool_use message.
+    // with the same ID that was processed before this alran_tool_use message.
     // Check in-memory map first, then fall back to DB lookup (covers the case
     // where the assistant tool_use was processed in a prior incremental batch).
     // Exception (#1890): the commit proposal's host row carries arguments the

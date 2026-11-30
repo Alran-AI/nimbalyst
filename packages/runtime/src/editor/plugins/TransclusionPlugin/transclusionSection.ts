@@ -7,7 +7,7 @@
  * copied from a heading's anchor finds the same heading here.
  *
  * Works on the markdown text so the transcluded content is the source's own
- * bytes, not a re-export. ATX headings only (Nimbalyst writes no setext
+ * bytes, not a re-export. ATX headings only (Alran writes no setext
  * headings); lines inside fenced code blocks and the frontmatter are skipped.
  */
 

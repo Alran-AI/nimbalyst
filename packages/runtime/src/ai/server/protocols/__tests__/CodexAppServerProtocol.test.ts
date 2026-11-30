@@ -151,8 +151,8 @@ describe('CodexAppServerProtocol', () => {
 
   it.each(['start','resume'])('binds host hooks to %s and trusts only the exact session hook hashes',async(kind)=>{
     const dispose=vi.fn(),endTurn=vi.fn(),toolCompleted=vi.fn();
-    const host=vi.fn(async()=>({command:'owned-hook',env:{NIMBALYST_SHELL_HOOK_URL:'http://fixture'},dispose,endTurn,toolCompleted}));setCodexShellTrackingHost(host);
-    const protocol=new CodexAppServerProtocol();const options={workspacePath:'/tmp/ws',raw:{nimbalystSessionId:'owner'}};
+    const host=vi.fn(async()=>({command:'owned-hook',env:{ALRAN_SHELL_HOOK_URL:'http://fixture'},dispose,endTurn,toolCompleted}));setCodexShellTrackingHost(host);
+    const protocol=new CodexAppServerProtocol();const options={workspacePath:'/tmp/ws',raw:{alranSessionId:'owner'}};
     const promise=kind==='start'?protocol.createSession(options):protocol.resumeSession('thread-hook',options);
     const init=await nextWrittenMatching(child,'initialize');child.emitLine({id:init.id,result:{}});
     const list=await nextWrittenMatching(child,'hooks/list');
@@ -162,7 +162,7 @@ describe('CodexAppServerProtocol', () => {
     expect(Object.keys(config.hooks.state).sort()).toEqual(['postToolUse','preToolUse']);
     expect(config.hooks.PreToolUse[0].hooks[0].command).toBe('owned-hook');
     expect(host).toHaveBeenCalledWith('owner','/tmp/ws');
-    expect(spawnMock.mock.calls[0][2].env.NIMBALYST_SHELL_HOOK_URL).toBe('http://fixture');
+    expect(spawnMock.mock.calls[0][2].env.ALRAN_SHELL_HOOK_URL).toBe('http://fixture');
     child.emitLine({id:request.id,result:{thread:{id:'thread-hook'}}});const session=await promise;
     // Failed MCP tools omit PostToolUse. Terminal notifications must retire the
     // window even without an active sendMessage iterator; yielded shells stay open.
@@ -217,7 +217,7 @@ describe('CodexAppServerProtocol', () => {
     // Initialize round trip
     const initReq = await nextWrittenMatching(child, 'initialize');
     expect(initReq.method).toBe('initialize');
-    expect((initReq.params as { clientInfo: { name: string } }).clientInfo.name).toBe('nimbalyst');
+    expect((initReq.params as { clientInfo: { name: string } }).clientInfo.name).toBe('alran');
     child.emitLine({ id: initReq.id, result: { codexHome: '/fake', platformFamily: 'unix', platformOs: 'macos', userAgent: 'fake/0' } });
 
     // initialized notification
@@ -275,7 +275,7 @@ describe('CodexAppServerProtocol', () => {
   });
 
   // #1884: under 'never' Codex rejects rm -rf even with full access; on-request
-  // routes the request to Nimbalyst, which accepts it in this mode.
+  // routes the request to Alran, which accepts it in this mode.
   it('runs raw Allow everything with full access, on-request approvals and no reviewer', async () => {
     const protocol = new CodexAppServerProtocol();
     const sessionPromise = protocol.createSession({
@@ -522,12 +522,12 @@ describe('CodexAppServerProtocol', () => {
     protocol.cleanupSession(session);
   });
 
-  // #1253: AgentWorkflowService already exports Nimbalyst's skills to
-  // <workspace>/.agents/skills/.nimbalyst-generated for Codex, but codex never
+  // #1253: AgentWorkflowService already exports Alran's skills to
+  // <workspace>/.agents/skills/.alran-generated for Codex, but codex never
   // scanned that directory, so the agent saw none of them. Against a live
   // app-server, registering this root took the visible skill count from 16 to
   // 105.
-  it('registers the workspace skills root so Nimbalyst skills reach the agent', async () => {
+  it('registers the workspace skills root so Alran skills reach the agent', async () => {
     const protocol = new CodexAppServerProtocol();
     const sessionPromise = protocol.createSession({ workspacePath: '/tmp/ws' });
     const initReq = await nextWrittenMatching(child, 'initialize');
@@ -535,7 +535,7 @@ describe('CodexAppServerProtocol', () => {
 
     const rootsReq = await nextWrittenMatching(child, 'skills/extraRoots/set');
     expect(rootsReq.params).toEqual({
-      extraRoots: ['/tmp/ws/.agents/skills/.nimbalyst-generated'],
+      extraRoots: ['/tmp/ws/.agents/skills/.alran-generated'],
     });
     child.emitLine({ id: rootsReq.id, result: {} });
 
@@ -738,7 +738,7 @@ describe('CodexAppServerProtocol', () => {
       raw: {
         codexConfigOverrides: {
           mcp_servers: {
-            'nimbalyst-mcp': { command: 'node', args: ['/path/to/mcp.js'], env: { TOKEN: 'x' } },
+            'alran-mcp': { command: 'node', args: ['/path/to/mcp.js'], env: { TOKEN: 'x' } },
           },
         },
       },
@@ -749,7 +749,7 @@ describe('CodexAppServerProtocol', () => {
     const params = startReq.params as { config: { mcp_servers: Record<string, unknown> } };
     expect(params.config).toBeDefined();
     expect(params.config.mcp_servers).toEqual({
-      'nimbalyst-mcp': { command: 'node', args: ['/path/to/mcp.js'], env: { TOKEN: 'x' } },
+      'alran-mcp': { command: 'node', args: ['/path/to/mcp.js'], env: { TOKEN: 'x' } },
     });
     child.emitLine({ id: startReq.id, result: { thread: { id: 't-mcp' } } });
     const session = await sessionPromise;
@@ -758,7 +758,7 @@ describe('CodexAppServerProtocol', () => {
 
   it('answers mcpServer/elicitation/request with an accept struct, not null (#797)', async () => {
     // Regression: codex forwards MCP tool-approval as an elicitation request.
-    // Replying `null` fails codex's deserializer and it reports every nimbalyst
+    // Replying `null` fails codex's deserializer and it reports every alran
     // MCP tool call as "user rejected MCP tool call" with no visible prompt.
     const protocol = new CodexAppServerProtocol();
     const sessionPromise = protocol.createSession({ workspacePath: '/tmp/ws' });
@@ -772,7 +772,7 @@ describe('CodexAppServerProtocol', () => {
     child.emitLine({
       id: 'elicit-1',
       method: 'mcpServer/elicitation/request',
-      params: { serverName: 'nimbalyst-trackers', message: 'approve tracker_list?' },
+      params: { serverName: 'alran-trackers', message: 'approve tracker_list?' },
     });
 
     const response = await nextResponseFor(child, 'elicit-1');
@@ -818,9 +818,9 @@ describe('CodexAppServerProtocol', () => {
     // Each resume spawns a fresh codex app-server child; without re-attaching
     // mcp_servers (and the rest of the config we pass on first start), the
     // resumed agent has zero MCP tools available -- meaning every internal
-    // Nimbalyst tool (developer_git_commit_proposal, AskUserQuestion, etc.)
+    // Alran tool (developer_git_commit_proposal, AskUserQuestion, etc.)
     // silently disappears after the first user message in a session resumed
-    // across a Nimbalyst restart.
+    // across a Alran restart.
     const protocol = new CodexAppServerProtocol();
     const sessionPromise = protocol.resumeSession('thread-resume-tools', {
       workspacePath: '/tmp/ws',
@@ -830,7 +830,7 @@ describe('CodexAppServerProtocol', () => {
       raw: {
         codexConfigOverrides: {
           mcp_servers: {
-            'nimbalyst-mcp': { command: 'npx', args: ['mcp-remote', 'http://127.0.0.1:3456/mcp?sessionId=s1'] },
+            'alran-mcp': { command: 'npx', args: ['mcp-remote', 'http://127.0.0.1:3456/mcp?sessionId=s1'] },
           },
           show_raw_agent_reasoning: true,
         },
@@ -857,7 +857,7 @@ describe('CodexAppServerProtocol', () => {
     expect(params.model).toBe('gpt-5.4');
     expect(params.config).toBeDefined();
     expect(params.config!.mcp_servers).toEqual({
-      'nimbalyst-mcp': { command: 'npx', args: ['mcp-remote', 'http://127.0.0.1:3456/mcp?sessionId=s1'] },
+      'alran-mcp': { command: 'npx', args: ['mcp-remote', 'http://127.0.0.1:3456/mcp?sessionId=s1'] },
     });
     expect(params.config!.show_raw_agent_reasoning).toBe(true);
     expect(params.config!.model_reasoning_effort).toBe('high');
@@ -902,7 +902,7 @@ describe('CodexAppServerProtocol', () => {
           id: 'mcp_blocking_1',
           type: 'mcpToolCall',
           status: 'pending',
-          server: 'nimbalyst-mcp',
+          server: 'alran-mcp',
           tool: 'developer_git_commit_proposal',
           arguments: { commitMessage: 'feat: x', filesToStage: ['a.ts'] },
         },
@@ -913,7 +913,7 @@ describe('CodexAppServerProtocol', () => {
     await new Promise((r) => setTimeout(r, 20));
     const toolCallsAtStart = events.filter((e) => e.type === 'tool_call');
     expect(toolCallsAtStart).toHaveLength(1);
-    expect(toolCallsAtStart[0].toolCall?.name).toBe('mcp__nimbalyst-mcp__developer_git_commit_proposal');
+    expect(toolCallsAtStart[0].toolCall?.name).toBe('mcp__alran-mcp__developer_git_commit_proposal');
     expect(toolCallsAtStart[0].toolCall?.result).toBeUndefined();
     expect((toolCallsAtStart[0].metadata as { stage?: string })?.stage).toBe('started');
 
@@ -928,7 +928,7 @@ describe('CodexAppServerProtocol', () => {
           id: 'mcp_blocking_1',
           type: 'mcpToolCall',
           status: 'completed',
-          server: 'nimbalyst-mcp',
+          server: 'alran-mcp',
           tool: 'developer_git_commit_proposal',
           arguments: { commitMessage: 'feat: x', filesToStage: ['a.ts'] },
           result: { success: true },
@@ -971,7 +971,7 @@ describe('CodexAppServerProtocol', () => {
           id: 'mcp_call_1',
           type: 'mcpToolCall',
           status: 'completed',
-          server: 'nimbalyst-session-naming',
+          server: 'alran-session-naming',
           tool: 'update_session_meta',
           arguments: { name: 'test' },
           result: 'ok',
@@ -986,9 +986,9 @@ describe('CodexAppServerProtocol', () => {
     expect(toolCalls).toHaveLength(1);
     // The provider's session-naming detector and AskUserQuestion router both
     // strip `mcp__<server>__` from the tool name. A dotted form like
-    // `nimbalyst-session-naming.update_session_meta` would silently miss those
+    // `alran-session-naming.update_session_meta` would silently miss those
     // checks and break detection on the app-server transport.
-    expect(toolCalls[0].toolCall?.name).toBe('mcp__nimbalyst-session-naming__update_session_meta');
+    expect(toolCalls[0].toolCall?.name).toBe('mcp__alran-session-naming__update_session_meta');
 
     protocol.cleanupSession(session);
   });
@@ -1289,7 +1289,7 @@ describe('CodexAppServerProtocol', () => {
 
     async function startSession(host?: CodexAppServerHostBindings) {
       const protocol = new CodexAppServerProtocol({ host });
-      const sessionPromise = protocol.createSession({ workspacePath: '/tmp/ws', raw: { nimbalystSessionId: 'nim-1' } });
+      const sessionPromise = protocol.createSession({ workspacePath: '/tmp/ws', raw: { alranSessionId: 'nim-1' } });
       const initReq = await nextWrittenMatching(child, 'initialize');
       child.emitLine({ id: initReq.id, result: { codexHome: '/fake', platformFamily: 'unix', platformOs: 'macos', userAgent: 'fake/0' } });
       const startReq = await nextWrittenMatching(child, 'thread/start');
@@ -1323,7 +1323,7 @@ describe('CodexAppServerProtocol', () => {
 
       expect(await replyTo(905, fileChange.method!, fileChange.params)).toEqual({ decision: 'accept' });
       expect(approveFileChange).toHaveBeenCalledWith(fileChange.params, {
-        nimbalystSessionId: 'nim-1',
+        alranSessionId: 'nim-1',
         workspacePath: '/tmp/ws',
         fileChanges: changes,
       });
@@ -1359,12 +1359,12 @@ describe('CodexAppServerProtocol', () => {
 
     const started = (id: string, tool: string) => [
       'item/started',
-      { threadId: 't-1', turnId: 'turn-1', item: { id, type: 'mcpToolCall', server: 'nimbalyst', tool, arguments: { phase: 'validating' } } },
+      { threadId: 't-1', turnId: 'turn-1', item: { id, type: 'mcpToolCall', server: 'alran', tool, arguments: { phase: 'validating' } } },
     ] as [string, unknown];
 
     const completed = (id: string, tool: string) => [
       'item/completed',
-      { threadId: 't-1', turnId: 'turn-1', item: { id, type: 'mcpToolCall', server: 'nimbalyst', tool, status: 'completed', result: {} } },
+      { threadId: 't-1', turnId: 'turn-1', item: { id, type: 'mcpToolCall', server: 'alran', tool, status: 'completed', result: {} } },
     ] as [string, unknown];
 
     const turnCompleted = ['turn/completed', { threadId: 't-1', turn: { id: 'turn-1', status: 'completed' } }] as [string, unknown];
@@ -1379,7 +1379,7 @@ describe('CodexAppServerProtocol', () => {
       // One for item/started, one synthesized by the sweep.
       expect(calls).toHaveLength(2);
       const swept = calls[1].event.toolCall as { name?: string; result?: { success?: boolean }; orphaned?: boolean; arguments?: unknown };
-      expect(swept.name).toBe('mcp__nimbalyst__update_session_meta');
+      expect(swept.name).toBe('mcp__alran__update_session_meta');
       expect(swept.result?.success).toBe(false);
       // The host re-applies from these, so they must survive the sweep.
       expect(swept.orphaned).toBe(true);
@@ -1402,7 +1402,7 @@ describe('CodexAppServerProtocol', () => {
       ]));
       const orphaned = calls.filter((c) => (c.event.toolCall as { orphaned?: boolean }).orphaned);
       expect(orphaned).toHaveLength(1);
-      expect((orphaned[0].event.toolCall as { name?: string }).name).toBe('mcp__nimbalyst__update_session_meta');
+      expect((orphaned[0].event.toolCall as { name?: string }).name).toBe('mcp__alran__update_session_meta');
     });
 
     it('sweeps on a failed turn too, so a crash does not strand the call', () => {

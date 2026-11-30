@@ -5,7 +5,7 @@
  * Three properties drive the shape here.
  *
  * **The fence is the record.** A sealed decision has to survive export, git, a
- * reader with no Nimbalyst, and an agent that only reads the file, so the
+ * reader with no Alran, and an agent that only reads the file, so the
  * question and the outcome live in the markdown rather than in a database. That
  * makes the parsed fence -- not a row -- the authoritative object, and it means
  * unknown keys must survive a parse/serialize round trip: once a `decision`

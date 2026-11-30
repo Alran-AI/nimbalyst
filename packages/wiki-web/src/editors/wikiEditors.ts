@@ -3,9 +3,9 @@
  * opens. Manifests are inlined at build time; a bundle is imported the first
  * time a page of its type opens (`loadBrowserExtension`).
  */
-import { listBrowserExtensions, registerBrowserExtension, type BrowserExtensionManifest } from '@nimbalyst/web-editors/registry';
-import { PINNED_EXTENSION_MANIFESTS, PINNED_EXTENSION_SLUGS, loadPinnedExtensionBundle } from '@nimbalyst/web-editors/bundles';
-import { registerEmbeddableExtension } from '@nimbalyst/collab-bundle/editor';
+import { listBrowserExtensions, registerBrowserExtension, type BrowserExtensionManifest } from '@alran/web-editors/registry';
+import { PINNED_EXTENSION_MANIFESTS, PINNED_EXTENSION_SLUGS, loadPinnedExtensionBundle } from '@alran/web-editors/bundles';
+import { registerEmbeddableExtension } from '@alran/collab-bundle/editor';
 import { embeddableSuffixes, matchEditor, type WikiEditorMatch } from './editorPageTypes';
 import { HTML_PAGE_MANIFEST } from './html/htmlPages';
 import { staticBasePath } from '../api/staticSite';

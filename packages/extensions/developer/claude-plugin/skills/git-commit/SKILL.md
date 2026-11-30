@@ -1,9 +1,9 @@
 ---
 name: git-commit
-description: Create git commits using Nimbalyst's interactive commit proposal widget. ONLY use when the user explicitly clicks "Commit with AI" button or asks for "smart commit". For regular commit requests, use standard git commands instead.
+description: Create git commits using Alran's interactive commit proposal widget. ONLY use when the user explicitly clicks "Commit with AI" button or asks for "smart commit". For regular commit requests, use standard git commands instead.
 ---
 
-# Git Commit Workflow in Nimbalyst
+# Git Commit Workflow in Alran
 
 This skill is for the "Commit with AI" feature which provides an interactive commit proposal widget.
 
@@ -22,10 +22,10 @@ This skill is for the "Commit with AI" feature which provides an interactive com
 
 2. **Get session-edited files (fallback only)**
    Only if no file list was provided in the prompt:
-   Call `mcp__nimbalyst__get_session_edited_files` to get ALL files you edited during this AI session, then cross-reference with `git status --porcelain -uall` (`-uall` lists every untracked file instead of collapsing a folder to `dir/`).
+   Call `mcp__alran__get_session_edited_files` to get ALL files you edited during this AI session, then cross-reference with `git status --porcelain -uall` (`-uall` lists every untracked file instead of collapsing a folder to `dir/`).
 
 3. **Propose the commit**
-   Call `mcp__nimbalyst__developer_git_commit_proposal` with:
+   Call `mcp__alran__developer_git_commit_proposal` with:
    - `filesToStage`: ALL session-edited files that have changes (do not cherry-pick a subset)
      A directory path is allowed: it expands to every modified, deleted and untracked non-ignored file under it, like `git add <dir>`. The user sees the expanded list, and files under it edited only by other sessions arrive unchecked (files this session also edited stay checked).
    - `excludePaths` (optional): literal files or directory prefixes to leave out after expansion. No globs.

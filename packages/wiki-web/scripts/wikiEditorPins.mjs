@@ -1,6 +1,6 @@
 /**
  * The extension editors the browser view builds in: every editor page type the
- * local wiki stores, by slug in `@nimbalyst/web-editors/pinned`. Project
+ * local wiki stores, by slug in `@alran/web-editors/pinned`. Project
  * canvas is not a pin; it ships in the collab bundle.
  */
 export const WIKI_EDITOR_SLUGS = ['excalidraw', 'mindmap', 'csv-spreadsheet', 'calc-sheets', 'datamodellm', 'mockuplm'];

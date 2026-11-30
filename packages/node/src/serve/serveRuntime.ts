@@ -21,7 +21,7 @@
  *    before every turn would silently discard the agent's uncommitted work.
  */
 
-import { warnIfUnpublished } from '@nimbalyst/runtime/sync/pushOutcome';
+import { warnIfUnpublished } from '@alran/runtime/sync/pushOutcome';
 import type {
   EncryptedAttachment,
   CreateSessionRequest,
@@ -30,7 +30,7 @@ import type {
   PushChangeOutcome,
   SessionControlMessage,
   SyncedQueuedPrompt,
-} from '@nimbalyst/runtime/sync/types';
+} from '@alran/runtime/sync/types';
 import type { Logger } from './log.js';
 import type { QueuedPromptStore } from './queuedPrompts.js';
 import { findWorkspace, type WorkspaceMapping } from './workspaces.js';
@@ -69,7 +69,7 @@ export interface RunTurnInput {
   workspacePath: string;
   prompt: string;
   attachments?: EncryptedAttachment[];
-  options?: import("@nimbalyst/runtime/sync/types").RemoteTurnOptions;
+  options?: import("@alran/runtime/sync/types").RemoteTurnOptions;
   onTurnStarted(control: TurnControl): void;
 }
 
@@ -232,7 +232,7 @@ export function createServeRuntime(deps: ServeRuntimeDeps): ServeRuntime {
 
   async function runOne(
     sessionId: string,
-    row: { id: string; prompt: string; attachments?: EncryptedAttachment[]; options?: import("@nimbalyst/runtime/sync/types").RemoteTurnOptions },
+    row: { id: string; prompt: string; attachments?: EncryptedAttachment[]; options?: import("@alran/runtime/sync/types").RemoteTurnOptions },
     workspacePath: string,
     /** False for the initial prompt, which has no queue row to transition. */
     queued = true,

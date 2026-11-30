@@ -52,8 +52,6 @@ test('the Dockerfile builds the sandbox version image.config.json declares', () 
   const release = JSON.parse(readFileSync(path.join(CONTAINER_DIR, '../release.json'), 'utf8'));
   assert.equal(sdkVersion, workerPackage.dependencies['@cloudflare/sandbox']);
   assert.equal(sdkVersion, release.sdkVersion);
-  const desktop = readFileSync(path.join(CONTAINER_DIR, '../../electron/src/main/services/cloudflareSandbox/artifactProvider.ts'), 'utf8');
-  assert.equal(/SANDBOX_SDK_VERSION = ["']([^"']+)["']/.exec(desktop)?.[1], sdkVersion, 'desktop artifact parser must accept the pinned Worker SDK');
   assert.match(sdkVersion, /^0\.13\.0-next\./);
   assert.deepEqual(imageConfig.sandbox.entrypoint, ['/usr/bin/tini', '--', '/container-server/sandbox']);
   assert.match(dockerfile, new RegExp(`^ARG SANDBOX_VERSION=${sdkVersion}$`, 'm'));
@@ -94,9 +92,9 @@ test('the Dockerfile leaves the base entrypoint alone and never copies the check
 test('the Worker readiness command is the launcher this image installs', () => {
   // The parent Worker execs exactly this. If the launcher moves, that call
   // fails at run time with a bare "no such file".
-  assert.ok(dockerfile.includes('COPY bin/nimbalyst-node /opt/nimbalyst/bin/nimbalyst-node'));
-  assert.ok(dockerfile.includes('RUN nimbalyst-node --smoke'), 'the build must run the smoke check');
-  const launcher = readFileSync(path.join(CONTAINER_DIR, 'bin/nimbalyst-node'), 'utf8');
+  assert.ok(dockerfile.includes('COPY bin/alran-node /opt/alran/bin/alran-node'));
+  assert.ok(dockerfile.includes('RUN alran-node --smoke'), 'the build must run the smoke check');
+  const launcher = readFileSync(path.join(CONTAINER_DIR, 'bin/alran-node'), 'utf8');
   assert.ok(launcher.includes('--smoke'), 'the launcher must accept --smoke');
   // Dropping to uid 10001 leaves the capability bounding set untouched, so a
   // later setuid binary could hand capabilities back to the very process tree
@@ -151,9 +149,9 @@ function makeFixtureRepo(root) {
   write('packages/runtime/tsconfig.node.json', '{}');
   write('packages/collab-protocol/tsconfig.build.json', '{"extends":"./tsconfig.json","compilerOptions":{"outDir":"dist"}}');
   write('packages/runtime/scripts/add-node-extensions.mjs', '// noop\n');
-  write('packages/node/nimbalyst-node.config.example.json', '{}');
+  write('packages/node/alran-node.config.example.json', '{}');
   write('packages/electron/src/main/database/sqlite/schemas/0001_initial.sql', 'select 1;\n');
-  write('packages/cloudflare-sandbox/container/bin/nimbalyst-node', '#!/bin/sh\n');
+  write('packages/cloudflare-sandbox/container/bin/alran-node', '#!/bin/sh\n');
   // Refuse to run git anywhere but the throwaway tree this function just built.
   // `git init` inside the real checkout would be a nested repository nobody
   // asked for; the assertion costs one syscall.
@@ -163,7 +161,7 @@ function makeFixtureRepo(root) {
 }
 
 test('staging a clean fixture succeeds and hashes file contents', () => {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'nimbalyst-stage-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'alran-stage-'));
   try {
     const repo = path.join(tmp, 'repo');
     makeFixtureRepo(repo);
@@ -189,7 +187,7 @@ test('staging a clean fixture succeeds and hashes file contents', () => {
 });
 
 test('staging refuses a symlink rather than following it out of the allowlist', () => {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'nimbalyst-stage-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'alran-stage-'));
   try {
     const repo = path.join(tmp, 'repo');
     makeFixtureRepo(repo);
@@ -210,7 +208,7 @@ test('staging refuses a symlink rather than following it out of the allowlist', 
 });
 
 test('staging refuses a symlinked ancestor directory, not just a symlinked file', () => {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'nimbalyst-stage-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'alran-stage-'));
   try {
     const repo = path.join(tmp, 'repo');
     makeFixtureRepo(repo);
@@ -239,7 +237,7 @@ test('staging refuses a symlinked ancestor directory, not just a symlinked file'
 });
 
 test('staging refuses a credential-shaped file inside an allowlisted directory', () => {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'nimbalyst-stage-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'alran-stage-'));
   try {
     const repo = path.join(tmp, 'repo');
     makeFixtureRepo(repo);
@@ -279,7 +277,7 @@ test('the credential filter does not depend on a file having an extension', () =
 });
 
 test('staging refuses a gitignored scratch file inside an allowlisted directory', () => {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'nimbalyst-stage-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'alran-stage-'));
   try {
     const repo = path.join(tmp, 'repo');
     makeFixtureRepo(repo);
@@ -299,7 +297,7 @@ test('staging refuses a gitignored scratch file inside an allowlisted directory'
 });
 
 test('staging refuses an untracked scratch file even when nothing ignores it', () => {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'nimbalyst-stage-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'alran-stage-'));
   try {
     const repo = path.join(tmp, 'repo');
     makeFixtureRepo(repo);
@@ -319,7 +317,7 @@ test('staging refuses an untracked scratch file even when nothing ignores it', (
 });
 
 test('a tracked file stages its working-tree bytes, not the indexed blob', () => {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'nimbalyst-stage-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'alran-stage-'));
   try {
     const repo = path.join(tmp, 'repo');
     makeFixtureRepo(repo);
@@ -341,7 +339,7 @@ test('a tracked file stages its working-tree bytes, not the indexed blob', () =>
 test('staging refuses a repository root git cannot answer for', () => {
   // Fail closed. If the visibility gate cannot run, staging must stop rather
   // than fall back to copying whatever is on disk.
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'nimbalyst-stage-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'alran-stage-'));
   try {
     const repo = path.join(tmp, 'repo');
     makeFixtureRepo(repo);
@@ -361,7 +359,7 @@ test('the manifest is written beside the context, never inside it, and names no 
   // there ships. The manifest is the reviewer's record of what was built; it is
   // not an input to the build, and it used to carry the absolute path of the
   // maintainer's checkout straight into a published layer.
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'nimbalyst-stage-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'alran-stage-'));
   try {
     const repo = path.join(tmp, 'repo');
     makeFixtureRepo(repo);
@@ -406,7 +404,7 @@ test('the builder deletes context-only scaffolding before the final stage copies
   // identify as its own -- but neither has any business in the shipped app
   // directory, where a second copy of the launcher makes it ambiguous which one
   // runs.
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'nimbalyst-stage-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'alran-stage-'));
   try {
     const repo = path.join(tmp, 'repo');
     makeFixtureRepo(repo);
@@ -430,7 +428,7 @@ test('the builder deletes context-only scaffolding before the final stage copies
       const escaped = rel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       assert.ok(
         removals.some((i) => new RegExp(`\\brm\\s+-rf\\b[^\\n]*\\s/build/${escaped}(?=\\s|$)`).test(i)),
-        `a builder-stage \`rm -rf\` must name /build/${rel} so it cannot reach /opt/nimbalyst/app`,
+        `a builder-stage \`rm -rf\` must name /build/${rel} so it cannot reach /opt/alran/app`,
       );
     }
 

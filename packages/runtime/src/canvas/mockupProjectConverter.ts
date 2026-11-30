@@ -11,7 +11,7 @@
  * sync when the MockupLM project format gains a field worth carrying over.
  */
 import {
-  NIMBALYST_CANVAS_NAMESPACE,
+  ALRAN_CANVAS_NAMESPACE,
   createEmptyCanvasDocument,
   toCanvasCoordinate,
   type CanvasDocument,
@@ -88,7 +88,7 @@ function convertMockup(
     width: toCanvasCoordinate(size.width),
     height: toCanvasCoordinate(size.height),
     file: mockup.path,
-    [NIMBALYST_CANVAS_NAMESPACE]: {
+    [ALRAN_CANVAS_NAMESPACE]: {
       reference: { kind: 'file', path: mockup.path },
       label: mockup.label ?? basename(mockup.path),
     },
@@ -106,7 +106,7 @@ function convertConnection(
     fromNode: connection.fromMockupId,
     toNode: connection.toMockupId,
     ...(connection.label !== undefined ? { label: connection.label } : {}),
-    [NIMBALYST_CANVAS_NAMESPACE]: {
+    [ALRAN_CANVAS_NAMESPACE]: {
       kind: 'flow',
       ...(hasFlowDetail
         ? {

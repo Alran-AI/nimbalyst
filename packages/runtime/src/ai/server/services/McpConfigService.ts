@@ -4,7 +4,7 @@
  * This service handles:
  * - Loading MCP servers from user config (~/.config/claude/mcp.json)
  * - Loading workspace-specific MCP servers (.mcp.json)
- * - Merging built-in Nimbalyst MCP servers with user configs
+ * - Merging built-in Alran MCP servers with user configs
  * - Expanding environment variables in server configurations
  * - Processing server configs for different transport types (stdio, sse)
  *
@@ -35,14 +35,14 @@ function requireLiteralConfig(serverName: string, value: unknown, key = ''): voi
 }
 
 /**
- * How long a `nimbalyst` core tool call may sit without a response before the
+ * How long a `alran` core tool call may sit without a response before the
  * harness is entitled to give up on it. A week, because the interactive prompts
  * block on a human and there is no honest smaller number.
  */
 export const INTERACTIVE_TOOL_TIMEOUT_SEC = 604800;
 
 export interface McpConfigServiceDeps {
-  /** Port for the unified internal Nimbalyst MCP HTTP server (all endpoints). */
+  /** Port for the unified internal Alran MCP HTTP server (all endpoints). */
   mcpServerPort: number | null;
 
   /** Port for the extension development MCP server (profile-gated, separate server). */
@@ -50,14 +50,14 @@ export interface McpConfigServiceDeps {
 
   /**
    * Kill-switch loader for the settings tools. Returns true to omit the settings
-   * tools from `nimbalyst-host`. Read on every config build so flipping the
+   * tools from `alran-host`. Read on every config build so flipping the
    * toggle in Settings takes effect on the next session start without a restart.
    */
   settingsAgentToolsDisabledLoader?: (() => boolean) | null;
 
   /**
    * Per-project opt-out for the tracker feature. Returns true to omit the
-   * entire `nimbalyst-trackers` server (see mcpTopology). Read on every config
+   * entire `alran-trackers` server (see mcpTopology). Read on every config
    * build, mirroring `settingsAgentToolsDisabledLoader`.
    *
    * Takes the workspace path because `trackers.enabled` is a per-project
@@ -69,16 +69,16 @@ export interface McpConfigServiceDeps {
   /**
    * Returns the short-names of currently-active extensions that contribute MCP
    * tools for the given workspace (e.g. `['excalidraw', 'slides']`). Each
-   * becomes its own deferred `nimbalyst-<ext>` server (see mcpTopology
+   * becomes its own deferred `alran-<ext>` server (see mcpTopology
    * `extensionServerConfigKey`). Read on every config build so newly-loaded
    * extensions get a server on the next session start.
    */
   extensionMcpServerNamesLoader?: ((workspacePath?: string) => string[]) | null;
 
   /**
-   * Per-launch bearer token for the internal Nimbalyst MCP HTTP servers.
+   * Per-launch bearer token for the internal Alran MCP HTTP servers.
    * When set, the service emits an `Authorization: Bearer <token>` header on
-   * each `nimbalyst-*` server config. When null, no auth header is sent
+   * each `alran-*` server config. When null, no auth header is sent
    * (test/legacy compatibility).
    */
   mcpAuthToken?: string | null;
@@ -105,7 +105,7 @@ export class McpConfigService {
 
   /**
    * Get merged MCP server configuration from all sources:
-   * 1. Built-in Nimbalyst MCP servers (nimbalyst core/host/trackers/situational, per-extension, extension-dev)
+   * 1. Built-in Alran MCP servers (alran core/host/trackers/situational, per-extension, extension-dev)
    * 2. User-level MCP servers (~/.config/claude/mcp.json)
    * 3. Workspace-level MCP servers (.mcp.json)
    *
@@ -122,7 +122,7 @@ export class McpConfigService {
     const config: any = {};
     const isMetaAgent = profile === 'meta-agent';
 
-    // Authorization header for the internal Nimbalyst MCP HTTP servers.
+    // Authorization header for the internal Alran MCP HTTP servers.
     // Issue #146: localhost MCP servers require a per-launch bearer token.
     // Both the Claude Agent SDK and Codex SDK accept `headers` on remote MCP
     // server configs and forward them on every request.
@@ -130,9 +130,9 @@ export class McpConfigService {
       ? { Authorization: `Bearer ${this.deps.mcpAuthToken}` }
       : undefined;
 
-    // The internal Nimbalyst MCP surface is served by the unified HTTP server on
+    // The internal Alran MCP surface is served by the unified HTTP server on
     // `this.deps.mcpServerPort`, split across endpoint paths (one `config[name]`
-    // per server below). The legacy monolithic `nimbalyst-mcp` (`/mcp`) is fully
+    // per server below). The legacy monolithic `alran-mcp` (`/mcp`) is fully
     // retired — every tool now lives on a split server (core / host / trackers /
     // situational / per-extension). `applyDiff` and `streamContent` are NOT
     // exposed via MCP — they're chat-provider IPC only.
@@ -144,7 +144,7 @@ export class McpConfigService {
       const endpointUrl = (endpointPath: string) =>
         `http://127.0.0.1:${port}${endpointPath}${query}`;
 
-      // nimbalyst (core) — universal agent↔host glue. Eagerness is per-TOOL,
+      // alran (core) — universal agent↔host glue. Eagerness is per-TOOL,
       // not server-level: /mcp/core ListTools marks CORE_ALWAYS_LOAD_TOOLS with
       // `_meta['anthropic/alwaysLoad']` (applyCoreAlwaysLoadMeta). Other core
       // tools stay registered but defer through ToolSearch. Carries the long
@@ -166,7 +166,7 @@ export class McpConfigService {
         ...(authHeaders ? { headers: { ...authHeaders } } : {}),
       };
 
-      // nimbalyst-trackers (deferred) — tracker CRUD on `/mcp/trackers`. Per-
+      // alran-trackers (deferred) — tracker CRUD on `/mcp/trackers`. Per-
       // project opt-out: when the workspace's `trackers.enabled` is off the
       // loader returns true and the whole server (all tracker_* tools) is
       // omitted from ToolSearch. Deferred, so it never touches the eager budget;
@@ -189,7 +189,7 @@ export class McpConfigService {
         };
       }
 
-      // nimbalyst-host (deferred) — app-config (settings) + session-context +
+      // alran-host (deferred) — app-config (settings) + session-context +
       // child-session orchestration (meta-agent) on `/mcp/host` (MCP
       // consolidation Phase 5). Never eager. The settings tools within host are
       // excluded for the meta-agent profile (so it can't twiddle user prefs
@@ -214,7 +214,7 @@ export class McpConfigService {
         ...(authHeaders ? { headers: { ...authHeaders } } : {}),
       };
 
-      // nimbalyst-situational (deferred) — voice + collab-doc + feedback tools on
+      // alran-situational (deferred) — voice + collab-doc + feedback tools on
       // `/mcp/situational` (MCP consolidation Phase 6). Deferred, so it never
       // touches the eager budget; the agent only reaches for these when its mode
       // calls for them (voice mode, an open collab doc, filing feedback) and
@@ -257,7 +257,7 @@ export class McpConfigService {
     // Include extension dev MCP server if it's started (provides build, install, reload tools)
     if (!isMetaAgent && this.deps.extensionDevServerPort !== null) {
       const params = workspacePath ? `?workspacePath=${encodeURIComponent(workspacePath)}` : '';
-      config['nimbalyst-extension-dev'] = {
+      config['alran-extension-dev'] = {
         type: 'sse',
         transport: 'sse',
         url: `http://127.0.0.1:${this.deps.extensionDevServerPort}/mcp${params}`,

@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { TrackerIdentity } from '@nimbalyst/runtime/core/DocumentService';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { getRecentTeammateActivity } from '@nimbalyst/tracker-core';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { TrackerIdentity } from '@alran/runtime/core/DocumentService';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { getRecentTeammateActivity } from '@alran/tracker-core';
 
 export interface TrackerRecentActivityChipProps {
   item: TrackerRecord;

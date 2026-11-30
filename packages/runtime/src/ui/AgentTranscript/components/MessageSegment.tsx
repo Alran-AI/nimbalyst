@@ -146,13 +146,13 @@ export const MessageSegment = React.memo(function MessageSegment({
     return text.includes('[RATE_LIMIT_WARNING]') || text.includes('[RATE_LIMIT]');
   };
 
-  // Helper function to strip all <NIMBALYST_SYSTEM_MESSAGE> blocks from content
+  // Helper function to strip all <ALRAN_SYSTEM_MESSAGE> blocks from content
   // Uses regex to handle multiline content and any whitespace before the tags
   const stripSystemMessage = (content: string): string => {
-    // Remove all <NIMBALYST_SYSTEM_MESSAGE>...</NIMBALYST_SYSTEM_MESSAGE> blocks
+    // Remove all <ALRAN_SYSTEM_MESSAGE>...</ALRAN_SYSTEM_MESSAGE> blocks
     // Including any whitespace before the tag (e.g., newlines)
     // [\s\S]*? matches any character including newlines (non-greedy)
-    return content.replace(/\s*<NIMBALYST_SYSTEM_MESSAGE>[\s\S]*?<\/NIMBALYST_SYSTEM_MESSAGE>/g, '').trim();
+    return content.replace(/\s*<ALRAN_SYSTEM_MESSAGE>[\s\S]*?<\/ALRAN_SYSTEM_MESSAGE>/g, '').trim();
   };
 
   // Render extended-thinking content as a collapsed-by-default block.

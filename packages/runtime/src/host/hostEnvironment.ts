@@ -39,7 +39,7 @@ export interface HostEnvironment {
  * The host used when nothing has been injected: a plain Node process, never
  * packaged, rooted at the working directory.
  *
- * Correct for `nimbalyst-node` and for unit tests. Emphatically *not* correct
+ * Correct for `alran-node` and for unit tests. Emphatically *not* correct
  * for Electron — see `assertHostRegistered` below.
  */
 export const nodeHostEnvironment: HostEnvironment = {

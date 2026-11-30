@@ -40,7 +40,7 @@ describe('an embedded HTML page', () => {
     await act(async () => {
       window.dispatchEvent(new MessageEvent('message', {
         source: iframe.contentWindow,
-        data: { channel: 'nimbalyst-html-embed', v: 1, type: 'navigate', href: './Module.md', newTab: false },
+        data: { channel: 'alran-html-embed', v: 1, type: 'navigate', href: './Module.md', newTab: false },
       }));
     });
     expect(opened.calls).toEqual([['p-map', './Module.md', { newTab: false, kind: 'relative' }]]);

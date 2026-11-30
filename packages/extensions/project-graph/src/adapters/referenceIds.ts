@@ -3,9 +3,9 @@
  *
  * A session's `linkedTrackerItemIds` does not only contain tracker item ids. In
  * this workspace 148 sessions carry entries like
- * `file:nimbalyst-local/plans/multi-desktop-session-sync.md` — a reference to a
+ * `file:alran-local/plans/multi-desktop-session-sync.md` — a reference to a
  * markdown plan, not to a tracker row. Prefixing those with `tracker:` minted
- * `tracker:file:nimbalyst-local/...`, an id no source can ever own, which then
+ * `tracker:file:alran-local/...`, an id no source can ever own, which then
  * rendered as a tracker item that is permanently missing.
  *
  * So a reference is resolved to whichever indexed source actually owns it:
@@ -23,11 +23,11 @@
 import { relativizeToWorkspace } from './paths';
 
 /** Roots the plan source enumerates. Shared so ids and enumeration agree. */
-export const PLAN_ROOTS = ['nimbalyst-local/plans'] as const;
+export const PLAN_ROOTS = ['alran-local/plans'] as const;
 /** Roots the doc source enumerates. */
-export const DOC_ROOTS = ['docs', 'design', 'nimbalyst-local/architecture'] as const;
+export const DOC_ROOTS = ['docs', 'design', 'alran-local/architecture'] as const;
 /** Root the memory source enumerates (the memory extension's facts directory). */
-export const MEMORY_ROOTS = ['nimbalyst-local/voice-memory'] as const;
+export const MEMORY_ROOTS = ['alran-local/voice-memory'] as const;
 
 export type ReferenceKind = 'tracker' | 'plan' | 'doc' | 'memory' | 'file';
 

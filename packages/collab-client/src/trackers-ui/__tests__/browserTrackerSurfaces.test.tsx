@@ -10,14 +10,14 @@
 import React from "react";
 import { describe, expect, it } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { globalRegistry } from '@nimbalyst/tracker-schema';
+import { globalRegistry } from '@alran/tracker-schema';
 import { TrackerListView } from '../TrackerListView';
-import type { TrackerRecord } from "@nimbalyst/runtime/core/TrackerRecord";
-import type { TrackerDataModel } from "@nimbalyst/runtime/plugins/TrackerPlugin/models";
+import type { TrackerRecord } from "@alran/runtime/core/TrackerRecord";
+import type { TrackerDataModel } from "@alran/runtime/plugins/TrackerPlugin/models";
 import {
   createDefaultViewDefinition,
   type SavedViewDefinition,
-} from "@nimbalyst/collab-client/trackers";
+} from "@alran/collab-client/trackers";
 import {
   BROWSER_TRACKER_UI_CAPABILITIES,
   DESKTOP_TRACKER_UI_CAPABILITIES,

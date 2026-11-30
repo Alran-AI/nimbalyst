@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { CollabTreeNode } from '@nimbalyst/collab-client/docs';
+import type { CollabTreeNode } from '@alran/collab-client/docs';
 import { itemRowIdForDocument, revealKeysFor } from '../collabTreeReveal';
 
 const doc = (documentId: string, path: string, children?: CollabTreeNode[]): CollabTreeNode => ({

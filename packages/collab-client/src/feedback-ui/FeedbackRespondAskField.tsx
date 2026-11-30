@@ -13,12 +13,12 @@ import {
   type FeedbackAnswer,
   type FeedbackAsk,
   type FeedbackAskArtifact,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 import {
   WidgetOptionList,
   WidgetOptionRow,
-} from '@nimbalyst/runtime/ui/AgentTranscript/components/CustomToolWidgets/shared/InteractiveWidgetChrome';
-import { ReorderList } from '@nimbalyst/runtime/ui/AgentTranscript/components/CustomToolWidgets/shared/ReorderList';
+} from '@alran/runtime/ui/AgentTranscript/components/CustomToolWidgets/shared/InteractiveWidgetChrome';
+import { ReorderList } from '@alran/runtime/ui/AgentTranscript/components/CustomToolWidgets/shared/ReorderList';
 
 import {
   FeedbackRespondOptionCards,
@@ -53,7 +53,7 @@ const FeedbackArtifactDetailPopover: typeof LazyDetailPopover = ((props) => (
   </React.Suspense>
 )) as typeof LazyDetailPopover;
 import type { FeedbackArtifactActionResolver } from './FeedbackArtifactSubjects';
-import { OTHER_OPTION_ID } from '@nimbalyst/collab-client/feedback';
+import { OTHER_OPTION_ID } from '@alran/collab-client/feedback';
 
 export interface FeedbackRespondAskFieldProps {
   ask: FeedbackAsk;

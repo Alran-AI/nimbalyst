@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { InboxDelivery } from '@nimbalyst/collab-protocol';
+import type { InboxDelivery } from '@alran/collab-protocol';
 import { asTeamJwt, asTeamMemberId } from '../../auth/jwtScopes';
 import { describe, expect, it, vi } from 'vitest';
 

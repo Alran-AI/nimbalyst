@@ -29,7 +29,7 @@ export const INTERACTIVE_WIDGET_TOOLS = new Set([
  * MCP tools arrive as `mcp__<server>__<toolName>` (server name may contain
  * dashes or underscores). When the tool was registered with a bare name like
  * `AskUserQuestion` on the in-app MCP server, the SDK forwards it as
- * `mcp__nimbalyst-mcp__AskUserQuestion`. Strict equality against the bare set
+ * `mcp__alran-mcp__AskUserQuestion`. Strict equality against the bare set
  * misses, so callers compare the un-prefixed name.
  */
 export function stripMcpPrefix(toolName: string): string {

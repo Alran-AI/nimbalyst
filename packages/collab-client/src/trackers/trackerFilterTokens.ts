@@ -11,8 +11,8 @@ import {
   UNARY_OPS,
   type TrackerFieldFilter,
   type TrackerFilterOp,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerFilters';
-import type { FieldType } from '@nimbalyst/tracker-schema';
+} from '@alran/runtime/plugins/TrackerPlugin/models/trackerFilters';
+import type { FieldType } from '@alran/tracker-schema';
 
 /**
  * The shape the omnibox needs, kept structural so headless callers do not pull

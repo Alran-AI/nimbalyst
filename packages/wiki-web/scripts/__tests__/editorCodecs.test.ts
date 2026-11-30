@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { CsvCollabContentAdapter } from '@nimbalyst/extension-csv-spreadsheet/collab-adapter';
+import { CsvCollabContentAdapter } from '@alran/extension-csv-spreadsheet/collab-adapter';
 import { createEditorCodecs, type MoveCodec } from '../editorCodecs';
 
 const codecs = createEditorCodecs([CsvCollabContentAdapter as unknown as MoveCodec]);

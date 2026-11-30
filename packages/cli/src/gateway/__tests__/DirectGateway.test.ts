@@ -3,7 +3,7 @@
  * DirectGateway unit tests against a real on-disk SQLite fixture built with the
  * actual tracker_items DDL (generated columns + JSON `data`), so list filters,
  * where-ops, status shorthand, relative-time and the JSON record shape are
- * exercised exactly as they'll behave against a live Nimbalyst DB.
+ * exercised exactly as they'll behave against a live Alran DB.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import Database from 'better-sqlite3';
@@ -107,7 +107,7 @@ async function captureCli(argv: string[]): Promise<{ out: string; err: string }>
 }
 
 beforeAll(() => {
-  dbPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'nim-cli-')), 'nimbalyst.sqlite');
+  dbPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'nim-cli-')), 'alran.sqlite');
   const db = openDatabase(dbPath);
   db.exec(SCHEMA);
   db.prepare('INSERT INTO _migrations (version, name, applied_at) VALUES (?,?,?)').run(11, 'fixture', 'now');
@@ -200,8 +200,8 @@ describe('DirectGateway reads', () => {
       data: {
         title: 'System-key classification',
         severity: 'high',
-        linkedPullRequests: [{ remote: 'nimbalyst/nimbalyst', number: 42 }],
-        linkedIssues: [{ remote: 'nimbalyst/nimbalyst', number: 41 }],
+        linkedPullRequests: [{ remote: 'alran/alran', number: 42 }],
+        linkedIssues: [{ remote: 'alran/alran', number: 41 }],
         triagedAt: '2026-08-31T13:00:00.000Z',
         triagedBy: { email: 'reviewer@example.com', displayName: 'Reviewer' },
         derivedSignals: [{ kind: 'stale-input-must-not-be-a-field' }],
@@ -214,8 +214,8 @@ describe('DirectGateway reads', () => {
     gateway.close();
     expect(record?.fields).toEqual({ title: 'System-key classification', severity: 'high' });
     expect(record?.system).toMatchObject({
-      linkedPullRequests: [{ remote: 'nimbalyst/nimbalyst', number: 42 }],
-      linkedIssues: [{ remote: 'nimbalyst/nimbalyst', number: 41 }],
+      linkedPullRequests: [{ remote: 'alran/alran', number: 42 }],
+      linkedIssues: [{ remote: 'alran/alran', number: 41 }],
       triagedAt: '2026-08-31T13:00:00.000Z',
       triagedBy: { email: 'reviewer@example.com', displayName: 'Reviewer' },
     });

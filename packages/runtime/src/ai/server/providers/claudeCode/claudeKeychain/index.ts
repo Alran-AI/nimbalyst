@@ -20,7 +20,7 @@
  * reached by a different mechanism.
  *
  * OAUTH_FILE_SUFFIX is '' for the production endpoint (it is only non-empty for
- * staging / custom-OAuth builds, which Nimbalyst does not target), so it is
+ * staging / custom-OAuth builds, which Alran does not target), so it is
  * omitted here.
  */
 

@@ -14,7 +14,7 @@ function makeFixture(agentWorkflowsPath: string): {
   outputDir: string;
   root: string;
 } {
-  const root = mkdtempSync(path.join(tmpdir(), 'nimbalyst-marketplace-build-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'alran-marketplace-build-'));
   tempRoots.push(root);
   const extensionDir = path.join(root, 'extension');
   const outputDir = path.join(root, 'output');
@@ -22,7 +22,7 @@ function makeFixture(agentWorkflowsPath: string): {
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(path.join(extensionDir, 'dist', 'index.js'), 'export {};\n');
   writeFileSync(path.join(extensionDir, 'manifest.json'), JSON.stringify({
-    id: 'com.nimbalyst.fixture',
+    id: 'com.alran.fixture',
     name: 'Fixture',
     version: '1.0.0',
     contributions: {
@@ -50,11 +50,11 @@ describe('build-extension.sh agent workflows', () => {
       '--output-dir',
       fixture.outputDir,
     ], {
-      env: { ...process.env, NIMBALYST_SKIP_BUILD: '1' },
+      env: { ...process.env, ALRAN_SKIP_BUILD: '1' },
       stdio: 'pipe',
     });
 
-    const archive = path.join(fixture.outputDir, 'com.nimbalyst.fixture-1.0.0.nimext');
+    const archive = path.join(fixture.outputDir, 'com.alran.fixture-1.0.0.nimext');
     const entries = execFileSync('unzip', ['-Z1', archive], { encoding: 'utf8' });
     expect(entries).toContain('agent-workflows/skills/fixture/SKILL.md');
   });
@@ -68,7 +68,7 @@ describe('build-extension.sh agent workflows', () => {
       '--output-dir',
       fixture.outputDir,
     ], {
-      env: { ...process.env, NIMBALYST_SKIP_BUILD: '1' },
+      env: { ...process.env, ALRAN_SKIP_BUILD: '1' },
       encoding: 'utf8',
     });
 

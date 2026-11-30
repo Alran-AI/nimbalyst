@@ -2,7 +2,7 @@ import {
   CollabDocsUIProvider,
   createCollabDocsSession,
   type CollabDocsSession,
-} from '@nimbalyst/collab-bundle/docs-ui';
+} from '@alran/collab-bundle/docs-ui';
 
 const factory: typeof createCollabDocsSession = createCollabDocsSession;
 type FactorySession = ReturnType<typeof factory>;

@@ -17,7 +17,7 @@
  * Other files on disk keep the pending diff, because the person who asked for
  * the edit is the one reviewing it.
  */
-import { isCollabUri } from '@nimbalyst/collab-protocol';
+import { isCollabUri } from '@alran/collab-protocol';
 import { isInLocalWikiRoot } from '../core/localWikiRoots';
 
 const PERSONAL_PAGE_EDITOR_PREFIX = 'personal-doc://';

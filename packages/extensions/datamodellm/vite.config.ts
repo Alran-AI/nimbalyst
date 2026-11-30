@@ -39,9 +39,9 @@ export default defineConfig({
         // Inline embedding of a data model in a markdown document goes through
         // the host's editor-neutral EmbeddedFileNode, which needs nothing from
         // this bundle beyond the `.prisma` custom editor contribution.
-        // Nimbalyst services
-        /^@nimbalyst\/runtime/,
-        '@nimbalyst/editor-context',
+        // Alran services
+        /^@alran\/runtime/,
+        '@alran/editor-context',
         // yJS must resolve to the host's copy at runtime -- `instanceof Y.Doc`
         // checks fail if the extension bundles its own (same constraint as
         // React). The host's runtime exposes both modules.

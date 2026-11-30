@@ -5,7 +5,7 @@ description: Create visual UX mockups using HTML/CSS files (.mockup.html). Use w
 
 # MockupLM - Visual Planning
 
-MockupLM is Nimbalyst's visual mockup system for UI/UX design and planning. Create `.mockup.html` files with HTML and inline CSS to share and iterate on designs with users.
+MockupLM is Alran's visual mockup system for UI/UX design and planning. Create `.mockup.html` files with HTML and inline CSS to share and iterate on designs with users.
 
 ## When to Use MockupLM
 
@@ -20,7 +20,7 @@ MockupLM is Nimbalyst's visual mockup system for UI/UX design and planning. Crea
 ## File Format
 
 - **Extension**: `.mockup.html`
-- **Location**: `nimbalyst-local/mockups/` for new designs, `nimbalyst-local/existing-screens/` for replicas of existing UI
+- **Location**: `alran-local/mockups/` for new designs, `alran-local/existing-screens/` for replicas of existing UI
 - **Structure**: Standalone HTML with inline CSS, no external dependencies
 
 ```html
@@ -39,10 +39,10 @@ MockupLM is Nimbalyst's visual mockup system for UI/UX design and planning. Crea
 
 ## Workflow
 
-1. **Create mockup file** in `nimbalyst-local/mockups/[descriptive-name].mockup.html`
+1. **Create mockup file** in `alran-local/mockups/[descriptive-name].mockup.html`
 2. **Build the mockup** with HTML and inline CSS
 3. **Verify visually** using the Task tool to spawn a sub-agent that will:
-   - Capture screenshot with `mcp__nimbalyst__capture_editor_screenshot`
+   - Capture screenshot with `mcp__alran__capture_editor_screenshot`
    - Analyze for layout/visual issues
    - Fix with Edit tool if needed
    - Re-capture and iterate until correct
@@ -51,7 +51,7 @@ MockupLM is Nimbalyst's visual mockup system for UI/UX design and planning. Crea
 
 Users can draw directly on mockups in the editor (circles, arrows, highlights). These annotations are NOT in the HTML source.
 
-**To see user annotations**: Use `mcp__nimbalyst__capture_editor_screenshot` to capture a screenshot that includes the annotations.
+**To see user annotations**: Use `mcp__alran__capture_editor_screenshot` to capture a screenshot that includes the annotations.
 
 When the user draws on a mockup:
 1. Capture a screenshot to see what they marked
@@ -71,9 +71,9 @@ When the user draws on a mockup:
 
 When modifying existing UI:
 
-1. Check `nimbalyst-local/existing-screens/` for cached replicas
+1. Check `alran-local/existing-screens/` for cached replicas
 2. If no replica exists, create a pixel-perfect HTML/CSS replica first
-3. Copy to `nimbalyst-local/mockups/` and apply modifications there
+3. Copy to `alran-local/mockups/` and apply modifications there
 4. Never modify the original in existing-screens directly
 
 ## File Naming

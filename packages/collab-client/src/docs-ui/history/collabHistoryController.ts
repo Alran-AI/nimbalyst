@@ -6,8 +6,8 @@
  * document's room (`CollabHistoryClient`, team JWT) and restore through the
  * live editor, so peers see the restore as an ordinary collaborative edit.
  */
-import type { CollabHistoryClient } from '@nimbalyst/runtime/sync/collabHistoryClient';
-import type { DocumentSyncStatus } from '@nimbalyst/runtime/sync/documentSyncTypes';
+import type { CollabHistoryClient } from '@alran/runtime/sync/collabHistoryClient';
+import type { DocumentSyncStatus } from '@alran/runtime/sync/documentSyncTypes';
 
 export interface CollabHistoryController {
   /** Stable per-document REST client. */

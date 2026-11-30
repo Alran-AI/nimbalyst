@@ -1,5 +1,5 @@
 /**
- * Nimbalyst Extension Marketplace Worker
+ * Alran Extension Marketplace Worker
  *
  * Serves the extension registry and .nimext packages from R2,
  * with KV-based download counting.
@@ -17,7 +17,7 @@ interface Env {
   VERSION: string;
   /** The commit this deploy was built from, set by scripts/deploy.sh; worker-status.mjs diffs from it. */
   GIT_COMMIT?: string;
-  /** Public R2 bucket URL for direct file access (e.g. https://cdn.extensions.nimbalyst.com) */
+  /** Public R2 bucket URL for direct file access (e.g. https://cdn.extensions.alran.dev) */
   CDN_BASE_URL: string;
 }
 
@@ -26,8 +26,8 @@ const ALLOWED_ORIGINS = [
   'http://localhost:5273',
   'http://localhost:5274',
   'capacitor://localhost',
-  'https://app.nimbalyst.com',
-  'https://nimbalyst.com',
+  'https://app.alran.dev',
+  'https://alran.dev',
 ];
 
 function corsHeaders(request: Request): Record<string, string> {

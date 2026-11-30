@@ -12,7 +12,7 @@ import {
   isSingleValuedField,
   type FieldDefinition,
   type TrackerSchemaRole,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 import type { TrackerRecord } from '../../../core/TrackerRecord';
 
 /** Semantic roles, in the order a reader scans them. */

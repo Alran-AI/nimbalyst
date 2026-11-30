@@ -20,7 +20,7 @@
  * - Fire `onEventWritten` callbacks during streaming so the renderer still
  *   updates in real time.
  *
- * See plan: `nimbalyst-local/plans/canonical-transcript-deprecation.md`.
+ * See plan: `alran-local/plans/canonical-transcript-deprecation.md`.
  */
 
 import { TranscriptTransformer, type IRawMessageStore, type ISessionMetadataStore, type OnCanonicalEventWritten } from './TranscriptTransformer';

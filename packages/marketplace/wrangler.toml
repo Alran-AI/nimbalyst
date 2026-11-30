@@ -1,8 +1,8 @@
-name = "nimbalyst-marketplace"
+name = "alran-marketplace"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 
-# Pin this worker to the Nimbalyst Cloudflare account so `wrangler deploy`
+# Pin this worker to the Alran Cloudflare account so `wrangler deploy`
 # refuses to run if you're logged in as a different account. Override
 # locally by exporting CLOUDFLARE_ACCOUNT_ID.
 account_id = "454b0e55f2d7f9abc0d52d4217ecdc3c"
@@ -13,7 +13,7 @@ port = 8791
 # R2 bucket for extension packages, screenshots, and registry
 [[r2_buckets]]
 binding = "EXTENSIONS_BUCKET"
-bucket_name = "nimbalyst-extensions"
+bucket_name = "alran-extensions"
 
 # KV namespace for download counts
 [[kv_namespaces]]
@@ -28,11 +28,11 @@ CDN_BASE_URL = "http://localhost:8791"
 # --- Environments ---
 
 [env.staging]
-name = "nimbalyst-marketplace-staging"
+name = "alran-marketplace-staging"
 
 [[env.staging.r2_buckets]]
 binding = "EXTENSIONS_BUCKET"
-bucket_name = "nimbalyst-extensions-staging"
+bucket_name = "alran-extensions-staging"
 
 [[env.staging.kv_namespaces]]
 binding = "DOWNLOAD_COUNTS"
@@ -40,12 +40,12 @@ id = "305c78b0f94849f193c95f494adf95dc"
 
 [env.staging.vars]
 VERSION = "staging"
-CDN_BASE_URL = "https://cdn-staging.extensions.nimbalyst.com"
+CDN_BASE_URL = "https://cdn-staging.extensions.alran.dev"
 
 [env.production]
-name = "nimbalyst-marketplace"
+name = "alran-marketplace"
 routes = [
-  { pattern = "extensions.nimbalyst.com", custom_domain = true }
+  { pattern = "extensions.alran.dev", custom_domain = true }
 ]
 
 [observability]
@@ -54,7 +54,7 @@ head_sampling_rate = 1
 
 [[env.production.r2_buckets]]
 binding = "EXTENSIONS_BUCKET"
-bucket_name = "nimbalyst-extensions"
+bucket_name = "alran-extensions"
 
 [[env.production.kv_namespaces]]
 binding = "DOWNLOAD_COUNTS"
@@ -62,4 +62,4 @@ id = "305c78b0f94849f193c95f494adf95dc"
 
 [env.production.vars]
 VERSION = "0.1.0"
-CDN_BASE_URL = "https://cdn.extensions.nimbalyst.com"
+CDN_BASE_URL = "https://cdn.extensions.alran.dev"

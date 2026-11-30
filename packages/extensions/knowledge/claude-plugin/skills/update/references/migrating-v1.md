@@ -1,14 +1,14 @@
 # Migrating older wiki content into pages
 
-The earlier knowledge graph stored knowledge as many small tracker items: `entity` pages with labels, `claim` statements (subject, predicate, object, basis, citations), `question`, `finding` and `investigation` items, `decision` items, and sometimes project types such as `keystone`. It also kept `.nimbalyst/labels.yaml`, label-carrying predicate packs and `ontology-proposal` items. Pages replace all of that with prose in the page a thing is about.
+The earlier knowledge graph stored knowledge as many small tracker items: `entity` pages with labels, `claim` statements (subject, predicate, object, basis, citations), `question`, `finding` and `investigation` items, `decision` items, and sometimes project types such as `keystone`. It also kept `.alran/labels.yaml`, label-carrying predicate packs and `ontology-proposal` items. Pages replace all of that with prose in the page a thing is about.
 
 ## Rules
 
 - **Never delete, archive or overwrite an old item, type, or registry entry** until a person approves, item by item or batch by batch. Migration only adds pages and page text. Leave the old types, `labels.yaml` and `ontology-proposal` items in place.
 - **Keep every source.** Each citation, URL, session id, document link and date on an old item goes into the sentence it supports.
 - **Keep who and when.** A decision keeps its decider and date in the mark (`by=`, `email=`, `on=`). Take the email from the team member list (`findOrgMembers`) when the decider is a teammate; leave it out rather than guess. If the old item does not say who decided, write `by="not recorded"`.
-- **Never make up a human citation.** Those links (`https://console.nimbalyst.com/app/cite/...`) only come from `list_citable_inputs` for the current session. An old item's URLs and documents become source citations, ordinary links titled `cite` (`[Vendor pricing](https://example.com/pricing "cite")`); its session ids stay as prose ("discussed in session <id>").
-- **Write https links.** Links to pages, typed pages and types are the console links `listPages` returns, not `nimbalyst://`.
+- **Never make up a human citation.** Those links (`https://console.alran.dev/app/cite/...`) only come from `list_citable_inputs` for the current session. An old item's URLs and documents become source citations, ordinary links titled `cite` (`[Vendor pricing](https://example.com/pricing "cite")`); its session ids stay as prose ("discussed in session <id>").
+- **Write https links.** Links to pages, typed pages and types are the console links `listPages` returns, not `alran://`.
 - **Show a plan first.** Before writing, list for the person the pages you will create or extend, the types you will use, and where each old item will end up. Then migrate one area at a time and report what you wrote.
 - **Note where it came from.** End each migrated passage with the old item's key, for example `(from CLM-41)`, so a person can check it and the old item can be retired later.
 

@@ -7,7 +7,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PAGE_TOOL_NAMES } from '@nimbalyst/collab-protocol';
+import { PAGE_TOOL_NAMES } from '@alran/collab-protocol';
 import { parseArgs } from '../../cli/parse.js';
 import { PAGES_VERBS, pagesToolCall } from '../pages.js';
 

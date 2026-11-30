@@ -6,8 +6,8 @@
  * Lazy-loaded by the sidebar so it stays out of the docs-ui eager bundle.
  */
 import React, { useMemo, useState } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { CollabTreeNode } from '@nimbalyst/collab-client/docs';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { CollabTreeNode } from '@alran/collab-client/docs';
 import { treeMoveRefused, type PageTreeDestination } from '../docs/collabPageTree';
 import { UNDER_TYPE } from './CollabTypeTreeRows';
 

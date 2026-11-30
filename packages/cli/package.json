@@ -1,9 +1,9 @@
 {
-  "name": "@nimbalyst/cli",
+  "name": "@alran/cli",
   "version": "0.12.7",
-  "description": "nim — companion command-line tool for Nimbalyst trackers and agent interop",
+  "description": "nim — companion command-line tool for Alran trackers and agent interop",
   "license": "MIT",
-  "author": "Nimbalyst Team",
+  "author": "Alran Team",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,19 +15,19 @@
     "README.md"
   ],
   "keywords": [
-    "nimbalyst",
+    "alran",
     "cli",
     "tracker",
     "issues",
     "agent"
   ],
-  "homepage": "https://github.com/nimbalyst/nimbalyst/tree/main/packages/cli#readme",
+  "homepage": "https://github.com/Alran-AI/nimbalyst/tree/main/packages/cli#readme",
   "bugs": {
-    "url": "https://github.com/nimbalyst/nimbalyst/issues"
+    "url": "https://github.com/Alran-AI/nimbalyst/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/nimbalyst/nimbalyst.git",
+    "url": "https://github.com/Alran-AI/nimbalyst.git",
     "directory": "packages/cli"
   },
   "publishConfig": {
@@ -37,23 +37,23 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "pnpm --filter @nimbalyst/local-wiki run build && node scripts/build.mjs",
+    "build": "pnpm --filter @alran/local-wiki run build && node scripts/build.mjs",
     "dev": "tsc --watch",
-    "typecheck": "pnpm --filter @nimbalyst/local-wiki run build && node ../../scripts/tsc-native.mjs --noEmit",
+    "typecheck": "pnpm --filter @alran/local-wiki run build && node ../../scripts/tsc-native.mjs --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
-    "@nimbalyst/wiki-web": "workspace:*"
+    "@alran/wiki-web": "workspace:*"
   },
   "optionalDependencies": {
     "better-sqlite3": "13.0.3"
   },
   "devDependencies": {
-    "@nimbalyst/collab-protocol": "workspace:*",
-    "@nimbalyst/local-wiki": "workspace:*",
-    "@nimbalyst/tracker-core": "workspace:*",
+    "@alran/collab-protocol": "workspace:*",
+    "@alran/local-wiki": "workspace:*",
+    "@alran/tracker-core": "workspace:*",
     "@types/better-sqlite3": "^7.6.12",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^20.0.0",

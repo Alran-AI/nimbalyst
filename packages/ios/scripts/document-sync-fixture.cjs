@@ -2,7 +2,7 @@
 const http = require('node:http');
 const crypto = require('node:crypto');
 const { WebSocketServer } = require('ws');
-const key = crypto.pbkdf2Sync('test-seed', 'nimbalyst:test-user', 100_000, 32, 'sha256');
+const key = crypto.pbkdf2Sync('test-seed', 'alran:test-user', 100_000, 32, 'sha256');
 function encrypt(text) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
@@ -41,4 +41,4 @@ wss.on('connection', (ws, req) => {
     setTimeout(send, 1000);
   });
 });
-server.listen(Number(process.env.NIMBALYST_FIXTURE_PORT || 0), '127.0.0.1', () => console.log(server.address().port));
+server.listen(Number(process.env.ALRAN_FIXTURE_PORT || 0), '127.0.0.1', () => console.log(server.address().port));

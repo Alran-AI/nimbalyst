@@ -23,7 +23,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
-import type { FeedbackAsk, ResourceRef } from '@nimbalyst/collab-protocol';
+import type { FeedbackAsk, ResourceRef } from '@alran/collab-protocol';
 import type { CustomToolWidgetProps } from '../index';
 import { interactiveWidgetHostAtom } from '../../../../../store/atoms/interactiveWidgetHost';
 import { feedbackRecipientDirectoryAtom } from '../../../../../store/atoms/feedbackRecipientDirectory';
@@ -281,7 +281,7 @@ export const FeedbackRequestComposeWidget: React.FC<CustomToolWidgetProps> = ({
           {shareUrl && (
             <div className="text-[0.6875rem] text-nim-faint">
               Paste that anywhere you already talk to them — it opens in a browser,
-              so they do not need Nimbalyst installed.
+              so they do not need Alran installed.
             </div>
           )}
           <div className="text-[0.6875rem] text-nim-faint">

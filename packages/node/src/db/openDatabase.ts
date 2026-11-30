@@ -1,5 +1,5 @@
 /**
- * Open the Nimbalyst SQLite database from a plain Node process.
+ * Open the Alran SQLite database from a plain Node process.
  *
  * The pragmas mirror `packages/electron`'s `SQLiteDatabase.doInitialize()`, so a
  * headless node and the desktop app make the same durability and locking
@@ -29,7 +29,7 @@ function assertNapiFloor(): void {
   const napi = Number.parseInt(process.versions.napi ?? '0', 10);
   if (napi < REQUIRED_NAPI) {
     throw new Error(
-      `[nimbalyst-node] needs Node-API ${REQUIRED_NAPI} or newer (Node 22+); `
+      `[alran-node] needs Node-API ${REQUIRED_NAPI} or newer (Node 22+); `
       + `this is ${process.version} with Node-API ${process.versions.napi ?? 'unknown'}. `
       + 'Loading the better-sqlite3 binding here would crash the process outright.',
     );

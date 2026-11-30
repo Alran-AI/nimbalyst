@@ -94,7 +94,7 @@ export interface BuildSdkOptionsParams {
  * "Tool permission request failed: Error: Stream closed" errors on turns
  * where the binary emits a late can_use_tool after result.
  *
- * See nimbalyst-local/plans/stream-closed-native-binary-investigation.md
+ * See alran-local/plans/stream-closed-native-binary-investigation.md
  * for full root cause and history of the previous reverted attempt.
  */
 export interface PromptStreamController {
@@ -250,7 +250,7 @@ export async function buildSdkOptions(
     // emit a misleading "does not match this system's libc ... musl"
     // ReferenceError (e.g. after an interrupted CLI self-update orphaned the
     // bundled binary). Fail honestly with resolveClaudeAgentCliPath's
-    // "repair Nimbalyst" message instead, so the provider's catch surfaces it
+    // "repair Alran" message instead, so the provider's catch surfaces it
     // verbatim. In dev the SDK resolves its own native binary via
     // require.resolve, so a failure here is non-fatal; a user-configured custom
     // path also overrides.
@@ -299,7 +299,7 @@ export async function buildSdkOptions(
     // NIM-2372: no `strictMcpConfig`. It made the SDK ignore its own discovery
     // (~/.claude.json, project .mcp.json, enterprise config, claude.ai
     // connectors), which silently stripped every account connector and hard-
-    // failed on managed machines. Nimbalyst's off-toggle is written into Claude
+    // failed on managed machines. Alran's off-toggle is written into Claude
     // Code's own `disabledMcpServers` instead — see claudeCodeDisabledServers.ts.
     //
     // Under an enterprise MCP lockdown the binary rejects ANY dynamically-passed
@@ -324,15 +324,15 @@ export async function buildSdkOptions(
     // uncertain ones to `canUseTool` (which renders the normal permission prompt
     // for the user). It does not silently deny destructive tools by default --
     // silent auto-deny is reserved for SDK-level deny rules / dontAsk mode.
-    // Because escalation still hits `canUseTool`, Nimbalyst's workspace rules
+    // Because escalation still hits `canUseTool`, Alran's workspace rules
     // (allow-all / bypass-all in immediateToolDecision.ts) continue to apply on
     // the escalation path.
     permissionMode: resolvePermissionMode(currentMode),
     // When plan tracking is enabled, direct plan files to the project's plans folder
     // (relative to cwd). This applies whenever the agent enters plan mode, even mid-session.
     settings: {
-      ...(ClaudeCodeDeps.planTrackingEnabled && { plansDirectory: 'nimbalyst-local/plans' }),
-      // Nimbalyst renders its own AskUserQuestion widget and waits for a real
+      ...(ClaudeCodeDeps.planTrackingEnabled && { plansDirectory: 'alran-local/plans' }),
+      // Alran renders its own AskUserQuestion widget and waits for a real
       // human answer, so the CLI's idle auto-continue -- which fills in
       // whatever options are selected so far and hands them back as if a
       // person had chosen them -- must never run. The SDK's own default is
@@ -411,7 +411,7 @@ export async function buildSdkOptions(
 
   // Set up environment variables.
   // Strip API keys from every env source we compose so we never silently use
-  // a key the user didn't explicitly configure in Nimbalyst settings. A user's
+  // a key the user didn't explicitly configure in Alran settings. A user's
   // .env file with ANTHROPIC_API_KEY was picked up here and billed their
   // personal Anthropic account $100+.
   //
@@ -463,19 +463,19 @@ export async function buildSdkOptions(
     // `cli` traffic as first-party and `sdk-ts` traffic as third-party,
     // which puts the latter into a deprioritized lane that gets throttled
     // first under load. Users on Pro/Max OAuth report rate-limit errors when
-    // running Nimbalyst alongside the standalone Claude Code CLI even at low
-    // usage; setting this to `cli` aligns Nimbalyst's classification with
+    // running Alran alongside the standalone Claude Code CLI even at low
+    // usage; setting this to `cli` aligns Alran's classification with
     // the official CLI and removes that asymmetry. The user can still
     // override via their own env var if they want the original sdk-ts label.
     ...(sanitizedProcessEnv.CLAUDE_CODE_ENTRYPOINT == null && { CLAUDE_CODE_ENTRYPOINT: 'cli' }),
     // The Claude CLI currently defaults to xhigh when this variable is absent.
-    // Always forward a resolved Nimbalyst selection, including "high", so the
+    // Always forward a resolved Alran selection, including "high", so the
     // effort shown in the selector matches the request sent to the CLI.
     ...(config.effortLevel && {
       CLAUDE_CODE_EFFORT_LEVEL: config.effortLevel
     }),
     // The bundled claude binary runs a per-tool idle-timeout watchdog (default
-    // 300s) over MCP servers whose transport is http/sse/ws. ALL Nimbalyst
+    // 300s) over MCP servers whose transport is http/sse/ws. ALL Alran
     // in-app MCP servers use SSE, and the interactive input tools
     // (PromptForUserInput, AskUserQuestion) block indefinitely waiting for the
     // human — so the watchdog aborts them at 300s and the prompt collapses
@@ -491,7 +491,7 @@ export async function buildSdkOptions(
     // conversation" block. That block is rebuilt from the LIVE working tree by
     // every CLI process and injected at the head of the conversation, and it is
     // never persisted to the transcript, so `--resume` always regenerates it.
-    // Nimbalyst runs each user turn as a separate process, so in an agentic
+    // Alran runs each user turn as a separate process, so in an agentic
     // session -- where the agent itself edits files between turns -- the block
     // differs on most turns and every message block behind it is a cache miss.
     // Measured over 19,073 local turns: 62.8% full-prefix rewrite on resume
@@ -510,7 +510,7 @@ export async function buildSdkOptions(
   });
 
   // NIM-376: Overlay enhanced PATH so the Claude Code SDK can find stdio MCP
-  // subprocess binaries (`npx`, `uvx`, `docker`, ...) when Nimbalyst is launched
+  // subprocess binaries (`npx`, `uvx`, `docker`, ...) when Alran is launched
   // from Dock/Finder. GUI-launched Electron on macOS has a minimal PATH
   // (/usr/bin:/bin:/usr/sbin:/sbin) that doesn't include Homebrew/nvm/volta,
   // and CLIManager's cachedShellEnvironment deliberately strips PATH so

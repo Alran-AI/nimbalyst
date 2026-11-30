@@ -4,14 +4,14 @@ import { getFileDates } from './gitFileDates';
 import { enumerateFiles } from './fileEnumeration';
 
 /**
- * Scans `docs/`, `design/`, and `nimbalyst-local/architecture/` for
+ * Scans `docs/`, `design/`, and `alran-local/architecture/` for
  * markdown / architecture docs.
  *
- * Files under `nimbalyst-local/architecture/*.excalidraw` and
+ * Files under `alran-local/architecture/*.excalidraw` and
  * `design/**\/*-architecture*.md` are categorised as `architecture-doc`;
  * everything else is `markdown-doc`.
  */
-export const DOC_ROOTS = ['docs', 'design', 'nimbalyst-local/architecture'];
+export const DOC_ROOTS = ['docs', 'design', 'alran-local/architecture'];
 /**
  * A ceiling, not a page size: enumeration is complete below it and reports
  * itself truncated above it. The old `head -120` per root silently dropped

@@ -1,6 +1,6 @@
 /**
  * The wiki's cross-process write lock (FORMAT.md "Writes and concurrency").
- * A writer creates `.nimbalyst-wiki.lock` in the root with an exclusive open,
+ * A writer creates `.alran-wiki.lock` in the root with an exclusive open,
  * holds it for one mutation, and removes it. A lock whose holder is gone (its
  * pid is dead on this host, or its mtime has not moved for `staleMs`) is taken
  * over.
@@ -10,7 +10,7 @@ import { hostname } from 'node:os';
 import { randomBytes } from 'node:crypto';
 import * as path from 'node:path';
 
-export const LOCK_FILE = '.nimbalyst-wiki.lock';
+export const LOCK_FILE = '.alran-wiki.lock';
 
 export interface WriteLockOptions {
   /** How long to wait for another writer before giving up. */

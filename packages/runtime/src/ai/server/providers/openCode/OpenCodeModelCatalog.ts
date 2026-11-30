@@ -249,7 +249,7 @@ async function refreshFromServer(
  * actually authenticated for.
  *
  * The catalog is the connected subset. That is what #916 and #859 asked for:
- * every provider the user has configured, including ones Nimbalyst never
+ * every provider the user has configured, including ones Alran never
  * hardcoded (OpenRouter, a local bridge), and nothing they cannot run. It is a
  * discovery filter, not a curated list -- models are only ever dropped because
  * this install has no credentials for them, never because of our taste.

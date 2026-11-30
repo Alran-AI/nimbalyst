@@ -38,7 +38,7 @@ function terminateDirectChild(child: OwnedChildProcess): void {
 }
 
 /**
- * Terminate only the process tree rooted at a child process Nimbalyst spawned.
+ * Terminate only the process tree rooted at a child process Alran spawned.
  *
  * Windows does not propagate `ChildProcess.kill()` to descendants. Codex can
  * leave git/MCP grandchildren behind, so start taskkill's exact root-PID tree

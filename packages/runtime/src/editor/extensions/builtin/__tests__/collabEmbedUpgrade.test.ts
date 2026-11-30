@@ -24,7 +24,7 @@ import {
   $isEmbeddedFileNode,
 } from '../../../plugins/EmbedPlugin/EmbeddedFileNode';
 import { setEmbeddableExtensions } from '../../../plugins/EmbedPlugin/embeddableExtensions';
-import { buildNimbalystRootExtension } from '../../NimbalystEditorExtensions';
+import { buildAlranRootExtension } from '../../AlranEditorExtensions';
 import { MarkdownCollabContentAdapter } from '../../../../sync/MarkdownCollabContentAdapter';
 import { CollabDocumentReferenceTransformer } from '../../../../plugins/DocumentLinkPlugin/DocumentLinkNode';
 
@@ -95,7 +95,7 @@ function mountCollabBinding(editor: LexicalEditor, doc: YDoc): () => void {
 
 function buildCollabEditor() {
   return buildEditorFromExtensions(
-    buildNimbalystRootExtension({
+    buildAlranRootExtension({
       collaboration: true,
       $initialEditorState: null,
       markdownTransformers: createTransformers([
@@ -112,11 +112,11 @@ describe('collaborative embed markdown upgrade', () => {
       CollabDocumentReferenceTransformer,
     ]);
     const editor = buildEditorFromExtensions(
-      buildNimbalystRootExtension({
+      buildAlranRootExtension({
         markdownTransformers: transformers,
         $initialEditorState: () => {
           $convertFromEnhancedMarkdownString(
-            '[Wireframe](nimbalyst://doc/mockup-1?orgId=team-1 "width=800 embedType=.mockup.html")',
+            '[Wireframe](alran://doc/mockup-1?orgId=team-1 "width=800 embedType=.mockup.html")',
             transformers,
           );
         },
@@ -130,7 +130,7 @@ describe('collaborative embed markdown upgrade', () => {
         expect($isEmbeddedFileNode(node)).toBe(true);
         if (!$isEmbeddedFileNode(node)) return;
         expect(node.getSrc()).toBe(
-          'nimbalyst://doc/mockup-1?orgId=team-1',
+          'alran://doc/mockup-1?orgId=team-1',
         );
         expect(node.getAttrs()).toEqual({
           width: '800',
@@ -145,7 +145,7 @@ describe('collaborative embed markdown upgrade', () => {
   it('reconciles a hinted link hydrated with collaboration transforms skipped', async () => {
     setEmbeddableExtensions(['.mockup.html']);
     const editor = buildEditorFromExtensions(
-      buildNimbalystRootExtension({
+      buildAlranRootExtension({
         markdownTransformers: createTransformers([
           CollabDocumentReferenceTransformer,
         ]),
@@ -155,7 +155,7 @@ describe('collaborative embed markdown upgrade', () => {
     try {
       editor.update(() => {
         const link = $createLinkNode(
-          'nimbalyst://doc/mockup-1?orgId=team-1',
+          'alran://doc/mockup-1?orgId=team-1',
           { title: 'height=300 embedType=.mockup.html' },
         );
         link.append($createTextNode('Wireframe'));
@@ -181,7 +181,7 @@ describe('collaborative embed markdown upgrade', () => {
         expect($isEmbeddedFileNode(node)).toBe(true);
         if (!$isEmbeddedFileNode(node)) return;
         expect(node.getSrc()).toBe(
-          'nimbalyst://doc/mockup-1?orgId=team-1',
+          'alran://doc/mockup-1?orgId=team-1',
         );
       });
     } finally {
@@ -201,7 +201,7 @@ describe('collaborative embed markdown upgrade', () => {
     const sharedDoc = new YDoc();
     MarkdownCollabContentAdapter.seedFromFile(
       sharedDoc,
-      '[Wireframe](nimbalyst://doc/mockup-1?orgId=team-1 "embedType=.mockup.html")',
+      '[Wireframe](alran://doc/mockup-1?orgId=team-1 "embedType=.mockup.html")',
     );
 
     // Recipient side: bind first, hydrate after -- the order
@@ -244,7 +244,7 @@ describe('collaborative embed markdown upgrade', () => {
     const sharedDoc = new YDoc();
     MarkdownCollabContentAdapter.seedFromFile(
       sharedDoc,
-      'Intro\n\n[Competitors](nimbalyst://view/type/competitor "mode=2x2 x=devFirst y=realtime")',
+      'Intro\n\n[Competitors](alran://view/type/competitor "mode=2x2 x=devFirst y=realtime")',
     );
     const editor = buildCollabEditor();
     const editorDoc = new YDoc();
@@ -278,7 +278,7 @@ describe('collaborative embed markdown upgrade', () => {
     setEmbeddableExtensions(['.mockup.html']);
     MarkdownCollabContentAdapter.seedFromFile(
       sharedDoc,
-      '[Wireframe](nimbalyst://doc/mockup-1?orgId=team-1 "embedType=.mockup.html")',
+      '[Wireframe](alran://doc/mockup-1?orgId=team-1 "embedType=.mockup.html")',
     );
     setEmbeddableExtensions([]);
 

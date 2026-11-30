@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Nimbalyst will be documented in this file.
+All notable changes to Alran will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 <!-- Changes to existing functionality go here -->
 - In an orchestrating session's transcript, a child session's update message now shows as a card labeled "Child session update" with its list of modified files collapsed behind a "Files modified" toggle (#2001).
-- Remote MCP servers that need OAuth are now signed in by Nimbalyst itself instead of the third-party `mcp-remote` helper, so they no longer need Node.js installed or an `npx` download. Sign-ins are stored encrypted in Nimbalyst's own storage, existing `mcp-remote` sign-ins are imported once, and Codex, Copilot and other agents reach these servers through a local gateway that keeps the tokens out of their configuration. Saved `npx mcp-remote <url>` servers that use only supported options are routed the same way without changing the saved config.
+- Remote MCP servers that need OAuth are now signed in by Alran itself instead of the third-party `mcp-remote` helper, so they no longer need Node.js installed or an `npx` download. Sign-ins are stored encrypted in Alran's own storage, existing `mcp-remote` sign-ins are imported once, and Codex, Copilot and other agents reach these servers through a local gateway that keeps the tokens out of their configuration. Saved `npx mcp-remote <url>` servers that use only supported options are routed the same way without changing the saved config.
 - The Linear, GitHub, PostHog, Atlassian, Notion, Asana and Zapier server templates now add HTTP servers. The Asana template uses Asana's v2 endpoint, which needs an OAuth client ID; the v1 endpoint the template used before has been shut down.
 
 ### Fixed
@@ -68,10 +68,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A relative file path an agent passes to an extension tool now resolves against the session's project, not the window's first project.
 - An extension editor whose tab is in a project other than the one on screen now reads and writes files in its own project, not the on-screen one.
 - In auto mode, approving a Claude tool call that the safety classifier blocked now tells the agent you approved it and to run it again. Before, the agent only got a generic retry hint and could skip the call. The prompt for a compound shell command now offers only Allow Once, since Session and Always never applied to it.
-- Launching Nimbalyst again while it is already running no longer starts a second copy of the app that shows a window for about five seconds and then disappears. On Windows and Linux the extra launch now hands over to the running app and exits at once, and on every platform it no longer opens the shared database or replaces the running app's logs.
+- Launching Alran again while it is already running no longer starts a second copy of the app that shows a window for about five seconds and then disappears. On Windows and Linux the extra launch now hands over to the running app and exits at once, and on every platform it no longer opens the shared database or replaces the running app's logs.
 - Deleting a session whose transcript was not open, or while sync was disconnected, now removes it from your other devices too. Before, the server never got the delete and the session could come back. A delete made offline is kept and sent once sync reconnects, including after a restart, and only for the account it was made under.
-- If the database worker crashes again right after Nimbalyst restarts it, Nimbalyst now tries again instead of leaving every database action failing until you restart the app.
-- Launching Nimbalyst while it is already running now brings its window back, or opens the Project Manager, even when the only window left is a hidden background one. On Windows and Linux, closing the Project Manager with no project open and no other window visible now quits the app instead of leaving it running with no window, which made later launches open and close again.
+- If the database worker crashes again right after Alran restarts it, Alran now tries again instead of leaving every database action failing until you restart the app.
+- Launching Alran while it is already running now brings its window back, or opens the Project Manager, even when the only window left is a hidden background one. On Windows and Linux, closing the Project Manager with no project open and no other window visible now quits the app instead of leaving it running with no window, which made later launches open and close again.
 - While an agent reply streams, scrolling up in the transcript (with the wheel, keys, scrollbar or touch) now keeps you where you scrolled instead of pulling you back to the bottom as the reply grows, and returning to the bottom after jumping to a search result, message or prompt follows the reply again.
 - A session that spawns child sessions now appears in the Files-mode chat panel's session dropdown and auto-select; only workstream containers and empty parent roots are skipped (#1737).
 - The @-mention file picker now lists all recent files, and a file opened in a side-rail project is recorded under the project on screen instead of the window's first project (#303).
@@ -90,7 +90,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 <!-- Changes to existing functionality go here -->
 - New Codex sessions default to GPT-6.2 Sol, the model Codex itself selects by default; GPT-6.2 Sol and GPT-6.2 Astra are now listed in the Codex model picker
-- Nimbalyst now runs on Electron 45 and requires macOS 13 Ventura or later on Mac. Macs on macOS 12 Monterey are not offered the update and can keep using 0.84.2.
+- Alran now runs on Electron 45 and requires macOS 13 Ventura or later on Mac. Macs on macOS 12 Monterey are not offered the update and can keep using 0.84.2.
 
 ### Fixed
 <!-- Bug fixes go here -->
@@ -110,7 +110,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 <!-- New features go here -->
 - Databases too large to migrate to SQLite automatically now get a one-time prompt at launch to migrate, with the size, the disk space needed, and progress
-- Run Manager (alpha), in developer mode: a Runs panel that starts, stops and restarts a project's dev servers from named commands in `.nimbalyst/run.json`, shows each one's status, link and uptime, and keeps its log in a pinned terminal tab; agents can list, start, stop and restart the same targets and read their logs
+- Run Manager (alpha), in developer mode: a Runs panel that starts, stops and restarts a project's dev servers from named commands in `.alran/run.json`, shows each one's status, link and uptime, and keeps its log in a pinned terminal tab; agents can list, start, stop and restart the same targets and read their logs
 
 ### Changed
 <!-- Changes to existing functionality go here -->
@@ -121,7 +121,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 <!-- Bug fixes go here -->
-- Claude Agent skills that run as a forked command, such as `/review`, are no longer denied the Nimbalyst session-summary and session-result tools
+- Claude Agent skills that run as a forked command, such as `/review`, are no longer denied the Alran session-summary and session-result tools
 - With auto-commit on, commit proposals into another worktree of the session's repository, and folder proposals containing files another session also edited, are now committed automatically instead of waiting for manual approval
 - The PGLite to SQLite cutover retries a briefly locked database folder instead of failing immediately
 - Run Manager stops its processes on restart and update, and Stop cancels a start that is still checking its port
@@ -135,7 +135,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 <!-- New features go here -->
 - Collapse all and Expand all buttons in the agent session list close or open every parent session and workstream at once
-- The Codex model picker also lists models reported by the bundled Codex CLI, so newly released Codex models can be selected before Nimbalyst's built-in list includes them
+- The Codex model picker also lists models reported by the bundled Codex CLI, so newly released Codex models can be selected before Alran's built-in list includes them
 
 ### Changed
 <!-- Changes to existing functionality go here -->
@@ -198,7 +198,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 <!-- Changes to existing functionality go here -->
 - Messages queued while an agent is working, typed by you or sent by other sessions, are now delivered together in one turn, each opening with the time it was queued and who sent it (you, or the sending session by name); slash commands and messages with a different document context still go as their own turn, and Send Now delivers everything that can share a turn in one press
-- On macOS and Linux, processes Nimbalyst starts (agent sessions, MCP servers, CLIs, git) now put the login shell's PATH ahead of the system defaults, so tools from version managers such as mise are found before `/usr/bin` versions, and PATH is deduplicated per folder
+- On macOS and Linux, processes Alran starts (agent sessions, MCP servers, CLIs, git) now put the login shell's PATH ahead of the system defaults, so tools from version managers such as mise are found before `/usr/bin` versions, and PATH is deduplicated per folder
 
 ### Fixed
 <!-- Bug fixes go here -->
@@ -206,7 +206,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nested lists under numbered items are saved indented past the parent's number (3 spaces under `2. `, 4 under `10. `), so other Markdown tools keep them nested, and a nested numbered list under an item numbered 10 starts at 1 instead of 10
 - Creating a local wiki page whose content starts with its own frontmatter now writes one frontmatter block with those fields and type, instead of adding a second block above it
 - A question card (AskUserQuestion or PromptForUserInput) that a PreToolUse hook denies now shows as blocked with the hook's reason, instead of as answered or as a form that can still be submitted
-- The `consume_session_inbox` tool is now listed on the `nimbalyst-host` MCP server, so orchestrating agents can call it as their instructions describe
+- The `consume_session_inbox` tool is now listed on the `alran-host` MCP server, so orchestrating agents can call it as their instructions describe
 - The Agent Sessions search is cleared when you switch workspace in the same window, and a search still running for the previous workspace no longer replaces the new workspace's list or shows its error there
 - A prompt queued after you clear the document no longer merges into a turn with the older document content
 - The session machine picker labels the local machine with its device name, followed by "(this device)", instead of "This Mac" on every platform
@@ -220,7 +220,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 <!-- New features go here -->
-- macOS: an optional `nimbalyst` terminal command (Nimbalyst menu > Install 'nimbalyst' Command in PATH, or Settings > Advanced) opens a folder as a project with `nimbalyst .`, or a file with `nimbalyst <file>`
+- macOS: an optional `alran` terminal command (Alran menu > Install 'alran' Command in PATH, or Settings > Advanced) opens a folder as a project with `alran .`, or a file with `alran <file>`
 - With multiple projects per window enabled, drag a project from one window's project rail to another window's rail to move it, or drop it outside every window to open it in its own window
 - Projects switcher (Cmd+Shift+P) has an Open Folder as Project row for opening a folder that isn't in the recent list
 - Dictation: speak into the agent input, markdown editor or code editor with the mic button or Ctrl+Option+Space. On a Mac it starts macOS dictation; you can choose on-device speech recognition or OpenAI transcription with your OpenAI key in Settings > Dictation instead, where you can also turn it off to hide it
@@ -237,10 +237,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 <!-- Bug fixes go here -->
 - With multiple projects per window enabled, opening the terminal panel in one project no longer opens it in the other projects in the rail
-- With multiple projects per window enabled, restarting Nimbalyst reopens each window with all of its rail projects and the project it was showing, instead of only the window's first project
+- With multiple projects per window enabled, restarting Alran reopens each window with all of its rail projects and the project it was showing, instead of only the window's first project
 - Moving or renaming a project no longer requires deleting its worktrees first; the project's worktrees folder moves with it and git's worktree links are repaired
 - With multiple projects per window enabled, clicking a session in the menu bar panel switches the window to that session's project instead of opening the session under the project currently shown
-- With multiple projects per window enabled, session links, Cmd+L picks, wakeup notifications, and files opened from Finder or the `nimbalyst` command open in the project they belong to instead of the project currently shown
+- With multiple projects per window enabled, session links, Cmd+L picks, wakeup notifications, and files opened from Finder or the `alran` command open in the project they belong to instead of the project currently shown
 - With multiple projects per window enabled, new documents, chat attachments, pasted images, recent files and Cmd+N use the project currently shown instead of the first project in the rail
 - A session started from the mobile app for a project that wasn't matched exactly could be created in another open project whose path contained the same text; it now goes only to the exact project
 - With multiple projects per window enabled, picking a project that isn't open in any window from the Projects switcher (Cmd+Shift+P) now adds it to the current window's project rail instead of opening a new window
@@ -282,7 +282,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- New features go here -->
 - Colored text and highlight colors in Markdown documents, from a seven-color picker in the selection toolbar, saved as HTML spans that Obsidian also displays
 - Claude in Chrome for Claude Code sessions: an Agent Features setting (off by default) that lets the agent control your Chrome browser through the Claude in Chrome extension
-- Weekly usage history in the Claude and Codex usage popovers: a chart of each week's usage against an even pace, and past weeks' final percentages, recorded while Nimbalyst is running
+- Weekly usage history in the Claude and Codex usage popovers: a chart of each week's usage against an even pace, and past weeks' final percentages, recorded while Alran is running
 
 ### Changed
 <!-- Changes to existing functionality go here -->
@@ -292,7 +292,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Extension tabs on `virtual://` paths no longer show a "File updates delayed" warning or retry file registration every minute
 - Browser agent tools no longer fail with "File has no extension" when given a folder path alongside a browser session
 - Clicking a meta agent's child session in the session list or on the Sessions board opens that child instead of the meta agent
-- Windows: git commands Nimbalyst runs in the background, including Project Graph indexing, no longer flash console windows
+- Windows: git commands Alran runs in the background, including Project Graph indexing, no longer flash console windows
 - Windows: commit proposals whose file paths use forward slashes (`C:/...`) now commit to the right repository instead of failing with "None of the selected files are in a git repository"
 - Windows: the Claude Code CLI provider starts in "Ask every time" mode instead of exiting with "Settings file not found"
 - Files an agent changes through shell commands show up in its session's edited files again after a Codex session has run in the same project, instead of going untracked until restart
@@ -374,7 +374,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Codex sessions no longer list files edited by concurrent sessions; edits of unknown origin are named in the file tracking notice.
 - Codex sessions no longer show duplicate commit cards, and automatic commits show success only after the result arrives.
 - Moving a session under another in the sidebar no longer appoints a manager or sends either session a message.
-- Images copied in Windows can now be pasted into agent chat and documents when Nimbalyst runs under WSL.
+- Images copied in Windows can now be pasted into agent chat and documents when Alran runs under WSL.
 - Wiki start and team skills load their descriptions correctly, and malformed skill metadata logs concise warnings.
 - Development builds no longer stop responding when React inspects props containing sandboxed HTML embed windows.
 - Scrolling past an agent-displayed image or editor screenshot in a transcript no longer jumps back to it.
@@ -422,7 +422,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Project Graph timeline has a "24 hours" time range with an hourly ruler and times in its tooltips
 - The session list can show a thin bar under each session with how full its context window is; turn it on with "Show context usage" in the session list's sort menu. Sessions from agents that don't report a context window show no bar
 - The GitHub pull request and issue lists can be searched by author: typing a login matches it, and `author:login` shows only that person's items. Pull request search also matches labels now
-- `nim wiki export --static <dir>` exports a local wiki as a static website for any static host, served from the root of a site or a subdirectory with `--base /docs/`: each page gets its own URL and readable HTML, and the browser view shows it read-only with charts, diagrams, embedded editor pages, backlinks and search. Tracker items a page links to get their own read-only page in the export when the Nimbalyst app is on the machine. Pages marked `export: false` and person fields are left out by default
+- `nim wiki export --static <dir>` exports a local wiki as a static website for any static host, served from the root of a site or a subdirectory with `--base /docs/`: each page gets its own URL and readable HTML, and the browser view shows it read-only with charts, diagrams, embedded editor pages, backlinks and search. Tracker items a page links to get their own read-only page in the export when the Alran app is on the machine. Pages marked `export: false` and person fields are left out by default
 
 ### Changed
 <!-- Changes to existing functionality go here -->
@@ -449,7 +449,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `@` file mentions and Quick Open file and content search return results in large repositories instead of nothing.
 - In Claude Agent sessions on Opus 5.5 and Fable 5, the short summary the model returns in place of text written between tool calls now shows as a visible line in the transcript instead of inside a collapsed Thinking box; the full original text is not returned by the API and still can't be shown
 - The background scan for Claude Code and Codex session files now waits before retrying a file that failed to import, starting at 1 minute and growing to 30, instead of retrying it on every pass; a file that changes on disk is still retried right away
-- Files deleted from a synced project, including a whole deleted folder or files deleted while Nimbalyst was closed, are now removed from document sync instead of being written back to disk on the next sync; a file edited on another device since is still restored
+- Files deleted from a synced project, including a whole deleted folder or files deleted while Alran was closed, are now removed from document sync instead of being written back to disk on the next sync; a file edited on another device since is still restored
 - The local slow-query log is now capped at 2,000 rows instead of growing past its limit
 - The expanded tray panel reads each session's latest reply from an index instead of scanning every assistant message in the database, which could stall other database work for seconds on large histories
 - Session search now finds error messages from Codex sessions; on the SQLite database, existing Codex messages are relabeled once by a background pass
@@ -507,11 +507,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 <!-- New features go here -->
-- In the Nimbalyst Wiki plugin for Claude Code and Codex, local wiki pages can name the code they cover, the agent is told at session start what the local wiki covers and which pages cover uncommitted changes (Claude Code), and capture starts from the pages a session's changes touched. New `wikiDoctor` and `listMarks` tools report broken links, orphan and stale pages and list recorded decisions and open questions, and a new `recall` skill answers what the wiki says or decided.
+- In the Alran Wiki plugin for Claude Code and Codex, local wiki pages can name the code they cover, the agent is told at session start what the local wiki covers and which pages cover uncommitted changes (Claude Code), and capture starts from the pages a session's changes touched. New `wikiDoctor` and `listMarks` tools report broken links, orphan and stale pages and list recorded decisions and open questions, and a new `recall` skill answers what the wiki says or decided.
 
 ### Changed
 <!-- Changes to existing functionality go here -->
-- The Nimbalyst Wiki plugin's team server moved to a separate `nimbalyst-wiki-team` add-on that the team skill offers to install, so people who only use a local wiki are no longer shown a team sign-in. Team wiki users install the add-on once after updating.
+- The Alran Wiki plugin's team server moved to a separate `alran-wiki-team` add-on that the team skill offers to install, so people who only use a local wiki are no longer shown a team sign-in. Team wiki users install the add-on once after updating.
 - The wiki update skill now applies to requests for architecture or product maps, diagrams and HTML pages, keeps a map to one screen with every box linked to a page, and checks those links before finishing.
 - Mobile sync sends each transcript message in one piece instead of splitting large ones into chunks; desktop, iOS and Android all updated.
 - Updated Claude Agent SDK to 0.3.300 and Codex SDK to 0.162.1.
@@ -531,7 +531,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 <!-- New features go here -->
-- Interactive HTML pages: a link to an `.html` file or HTML page on its own line embeds it live in a document, sandboxed from the app, and its links open wiki pages, tracker items and files in Nimbalyst. HTML is also a Team, Personal and local wiki page type with a preview and a source view.
+- Interactive HTML pages: a link to an `.html` file or HTML page on its own line embeds it live in a document, sandboxed from the app, and its links open wiki pages, tracker items and files in Alran. HTML is also a Team, Personal and local wiki page type with a preview and a source view.
 - Wiki setup now builds a project wiki by default, with a dashboard Home, a product map, initiatives, decisions, team and strategy pages, and wiki agents use charts, 2x2s, decision blocks and every editor page type where they fit. A team sets its preferred visuals in its "How we write this wiki" page.
 
 ### Changed
@@ -570,8 +570,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 <!-- New features go here -->
-- nimbalyst-wiki plugin: `/nimbalyst-wiki:team` moves a local wiki to a new or existing Nimbalyst team from Claude Code, opens it in the browser and invites teammates by email or invite link, with no desktop app needed.
-- nimbalyst-wiki plugin: in Claude Code and Codex, the agent tells you when a newer plugin version is out and which commands install it (turn off with `NIMBALYST_WIKI_NO_UPDATE_CHECK=1`).
+- alran-wiki plugin: `/alran-wiki:team` moves a local wiki to a new or existing Alran team from Claude Code, opens it in the browser and invites teammates by email or invite link, with no desktop app needed.
+- alran-wiki plugin: in Claude Code and Codex, the agent tells you when a newer plugin version is out and which commands install it (turn off with `ALRAN_WIKI_NO_UPDATE_CHECK=1`).
 - Local wiki browser view (`nim wiki serve`): markdown pages store pasted and dropped files in the page's `.assets/` folder, link other pages or create one from `@`, insert references to the wiki's typed pages from `#`, show linked drawings and other editor pages live, and find and replace with Cmd+F.
 
 ### Changed
@@ -590,7 +590,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 <!-- New features go here -->
-- nimbalyst-wiki plugin: `/nimbalyst-wiki:start` tour, opens the local wiki in the browser with nothing to install, MIT license.
+- alran-wiki plugin: `/alran-wiki:start` tour, opens the local wiki in the browser with nothing to install, MIT license.
 - Local wiki browser view opens, edits and creates drawings, mind maps, spreadsheets, data models, mockups and canvases.
 - `nim mcp` gains mind map and Excalidraw tools so agents can build those pages without the app.
 - Local wiki table types convert to pages from the browser view, `nim wiki convert-type`, or an agent, keeping item ids.
@@ -623,7 +623,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 <!-- New features go here -->
-- The nimbalyst-wiki plugin installs in the Codex CLI, with the same wiki skills and tools as in Claude Code
+- The alran-wiki plugin installs in the Codex CLI, with the same wiki skills and tools as in Claude Code
 - Drop or paste files into a local wiki page to attach them: images show inline, other files become links, and attachments stay with the page when it is renamed or moved
 - Claude Code sessions suggest your next prompt in the empty input after a turn; press Tab to fill it in (toggle in Agent Features)
 - Claude Agent sessions stopped by a usage limit can continue on their own once the limit resets; turn it on from the limit card in the transcript or in Agent Features
@@ -675,7 +675,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- Bug fixes go here -->
 - A question left open when the agent connection drops no longer leaves the session waiting for your response (#1557).
 - Sending queued messages to Codex no longer fails with an overlapping-turn error when interrupting a session
-- Nimbalyst's background branch and file status checks no longer lock the git index, which could make a `git pull --rebase` with autostash leave your uncommitted changes in the stash
+- Alran's background branch and file status checks no longer lock the git index, which could make a `git pull --rebase` with autostash leave your uncommitted changes in the stash
 - Windows updates no longer fail with "Command failed ... Get-AuthenticodeSignature" when checking the downloaded installer's signature takes longer than 20 seconds
 - Clicking a link to another Local wiki page in the Wiki now opens that page in the same tab instead of switching to Files
 - Local wiki pages an agent edited now open in the Wiki with the edit applied instead of in red/green review
@@ -706,12 +706,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Actions can set an `effort` level, and choosing an action that sets a model or effort switches the composer's pickers to match
-- The Wiki's Local section (formerly Personal) keeps its pages as plain files in the project, default `nimbalyst-local/wiki`, which agents and the `nim` CLI can read and edit; existing Personal pages stay visible and can be exported to files
-- `nim wiki` commands, `nim mcp` (a stdio MCP server for the local wiki) and `nim wiki serve` (the local wiki in a browser) work without the desktop app, and Claude Code can create and maintain a local wiki through the Nimbalyst Wiki plugin
+- The Wiki's Local section (formerly Personal) keeps its pages as plain files in the project, default `alran-local/wiki`, which agents and the `nim` CLI can read and edit; existing Personal pages stay visible and can be exported to files
+- `nim wiki` commands, `nim mcp` (a stdio MCP server for the local wiki) and `nim wiki serve` (the local wiki in a browser) work without the desktop app, and Claude Code can create and maintain a local wiki through the Alran Wiki plugin
 
 ### Changed
 - Local tracker item numbers (`NIM.75`) are only given to types that set `localNumbers: true`
-- The `nimbalyst-pages` Claude Code plugin is now `nimbalyst-wiki` (commands `/nimbalyst-wiki:setup`, `update`, `capture`), and `nim pages` is now `nim wiki`
+- The `alran-pages` Claude Code plugin is now `alran-wiki` (commands `/alran-wiki:setup`, `update`, `capture`), and `nim pages` is now `nim wiki`
 
 ### Fixed
 - The Claude Code wiki plugin now includes its MCP servers, which were missing when it was installed from GitHub
@@ -814,7 +814,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pages: history with compare and restore for every page, and a Trash in each section that restores pages with their children.
 - Pages: Home, Search and Types in each section; Search covers page titles and text, Types shows a map or table, and New type works without an agent.
 - Pages: a Personal section that works offline with no account or team.
-- Pages in the web console, and the `nimbalyst-pages` Claude Code plugin and `nim pages` CLI for team pages.
+- Pages in the web console, and the `alran-pages` Claude Code plugin and `nim pages` CLI for team pages.
 - Agents can list, search, create, place, reorder, retype and edit pages, cite the session, and read another team project's pages by name.
 
 ### Changed
@@ -824,7 +824,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Agent edits to shared pages apply directly, with a version saved to history first.
 - Shared page history shows red and green diffs against the previous or current version.
 - Clicking a link in a document opens it; a hover card offers Edit and Copy.
-- New links in pages are console.nimbalyst.com links that open in the desktop app when possible.
+- New links in pages are console.alran.dev links that open in the desktop app when possible.
 - Confirmations and errors in the desktop app use in-app dialogs instead of system dialogs.
 - Re-sharing a tracker type the team already owns is refused instead of overwriting the team's definition.
 - Knowledge extension skills write pages, typed pages and relations instead of claim and finding items.
@@ -846,7 +846,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Editor screenshots in the transcript enlarge over the whole window.
 - The Add Project menu stays within the window.
 - No error dialog when a credential lock is released mid-check.
-- macOS: opening the menu bar panel no longer removes Nimbalyst from the Dock and Cmd+Tab.
+- macOS: opening the menu bar panel no longer removes Alran from the Dock and Cmd+Tab.
 - Android: prompts are no longer lost on leaving mid-send or on a silently dropped connection, and offline phones stay signed in.
 - Android: no crash at launch during WebView updates, after moving to a new phone, or without a browser or camera app.
 - iOS: the "Sync interrupted" notice clears on reconnect and is less intrusive.
@@ -1017,7 +1017,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Consumed prompts stay out of the iOS queue and delivery warnings clear when the desktop starts or finishes processing.
 - iPhone fleet Live Activities recover after expiration or reconnecting and stay visible while using the Mac with an updated sync server.
 - The session sidebar stays visible when rotating iPhone to landscape.
-- Restarting Nimbalyst preserves open projects.
+- Restarting Alran preserves open projects.
 - File-linked sessions and Actions metadata refresh without missed changes or repeated background lookups.
 - On Windows, Gemini connects to the open Antigravity editor and offers current Flash models.
 - In-app HTML previews render UTF-8 text correctly even when the document omits a charset declaration.
@@ -1026,7 +1026,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shared CSVs retain all rows and concurrent edits, and custom-editor reviews complete after Keep or Revert.
 - Landscape PDF pages use the correct page size and text alignment.
 - Packaged file search uses the bundled ripgrep reliably.
-- On Linux, the taskbar and window switcher show the Nimbalyst icon instead of a generic one (#697).
+- On Linux, the taskbar and window switcher show the Alran icon instead of a generic one (#697).
 - Internal MCP servers accept Streamable HTTP clients that omit a required response media type.
 
 ### Removed
@@ -1189,7 +1189,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Git panel's Changes tab can show every repository in the project at once, each with its own file list and commit box.
 - Display Settings can show a tracker's Type column as the type's name instead of its icon.
 - The menu bar sessions panel can mark every unread session as read at once.
-- Clicking the session name the menu bar is showing opens that session in Nimbalyst.
+- Clicking the session name the menu bar is showing opens that session in Alran.
 - A `.deb` download for Debian and Ubuntu, which starts on Ubuntu 24.04 and later where the AppImage is blocked by AppArmor's user-namespace restriction.
 
 ### Changed
@@ -1244,7 +1244,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A project can span several folders: attach one from the File menu or quick open and it appears in the explorer, in search, and to your agents, with git status, branches and commits tracked per repository.
 - Quick open's Files tab can narrow to just your local files or just your team's shared documents, and remembers the choice.
 - A workstream's context menu can mark every session in it as read at once.
-- `/planning:nimbalyst-coach` reviews your project and recent sessions and suggests extensions that match your files, features you have not tried, and instructions worth adding, changing nothing until you approve it.
+- `/planning:alran-coach` reviews your project and recent sessions and suggests extensions that match your files, features you have not tried, and instructions worth adding, changing nothing until you approve it.
 
 ### Changed
 <!-- Changes to existing functionality go here -->
@@ -1290,7 +1290,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 <!-- Changes to existing functionality go here -->
-- Grok Build sessions can answer questions and approve tool use while they run, reach your Nimbalyst tools, and use the model you picked.
+- Grok Build sessions can answer questions and approve tool use while they run, reach your Alran tools, and use the model you picked.
 - An animation plays inline in the agent transcript when an agent creates or edits it, as a click-to-activate stage rather than a plain file row.
 - In the tracker table the Key cell is the open button; clicking any other cell just selects it, and double-click always means edit.
 
@@ -1308,7 +1308,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Typing in a dialog while the tracker table is open no longer edits the selected cell.
 - A tracker item's body is no longer cleared when the item's metadata syncs with your team.
 - A tracker item can no longer drift onto an issue key that belongs to a different item.
-- An API key left in your shell environment is no longer handed to the Codex or Copilot coding agents; only a key you configured in Nimbalyst settings is used.
+- An API key left in your shell environment is no longer handed to the Codex or Copilot coding agents; only a key you configured in Alran settings is used.
 - The Git panel's Refresh button now reloads the Changes tab's file list, instead of refreshing only the commit log and branch.
 
 ### Removed
@@ -1376,7 +1376,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- New features go here -->
 - Work your team's shared trackers from the web console in list, table, board, timeline and tag board, with search, filtering, grouping, column choice, inline editing, comments and drag-and-drop, converging live with the desktop app.
 - Invite people to your organization from the web console, see who has not accepted yet, and resend or revoke a pending invitation.
-- Open anything in the web console with Cmd+K, right-click a tracker row for its actions, and pick from the full set of Nimbalyst themes.
+- Open anything in the web console with Cmd+K, right-click a tracker row for its actions, and pick from the full set of Alran themes.
 - A tracker now shows who else is viewing it.
 - A feedback request comparing mockups now shows the designs themselves: preview every option, open one full size, and vote without leaving the request.
 - A session that orchestrates other sessions can interrupt one to deliver an instruction immediately, instead of waiting for its current turn to finish.
@@ -1384,29 +1384,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 <!-- Changes to existing functionality go here -->
-- The web console now reads as Nimbalyst rather than a separate admin tool, with the desktop app's header, navigation and controls, and a layout that holds up on a phone.
+- The web console now reads as Alran rather than a separate admin tool, with the desktop app's header, navigation and controls, and a layout that holds up on a phone.
 - The web console's Requests inbox now also carries mentions, replies, tracker comments and document discussions, each row saying what it is about rather than repeating the sender.
 - Mockups and data models embedded in a document now render as the live editor instead of a saved screenshot, and existing embeds convert on open.
 - Mockup project files open as a read-only preview with a "Convert to canvas" action, writing a new `.canvas` file beside the untouched original that holds the real MockupLM editor for each screen.
 - Editing many tracker rows at once — pasting a range, or changing status or priority on a multi-row selection — now applies as a single update instead of one per row.
 - Quick open now finds a tracker by its issue key or number and puts it at the top, instead of only ever ranking trackers by meaning.
-- AI sessions take less disk: Nimbalyst stops recording progress counters and duplicate screenshots it never displays, and clearing old tool output now prunes existing sessions too (about 1 GB of a 5.6 GB database on one measured install).
+- AI sessions take less disk: Alran stops recording progress counters and duplicate screenshots it never displays, and clearing old tool output now prunes existing sessions too (about 1 GB of a 5.6 GB database on one measured install).
 - The Claude Code CLI provider is off unless you turn it on, and is no longer labelled "Subscription"; the Claude Agent, now marked recommended, already runs on your Claude subscription.
 
 ### Fixed
 <!-- Bug fixes go here -->
 - Code in the AI transcript no longer picks up stray backslashes before dollar signs, so a shell command you copy out of it still runs.
-- A scheduled automation whose schedule was hand-edited into a shape Nimbalyst didn't expect no longer stops running for good; it repairs what it can and names what you need to fix.
+- A scheduled automation whose schedule was hand-edited into a shape Alran didn't expect no longer stops running for good; it repairs what it can and names what you need to fix.
 - A tracker type now shows the same colour and icon everywhere it appears; decisions and features were drawn differently in the AI transcript than in the tracker itself.
 - Searching quick open's trackers no longer closes the whole dialog with an error when any tracker item has no title.
 - The inbox now names who sent each message instead of showing your teammates as "Unknown member".
 - Saved views shared with your team no longer go missing from the tracker sidebar on startup.
 - Sending a queued prompt while a background sub-agent is running no longer leaves the session stuck on "Thinking..." or later claims a sub-agent was interrupted when none was.
-- Nimbalyst no longer removes items from your team's tracker when it can't tell which of your trackers are shared; it now holds off and tells you instead of assuming they were made private.
+- Alran no longer removes items from your team's tracker when it can't tell which of your trackers are shared; it now holds off and tells you instead of assuming they were made private.
 - Tracker items stuck on their way to your team now sync, including in projects you aren't focused on, and items on a no-longer-shared tracker stop being retried on every reconnect.
 - Settings can now edit a built-in tracker type you have already customised; the edit button silently did nothing for those types.
 - On a large database, the startup backup no longer stalls the app for about a minute and then reports failure when it had actually succeeded.
-- Nimbalyst no longer freezes for seconds at a time during startup, while an AI session edits files, or while opening shared documents, switching projects, loading sessions, or resizing panes.
+- Alran no longer freezes for seconds at a time during startup, while an AI session edits files, or while opening shared documents, switching projects, loading sessions, or resizing panes.
 - OpenCode models you discover now show up in the session model picker and stay in Settings, instead of falling back to a fixed handful of built-in models; each project keeps its own list.
 - Hiding a model in Settings now takes effect in the session model picker for OpenCode, Codex and Copilot, which previously ignored the setting.
 - The web console now asks the server what you may do with a shared document instead of inferring it from your first edit, so commenters are no longer told they are read-only and viewers are no longer allowed to type.
@@ -1430,7 +1430,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 <!-- Bug fixes go here -->
 - Updated bundled dependencies to pick up published security fixes, including ones affecting the auto-updater and extension installation.
-- Claude sessions on Windows no longer crash at start; if the agent process does die, Nimbalyst now says why and retries once instead of ending the turn on a bare exit code.
+- Claude sessions on Windows no longer crash at start; if the agent process does die, Alran now says why and retries once instead of ending the turn on a bare exit code.
 - Shared Home now shows who created and last edited each document instead of labelling your teammates "Unknown".
 - Discarding old tool output now reclaims the gigabytes it previously reported as nothing, and says how much of the database its estimate actually sampled.
 - An automation no longer overwrites a report the agent wrote itself, which had been silently replacing finished output with the session's closing message.
@@ -1529,8 +1529,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 <!-- Bug fixes go here -->
 - A new install stays on the faster storage engine instead of being switched to the old one after its first launch.
-- A momentary database startup failure no longer empties your sessions and history: Nimbalyst retries before setting the database aside.
-- When the database will not start, Nimbalyst now lists the backups it holds and can reveal them, instead of telling you to delete your database folder.
+- A momentary database startup failure no longer empties your sessions and history: Alran retries before setting the database aside.
+- When the database will not start, Alran now lists the backups it holds and can reveal them, instead of telling you to delete your database folder.
 
 ### Removed
 <!-- Removed features go here -->
@@ -1576,8 +1576,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 <!-- Changes to existing functionality go here -->
-- Nimbalyst takes far less disk: fewer and now-adjustable database backups, no more storing enormous command output, and an option to discard old tool output.
-- Nimbalyst upgrades its local database to the faster storage engine on its own, restarting when it finishes and staying on the old one if anything goes wrong.
+- Alran takes far less disk: fewer and now-adjustable database backups, no more storing enormous command output, and an option to discard old tool output.
+- Alran upgrades its local database to the faster storage engine on its own, restarting when it finishes and staying on the old one if anything goes wrong.
 - Mockup project files can no longer be shared to a team, since their screens do not yet sync between people.
 - Opening an editor no longer fetches a font from a third-party server.
 - Codex no longer offers slash commands it cannot run, and Compact is hidden for agents that cannot compact.
@@ -1639,8 +1639,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 <!-- Bug fixes go here -->
 - Repositories with more than a page of open pull requests no longer show only the first page, and accented characters in PR titles no longer come through garbled.
-- Nimbalyst comes to the front once when launch finishes, instead of sometimes staying hidden behind other apps after a slow start.
-- Opening the menu bar sessions panel no longer drops Nimbalyst out of the Dock and the app switcher.
+- Alran comes to the front once when launch finishes, instead of sometimes staying hidden behind other apps after a slow start.
+- Opening the menu bar sessions panel no longer drops Alran out of the Dock and the app switcher.
 
 ### Removed
 <!-- Removed features go here -->
@@ -1784,7 +1784,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reloading an extension now rebuilds it first, so your latest changes actually load.
 - Signing in or creating an organization now turns on Shared Docs right away, instead of staying hidden until you restart or reopen the window.
 - The voice agent no longer sounds like it switches to a different voice partway through an answer.
-- Accepting a team invitation now opens Nimbalyst instead of leaving you in the browser, and tells you how to sign in if you do not have the app yet.
+- Accepting a team invitation now opens Alran instead of leaving you in the browser, and tells you how to sign in if you do not have the app yet.
 - When a session edits the same file several times, the red/green diff shows the whole set of changes again instead of only the last one.
 - Everyone on a team now sees the same tracker fields: a schema your team shares wins over an old copy on your machine, instead of silently freezing that type and hiding fields like Collections from you.
 - Customizing a shared tracker type now reaches your teammates, and a second open project no longer swaps another window's tracker types for the built-in ones.
@@ -1893,8 +1893,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- Changes to existing functionality go here -->
 - The Agent mode right-panel control in the title bar is now a split button: one click hides or restores the panel, and the caret picks which panel to show.
 - Organizations are now managed in a dialog in whichever window you are already in — members, projects, settings, billing and the danger zone — leaving the organization window for messages, with a bottom-left profile menu that matches the project window's.
-- Signing in now hands back to the copy of Nimbalyst that started it rather than through a system-wide link handler.
-- Turning an MCP server off for Claude now also turns it off for Claude Code outside Nimbalyst in that project, because Nimbalyst records it the same way Claude Code does.
+- Signing in now hands back to the copy of Alran that started it rather than through a system-wide link handler.
+- Turning an MCP server off for Claude now also turns it off for Claude Code outside Alran in that project, because Alran records it the same way Claude Code does.
 
 ### Fixed
 <!-- Bug fixes go here -->
@@ -1955,12 +1955,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Windows and Linux get the File/Edit/View menus back, now drawn in the project window's title bar.
 - Menus and popups that open over the title bar respond to clicks again on Windows and Linux, including "Open folder…" in the project switcher (#1052).
 - Tracker types defined in one project no longer overwrite another open project's identically-named types (#1035).
-- Codex sessions now reach for Nimbalyst's browser tools instead of dead-ending on the ChatGPT desktop app's in-app browser plugin.
+- Codex sessions now reach for Alran's browser tools instead of dead-ending on the ChatGPT desktop app's in-app browser plugin.
 - An active content search no longer gets silently reset to zero results by unrelated session activity elsewhere in the workspace.
 
 ### Removed
 <!-- Removed features go here -->
-- Organizations still on the original client-managed encryption are no longer supported and must be set up again; all team collaboration — including attachments in shared documents — now uses Nimbalyst-managed encryption.
+- Organizations still on the original client-managed encryption are no longer supported and must be set up again; all team collaboration — including attachments in shared documents — now uses Alran-managed encryption.
 
 ## [0.71.2] - 2026-07-26
 
@@ -2023,7 +2023,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Claude Opus 5 is now the default Claude model and is selectable across all Claude providers, with the previous Opus 4.8 still selectable as a pinned choice.
 - Trackers now offer an editable grid, field-filter pills, shareable saved views, triage inboxes, release and review workflows, and expanded CLI commands.
 - Sharing a markdown document to your team now offers to share the documents it embeds, and teammates see those embeds live inline.
-- Voice agents can inspect the current Nimbalyst view, selected file, and active session, and capture the app window with explicit permission.
+- Voice agents can inspect the current Alran view, selected file, and active session, and capture the app window with explicit permission.
 - AI agents can read, reply to, and create inline comments on shared documents, attributed to the agent's own session.
 - Agent mode gains a workstream review panel and per-session chat panels.
 - The Agent popover previews live sessions before you switch to them.
@@ -2111,7 +2111,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 <!-- Changes to existing functionality go here -->
-- Organization and sharing screens now carry an alpha label: Nimbalyst Teams is free during alpha, may have bugs, and will require a paid subscription after launch.
+- Organization and sharing screens now carry an alpha label: Alran Teams is free during alpha, may have bugs, and will require a paid subscription after launch.
 - The desktop app now runs on Electron 43, and file and folder pickers open in the active workspace or their last-used directory instead of defaulting to Downloads.
 - Updated the bundled Claude Agent engine to Claude Code 2.1.215; subagents no longer spawn their own nested subagents by default, and the number running at once is now capped.
 
@@ -2265,7 +2265,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In a shared document, typing `@` now suggests other shared documents and inserts a team-styled link that opens the referenced shared document.
 - Settings now separates Application, Personal, Organizations, and Project management, including per-account mobile-sync profiles, organization administration without an open workspace, explicit project access controls, and project-level MCP server configuration.
 - The Git extension now keeps a persistent, live command output history across panel and renderer reloads.
-- Tracker types can now be organized into manually ordered folders that stay in sync for everyone on a Nimbalyst Team project.
+- Tracker types can now be organized into manually ordered folders that stay in sync for everyone on a Alran Team project.
 - The Agent navigation icon now shows sessions awaiting input, running, or unread and opens a grouped attention list with a mark-all-read action.
 - Shared team documents now appear in Quick Open, so you can jump straight to any shared doc.
 - Document headers can now link a tracker plan, connecting a document to its plan item.
@@ -2350,12 +2350,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 <!-- Bug fixes go here -->
-- Bundled Codex runtime updated to 0.142.5 so the Codex Chrome plugin can start in Nimbalyst with the current Codex plugin protocol.
+- Bundled Codex runtime updated to 0.142.5 so the Codex Chrome plugin can start in Alran with the current Codex plugin protocol.
 - The Claude Usage popover now shows the Claude provider icon instead of a generic layers icon.
 - Editing a markdown file with em dashes or curly quotes no longer corrupts the text into `â` symbols or traps it in a reload loop.
 - File links to paths with spaces (e.g. `My Project`) now stay clickable in chat instead of breaking at the first space.
 - Sidebar resize handles now keep responding while dragged over a mockup preview.
-- Codex/ChatGPT sessions no longer reject Nimbalyst's own tools with "user rejected MCP tool call".
+- Codex/ChatGPT sessions no longer reject Alran's own tools with "user rejected MCP tool call".
 - Extension agent provider settings now save correctly instead of being discarded.
 
 ### Removed
@@ -2372,7 +2372,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 <!-- Bug fixes go here -->
-- Claude Code no longer breaks after an app update on Windows, and a broken install now shows an honest "repair Nimbalyst" message instead of a misleading libc error.
+- Claude Code no longer breaks after an app update on Windows, and a broken install now shows an honest "repair Alran" message instead of a misleading libc error.
 
 ### Removed
 <!-- Removed features go here -->
@@ -2518,7 +2518,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On Windows, clicking a file link in chat now opens the file instead of a blank window.
 - Claude Code background sub-agents are no longer killed when the lead agent's turn ends; the agent keeps waiting for them and is told if one is interrupted.
 - Tracker status changes now work for custom tracker types that rename their workflow status field.
-- Tracker reference links (`nimbalyst://` chips) in chat no longer render blank.
+- Tracker reference links (`alran://` chips) in chat no longer render blank.
 
 ### Removed
 <!-- Removed features go here -->
@@ -2527,7 +2527,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 ### Added
-- Nimbalyst-branded Android launcher icon, replacing the generic Android stock icon.
+- Alran-branded Android launcher icon, replacing the generic Android stock icon.
 - Claude Sonnet 5 is now selectable across the Claude chat, Claude Agent, and Claude Code CLI providers (Sonnet 4.6 remains available as a pinned choice).
 - Start a new coding session by voice — say "create a new session" on desktop or mobile; on mobile it now opens the new session automatically on the device you asked from.
 - The mobile floating mic shows what the voice agent is doing — an animated ring and a tool icon appear while it runs a tool.
@@ -2559,10 +2559,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Reference a tracker item from any document or AI chat: type `#` to pick an existing item and insert a live chip showing its current status and title (filter by type with `bug:`, search by key or title), with a one-click way to turn a legacy inline tracker into a real tracked item. The AI now links tracker items as clickable chips too.
-- New Nimbalyst Memory extension: indexes your project notes and surfaces relevant facts to the AI and voice agent for grounded answers.
-- Global semantic search in Quick Open (Cmd+Shift+O): find any tracker or document by meaning, with an option to include past AI sessions; available when the Nimbalyst Memory extension is enabled.
+- New Alran Memory extension: indexes your project notes and surfaces relevant facts to the AI and voice agent for grounded answers.
+- Global semantic search in Quick Open (Cmd+Shift+O): find any tracker or document by meaning, with an option to include past AI sessions; available when the Alran Memory extension is enabled.
 - Extensions can now contribute tools and session context to the voice agent.
-- Ask the voice agent to open a past AI session by topic (e.g. "open the most recent session working on the collaborative document system"); it finds sessions by what they worked on, not just their title, when the Nimbalyst Memory extension is enabled.
+- Ask the voice agent to open a past AI session by topic (e.g. "open the most recent session working on the collaborative document system"); it finds sessions by what they worked on, not just their title, when the Alran Memory extension is enabled.
 - Search box on the Installed Extensions settings pane to filter the list.
 - Optional "Shared" column in the tracker table shows whether each item is shared with the team or local-only.
 - Database Browser maintenance action to reclaim space used by old Claude Code sessions, with an optional compaction step.
@@ -2670,7 +2670,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Real-time team document collaboration (alpha): share documents across editor types and edit them together live.
 - Org and project management (alpha): move a project between orgs and merge orgs with guided wizards, plus org-scoped settings.
 - `/session-cleanup` command (Planning extension) tidies your Sessions board: it proposes phase corrections and "mark complete" candidates for your approval, and flags old sessions to archive.
-- `nim`, a companion CLI for trackers: list, create, update, comment on, archive, and import tracker items from the terminal — through a running Nimbalyst, or directly against the database when the app is closed.
+- `nim`, a companion CLI for trackers: list, create, update, comment on, archive, and import tracker items from the terminal — through a running Alran, or directly against the database when the app is closed.
 - Link tracker items to one another with relationship fields: typeahead pills in the table and detail panel, plus automatic "Linked from" backlinks.
 - New tracker views — a tag board, saved views (filter and group), and kanban columns that follow each type's custom status order.
 - Customize or reset a tracker type's schema from Settings, with a drift warning when the saved schema diverges from its files.
@@ -2683,7 +2683,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Contextual tips now fill empty AI sessions immediately and on every empty session, instead of after a delay and only once per app launch.
 
 ### Fixed
-- Sign-in now completes on Linux AppImage builds — the `nimbalyst://` URL handler is registered at startup so the OAuth browser callback reopens the app correctly.
+- Sign-in now completes on Linux AppImage builds — the `alran://` URL handler is registered at startup so the OAuth browser callback reopens the app correctly.
 - Startup is fast again after restart: a transcript maintenance pass that could stall the app for tens of seconds on large histories is now deferred until after the first window loads.
 - AI tools for custom editors (diagrams, CAD, etc.) no longer revert a change the agent just wrote to a file that isn't open in a tab.
 - The Themes, Shared Links, and Database settings panels now open instead of snapping back to the first agent provider.
@@ -3154,8 +3154,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shared documents have revision history: Cmd/Ctrl+S saves a named version, auto snapshots run after idle, and any past revision can be restored.
 - Custom shared-document editors can publish history controllers so the global History dialog can route to collaborative revisions.
 - Extensions SDK permissions and backend modules.
-- Extension panels can run read-only SQL via `host.data.query()` against the local PGLite store when the manifest declares `nimbalyst-database-read`.
-- Backend-module allowlist: only built-in extensions, curated marketplace ids, and dev-installed extensions with `NIMBALYST_ALLOW_DEV_BACKEND_MODULES=1` can ship native-code backends.
+- Extension panels can run read-only SQL via `host.data.query()` against the local PGLite store when the manifest declares `alran-database-read`.
+- Backend-module allowlist: only built-in extensions, curated marketplace ids, and dev-installed extensions with `ALRAN_ALLOW_DEV_BACKEND_MODULES=1` can ship native-code backends.
 
 ### Changed
 - Auto-update downloads in the background and shows only the "Ready to install" toast; the redundant "Update Available" toast is removed. (#327)
@@ -3166,7 +3166,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Claude Code sessions break out of the SDK iterator after the `result` chunk so the binary's task-list reminder hook can't emit a 14+ minute `tool_result(Stream closed)` flood that pins sendMessage open.
 - Claude Code sessions flip to "ready" the moment the model's turn finishes instead of sitting on the last output for up to 30 s while the SDK stdin grace period expired.
 - Claude Code sessions no longer reset mid-conversation when the agent spawns sub-agents. (#451, #456, #457)
-- CI `npm ci` no longer fails resolving `@nimbalyst/collab-adapters`; the workspace was missing from `package-lock.json`.
+- CI `npm ci` no longer fails resolving `@alran/collab-adapters`; the workspace was missing from `package-lock.json`.
 - Project quick open loads recent projects from stored recents instead of crawling every workspace on open.
 - Rebuild Extensions submenu lists buildable extensions alphabetically.
 - Shared Excalidraw and mockup tabs no longer come back blank after restart or close+reopen.
@@ -3224,7 +3224,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - File-based plan trackers (`design/trackers/*.md`) unified with DB tracker items on the kanban.
-- `nimbalyst-session-naming` MCP server set to `alwaysLoad` so `update_session_meta` stays in the prompt instead of behind ToolSearch.
+- `alran-session-naming` MCP server set to `alwaysLoad` so `update_session_meta` stays in the prompt instead of behind ToolSearch.
 - Triple-layered defenses against file-watcher attribution-queue overflows under multi-session codegen / build storms. (#352, #365)
 - Stytch B2B auth recovery: honor JWT `exp`, log WS close codes, surface worker error params, centralize auth state, add iOS Sign Out.
 - Cut ~970k/week of low-value PostHog events (file-save / file-conflict / streamed-response / update-poll dedup).
@@ -3254,16 +3254,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - LaTeX math editing in the Lexical document editor via a new built-in `math` extension; KaTeX inline (`$...$`) and block (`$$...$$`) with double-click edit.
-- Programmable action prompts in the AI composer; per-workspace `nimbalyst-local/ai-actions.md` defines reusable prompt presets.
+- Programmable action prompts in the AI composer; per-workspace `alran-local/ai-actions.md` defines reusable prompt presets.
 - Collaborative editing for extension custom editors via `useCollaborativeEditor` hook + `customEditors[].collaboration` manifest field (extension-sdk 0.2.0); Excalidraw and CSV opt in.
 - MockupLM Share-to-Team collaborative editing for `.mockup.html` and `.mockupproject`.
 - Tracker sync rewritten as metadata-layer `TrackerSyncEngine`: server-assigned monotonic `syncId`, hybrid conflict resolution, Y.Doc-CRDT bodies, encrypted envelopes.
 - Install-from-GitHub prefers Release assets over cloning source; authors no longer need to commit `dist/`.
-- `nimbalyst-settings` MCP server for in-app configuration (theme, sync, feature flags, extensions, tracker policies, workspaces) with allowlist + audit logging.
+- `alran-settings` MCP server for in-app configuration (theme, sync, feature flags, extensions, tracker policies, workspaces) with allowlist + audit logging.
 - Runtime contributions for transcript markdown and tool widgets; transcript math moves into the new `math` extension.
 
 ### Changed
-- `@nimbalyst/collab-protocol` extracted as single source of truth for client<->server WebSocket wire types; `packages/collabv3` moved to a separate `nimbalyst-collab` project.
+- `@alran/collab-protocol` extracted as single source of truth for client<->server WebSocket wire types; `packages/collabv3` moved to a separate `alran-collab` project.
 - `extension-sdk` 0.2.0 with the new collab editor API (backwards-compatible; no-ops on hosts without collaboration).
 - Agent transcript returned to virtua with safer selection handling; wider desktop render buffer.
 - Wakeup-resumed prompts no longer render in the user lane; new "Resumed from scheduled wakeup" system card. (#376)
@@ -3392,7 +3392,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Markdown anchor links scroll to in-document headings via new headless `HeadingAnchorExtension` (GitHub-style slug ids). (#248)
 - Marketplace install from a GitHub URL surfaces a clear error when the repo has no built `dist/` directory and cleans up the partial install. (#247)
 - Commit-widget failure path renders the error state with the underlying error string instead of collapsing to "cancelled". (Partial fix for #202)
-- Commit-widget proposal renders before the SDK chunk flush; `interactiveToolHandlers` writes an awaited synthetic `nimbalyst_tool_use` row keyed by the SDK toolUseId. (#265)
+- Commit-widget proposal renders before the SDK chunk flush; `interactiveToolHandlers` writes an awaited synthetic `alran_tool_use` row keyed by the SDK toolUseId. (#265)
 - Restore open workspaces after an auto-update relaunch (save session state before tearing listeners down). (#232)
 - Workspace YAML tracker schemas load on every workspace-open path (session restore, UI open, file-open create), not just CLI-arg open.
 - Agent-mode conflict dialogs no longer overflow short viewports; body scrolls, max-width widens.
@@ -3414,7 +3414,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Codex `workspace-write` sandbox can reach sibling worktrees via `additionalDirectories` (`OpenAICodexProvider.setAdditionalDirectoriesLoader`). (#230)
 - `spawn_session` inherits the caller's worktree instead of creating the child in the project root. (#229, refs #37)
 - Diff peek paths resolve against the worktree's own checkout for worktree files.
-- Slash skills namespaced consistently with commands (`/excalidraw:excalidraw`, `/planning:design`, ...); `nimbalyst-` prefix dropped from bundled plugin names. (#234)
+- Slash skills namespaced consistently with commands (`/excalidraw:excalidraw`, `/planning:design`, ...); `alran-` prefix dropped from bundled plugin names. (#234)
 - Codex command instructions preserved when frontmatter is missing a description.
 - `FeedbackIntakeDialog` `onLaunch` typed via `FeedbackIntakeLaunchOptions`.
 - Commit proposal widget sorts files alphabetically by basename and subdirectories by displayPath. (#233)
@@ -3424,7 +3424,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - New `PromptForUserInput` MCP tool: single structured-prompt widget with five field types (`multiSelect`, `singleSelect`, `reorder`, `editText`, `confirm`) so one prompt collects several inputs at once.
-- `mcp__nimbalyst-tracker__tracker_update` can change a tracker item's `primaryType`; activity log records the change. (#79)
+- `mcp__alran-tracker__tracker_update` can change a tracker item's `primaryType`; activity log records the change. (#79)
 - Title-only mode (`searchField: 'title'`) for `list_recent_sessions` MCP tool. (#83)
 - Allow renaming AI sessions; "Preferred Agent Language" global setting steers AI-generated session names. (#219)
 - Voice agent can run "Commit with AI" via a new `propose_commit` voice tool; voice now reads the actual commit title and file count.
@@ -3516,7 +3516,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Meta-agent MCP tools restored for Codex sessions via the Codex SDK allowlist.
 - `ai:messages-logged-batch` routed only to the window owning the session's workspace; stops cross-window "Rejecting session" warnings.
 - Local tracker typing preserved during MCP refresh races.
-- `@` mentions for `nimbalyst-local` plans surface in the mention picker again.
+- `@` mentions for `alran-local` plans surface in the mention picker again.
 - MCP `tracker_update` no longer clobbers collab Y.Doc bodies for shared trackers; skipped writes reported back via `structured.skippedFields`. (NIM-436)
 - Tracker reads / writes no longer corrupt `automationStatus` (nested block wins on overlap; caller updates route to top-level for un-owned fields). (NIM-324)
 - Claude Code `[^a-zA-Z0-9]` path encoder applied to the importer so workspace paths with spaces / apostrophes resolve; `claude-code:sync-sessions` surfaces failures. (#170)
@@ -3632,7 +3632,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reduce debug logging volume across services.
 
 ### Changed
-- `@nimbalyst/extension-sdk` published as 0.1.5 with org rename alignment and npm Trusted Publishing (OIDC provenance).
+- `@alran/extension-sdk` published as 0.1.5 with org rename alignment and npm Trusted Publishing (OIDC provenance).
 - Correct iOS 1.1.0 changelog entries.
 
 ## [0.58.15] - 2026-04-30
@@ -3648,7 +3648,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Onboarding telemetry replaced with custom `onboarding_completed` PostHog event; fixed `user_role` property overwrite bug for 'Other' text.
 - Coalesce streaming `assistant_message` chunks so Codex-ACP sessions don't persist one row per token; kanban peek tail bumped to 100.
-- Bump `@nimbalyst/extension-sdk` to 0.1.1 and switch publish to npm Trusted Publishing (OIDC).
+- Bump `@alran/extension-sdk` to 0.1.1 and switch publish to npm Trusted Publishing (OIDC).
 - CI: bump Node to 22 across workflows; raise the nested-lists diff test timeout to 20s.
 
 ### Fixed
@@ -3672,7 +3672,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 ### Changed
-- Final Stravu -> Nimbalyst rename: components, CSS class, path aliases, localStorage keys, and log paths aligned to `nimbalyst`.
+- Final Stravu -> Alran rename: components, CSS class, path aliases, localStorage keys, and log paths aligned to `alran`.
 - OSS prep: public repo assets, community health files (CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md), AGPL-3.0 on collabv3, gitignore generated outputs.
 - GitHub Release promotion is now opt-in; tag pushes upload to R2 alpha channel only.
 - Loud warning in extension SDK manifest reference: `supportsDiffMode` defaults to `false` and must be explicitly set to `true`.
@@ -3689,8 +3689,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!--
 NOTE: v0.58.13 was tagged but never shipped to R2 -- the release build hit a
 403 (Resource not accessible by integration) at electron-builder's GitHub
-publish step because CI ran on nimbalyst-code with a token that can't write
-to nimbalyst/nimbalyst. The "Make GitHub Release promotion opt-in" change
+publish step because CI ran on alran-code with a token that can't write
+to alran/alran. The "Make GitHub Release promotion opt-in" change
 above (--publish never) is the fix; v0.58.14 bundles all of v0.58.13's
 intended changes plus that fix.
 -->
@@ -3727,11 +3727,11 @@ intended changes plus that fix.
 
 ### Added
 - OpenCode provider: configurable models, LM Studio bridge, disable-auto-update toggle, and real error messages surfaced from `session.error`.
-- Extension SDK declares app compatibility via `nimbalyst.minAppVersion`.
+- Extension SDK declares app compatibility via `alran.minAppVersion`.
 
 ### Changed
 - OSS prep: MIT license at root, AGPL-3.0 on collabv3, new `LICENSING.md`, Telemetry section in README.
-- OSS prep: gitignore `nimbalyst-local/` and other local-only paths; untrack 67 previously-committed files.
+- OSS prep: gitignore `alran-local/` and other local-only paths; untrack 67 previously-committed files.
 - Loud warning in `TranscriptTransformer.CURRENT_VERSION` to never bump it for parser bugfixes.
 
 ### Fixed
@@ -3746,7 +3746,7 @@ intended changes plus that fix.
 - AI editing of shared collaborative documents via Yjs; new `readCollabDoc` and `applyCollabDocEdit` MCP tools using `collab://` URIs.
 - Diff peek in the git commit proposal widget; shared `DiffPeekPopover` with the git extension, user-resizable with persisted size.
 - Self-pacing session wakeups via `schedule_wakeup` MCP tool; persistent across restarts with OS notification on fire.
-- Publish `@nimbalyst/extension-sdk` to npm on `extension-sdk-v*` tag push with npm provenance.
+- Publish `@alran/extension-sdk` to npm on `extension-sdk-v*` tag push with npm provenance.
 
 ### Changed
 - Consolidated tracker UI: `TrackerBottomPanel` removed, `TrackerMode` is now the single canonical tracker UI. (NIM-382)
@@ -3774,7 +3774,7 @@ intended changes plus that fix.
 ### Added
 - GitHub Copilot CLI as a new AI agent provider (alpha) via ACP protocol with MCP passthrough and streaming.
 - Inline diff peek and sessions pane in the git Changes tab.
-- OpenCode sessions wire through Nimbalyst's MCP tools; tool calls render correctly during streaming.
+- OpenCode sessions wire through Alran's MCP tools; tool calls render correctly during streaming.
 - Recent files in the @ mention picker on empty query. (NIM-263)
 - GPT-5.5 added to OpenAI Codex and Chat model catalogs.
 - Subtle "alpha" badges on alpha-bounded features throughout the UI.
@@ -3842,7 +3842,7 @@ intended changes plus that fix.
 <!-- Changes to existing functionality go here -->
 
 ### Fixed
-- Diagnose and work around Claude Code session resume mismatch (NIM-838): follow-up messages in Claude Code sessions fail on v0.57.33+ with "Session resume mismatch" because the native SDK binary (0.2.114+) mints a fresh `session_id` on every `--resume` attempt. Two platform-targeted workarounds plus broad diagnostic instrumentation: stop overriding `pathToClaudeCodeExecutable` in packaged mode so the SDK's own `require.resolve` picks the binary (dev mode unchanged); force `HOME=USERPROFILE` on Windows so the binary's home resolution is deterministic across turn boundaries; enable `DEBUG_CLAUDE_AGENT_SDK=1` on resume turns and bump stderr capture to a 200-line tail-biased ring buffer for the session-lookup fingerprint; `logResumeDiagnostic` walks every plausible home root from subprocess env (HOME, USERPROFILE, APPDATA, CLAUDE_CONFIG_DIR, `os.homedir()`), locates the session jsonl if it exists, and dumps the head of any `.claude/debug/sdk-*.txt` the SDK wrote, firing at preQuery, postMismatch, and +500ms/+2000ms post-turn-1 so we can separate "turn 1 never wrote" from "turn 2 reads elsewhere"; `ai_stream_interrupted` now carries `errorCategory` and `ai_request_failed.errorType` gains the same buckets so `resume_mismatch` and `stream_closed` can be split from the generic error bucket in PostHog. Full evidence chain, bare-SDK repro results, and alpha-build readiness checklist in `nimbalyst-local/plans/claude-code-resume-mismatch-investigation.md`.
+- Diagnose and work around Claude Code session resume mismatch (NIM-838): follow-up messages in Claude Code sessions fail on v0.57.33+ with "Session resume mismatch" because the native SDK binary (0.2.114+) mints a fresh `session_id` on every `--resume` attempt. Two platform-targeted workarounds plus broad diagnostic instrumentation: stop overriding `pathToClaudeCodeExecutable` in packaged mode so the SDK's own `require.resolve` picks the binary (dev mode unchanged); force `HOME=USERPROFILE` on Windows so the binary's home resolution is deterministic across turn boundaries; enable `DEBUG_CLAUDE_AGENT_SDK=1` on resume turns and bump stderr capture to a 200-line tail-biased ring buffer for the session-lookup fingerprint; `logResumeDiagnostic` walks every plausible home root from subprocess env (HOME, USERPROFILE, APPDATA, CLAUDE_CONFIG_DIR, `os.homedir()`), locates the session jsonl if it exists, and dumps the head of any `.claude/debug/sdk-*.txt` the SDK wrote, firing at preQuery, postMismatch, and +500ms/+2000ms post-turn-1 so we can separate "turn 1 never wrote" from "turn 2 reads elsewhere"; `ai_stream_interrupted` now carries `errorCategory` and `ai_request_failed.errorType` gains the same buckets so `resume_mismatch` and `stream_closed` can be split from the generic error bucket in PostHog. Full evidence chain, bare-SDK repro results, and alpha-build readiness checklist in `alran-local/plans/claude-code-resume-mismatch-investigation.md`.
 
 ### Removed
 <!-- Removed features go here -->
@@ -3876,7 +3876,7 @@ intended changes plus that fix.
 <!-- Changes to existing functionality go here -->
 
 ### Fixed
-- Render custom tool widgets in Codex sessions: Codex reuses short per-turn item IDs (`item_1`, `item_2`, ...) across sessions, so the transcript transformer's `findByProviderToolCallId` queried globally and deduped a new session's `tool_call` against a same-named tool from a previous session, dropping the canonical event and hiding widgets like the git commit proposal. Scope the lookup to the current session by threading `sessionId` through the store interface, `processDescriptor`, the `ParseContext` wiring in `TranscriptTransformer` and `projectRawMessages`, and the `ToolCallMatcher` diff lookups. Adds a regression test covering two sessions that both call `mcp__nimbalyst-mcp__developer_git_commit_proposal` with `item_1`. Refs NIM-342.
+- Render custom tool widgets in Codex sessions: Codex reuses short per-turn item IDs (`item_1`, `item_2`, ...) across sessions, so the transcript transformer's `findByProviderToolCallId` queried globally and deduped a new session's `tool_call` against a same-named tool from a previous session, dropping the canonical event and hiding widgets like the git commit proposal. Scope the lookup to the current session by threading `sessionId` through the store interface, `processDescriptor`, the `ParseContext` wiring in `TranscriptTransformer` and `projectRawMessages`, and the `ToolCallMatcher` diff lookups. Adds a regression test covering two sessions that both call `mcp__alran-mcp__developer_git_commit_proposal` with `item_1`. Refs NIM-342.
 - Detect Windows Claude Code installs correctly: the detector only looked for `claude.exe`/`claude` on PATH and missed the npm-installed `claude.cmd` shim, so users with a working Claude Code install still saw the false "Claude Code not detected" setup warning. Recognize `claude.cmd` and add regression coverage for the Windows installation check alongside the related app-startup change.
 - Ship ripgrep on Windows ARM64 and the Claude Agent SDK native binary on Intel Mac: two silent `extraResources` failures caused broken release builds (ripgrep missing from Windows ARM64 installs with `spawn rg ENOENT`, and the `claude-agent-sdk` native binary missing from Intel Mac installs). Re-run `@vscode/ripgrep` postinstall explicitly after `npm ci --ignore-scripts` on `windows-11-arm` (the `--ignore-scripts` flag, added to dodge workerd's missing ARM64 prebuild, also skipped the rg.exe download); extend `validate-extra-resources` to walk `build.{mac,win,linux}.extraResources`, expand the `${arch}` macro via `BUILD_ARCH`, and assert the actual binary exists inside `@vscode/ripgrep/bin` and `@anthropic-ai/claude-agent-sdk-<platform>-<arch>`; extend `normalize-extra-resources` to handle platform-specific entries and self-heal npm hoisting in both directions; wire `validate:extra-resources` into `build:win` scripts (was only running for mac/linux).
 - Restore Electron typecheck for Windows Claude detection: remove the explicit `shell` option from the new Windows Claude version checks so the Electron package compiles cleanly again.
@@ -3900,7 +3900,7 @@ intended changes plus that fix.
 - Restore bundled ripgrep via `@vscode/ripgrep`: the claude-agent-sdk upgrade to a native binary package stopped shipping the vendored ripgrep binary at `vendor/ripgrep/<arch>/rg`. `getRipgrepPath()` fell back to system `rg`, which most users don't have, so `findWorkspaceFiles` threw `spawn rg ENOENT`, the QuickOpen cache never built, and the `@` file-mention typeahead in AIInput had no options. Added `@vscode/ripgrep` as a direct dep (postinstall fetches the host-arch rg), rewrote `getRipgrepPath()` to resolve the binary in dev and packaged builds, bundled via `extraResources` into `app.asar.unpacked/node_modules/@vscode/ripgrep`, and extended the CI cross-arch install step to re-run postinstall with `npm_config_arch` so cross-compile jobs pack the correct binary.
 - Lock `@vscode/ripgrep` in package-lock.json so CI installs the same version used to bundle rg.
 - Pass `GITHUB_TOKEN` to the `@vscode/ripgrep` postinstall on CI: `@vscode/ripgrep` downloads its rg binary from `ripgrep-prebuilt` GitHub releases during postinstall. Unauthenticated CI runners hit the 403 rate limit, breaking `npm ci`. Expose `secrets.GITHUB_TOKEN` on both the initial install step and the cross-arch re-download step so the postinstall authenticates its fetch. This was the root cause of v0.57.36 failing to ship.
-- Stop `hook_0 Stream closed` cascade on Claude Code 2.1.116: long agent turns hit repeated `Error in hook callback hook_0` / `Tool permission request failed: Error: Stream closed` failures as soon as the agent invoked one of the CLI's new built-in tools (`Monitor`, `ExitWorktree`, crons, etc.). The old `SDK_NATIVE_TOOLS` whitelist missed those tools, so Nimbalyst tried to execute them locally, threw `Unknown tool`, and destabilized the CLI<->host control stream for the rest of the turn -- the agent then retried blindly for minutes. Added `Monitor`, `ExitWorktree`, `PushNotification`, `RemoteTrigger`, `CronCreate/Delete/List`, `ListMcpResources(Tool)`, `ReadMcpResource(Tool)`, `Config`, `Mcp` to `SDK_NATIVE_TOOLS`; replaced the unknown-tool throw with a warn-and-skip that assumes CLI-native so future tool additions log one line instead of breaking the stream. Refs NIM-340.
+- Stop `hook_0 Stream closed` cascade on Claude Code 2.1.116: long agent turns hit repeated `Error in hook callback hook_0` / `Tool permission request failed: Error: Stream closed` failures as soon as the agent invoked one of the CLI's new built-in tools (`Monitor`, `ExitWorktree`, crons, etc.). The old `SDK_NATIVE_TOOLS` whitelist missed those tools, so Alran tried to execute them locally, threw `Unknown tool`, and destabilized the CLI<->host control stream for the rest of the turn -- the agent then retried blindly for minutes. Added `Monitor`, `ExitWorktree`, `PushNotification`, `RemoteTrigger`, `CronCreate/Delete/List`, `ListMcpResources(Tool)`, `ReadMcpResource(Tool)`, `Config`, `Mcp` to `SDK_NATIVE_TOOLS`; replaced the unknown-tool throw with a warn-and-skip that assumes CLI-native so future tool additions log one line instead of breaking the stream. Refs NIM-340.
 - Narrow `STREAM_CLOSED_RAW_CHUNK` diagnostic to real errors: was matching any chunk whose JSON contained the string "Stream closed", firing on successful tool results that legitimately mentioned the phrase (e.g., `git log` echoing a commit message about the stream-close fix). Narrowed to only match user/tool_result chunks with `is_error=true` and "Stream closed" in the content string. Verified against archived cascades: every real stream-close event still matches; the commit-message false positive no longer does.
 - Silence `TreeMatcher` guidepost error on unchanged subtrees: when a list subtree is diffed and its children have identical text, the synthetic source/target markdown blobs match exactly and `createTwoFilesPatch` returns a patch with zero hunks, which `parseUnifiedDiff` rejects as invalid. The caller already swallows the error but logged noisily. Short-circuit `buildTextBasedGuidePosts` when the blobs are identical so the diff library is never invoked in this case.
 
@@ -3965,7 +3965,7 @@ intended changes plus that fix.
 ### Fixed
 - Cross-arch SDK install step hitting `ERR_PACKAGE_PATH_NOT_EXPORTED`: `@anthropic-ai/claude-agent-sdk` and `@openai/codex` both have an `exports` field in `package.json` that doesn't expose `./package.json`, so `require.resolve('<pkg>/package.json', { paths: [...] })` fails regardless of the `paths` option. Probe the known `node_modules` locations with bash file existence, then `require()` the absolute path -- absolute paths bypass `exports` resolution and just read the file.
 - Restore typecheck after the `@types/node` bump pulled in by the npm audit fix: TypeScript 5.7+'s newer `Uint8Array<ArrayBufferLike>` / `Buffer<ArrayBufferLike>` definitions narrow `SharedArrayBuffer` out of `ArrayBuffer`, breaking ~13 `crypto.subtle.*`, `fetch`, and `new Blob()` call sites. Added `as BufferSource` / `as BodyInit` / `as BlobPart` casts at the boundaries in `ShareHandlers.ts`, `KeyRotationService.ts`, `OrgKeyService.ts`, `CollabAssetService.ts`, and the runtime sync providers (`DocumentSync.ts`, `ECDHKeyManager.ts`, `ProjectSyncProvider.ts`, `TeamSync.ts`, `TrackerSync.ts`). All heap-allocated `Uint8Array`s, so the casts are safe at runtime.
-- Intel Mac "spawn ENOTDIR" reproduced after the v0.57.29 attempt: running `npm install --prefix packages/electron/` makes npm read that workspace's `package.json`, which lists `@nimbalyst/runtime` and other workspace siblings as dependencies. Without workspace context npm tries to resolve those from the public registry and 404s. Install into a temp directory that has no workspace neighbors, then copy the binary into `packages/electron/node_modules/` where electron-builder can find it.
+- Intel Mac "spawn ENOTDIR" reproduced after the v0.57.29 attempt: running `npm install --prefix packages/electron/` makes npm read that workspace's `package.json`, which lists `@alran/runtime` and other workspace siblings as dependencies. Without workspace context npm tries to resolve those from the public registry and 404s. Install into a temp directory that has no workspace neighbors, then copy the binary into `packages/electron/node_modules/` where electron-builder can find it.
 - Tool permission prompts lost after renderer reload: `safeSend` silently dropped events when the original `webContents` was destroyed (e.g., HMR reload), so the pending permission promise never resolved and the SDK stream timed out with "Stream closed". Now falls back to any live `BrowserWindow`.
 - Always include subprocess stderr in error messages: previously stderr was only appended to errors containing "exited with code", losing diagnostic context for native binary crashes producing "Stream closed" or other errors.
 
@@ -3985,7 +3985,7 @@ intended changes plus that fix.
 ### Fixed
 - Cross-arch SDK install step on CI now uses `require.resolve(..., { paths: ['./packages/electron'] })` to look up the Claude Agent SDK and Codex versions: the previous hardcoded `./packages/electron/node_modules/...` path didn't exist when npm workspaces hoisted the SDK to the root `node_modules/`, which broke the Intel Mac cross-arch install and cascaded into fail-fast cancellations for the whole matrix.
 - Restore typecheck after the `@types/node` bump pulled in by the npm audit fix: TypeScript 5.7+'s newer `Uint8Array<ArrayBufferLike>` / `Buffer<ArrayBufferLike>` definitions narrow `SharedArrayBuffer` out of `ArrayBuffer`, breaking ~13 `crypto.subtle.*`, `fetch`, and `new Blob()` call sites. Added `as BufferSource` / `as BodyInit` / `as BlobPart` casts at the boundaries in `ShareHandlers.ts`, `KeyRotationService.ts`, `OrgKeyService.ts`, `CollabAssetService.ts`, and the runtime sync providers (`DocumentSync.ts`, `ECDHKeyManager.ts`, `ProjectSyncProvider.ts`, `TeamSync.ts`, `TrackerSync.ts`). All heap-allocated `Uint8Array`s, so the casts are safe at runtime.
-- Intel Mac "spawn ENOTDIR" reproduced after the v0.57.29 attempt: running `npm install --prefix packages/electron/` makes npm read that workspace's `package.json`, which lists `@nimbalyst/runtime` and other workspace siblings as dependencies. Without workspace context npm tries to resolve those from the public registry and 404s, aborting the install before any native binary lands on disk. Install into a temp directory that has no workspace neighbors, then copy the binary into `packages/electron/node_modules/` where electron-builder can find it. Same pattern for the Codex binary.
+- Intel Mac "spawn ENOTDIR" reproduced after the v0.57.29 attempt: running `npm install --prefix packages/electron/` makes npm read that workspace's `package.json`, which lists `@alran/runtime` and other workspace siblings as dependencies. Without workspace context npm tries to resolve those from the public registry and 404s, aborting the install before any native binary lands on disk. Install into a temp directory that has no workspace neighbors, then copy the binary into `packages/electron/node_modules/` where electron-builder can find it. Same pattern for the Codex binary.
 - Tool permission prompts lost after renderer reload: `safeSend` silently dropped events when the original `webContents` was destroyed (e.g., HMR reload), so the pending permission promise never resolved and the SDK stream timed out with "Stream closed". Now falls back to any live `BrowserWindow` so the permission UI still appears after a renderer reload.
 - Always include subprocess stderr in error messages: previously stderr was only appended to errors containing "exited with code", so native binary crashes producing "Stream closed" or other errors had their stderr silently dropped, losing diagnostic context needed to debug intermittent binary deaths.
 
@@ -4004,7 +4004,7 @@ intended changes plus that fix.
 
 ### Fixed
 - Restore typecheck after the `@types/node` bump pulled in by the npm audit fix: TypeScript 5.7+'s newer `Uint8Array<ArrayBufferLike>` / `Buffer<ArrayBufferLike>` definitions narrow `SharedArrayBuffer` out of `ArrayBuffer`, breaking ~13 `crypto.subtle.*`, `fetch`, and `new Blob()` call sites. Added `as BufferSource` / `as BodyInit` / `as BlobPart` casts at the boundaries in `ShareHandlers.ts`, `KeyRotationService.ts`, `OrgKeyService.ts`, `CollabAssetService.ts`, and the runtime sync providers (`DocumentSync.ts`, `ECDHKeyManager.ts`, `ProjectSyncProvider.ts`, `TeamSync.ts`, `TrackerSync.ts`). All heap-allocated `Uint8Array`s, so the casts are safe at runtime.
-- Intel Mac "spawn ENOTDIR" still reproduced after the v0.57.29 attempt: running `npm install --prefix packages/electron/` makes npm read that workspace's `package.json`, which lists `@nimbalyst/runtime` and other workspace siblings as dependencies. Without workspace context npm tries to resolve those from the public registry and 404s, aborting the install before any native binary lands on disk. Install into a temp directory that has no workspace neighbors, then copy the binary into `packages/electron/node_modules/` where electron-builder can find it. Same pattern for the Codex binary.
+- Intel Mac "spawn ENOTDIR" still reproduced after the v0.57.29 attempt: running `npm install --prefix packages/electron/` makes npm read that workspace's `package.json`, which lists `@alran/runtime` and other workspace siblings as dependencies. Without workspace context npm tries to resolve those from the public registry and 404s, aborting the install before any native binary lands on disk. Install into a temp directory that has no workspace neighbors, then copy the binary into `packages/electron/node_modules/` where electron-builder can find it. Same pattern for the Codex binary.
 - Tool permission prompts lost after renderer reload: `safeSend` silently dropped events when the original `webContents` was destroyed (e.g., HMR reload), so the pending permission promise never resolved and the SDK stream timed out with "Stream closed". Now falls back to any live `BrowserWindow` so the permission UI still appears after a renderer reload.
 - Always include subprocess stderr in error messages: previously stderr was only appended to errors containing "exited with code", so native binary crashes producing "Stream closed" or other errors had their stderr silently dropped, losing diagnostic context needed to debug intermittent binary deaths.
 
@@ -4037,7 +4037,7 @@ intended changes plus that fix.
 
 ### Fixed
 - Intel Mac "spawn ENOTDIR" on launch: run the cross-arch npm install from `packages/electron/` (not the monorepo root) so the darwin-x64 Claude Agent SDK and Codex binaries land in `packages/electron/node_modules/` where electron-builder's `files` patterns can resolve them. Keeps `macos-latest` as the runner since GitHub is phasing out Intel runners.
-- Session resume silently starting fresh conversations after a Nimbalyst restart: `ai:prewarm` cached the Claude Code provider without calling `setProviderSessionData`, so `sessions.getSessionId()` returned undefined and the SDK spawned a brand-new session with no visible error. `setProviderSessionData` now runs on every `sendMessage`, the prewarm IPC handler also restores session data, and the restore is asserted against the DB. The stream now compares the SDK-reported `session_id` against `options.resume` for Claude Code, Codex threads, and managed teammates, throwing on mismatch so silent resume failures surface loudly.
+- Session resume silently starting fresh conversations after a Alran restart: `ai:prewarm` cached the Claude Code provider without calling `setProviderSessionData`, so `sessions.getSessionId()` returned undefined and the SDK spawned a brand-new session with no visible error. `setProviderSessionData` now runs on every `sendMessage`, the prewarm IPC handler also restores session data, and the restore is asserted against the DB. The stream now compares the SDK-reported `session_id` against `options.resume` for Claude Code, Codex threads, and managed teammates, throwing on mismatch so silent resume failures surface loudly.
 - canUseTool Zod errors on every tool call after prewarm: the prewarm stub returned `true`, which spread into `{toolUseID: ...}` with no `behavior`/`updatedInput`/`message` and failed the CLI's Zod schema. Replaced with a delegating shim backed by `warmCanUseToolRef`; the real session-bound handler is installed before the warm query is reused.
 
 ### Removed
@@ -4054,7 +4054,7 @@ intended changes plus that fix.
 
 ### Fixed
 - Mac x64 build switched to a native macos-13 Intel runner instead of cross-compiling on ARM64: SDK native binaries were landing in root `node_modules/` where electron-builder couldn't find them, causing "spawn ENOTDIR" on Intel Macs. The cross-arch install step is no longer needed.
-- Session resume silently starting fresh conversations after a Nimbalyst restart: `ai:prewarm` cached the Claude Code provider without calling `setProviderSessionData`, so `sessions.getSessionId()` returned undefined and the SDK spawned a brand-new session with no visible error. `setProviderSessionData` now runs on every `sendMessage`, the prewarm IPC handler also restores session data, and the restore is asserted against the DB. The stream now compares the SDK-reported `session_id` against `options.resume` for Claude Code, Codex threads, and managed teammates, throwing on mismatch so silent resume failures surface loudly.
+- Session resume silently starting fresh conversations after a Alran restart: `ai:prewarm` cached the Claude Code provider without calling `setProviderSessionData`, so `sessions.getSessionId()` returned undefined and the SDK spawned a brand-new session with no visible error. `setProviderSessionData` now runs on every `sendMessage`, the prewarm IPC handler also restores session data, and the restore is asserted against the DB. The stream now compares the SDK-reported `session_id` against `options.resume` for Claude Code, Codex threads, and managed teammates, throwing on mismatch so silent resume failures surface loudly.
 - canUseTool Zod errors on every tool call after prewarm: the prewarm stub returned `true`, which spread into `{toolUseID: ...}` with no `behavior`/`updatedInput`/`message` and failed the CLI's Zod schema. Replaced with a delegating shim backed by `warmCanUseToolRef`; the real session-bound handler is installed before the warm query is reused.
 
 ### Removed
@@ -4965,7 +4965,7 @@ intended changes plus that fix.
 
 ### Added
 - Configurable thinking level for OpenAI Codex sessions
-- `nimbalyst_version` super property added to all PostHog events
+- `alran_version` super property added to all PostHog events
 - Open transcript file links directly in the editor instead of the browser
 - AskUserQuestion support in Codex agent flow
 - First-turn reminder for Codex session metadata tool usage
@@ -5389,7 +5389,7 @@ intended changes plus that fix.
 
 ### Fixed
 - Fixed Bash diff baseline advancing per tracked change
-- Fixed Nimbalyst hanging when workspace has thousands of dirty files
+- Fixed Alran hanging when workspace has thousands of dirty files
 
 ### Removed
 <!-- Removed features go here -->
@@ -5666,7 +5666,7 @@ intended changes plus that fix.
 
 ### Fixed
 - Session read state now syncs properly between desktop and iOS
-- Marketing screenshots fail when launched from packaged Nimbalyst
+- Marketing screenshots fail when launched from packaged Alran
 - Exclude automation documents from frontmatter header processing
 
 ## [0.54.0] - 2026-02-20
@@ -5706,7 +5706,7 @@ intended changes plus that fix.
 
 
 ### Added
-- QR code opens Nimbalyst iOS app when scanned with Camera
+- QR code opens Alran iOS app when scanned with Camera
 - Extended context settings toggle for 1M context models
 
 ### Fixed
@@ -5731,7 +5731,7 @@ intended changes plus that fix.
 ### Fixed
 - iOS push notifications suppressed because device always reported as active
 - Stale "waiting for response" indicator after git commit proposal
-- Stytch auth deep link now opens Nimbalyst instead of bare Electron
+- Stytch auth deep link now opens Alran instead of bare Electron
 - Codex 401 errors now show the OpenAI auth setup widget
 
 ## [0.53.10] - 2026-02-18
@@ -5806,7 +5806,7 @@ intended changes plus that fix.
 
 
 ### Added
-- Brand iOS projects list with app icon and Nimbalyst name
+- Brand iOS projects list with app icon and Alran name
 - Sync AI session context usage to iOS via encrypted client metadata
 - Agent-readable decryption instructions and session keep-alive
 
@@ -5891,7 +5891,7 @@ intended changes plus that fix.
 ### Fixed
 - Reduce macOS build size from 1.5GB to 631MB by excluding unused node_modules
 - Auto-enable alpha features when switching to alpha release channel
-- Add macOS platform to NimbalystNative Package.swift
+- Add macOS platform to AlranNative Package.swift
 - Update iOS CI to macos-15 runner with Xcode 26.2
 
 ## [0.53.2] - 2026-02-16
@@ -6138,7 +6138,7 @@ intended changes plus that fix.
 - Claude Code subprocess now receives full shell environment
 - Database browser cell modal closes on Escape key
 - Frontmatter UI now appears immediately after Set Document Type
-- Nimbalyst mockup Style Guide updated with correct color palette and typography
+- Alran mockup Style Guide updated with correct color palette and typography
 - Scroll button visibility and behavior in RichTranscriptView
 - "Already has a parent" error when selecting workstream child sessions
 - Excalidraw MCP tools now always visible to Claude Code agents
@@ -6658,7 +6658,7 @@ intended changes plus that fix.
 
 ### Changed
 - Tracker panel shortcut changed to Cmd+T
-- Extension command namespaces standardized with nimbalyst- prefix
+- Extension command namespaces standardized with alran- prefix
 - Tracker panel state migrated to Jotai atoms
 
 ### Fixed
@@ -6828,7 +6828,7 @@ intended changes plus that fix.
 - Extension MCP tools now register correctly when workspace path is set
 - Prevent extension initialization crash when aiTools is not an array
 - Prevent infinite render loop in GitCommitConfirmationWidget
-- Stop EISDIR errors when scanning .nimbalyst directories
+- Stop EISDIR errors when scanning .alran directories
 - Smart commit prompt now correctly references developer_git_commit_proposal tool
 - "Reveal in Finder" context menu now works correctly
 
@@ -6879,7 +6879,7 @@ intended changes plus that fix.
 - Developer mode selection from onboarding now properly updates Jotai atom
 
 ### Removed
-- /plan slash command removed from Nimbalyst (plan mode is now internal)
+- /plan slash command removed from Alran (plan mode is now internal)
 
 ## [0.52.13] - 2026-01-28
 
@@ -7805,7 +7805,7 @@ intended changes plus that fix.
 - PDF extension build support for crystal-run
 
 ### Changed
-- More efficient Nimbalyst build in worktrees
+- More efficient Alran build in worktrees
 
 ### Fixed
 - PDF viewer now outputs ES module with .mjs extension
@@ -8226,7 +8226,7 @@ intended changes plus that fix.
 
 ### Added
 - Agent tool permission system with workspace trust levels
-- Add restart_nimbalyst tool to extension dev MCP server
+- Add restart_alran tool to extension dev MCP server
 - CSV spreadsheet right-click context menu
 - Open file button on edit tool result cards in agent transcript
 - Search button in agent mode header for session quick search
@@ -8326,7 +8326,7 @@ intended changes plus that fix.
 - DataModelLM can export schemas to SQL, JSON, DBML formats
 - Support for model and field descriptions from comments in Prisma parser
 - "Learn more" button for slash commands with explanation modal
-- Info about nimbalyst-local directory shown before creating
+- Info about alran-local directory shown before creating
 
 ### Changed
 - Downgraded @anthropic-ai/claude-agent-sdk to version 0.1.62
@@ -8511,7 +8511,7 @@ intended changes plus that fix.
 ## [0.48.0] - 2025-12-10
 
 ### Added
-- Production deployment configuration for CollabV3 sync server at sync.nimbalyst.com
+- Production deployment configuration for CollabV3 sync server at sync.alran.dev
 
 ### Changed
 - Disabled console logs in AIService and ModelRegistry for cleaner output
@@ -8656,7 +8656,7 @@ intended changes plus that fix.
 - Session persistence across app restarts via encrypted safeStorage
 - Account & Sync panel (visible to alpha users only)
 - PostHog event tracking for Claude Code login/logout
-- PostHog tracking for AI messages using built-in Nimbalyst slash commands
+- PostHog tracking for AI messages using built-in Alran slash commands
 - First-launch detection for Claude Code installation status
 - simple-git dependency to electron module
 
@@ -8776,7 +8776,7 @@ intended changes plus that fix.
 - `/compact` command broken after "prompt too long" error
 - Two absolute imports failing in modules
 - Command regex to list speckit in autocomplete
-- Directory naming: `.nimbalyst-local` corrected to `nimbalyst-local`
+- Directory naming: `.alran-local` corrected to `alran-local`
 - MockupLM annotations now sent to agent when present
 
 ### Removed
@@ -8799,7 +8799,7 @@ intended changes plus that fix.
 ### Fixed
 - AI-created files now open automatically from files panel
 - Claude Code session imports now show accurate data
-- Corrected missing dots in `.nimbalyst-local` directory references
+- Corrected missing dots in `.alran-local` directory references
 
 ### Removed
 <!-- Removed features go here -->
@@ -8897,7 +8897,7 @@ intended changes plus that fix.
 - Enhanced session dropdown with name, provider icon, and status
 - User role question on first startup
 - Analytics for branch-review command
-- `.nimbalyst-local` directory with color in project root
+- `.alran-local` directory with color in project root
 - Links to changelogs for agent-sdk and claude-code
 - Feedback survey button
 
@@ -8959,7 +8959,7 @@ intended changes plus that fix.
 - Configure Monaco Editor to use local workers in Electron
 - Support URLs with parentheses in markdown links
 - Send completion token on error so UI knows agent turn is done
-- NIMBALYST_SYSTEM_MESSAGE showing when pressing up arrow
+- ALRAN_SYSTEM_MESSAGE showing when pressing up arrow
 - Wrong path parsing in non-render components
 - Queued messages race conditions with auto-context
 - CI build failures caused by peer dependency conflicts and missing MCP SDK dependencies
@@ -8995,7 +8995,7 @@ intended changes plus that fix.
 - Configure Monaco Editor to use local workers in Electron
 - Support URLs with parentheses in markdown links
 - Send completion token on error so UI knows agent turn is done
-- NIMBALYST_SYSTEM_MESSAGE showing when pressing up arrow
+- ALRAN_SYSTEM_MESSAGE showing when pressing up arrow
 - Wrong path parsing in non-render components
 - Queued messages race conditions with auto-context
 
@@ -9215,7 +9215,7 @@ intended changes plus that fix.
 - Built-in slash commands broken by user prompt addendum
 - Open document message showing to user
 - Message formatting to append current document name instead of prepend
-- Local network usage description for Nimbalyst
+- Local network usage description for Alran
 - Token count and AI chat broken after merge
 - Correct context window usage calculation
 
@@ -9322,7 +9322,7 @@ intended changes plus that fix.
 - Fixed crash: "Error: The 'screen' module can't be used before the app 'ready' event"
 
 ### Removed
-- Removed "Getting Started with Nimbalyst" screen
+- Removed "Getting Started with Alran" screen
 
 ## [0.45.18] - 2025-11-12
 
@@ -9639,7 +9639,7 @@ intended changes plus that fix.
 ### Changed
 - Split /release command into two phases for internal testing
 - Updated electron-builder to publish to private repo first
-- Release workflow now publishes to nimbalyst-code (private) before nimbalyst (public)
+- Release workflow now publishes to alran-code (private) before alran (public)
 
 ### Fixed
 - Session unread indicators now use timestamp-based tracking
@@ -9685,7 +9685,7 @@ intended changes plus that fix.
 
 ### Added
 
-Welcome to the first public alpha release of Nimbalyst, a markdown editor with integrated Claude Code support.
+Welcome to the first public alpha release of Alran, a markdown editor with integrated Claude Code support.
 
 **Core Features:**
 - Rich markdown editing with Lexical framework
@@ -9720,7 +9720,7 @@ Welcome to the first public alpha release of Nimbalyst, a markdown editor with i
 
 ### Added
 
-Welcome to the first public alpha release of Nimbalyst, a markdown editor with integrated Claude Code support.
+Welcome to the first public alpha release of Alran, a markdown editor with integrated Claude Code support.
 
 **Core Features:**
 - Rich markdown editing with Lexical framework
@@ -9767,7 +9767,7 @@ Welcome to the first public alpha release of Nimbalyst, a markdown editor with i
 - Fixed config.json being appended to instead of overwritten when saving
 
 ### Changed
-- Migrated organization to nimbalyst GitHub organization
+- Migrated organization to alran GitHub organization
 
 ### Removed
 <!-- Removed features go here -->

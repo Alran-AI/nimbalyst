@@ -9,9 +9,9 @@ import {
 
 describe('parseGithubRemote', () => {
   it('parses ssh, https, and ssh:// remote forms', () => {
-    expect(parseGithubRemote('git@github.com:nimbalyst/nimbalyst.git')).toBe('nimbalyst/nimbalyst');
-    expect(parseGithubRemote('https://github.com/nimbalyst/nimbalyst.git')).toBe('nimbalyst/nimbalyst');
-    expect(parseGithubRemote('https://github.com/nimbalyst/nimbalyst')).toBe('nimbalyst/nimbalyst');
+    expect(parseGithubRemote('git@github.com:alran/alran.git')).toBe('alran/alran');
+    expect(parseGithubRemote('https://github.com/Alran-AI/nimbalyst.git')).toBe('alran/alran');
+    expect(parseGithubRemote('https://github.com/Alran-AI/nimbalyst')).toBe('alran/alran');
     expect(parseGithubRemote('ssh://git@github.com/owner/repo.git')).toBe('owner/repo');
   });
 

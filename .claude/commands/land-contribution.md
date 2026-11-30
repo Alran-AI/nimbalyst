@@ -15,7 +15,7 @@ These override everything below. If a step seems to require breaking one, stop a
 - **Never check out the PR branch and never merge `main` into it.** That produces a merge commit whose GitHub diff is every change on main since the PR was cut. On 2026-10-10 a four-file PR landed as a 2729-file commit on public main, carrying the maintainer's gitignored local files, and had to be force-pushed away.
 - **Never merge by hand.** `git merge`, `git cherry-pick`, `git rebase`, and `git reset` are not part of this workflow; the script is. The one exception is finishing a conflicted merge the script started (see step 2).
 - **Never approve, request changes, or merge on GitHub**: no `gh pr review`, no `gh pr merge`, no merge button. The push to `main` is the merge.
-- **Never bypass hooks**: no `--no-verify`, no `NIMBALYST_ALLOW_PUSH=1`, no `NIMBALYST_LARGE_COMMIT=1`. A failing pre-commit or pre-push gate is a stop-and-report, not something to route around, even for a "corrective" push.
+- **Never bypass hooks**: no `--no-verify`, no `ALRAN_ALLOW_PUSH=1`, no `ALRAN_LARGE_COMMIT=1`. A failing pre-commit or pre-push gate is a stop-and-report, not something to route around, even for a "corrective" push.
 - **Never force-push.** If something already published is wrong, stop and report it to the maintainer.
 
 ## Argument and authorization
@@ -34,7 +34,7 @@ An explicit invocation, or approval of the landing handoff from `/review-contrib
 ## 2. Merge the contribution into local main
 
 - Preview first: `node scripts/land-pr.mjs <PR#> --dry-run`. It fetches `origin/main` and the PR head, confirms the fetched SHA equals GitHub's, and prints the commit and file counts it would merge. Compare the head SHA with the one the review recorded; if the PR moved, inspect the new diff before continuing.
-- Land: `node scripts/land-pr.mjs <PR#>`. It fast-forwards `main` to `origin/main` if behind, refuses if diverged, refuses if any commit the PR brings in is itself a merge (the contributor merged `main` into their branch), refuses if the merge would touch more files than the PR reports plus a small margin or any `nimbalyst-local/` path, then runs `git merge --no-ff` with the `Merge pull request #<N> from <owner>/<branch>` message and proves `HEAD^1` is the old tip and `HEAD^2` is the PR head. It does not push.
+- Land: `node scripts/land-pr.mjs <PR#>`. It fast-forwards `main` to `origin/main` if behind, refuses if diverged, refuses if any commit the PR brings in is itself a merge (the contributor merged `main` into their branch), refuses if the merge would touch more files than the PR reports plus a small margin or any `alran-local/` path, then runs `git merge --no-ff` with the `Merge pull request #<N> from <owner>/<branch>` message and proves `HEAD^1` is the old tip and `HEAD^2` is the PR head. It does not push.
 - If the script refuses, stop and report its message. Do not work around it with your own git commands. A PR with merge commits needs the contributor to rebase, or a maintainer decision; a file-count mismatch means the PR is not what the review looked at.
 - If the script reports conflicts (routinely `CHANGELOG.md`), resolve them in place, `git add` each resolved file, run `git commit` to accept the prepared merge message, then run `node scripts/land-pr.mjs <PR#> --verify`. The verify step re-proves the merge shape; do not push until it passes.
 - Apply approved maintainer fixes as separate commits on top of the merge, using `developer_git_commit_proposal` with the exact scoped files. Do not amend the contributor's commit or the merge. Resolve stale fixtures in scope; do not broaden into unrelated cleanup.
@@ -51,7 +51,7 @@ Do not push with unresolved blockers or a failing gate. If the gate fails on som
 
 - `git fetch origin main`. If `origin/main` moved while you validated, stop and report; do not rebase the merge by hand. The maintainer decides whether to re-land (the merge commit can be dropped with their approval and the script run again on the new tip).
 - `git push origin main`. Nothing else. The pre-push gate re-checks every outgoing commit for local-only paths, oversized diffs, and fixture authors in addition to the test suite.
-- Verify on GitHub: `gh pr view <N> --json state` shows `MERGED`, and `gh api repos/nimbalyst/nimbalyst/compare/<old-main>...main` shows only the PR commits, the merge, and any maintainer fixes, with the PR's files. The contributor's commit keeps its original author.
+- Verify on GitHub: `gh pr view <N> --json state` shows `MERGED`, and `gh api repos/alran/alran/compare/<old-main>...main` shows only the PR commits, the merge, and any maintainer fixes, with the PR's files. The contributor's commit keeps its original author.
 
 ## 5. Post a concise merge comment
 

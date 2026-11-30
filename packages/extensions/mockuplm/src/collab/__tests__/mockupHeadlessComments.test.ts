@@ -1,11 +1,11 @@
 import * as Y from "yjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { registerCollabContentAdapter } from "@nimbalyst/collab-adapters";
+import { registerCollabContentAdapter } from "@alran/collab-adapters";
 import {
   createComment,
   createThread,
   YDocCommentRepository,
-} from "@nimbalyst/runtime/editor/commenting/YDocCommentRepository";
+} from "@alran/runtime/editor/commenting/YDocCommentRepository";
 import { MockupHtmlCollabContentAdapter } from "../MockupCollabContentAdapters";
 import { mockupPinAnchor } from "../../comments/mockupPinAnchor";
 import { getYMockupPins, type MockupPin } from "../seed";
@@ -39,7 +39,7 @@ vi.mock(
   "../../../../../electron/src/renderer/services/CollaborativeDocumentTypeCatalog",
   () => ({
     getCollaborativeDocumentTypeCatalog: () => ({
-      editorIdForDescriptor: () => "com.nimbalyst.mockuplm",
+      editorIdForDescriptor: () => "com.alran.mockuplm",
       resolveMetadata: () => ({
         state: "ready",
         descriptor: { defaultExtension: ".mockup.html" },
@@ -87,7 +87,7 @@ describe("closed mockup comment tools", () => {
       {
         documentId: "mockup-1",
         documentType: "mockup.html",
-        editorId: "com.nimbalyst.mockuplm",
+        editorId: "com.alran.mockuplm",
         fileExtension: ".mockup.html",
         teamProjectId: "project-1",
         title: "Checkout review",

@@ -1,5 +1,5 @@
 import yaml from 'js-yaml';
-import type { DecisionBlockSource, FeedbackAskType } from '@nimbalyst/collab-protocol';
+import type { DecisionBlockSource, FeedbackAskType } from '@alran/collab-protocol';
 import { createDecisionId, parseDecisionFence, serializeDecisionFence } from './decisionFence';
 
 export interface DecisionDraftFields {

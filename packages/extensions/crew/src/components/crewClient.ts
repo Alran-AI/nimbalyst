@@ -3,7 +3,7 @@
  * to IPC directly; everything goes through `host.callBackendTool`, which the
  * host restricts to this extension's own backend module.
  */
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 import { crewPanelToolName, type CrewPanelToolKey, type CrewPanelToolMap } from '../shared/types';
 
 export interface CrewClient {

@@ -35,8 +35,8 @@ function $setCellText(row: number, col: number, text: string): void {
 }
 
 const extension = defineExtension({
-  name: '@nimbalyst/test/table-card-layout',
-  namespace: 'NimbalystTableCardLayoutTest',
+  name: '@alran/test/table-card-layout',
+  namespace: 'AlranTableCardLayoutTest',
   nodes: [TableNode, TableRowNode, TableCellNode],
   onError: (error: Error) => {
     throw error;

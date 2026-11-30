@@ -84,7 +84,7 @@ describe('getMonacoTheme', () => {
 
   it('strips the namespace prefix when computing the Monaco theme name', () => {
     expect(toMonacoExtensionThemeName('com.acme.themes:rose-pine')).toBe('rose-pine');
-    expect(toMonacoExtensionThemeName('com.rosepinetheme.nimbalyst:rose-pine-moon')).toBe('rose-pine-moon');
+    expect(toMonacoExtensionThemeName('com.rosepinetheme.alran:rose-pine-moon')).toBe('rose-pine-moon');
     // No namespace -> returned verbatim.
     expect(toMonacoExtensionThemeName('monokai')).toBe('monokai');
   });

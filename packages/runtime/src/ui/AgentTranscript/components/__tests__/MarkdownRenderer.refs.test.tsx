@@ -85,7 +85,7 @@ describe('MarkdownRenderer reference autolinking', () => {
       <Provider store={store}>
         <div className="rich-transcript-message">
           <MarkdownRenderer
-            content="See [NIM-123](nimbalyst://NIM-123)."
+            content="See [NIM-123](alran://NIM-123)."
             messageId="message-1"
           />
         </div>
@@ -175,7 +175,7 @@ describe('MarkdownRenderer reference autolinking', () => {
     vi.stubGlobal('electronAPI', { send });
 
     const { container } = renderWith(
-      '[Open projects](nimbalyst://action/open-project-manager)',
+      '[Open projects](alran://action/open-project-manager)',
     );
 
     expect(container.querySelector('.tracker-reference-chip')).toBeNull();
@@ -186,7 +186,7 @@ describe('MarkdownRenderer reference autolinking', () => {
 
     expect(send).toHaveBeenCalledWith(
       'app-action:dispatch',
-      'nimbalyst://action/open-project-manager',
+      'alran://action/open-project-manager',
     );
   });
 
@@ -194,13 +194,13 @@ describe('MarkdownRenderer reference autolinking', () => {
     const send = vi.fn();
     const open = vi.spyOn(window, 'open');
     vi.stubGlobal('electronAPI', { send });
-    renderWith('[Unknown](nimbalyst://action/not-allowed)');
+    renderWith('[Unknown](alran://action/not-allowed)');
 
     const link = screen.getByRole('link', { name: 'Unknown' });
     expect(fireEvent.click(link)).toBe(false);
     expect(send).toHaveBeenCalledWith(
       'app-action:dispatch',
-      'nimbalyst://action/not-allowed',
+      'alran://action/not-allowed',
     );
     expect(open).not.toHaveBeenCalled();
   });

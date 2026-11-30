@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-# Refuse commits that stage nimbalyst-local/, agent-mistakes.md, force-added
+# Refuse commits that stage alran-local/, agent-mistakes.md, force-added
 # gitignored paths, or more files than the policy limit. The same script backs
 # pre-merge-commit so an automatic `git merge --no-ff` is checked too, and the
 # pre-push hook re-checks every outgoing commit so `--no-verify` here is still

@@ -5,9 +5,9 @@ import { attachmentPathMatchesDenyRule, findAttachmentDenyRule } from '../attach
 
 describe('attachmentDenyMatcher', () => {
   it.each([
-    ['C:\\Users\\Ada\\AppData\\Local\\Temp\\nimbalyst-attachment-1.txt', 'Read(**/AppData/**)'],
-    ['C:\\Users\\Ada\\AppData\\Local\\Temp\\nimbalyst-attachment-1.txt', 'Read(**/AppData/Local/Temp/nimbalyst-attachment-*)'],
-    ['C:\\Users\\Ada\\AppData\\Roaming\\nimbalyst\\saved\\image.png', 'Write(**/AppData/**)'],
+    ['C:\\Users\\Ada\\AppData\\Local\\Temp\\alran-attachment-1.txt', 'Read(**/AppData/**)'],
+    ['C:\\Users\\Ada\\AppData\\Local\\Temp\\alran-attachment-1.txt', 'Read(**/AppData/Local/Temp/alran-attachment-*)'],
+    ['C:\\Users\\Ada\\AppData\\Roaming\\alran\\saved\\image.png', 'Write(**/AppData/**)'],
   ])('matches Windows candidate %s against %s', (candidate, rule) => {
     expect(attachmentPathMatchesDenyRule(candidate, rule)).toBe(true);
   });
@@ -20,8 +20,8 @@ describe('attachmentDenyMatcher', () => {
   it.each([
     ['/workspace/project/report.txt', 'Read(**/AppData/**)'],
     ['C:\\Users\\Ada\\Documents\\report.txt', 'Read(**/AppData/**)'],
-    ['C:\\Users\\Ada\\AppData\\Local\\Temp\\other.txt', 'Read(**/AppData/Local/Temp/nimbalyst-attachment-*)'],
-    ['C:\\Users\\Ada\\AppData\\Local\\Temp\\nimbalyst-attachment-1.txt', 'Bash(**/AppData/**)'],
+    ['C:\\Users\\Ada\\AppData\\Local\\Temp\\other.txt', 'Read(**/AppData/Local/Temp/alran-attachment-*)'],
+    ['C:\\Users\\Ada\\AppData\\Local\\Temp\\alran-attachment-1.txt', 'Bash(**/AppData/**)'],
   ])('does not over-match candidate %s against %s', (candidate, rule) => {
     expect(attachmentPathMatchesDenyRule(candidate, rule)).toBe(false);
   });

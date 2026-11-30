@@ -1,4 +1,4 @@
-// @nimbalyst {"viewport":{"x":92.6055045871559,"y":-25.146788990825712,"zoom":1.1229357798165138},"positions":{"User":{"x":50,"y":50},"Post":{"x":350,"y":50},"Comment":{"x":350,"y":350},"Tag":{"x":650,"y":50},"Category":{"x":650,"y":300}},"entityViewMode":"standard"}
+// @alran {"viewport":{"x":92.6055045871559,"y":-25.146788990825712,"zoom":1.1229357798165138},"positions":{"User":{"x":50,"y":50},"Post":{"x":350,"y":50},"Comment":{"x":350,"y":350},"Tag":{"x":650,"y":50},"Category":{"x":650,"y":300}},"entityViewMode":"standard"}
 
 datasource db {
   provider = "postgresql"

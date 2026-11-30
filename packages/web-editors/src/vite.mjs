@@ -26,7 +26,7 @@ import {
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-/** The browser stand-in for `@nimbalyst/runtime`; alias the bare specifier to it. */
+/** The browser stand-in for `@alran/runtime`; alias the bare specifier to it. */
 export const pinnedRuntimeBridgePath = path.join(here, 'pinnedRuntimeBridge.tsx');
 
 /** This package's source, which a dev server must be allowed to serve. */
@@ -38,7 +38,7 @@ export const runtimeSourceDir = path.resolve(here, '../../runtime/src');
 /** Where a pin's `checkout` is looked for when the app does not depend on the package. */
 function checkoutRoots() {
   const roots = [];
-  if (process.env.NIMBALYST_EXTENSION_CHECKOUTS) roots.push(process.env.NIMBALYST_EXTENSION_CHECKOUTS);
+  if (process.env.ALRAN_EXTENSION_CHECKOUTS) roots.push(process.env.ALRAN_EXTENSION_CHECKOUTS);
   // A sibling of the stravu-editor checkout this file lives in.
   roots.push(path.resolve(here, '../../../..'));
   return roots;
@@ -240,7 +240,7 @@ export function pinnedExtensionBundleEntries(bundles, { parseAst, provenance } =
       return `
 import extensionCss from ${cssImport};
 
-const styleId = 'nimbalyst-extension-${bundle.slug}-${bundle.version}';
+const styleId = 'alran-extension-${bundle.slug}-${bundle.version}';
 if (typeof document !== 'undefined' && !document.getElementById(styleId)) {
   const style = document.createElement('style');
   style.id = styleId;

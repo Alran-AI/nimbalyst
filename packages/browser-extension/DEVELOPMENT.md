@@ -1,6 +1,6 @@
 # Browser Extension Development Guide
 
-This guide covers development, testing, and debugging of the Nimbalyst browser extension.
+This guide covers development, testing, and debugging of the Alran browser extension.
 
 ## Development Setup
 
@@ -8,7 +8,7 @@ This guide covers development, testing, and debugging of the Nimbalyst browser e
 
 - Node.js 24 (see `.nvmrc`) and pnpm via corepack
 - Chrome browser (for testing)
-- Nimbalyst desktop app installed
+- Alran desktop app installed
 
 ### Initial Setup
 
@@ -75,8 +75,8 @@ Test the extension on different types of web pages:
 2. Click the extension icon
 3. Click "Clip Page"
 4. Verify:
-   - Nimbalyst opens/activates
-   - New markdown file created in `.nimbalyst/web-clippings/`
+   - Alran opens/activates
+   - New markdown file created in `.alran/web-clippings/`
    - Content is properly formatted
    - Images are referenced as URLs
    - Metadata (title, URL, timestamp) is in frontmatter
@@ -96,8 +96,8 @@ Test the extension on different types of web pages:
 
 1. Right-click anywhere on a page
 2. Verify context menu shows:
-   - "Clip page to Nimbalyst"
-   - "Clip selection to Nimbalyst" (if text selected)
+   - "Clip page to Alran"
+   - "Clip selection to Alran" (if text selected)
    - "Extract with AI..."
 3. Test each option
 
@@ -110,7 +110,7 @@ Test the extension on different types of web pages:
 5. Click "Extract"
 6. Verify:
    - AI prompt is included in clip
-   - Nimbalyst processes with AI
+   - Alran processes with AI
    - Extracted content is formatted as requested
 
 #### 5. Large Content Handling
@@ -120,15 +120,15 @@ Test the extension on different types of web pages:
 3. Verify:
    - Extension handles encoding
    - If content >1.5MB, fallback to URL-only mode triggers
-   - Nimbalyst receives and processes correctly
+   - Alran receives and processes correctly
 
 #### 6. Image Handling
 
 1. Navigate to a page with multiple images
 2. Clip the page
-3. Verify in Nimbalyst:
+3. Verify in Alran:
    - Images appear as markdown references
-   - Nimbalyst downloads images to `.nimbalyst/assets/`
+   - Alran downloads images to `.alran/assets/`
    - Markdown is updated with local paths
    - Images render correctly in editor
 
@@ -150,7 +150,7 @@ Access different console outputs:
 
 1. **Background Service Worker**:
    - Go to `chrome://extensions/`
-   - Find Nimbalyst Web Clipper
+   - Find Alran Web Clipper
    - Click "Service worker" link
    - Console opens showing background script logs
 
@@ -183,10 +183,10 @@ Access different console outputs:
 - Ensure background.js is valid ES module
 - Try unloading and reloading extension
 
-#### Clipping doesn't trigger Nimbalyst
-- Verify `nimbalyst://` protocol is registered
-- Test protocol manually: open `nimbalyst://clip?url=test&title=test` in browser
-- Check that Nimbalyst app is installed
+#### Clipping doesn't trigger Alran
+- Verify `alran://` protocol is registered
+- Test protocol manually: open `alran://clip?url=test&title=test` in browser
+- Check that Alran app is installed
 - Look for OS-level protocol handler issues
 
 #### Markdown conversion issues
@@ -220,7 +220,7 @@ const params = new URLSearchParams({
   title: 'Test Page',
   content: btoa('# Test\n\nContent here')
 });
-const url = `nimbalyst://clip?${params.toString()}`;
+const url = `alran://clip?${params.toString()}`;
 console.log(url);
 
 // Then paste the URL in browser to test
@@ -268,14 +268,14 @@ Key functions:
 Responsibilities:
 - Create and manage context menus
 - Handle context menu clicks
-- Generate `nimbalyst://` protocol URLs
+- Generate `alran://` protocol URLs
 - Base64 encode content
 - Handle size limits and fallbacks
 - Route messages between components
 
 Key functions:
 - `generateClipURL()`: Create protocol URL
-- `sendClipToNimbalyst()`: Open protocol URL
+- `sendClipToAlran()`: Open protocol URL
 - `base64Encode()`: UTF-8 safe encoding
 - `handleClipPage()`: Process clip requests
 

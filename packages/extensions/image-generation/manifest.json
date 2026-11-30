@@ -1,15 +1,15 @@
 {
-  "id": "com.nimbalyst.image-generation",
+  "id": "com.alran.image-generation",
   "name": "Image Generation",
   "version": "1.0.3",
   "description": "AI-powered image generation with support for sketches, diagrams, and illustrations",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "styles": "dist/index.css",
   "apiVersion": "1.0.0",
   "requiredReleaseChannel": "alpha",
   "marketplace": {
-    "changelog": "1.0.3: Dependency security updates.\n1.0.2: Compatibility with the latest Nimbalyst runtime.\n1.0.1: Light-theme readability and external file edit fixes.",
+    "changelog": "1.0.3: Dependency security updates.\n1.0.2: Compatibility with the latest Alran runtime.\n1.0.1: Light-theme readability and external file edit fixes.",
     "categories": ["ai-tools"],
     "tags": ["image", "generation", "ai", "sketch", "illustration", "diagram"],
     "icon": "image",
@@ -25,8 +25,8 @@
     "screenshots": [
       {
         "alt": "Image generation project with AI-generated sketches and style options",
-        "src": "screenshots/com.nimbalyst.image-generation-0-dark.png",
-        "srcLight": "screenshots/com.nimbalyst.image-generation-0-light.png",
+        "src": "screenshots/com.alran.image-generation-0-dark.png",
+        "srcLight": "screenshots/com.alran.image-generation-0-light.png",
         "fileToOpen": "samples/demo.imgproj"
       }
     ]

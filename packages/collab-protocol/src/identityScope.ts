@@ -1,7 +1,7 @@
 /**
  * Compiler-enforced org scope (NIM-2232).
  *
- * Stytch B2B gives a user a different member id per org, and Nimbalyst runs two
+ * Stytch B2B gives a user a different member id per org, and Alran runs two
  * kinds of org: the user's PERSONAL org (personal/mobile sync) and TEAM orgs
  * (all collaboration). Both org ids are plain strings that look identical, and
  * a verified JWT proves only "this token is valid for org X" — never "org X is

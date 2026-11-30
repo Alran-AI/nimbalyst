@@ -1,5 +1,5 @@
 {
-  "name": "@nimbalyst/ios",
+  "name": "@alran/ios",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,10 +7,10 @@
     "build:transcript": "vite build --config vite.config.transcript.ts",
     "build:editor": "vite build --config vite.config.editor.ts",
     "test:transcript": "./scripts/test-transcript-integration.sh",
-    "test:swift": "cd NimbalystNative && swift test --enable-code-coverage"
+    "test:swift": "cd AlranNative && swift test --enable-code-coverage"
   },
   "dependencies": {
-    "@nimbalyst/runtime": "workspace:*",
+    "@alran/runtime": "workspace:*",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },

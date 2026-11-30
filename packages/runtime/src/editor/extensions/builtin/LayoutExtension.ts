@@ -51,7 +51,7 @@ function getItemsCountFromTemplate(template: string): number {
   return template.trim().split(/\s+/).length;
 }
 
-const NAME = '@nimbalyst/editor/layout';
+const NAME = '@alran/editor/layout';
 
 export const LayoutExtension = defineExtension({
   name: NAME,

@@ -23,7 +23,7 @@ planStatus:
 
 ## Current Status
 
-DatamodelLM is the first working extension for Nimbalyst. The extension system infrastructure is complete and the extension loads successfully from `packages/extensions/datamodellm/`.
+DatamodelLM is the first working extension for Alran. The extension system infrastructure is complete and the extension loads successfully from `packages/extensions/datamodellm/`.
 
 **Key accomplishments:**
 - Extension system fully functional (discovery, loading, lifecycle)
@@ -81,11 +81,11 @@ DatamodelLM is the first working extension for Nimbalyst. The extension system i
 - [x] New File menu contribution for .prisma files
 - [ ] File tree integration (custom icon from manifest - partially working)
 - [ ] Export to document (insert SQL/JSON Schema as code block)
-- [ ] History integration with Nimbalyst's document history
+- [ ] History integration with Alran's document history
 
 ## Executive Summary
 
-Implement DatamodelLM as the first **dynamically loadable extension** for Nimbalyst. This means building the extension loading infrastructure alongside the plugin itself - the extension should live outside the core app and be loaded at runtime.
+Implement DatamodelLM as the first **dynamically loadable extension** for Alran. This means building the extension loading infrastructure alongside the plugin itself - the extension should live outside the core app and be loaded at runtime.
 
 **Strategy**: Build both the extension system infrastructure AND DatamodelLM as an external extension simultaneously. This ensures we're not just adding another hardcoded feature, but actually validating a real plugin architecture.
 
@@ -130,14 +130,14 @@ DatamodelLM is an AI-assisted data modeling tool with:
 #### Extension Location & Discovery
 
 Extensions will be loaded from:
-1. **User extensions directory**: `~/Library/Application Support/@nimbalyst/extensions/`
-2. **Workspace extensions**: `.nimbalyst/extensions/` within a project (future)
+1. **User extensions directory**: `~/Library/Application Support/@alran/extensions/`
+2. **Workspace extensions**: `.alran/extensions/` within a project (future)
 
 #### Extension Package Structure
 
 ```
 datamodellm-extension/
-├── package.json          # npm package with nimbalyst-extension metadata
+├── package.json          # npm package with alran-extension metadata
 ├── manifest.json         # Extension manifest (capabilities, permissions)
 ├── dist/
 │   ├── index.js          # Bundled extension entry point
@@ -151,11 +151,11 @@ datamodellm-extension/
 
 ```json
 {
-  "id": "com.nimbalyst.datamodellm",
+  "id": "com.alran.datamodellm",
   "name": "DatamodelLM",
   "version": "1.0.0",
   "description": "AI-assisted data modeling",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "styles": "dist/index.css",
 
@@ -251,7 +251,7 @@ class ElectronExtensionPlatformService implements ExtensionPlatformService {
   }
 
   async loadModule(path: string) {
-    // Use file:// protocol or custom nimbalyst-extension:// protocol
+    // Use file:// protocol or custom alran-extension:// protocol
     return import(/* @vite-ignore */ `file://${path}`);
   }
 
@@ -325,12 +325,12 @@ class CapacitorExtensionPlatformService implements ExtensionPlatformService {
 #### Extension Package Location
 
 - Development: Separate directory (e.g., `~/sources/datamodellm-extension/`)
-- For testing: Symlink into `~/Library/Application Support/@nimbalyst/extensions/`
+- For testing: Symlink into `~/Library/Application Support/@alran/extensions/`
 
 #### Phase 1 Tasks
 
 1. **Create extension package structure**
-  - Separate directory (not in Nimbalyst monorepo)
+  - Separate directory (not in Alran monorepo)
   - package.json with build scripts
   - manifest.json declaring capabilities
   - Vite/esbuild config for bundling
@@ -363,7 +363,7 @@ export { aiTools };
 ```
 
 4. **Theme integration via CSS variables**
-  - Extension CSS uses Nimbalyst's CSS variable names
+  - Extension CSS uses Alran's CSS variable names
   - No hardcoded colors - inherits theme automatically
 
 5. **Install for testing**
@@ -389,7 +389,7 @@ export { aiTools };
 - Separate `datamodellm-extension/` project
 - Extension loads dynamically from user extensions directory
 - `.datamodel` files open in visual editor
-- Not compiled into Nimbalyst - truly external
+- Not compiled into Alran - truly external
 
 ---
 
@@ -546,7 +546,7 @@ Always create explicit relationships - foreign key fields alone are not enough.
   - Link data model in markdown (like mockup references)
 
 4. **History integration**
-  - Use Nimbalyst's document history for data models
+  - Use Alran's document history for data models
   - Snapshots stored in history system
 
 5. **Collaborative potential** (future)
@@ -638,16 +638,16 @@ export default {
 - One `.datamodel` file = one data model
 - Chat history is part of the AI session, not the data model file
 - Simpler mental model: files are the unit of work
-- Matches Nimbalyst's document-centric paradigm
+- Matches Alran's document-centric paradigm
 
 ### Decision 5: Where Does State Live?
 
-**Question**: Zustand store vs Nimbalyst's document state management?
+**Question**: Zustand store vs Alran's document state management?
 
 **Decision**: Local Zustand store per editor instance.
 - Editor maintains its own reactive state
 - State serializes to/from file content
-- Nimbalyst handles file I/O, dirty tracking, saves
+- Alran handles file I/O, dirty tracking, saves
 - Similar to how MockupViewer works
 
 ### Decision 6: How Are AI Tools Registered?
@@ -717,7 +717,7 @@ export default {
   - Defer to Phase 4 or later
 
 2. **How do we version the extension API?**
-  - Extensions may break with Nimbalyst updates
+  - Extensions may break with Alran updates
   - Need manifest field for API version compatibility
   - **Recommendation**: Add `apiVersion` to manifest, validate on load
 
@@ -767,7 +767,7 @@ Phase 4: Advanced Features
 ## References
 
 - DatamodelLM source: `/Users/ghinkle/sources/datamodellm/`
-- Nimbalyst extension design: `/design/Extensions/nimbalyst-extension-system.md`
-- Nimbalyst extension API: `/design/Extensions/nimbalyst-extension-api.md`
+- Alran extension design: `/design/Extensions/alran-extension-system.md`
+- Alran extension API: `/design/Extensions/alran-extension-api.md`
 - CustomEditorRegistry: `/packages/electron/src/renderer/components/CustomEditors/`
 - MockupViewer (reference implementation): `/packages/electron/src/renderer/components/CustomEditors/MockupEditor/`

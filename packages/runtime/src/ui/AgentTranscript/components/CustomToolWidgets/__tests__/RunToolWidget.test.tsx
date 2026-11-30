@@ -37,7 +37,7 @@ describe('run tool line', () => {
   it('shows the target, the status transition, and a link that opens its log tab', async () => {
     const host = installHost();
     const { container } = renderTool({
-      toolName: 'mcp__nimbalyst-run__run_start',
+      toolName: 'mcp__alran-run__run_start',
       status: 'completed',
       arguments: { id: 'web' },
       result: JSON.stringify({
@@ -56,13 +56,13 @@ describe('run tool line', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Show logs' }));
     });
-    expect(host.revealCommandTerminal).toHaveBeenCalledWith({ extensionId: 'com.nimbalyst.run', key: 'web' });
+    expect(host.revealCommandTerminal).toHaveBeenCalledWith({ extensionId: 'com.alran.run', key: 'web' });
   });
 
   it('marks a start that ended crashed, and one that was still starting when the wait ended', () => {
     installHost();
     const crashed = renderTool({
-      toolName: 'mcp__nimbalyst-run__run_restart',
+      toolName: 'mcp__alran-run__run_restart',
       status: 'completed',
       arguments: { id: 'worker' },
       result: JSON.stringify({ action: 'restart', previousStatus: 'running', id: 'worker', name: 'Queue worker', status: 'crashed', lastExitCode: 1 }),
@@ -72,7 +72,7 @@ describe('run tool line', () => {
     crashed.unmount();
 
     const slow = renderTool({
-      toolName: 'mcp__nimbalyst-run__run_start',
+      toolName: 'mcp__alran-run__run_start',
       status: 'completed',
       arguments: { id: 'api' },
       result: JSON.stringify({ action: 'start', previousStatus: 'stopped', id: 'api', name: 'API', status: 'starting', timedOut: true }),
@@ -83,13 +83,13 @@ describe('run tool line', () => {
 
   it('names the target by id while the call is running and reports a failed call', () => {
     installHost();
-    const running = renderTool({ toolName: 'mcp__nimbalyst-run__run_stop', status: 'running', arguments: { id: 'web' } });
+    const running = renderTool({ toolName: 'mcp__alran-run__run_stop', status: 'running', arguments: { id: 'web' } });
     expect(running.container.textContent).toContain('Stopping');
     expect(running.container.textContent).toContain('web');
     running.unmount();
 
     const failed = renderTool({
-      toolName: 'mcp__nimbalyst-run__run_start',
+      toolName: 'mcp__alran-run__run_start',
       status: 'error',
       isError: true,
       arguments: { id: 'nope' },
@@ -102,7 +102,7 @@ describe('run tool line', () => {
   it('says so when the target has no log tab any more', async () => {
     installHost(false);
     const { container } = renderTool({
-      toolName: 'mcp__nimbalyst-run__run_stop',
+      toolName: 'mcp__alran-run__run_stop',
       status: 'completed',
       arguments: { id: 'web' },
       result: JSON.stringify({ action: 'stop', previousStatus: 'running', id: 'web', name: 'Web dev server', status: 'stopped' }),

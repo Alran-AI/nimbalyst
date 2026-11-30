@@ -4,7 +4,7 @@ import { PDFPage } from './PDFPage';
 import type { PDFDocumentProxy } from '../hooks/usePDFDocument';
 
 // Get virtua from the host
-const { VList } = (window as any).__nimbalyst_extensions.virtua;
+const { VList } = (window as any).__alran_extensions.virtua;
 
 interface PDFScrollViewProps {
   document: PDFDocumentProxy | null;

@@ -1,10 +1,10 @@
 ---
 name: session-cleanup
-description: Audit active Nimbalyst AI sessions and propose phase corrections (planning -> implementing -> validating -> complete) and archival candidates
+description: Audit active Alran AI sessions and propose phase corrections (planning -> implementing -> validating -> complete) and archival candidates
 ---
 # /session-cleanup Command
 
-Audit active Nimbalyst AI sessions in this workspace and propose phase corrections and archival candidates. **Read-only by default**: produce a report grouped by recommended action, then wait for the user to approve before changing anything.
+Audit active Alran AI sessions in this workspace and propose phase corrections and archival candidates. **Read-only by default**: produce a report grouped by recommended action, then wait for the user to approve before changing anything.
 
 ## Goal
 
@@ -139,7 +139,7 @@ If the user passes `--post-release` (or otherwise indicates they just cut a publ
 
 1. Re-run `list_recent_sessions` with `includeArchived: false` and find sessions whose phase is `complete`.
 2. List them as archival candidates -- one bullet each.
-3. Tell the user that **archiving must be done from the Nimbalyst UI** -- the MCP tools available here (`update_session_meta`, `update_session_board`) can change phase and tags but do not expose an `archived` flag for sessions. (As of writing, `update_session_board` accepts `phase: null` to remove the session from the board, which is *not* the same as archiving and should not be used as a substitute.)
+3. Tell the user that **archiving must be done from the Alran UI** -- the MCP tools available here (`update_session_meta`, `update_session_board`) can change phase and tags but do not expose an `archived` flag for sessions. (As of writing, `update_session_board` accepts `phase: null` to remove the session from the board, which is *not* the same as archiving and should not be used as a substitute.)
 4. Offer to instead retag the completed sessions with an `archived-candidate` tag so the user can find them quickly when archiving from the UI.
 
 ## Step 6 -- apply approved changes
@@ -148,8 +148,8 @@ Read the `PromptForUserInput` response payload. It is keyed by field id (`moveTo
 
 For each selected session:
 
-- Use `mcp__nimbalyst-session-context__update_session_board` with `sessionId` to change `phase` and/or `tags`. **This is the only tool that accepts a `sessionId`** -- use it for every cross-session update in this command.
-- **Never** use `mcp__nimbalyst-session-naming__update_session_meta` here. That tool has no `sessionId` parameter and silently updates the *current* (orchestrator) session instead of the target -- it will mis-flag this `/session-cleanup` session itself as `complete`.
+- Use `mcp__alran-session-context__update_session_board` with `sessionId` to change `phase` and/or `tags`. **This is the only tool that accepts a `sessionId`** -- use it for every cross-session update in this command.
+- **Never** use `mcp__alran-session-naming__update_session_meta` here. That tool has no `sessionId` parameter and silently updates the *current* (orchestrator) session instead of the target -- it will mis-flag this `/session-cleanup` session itself as `complete`.
 - `update_session_board` `tags` is a full replacement, not a delta. To preserve existing tags while adding/removing, fetch them from the inventory in Step 1 and pass the merged array.
 - **Never** set `phase: "complete"` for any session that did not appear (and remain checked) in the `moveToComplete` field of the response. A user submitting the prompt with that session checked counts as explicit approval; an unchecked or absent session does not.
 - **Never** set `phase: null` -- that removes the session from the board entirely and is not what the user asked for.

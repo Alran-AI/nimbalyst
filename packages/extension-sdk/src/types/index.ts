@@ -1,5 +1,5 @@
 /**
- * Type exports for Nimbalyst extensions.
+ * Type exports for Alran extensions.
  */
 
 export * from './extension.js';

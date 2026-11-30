@@ -1,7 +1,7 @@
 import type {
   DocumentFeedbackIndexSnapshot,
   DocumentFeedbackIndexSnapshotMessage,
-} from "@nimbalyst/collab-protocol";
+} from "@alran/collab-protocol";
 
 export interface DocumentFeedbackIndexClientState
   extends Omit<DocumentFeedbackIndexSnapshot, "status"> {

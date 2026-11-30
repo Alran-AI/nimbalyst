@@ -34,7 +34,7 @@ import { getEditorTransformers } from '../../markdown';
 import { setExtensionContributions } from '../extensionContributionsStore';
 import '../../plugins/CalloutPlugin/Callout.css';
 
-const NAME = '@nimbalyst/editor/callout';
+const NAME = '@alran/editor/callout';
 
 export const CALLOUT_TRANSFORMER = createCalloutTransformer(getEditorTransformers);
 

@@ -1,7 +1,7 @@
 /**
  * Write-side helpers shared by `nim wiki` and `nim mcp`.
  */
-import type { LocalWiki } from '@nimbalyst/local-wiki';
+import type { LocalWiki } from '@alran/local-wiki';
 import { usageError } from '../cli/exitCodes.js';
 import { livePages } from './tree.js';
 

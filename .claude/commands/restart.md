@@ -1,8 +1,8 @@
 ---
 name: restart
-description: Restart the Nimbalyst application
+description: Restart the Alran application
 ---
-Restart the Nimbalyst application using the `mcp__nimbalyst-extension-dev__restart_nimbalyst` MCP tool.
+Restart the Alran application using the `mcp__alran-extension-dev__restart_alran` MCP tool.
 
 This will close all windows and relaunch the app.
 

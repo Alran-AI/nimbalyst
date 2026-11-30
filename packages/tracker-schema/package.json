@@ -1,5 +1,5 @@
 {
-  "name": "@nimbalyst/tracker-schema",
+  "name": "@alran/tracker-schema",
   "version": "0.1.0",
   "description": "Tracker schema models, YAML parsing, and schema change classification",
   "license": "MIT",
@@ -34,7 +34,7 @@
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@nimbalyst/tracker-core": "workspace:*",
+    "@alran/tracker-core": "workspace:*",
     "js-yaml": "^4.3.2"
   }
 }

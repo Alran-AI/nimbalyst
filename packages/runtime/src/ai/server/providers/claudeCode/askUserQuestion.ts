@@ -82,7 +82,7 @@ export async function handleAskUserQuestionTool(
     await deps.logAgentMessage(
       sessionId,
       JSON.stringify({
-        type: 'nimbalyst_tool_use',
+        type: 'alran_tool_use',
         id: questionId,
         name: 'AskUserQuestion',
         input: { questions }
@@ -210,7 +210,7 @@ function logCancelledToolResult(
   deps.logAgentMessage(
     deps.sessionId,
     JSON.stringify({
-      type: 'nimbalyst_tool_result',
+      type: 'alran_tool_result',
       tool_use_id: questionId,
       result: JSON.stringify({ cancelled: true, respondedAt: Date.now() }),
       is_error: true

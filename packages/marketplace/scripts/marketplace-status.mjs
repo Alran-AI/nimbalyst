@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const MARKETPLACE_DIR = path.resolve(SCRIPT_DIR, '..');
-const REGISTRY_URL = 'https://extensions.nimbalyst.com/registry';
+const REGISTRY_URL = 'https://extensions.alran.dev/registry';
 
 // --- pure helpers (unit-tested) -------------------------------------------
 
@@ -169,7 +169,7 @@ function fetchJson(url) {
 }
 
 function fetchPublishedManifest(downloadUrl) {
-  const dir = mkdtempSync(path.join(tmpdir(), 'nimbalyst-marketplace-status-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'alran-marketplace-status-'));
   try {
     const archive = path.join(dir, 'ext.nimext');
     const bytes = execFileSync('curl', ['-sL', '--max-time', '60', downloadUrl], {

@@ -55,7 +55,7 @@ interface PendingRequest {
  * GitHub Copilot ACP Protocol Adapter
  *
  * Spawns `copilot --acp --stdio` and communicates via JSON-RPC over stdin/stdout.
- * Normalizes ACP events into Nimbalyst ProtocolEvent objects.
+ * Normalizes ACP events into Alran ProtocolEvent objects.
  */
 export class CopilotACPProtocol implements AgentProtocol {
   readonly platform = 'copilot-acp';
@@ -191,7 +191,7 @@ export class CopilotACPProtocol implements AgentProtocol {
     try {
       await this.sendRequest('initialize', {
         protocolVersion: 1,
-        clientInfo: { name: 'nimbalyst', version: '1.0.0' },
+        clientInfo: { name: 'alran', version: '1.0.0' },
         capabilities: {},
       });
       this.initialized = true;

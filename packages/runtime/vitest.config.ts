@@ -7,7 +7,7 @@ import path from 'path';
  * for runtime files. Without it, running `npx vitest` from inside
  * packages/runtime fell back to vitest defaults — node environment (React
  * component tests die with "document is not defined") and node-modules
- * resolution of `@nimbalyst/runtime/...` (hits the stale dist/ exports map
+ * resolution of `@alran/runtime/...` (hits the stale dist/ exports map
  * instead of src). CI runs the root config; this exists so per-package runs
  * report the same results.
  *
@@ -15,12 +15,12 @@ import path from 'path';
  * split is expressed with `test.projects` instead.
  */
 const alias = [
-  { find: '@nimbalyst/runtime', replacement: path.resolve(__dirname, './src') },
-  { find: '@nimbalyst/tracker-core', replacement: path.resolve(__dirname, '../tracker-core/src') },
-  { find: '@nimbalyst/tracker-schema', replacement: path.resolve(__dirname, '../tracker-schema/src') },
-  { find: '@nimbalyst/tracker-engine', replacement: path.resolve(__dirname, '../tracker-engine/src') },
-  { find: '@nimbalyst/extension-sdk/file-tree', replacement: path.resolve(__dirname, '../extension-sdk/src/fileDirectoryTree.ts') },
-  { find: '@nimbalyst/extension-sdk', replacement: path.resolve(__dirname, '../extension-sdk/src') },
+  { find: '@alran/runtime', replacement: path.resolve(__dirname, './src') },
+  { find: '@alran/tracker-core', replacement: path.resolve(__dirname, '../tracker-core/src') },
+  { find: '@alran/tracker-schema', replacement: path.resolve(__dirname, '../tracker-schema/src') },
+  { find: '@alran/tracker-engine', replacement: path.resolve(__dirname, '../tracker-engine/src') },
+  { find: '@alran/extension-sdk/file-tree', replacement: path.resolve(__dirname, '../extension-sdk/src/fileDirectoryTree.ts') },
+  { find: '@alran/extension-sdk', replacement: path.resolve(__dirname, '../extension-sdk/src') },
   { find: /^@\//, replacement: `${path.resolve(__dirname, './src/editor')}/` },
 ];
 

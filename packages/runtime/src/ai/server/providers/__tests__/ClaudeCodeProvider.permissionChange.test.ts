@@ -13,7 +13,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('electron', async () => ({
-  app: { ...(await import('../../../../../../electron/test-stubs/privateUserData')).testApp, isPackaged: false },
+  app: { ...(await import('../../../../../test-stubs/privateUserData')).testApp, isPackaged: false },
 }));
 
 vi.mock('../claudeCode/cliPathResolver', () => ({
@@ -258,7 +258,7 @@ describe('ClaudeCodeProvider approvals during settings lookup', () => {
     }
     expect(rows.filter(row => {
       const message = JSON.parse(row.content);
-      return message.type === 'nimbalyst_tool_result' && message.tool_use_id === releasedId;
+      return message.type === 'alran_tool_result' && message.tool_use_id === releasedId;
     })).toHaveLength(1);
   });
 });
@@ -327,7 +327,7 @@ describe('answers written on another device in a long session', () => {
     });
   }
   const permissionAnswer = {
-    type: 'nimbalyst_tool_result',
+    type: 'alran_tool_result',
     tool_use_id: 'request-1',
     result: JSON.stringify({ decision: 'allow', scope: 'once' }),
   };

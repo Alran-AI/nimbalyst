@@ -18,7 +18,7 @@ import { withHostAttribution } from '../serve/hostAttributionStore.js';
 import {
   createMessageSyncHandler,
   createSyncedSessionStore,
-} from '@nimbalyst/runtime/sync/SyncedSessionStore';
+} from '@alran/runtime/sync/SyncedSessionStore';
 
 const PROJECT_ID_FOR_ATTRIBUTION = '/Users/someone/sources/stravu-editor';
 
@@ -30,8 +30,8 @@ describe('queued prompt store', () => {
     // The real shared schema, not a hand-written table: `queued_prompts` has a
     // status CHECK constraint and a session foreign key, and a fixture that
     // omits either would certify transitions the desktop's database rejects.
-    directory = mkdtempSync(join(tmpdir(), 'nimbalyst-node-queue-'));
-    db = openDatabase(join(directory, 'nimbalyst.sqlite')).db;
+    directory = mkdtempSync(join(tmpdir(), 'alran-node-queue-'));
+    db = openDatabase(join(directory, 'alran.sqlite')).db;
     db.prepare(`
       INSERT INTO ai_sessions (id, workspace_id, provider, created_at, updated_at)
       VALUES ('session-1', '/project', 'claude-code',
@@ -129,7 +129,7 @@ describe('headless device identity', () => {
 describe('repo checkout', () => {
   const MAPPING = {
     projectId: '/Users/someone/repo',
-    repoUrl: 'https://github.com/nimbalyst/nimbalyst.git',
+    repoUrl: 'https://github.com/Alran-AI/nimbalyst.git',
     branch: 'main',
     checkoutDir: '/workspace/repo',
   };
@@ -152,7 +152,7 @@ describe('repo checkout', () => {
     expect(calls).toEqual([
       {
         args: ['clone', '--depth', '1', '--branch', 'main', '--end-of-options',
-               'https://github.com/nimbalyst/nimbalyst.git', '/workspace/repo'],
+               'https://github.com/Alran-AI/nimbalyst.git', '/workspace/repo'],
         cwd: undefined,
       },
       { args: ['fetch', '--depth', '1', '--end-of-options', 'origin', 'main'], cwd: '/workspace/repo' },
@@ -203,7 +203,7 @@ describe('repo checkout', () => {
     // A real symlink: `<root>/escape` points outside the root, so the path is
     // lexically contained but physically is not. The update path resets a git
     // tree, so following this resets a tree nobody authorised.
-    const directory = mkdtempSync(join(tmpdir(), 'nimbalyst-node-root-'));
+    const directory = mkdtempSync(join(tmpdir(), 'alran-node-root-'));
     try {
       const root = join(directory, 'root');
       const outside = join(directory, 'outside');
@@ -233,13 +233,13 @@ describe('repo checkout', () => {
 
 describe('workspaces file', () => {
   it('maps a requester projectId to a checkout and rejects a malformed entry', () => {
-    const directory = mkdtempSync(join(tmpdir(), 'nimbalyst-node-workspaces-'));
+    const directory = mkdtempSync(join(tmpdir(), 'alran-node-workspaces-'));
     const file = join(directory, 'workspaces.json');
     try {
       writeFileSync(file, JSON.stringify({
         workspaces: [{
           projectId: '/Users/someone/sources/stravu-editor',
-          repoUrl: 'https://github.com/nimbalyst/nimbalyst.git',
+          repoUrl: 'https://github.com/Alran-AI/nimbalyst.git',
           branch: 'main',
           checkoutDir: '/workspace/stravu-editor',
         }],
@@ -768,7 +768,7 @@ describe('serve log', () => {
 
     expect(lines).toHaveLength(1);
     expect(lines[0]).toBe(
-      '[nimbalyst-node] turn-finished sessionId=session-1 '
+      '[alran-node] turn-finished sessionId=session-1 '
       + 'error="fatal: could not read Username for https://github.com"\n',
     );
     expect(lines[0]).not.toContain('absent');

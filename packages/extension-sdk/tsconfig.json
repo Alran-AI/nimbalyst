@@ -18,8 +18,8 @@
     "resolveJsonModule": true,
     "types": ["node"],
     "paths": {
-      "@nimbalyst/extension-sdk": ["./src/index.ts"],
-      "@nimbalyst/extension-sdk/*": ["./src/*"]
+      "@alran/extension-sdk": ["./src/index.ts"],
+      "@alran/extension-sdk/*": ["./src/*"]
     }
   },
   "include": ["src/**/*"],

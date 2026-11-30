@@ -14,6 +14,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NimbalystAndroid"
+rootProject.name = "AlranAndroid"
 include(":app")
 

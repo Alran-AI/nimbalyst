@@ -8,8 +8,8 @@ import type {
   ConversationServerMessage,
   ConversationSubscription,
   ConversationSubscriptionAckMessage,
-} from '@nimbalyst/collab-protocol';
-import { conversationRoomId } from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
+import { conversationRoomId } from '@alran/collab-protocol';
 
 import type { TeamJwt } from '../auth/jwtScopes';
 import { appendSyncClientParams } from './syncClientInfo';

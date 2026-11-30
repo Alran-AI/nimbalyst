@@ -337,7 +337,7 @@ describe('answer written on another device in a long session', () => {
     const filler = Array.from({ length: 60 }, (_, i) => ({ content: JSON.stringify({ type: 'text', i }) }));
     const answer = {
       content: JSON.stringify({
-        type: 'nimbalyst_tool_result',
+        type: 'alran_tool_result',
         tool_use_id: 'request',
         result: JSON.stringify({ decision: 'allow', scope: 'once' }),
       }),

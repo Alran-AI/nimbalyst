@@ -87,7 +87,7 @@ export interface ExtensionAwarenessBridge {
 }
 
 /** Origin tag for awareness updates we inject from remote broadcasts. */
-const REMOTE_AWARENESS_ORIGIN = Symbol('nimbalyst:collab-remote-awareness');
+const REMOTE_AWARENESS_ORIGIN = Symbol('alran:collab-remote-awareness');
 
 export function createExtensionAwarenessBridge(args: {
   syncProvider: ExtensionAwarenessTransport;

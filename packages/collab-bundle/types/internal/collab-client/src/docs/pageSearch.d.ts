@@ -9,7 +9,7 @@
  * hit arrives with no title; `nameTypedHits` names it from the caller's tree
  * and drops it when the tree does not hold it (archived, not synced yet).
  */
-import { type PageSearchHit, type PageSearchRequest, type PageSearchResponse } from '@nimbalyst/collab-protocol';
+import { type PageSearchHit, type PageSearchRequest, type PageSearchResponse } from '@alran/collab-protocol';
 import type { SharedDocument } from './types';
 /** The body search a section offers (`CollabDocsDataSource.searchPages`); absent when it has none. */
 export interface PageBodySearch {

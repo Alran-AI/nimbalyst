@@ -76,8 +76,8 @@ export function describePersonalSyncWriteGate(snapshot: PersonalSyncWriteGateSna
   if (snapshot.state !== 'blocked') return null;
   if (snapshot.reason === 'update-required') {
     return snapshot.detail
-      ? `Update Nimbalyst to resume session sync. ${snapshot.detail}`
-      : 'Update Nimbalyst to resume session sync. The sync server no longer accepts session writes from this version.';
+      ? `Update Alran to resume session sync. ${snapshot.detail}`
+      : 'Update Alran to resume session sync. The sync server no longer accepts session writes from this version.';
   }
   return null;
 }

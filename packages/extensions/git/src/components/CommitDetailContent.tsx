@@ -3,7 +3,7 @@ import {
   buildFileDirectoryTree,
   getFilePathBasename,
   type FileDirectoryNode,
-} from '@nimbalyst/extension-sdk/file-tree';
+} from '@alran/extension-sdk/file-tree';
 import { DiffPeekPopover } from './DiffPeekPopover';
 
 const ipc = (window as unknown as {

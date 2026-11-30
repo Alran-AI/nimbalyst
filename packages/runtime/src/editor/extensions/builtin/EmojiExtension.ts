@@ -11,7 +11,7 @@ import { defineExtension } from 'lexical';
 import { EMOJI_TRANSFORMER } from '../../plugins/EmojisPlugin/EmojiTransformer';
 import { setExtensionContributions } from '../extensionContributionsStore';
 
-const NAME = '@nimbalyst/editor/emoji-markdown';
+const NAME = '@alran/editor/emoji-markdown';
 
 export const EmojiMarkdownExtension = defineExtension({
   name: NAME,

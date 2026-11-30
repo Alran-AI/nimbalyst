@@ -13,7 +13,7 @@
 
 import { useMemo } from 'react';
 import { globalRegistry } from '../models';
-import type { FieldDefinition } from '@nimbalyst/tracker-schema';
+import type { FieldDefinition } from '@alran/tracker-schema';
 import { getTrackerFieldLayout } from './trackerFieldLayout';
 
 /**

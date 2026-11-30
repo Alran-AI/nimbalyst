@@ -1,9 +1,9 @@
 {
-  "name": "@nimbalyst/mockuplm",
+  "name": "@alran/mockuplm",
   "version": "1.0.0",
   "private": true,
   "description": "Visual UX mockup creation with HTML/CSS",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "types": "src/index.tsx",
   "exports": {

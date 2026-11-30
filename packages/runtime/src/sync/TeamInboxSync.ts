@@ -10,8 +10,8 @@ import type {
   TeamPresenceMember,
   TeamInboxClientMessage,
   TeamInboxServerMessage,
-} from '@nimbalyst/collab-protocol';
-import { teamInboxRoomId } from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
+import { teamInboxRoomId } from '@alran/collab-protocol';
 
 import { asTeamMemberId, type TeamJwt, type TeamMemberId } from '../auth/jwtScopes';
 import {

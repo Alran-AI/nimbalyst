@@ -19,7 +19,7 @@
  * it. If a migration step wants an Electron type in here, that is a design
  * smell to fix rather than fork.
  *
- * See `nimbalyst-local/plans/collab-conversion-off-main.md`.
+ * See `alran-local/plans/collab-conversion-off-main.md`.
  */
 import { Doc, applyUpdate, encodeStateAsUpdate, encodeStateVector } from 'yjs';
 

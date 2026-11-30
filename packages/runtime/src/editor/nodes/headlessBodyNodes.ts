@@ -7,7 +7,7 @@
  *   `EditorNodes` deliberately OMITS every node that a renderer editor
  *   extension registers (list, link, auto-link, horizontal rule, image, ...).
  *   In the renderer those nodes arrive through the composed extension graph
- *   (`buildNimbalystRootExtension`). The headless seeder can't build that graph
+ *   (`buildAlranRootExtension`). The headless seeder can't build that graph
  *   — it would pull DOM-only extension code into the main process — so it took
  *   only `EditorNodes`. The result: any body whose markdown produced a node
  *   outside that minimal set (e.g. a GitHub issue with a bullet list) threw
@@ -27,7 +27,7 @@
  * markdown and asserts no "not registered" error escapes.
  *
  * The graph must also stay React-, DOM- and CSS-free: the collab worker and
- * the CLI load it through `@nimbalyst/markdown-ydoc`. Decorator nodes are
+ * the CLI load it through `@alran/markdown-ydoc`. Decorator nodes are
  * therefore imported from their `*Core.ts` modules, never the `.tsx` ones that
  * attach the editor's decorator (see `nodeDecoratorSlot.ts`).
  */

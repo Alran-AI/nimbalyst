@@ -5,9 +5,9 @@
  */
 
 import { useLayoutEffect, useMemo, useRef, type JSX, type ReactNode } from 'react';
-import type { SavedView } from '@nimbalyst/collab-client/trackers';
-import { compileChart } from '@nimbalyst/runtime/ui/chart/chartSpec';
-import { VegaChart } from '@nimbalyst/runtime/ui/chart/VegaChart';
+import type { SavedView } from '@alran/collab-client/trackers';
+import { compileChart } from '@alran/runtime/ui/chart/chartSpec';
+import { VegaChart } from '@alran/runtime/ui/chart/VegaChart';
 import { useTrackersUI } from '../TrackersUIProvider';
 import { useTrackerDataSelector } from '../useTrackerData';
 import { useTrackerViewRows } from '../useTrackerViewRows';

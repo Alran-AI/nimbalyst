@@ -1,5 +1,5 @@
 /**
- * Types for `@nimbalyst/runtime/core/pageMarkSyntax`, the app's decision and
+ * Types for `@alran/runtime/core/pageMarkSyntax`, the app's decision and
  * open-question mark parser (packages/runtime/src/core/pageMarkSyntax.ts).
  *
  * That file is pure, but it lives outside this package's rootDir, so

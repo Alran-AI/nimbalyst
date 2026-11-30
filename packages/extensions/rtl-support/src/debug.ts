@@ -2,11 +2,11 @@
  * debug — logging utility gated behind a flag.
  *
  * To enable:
- *   localStorage.setItem('nimbalyst.rtl-support.debug', 'true')
- *   or window.nimbalystRtlSupport.updateSettings({ debug: true })
+ *   localStorage.setItem('alran.rtl-support.debug', 'true')
+ *   or window.alranRtlSupport.updateSettings({ debug: true })
  */
 
-const DEBUG_KEY = 'nimbalyst.rtl-support.debug';
+const DEBUG_KEY = 'alran.rtl-support.debug';
 
 let cachedDebug: boolean | null = null;
 

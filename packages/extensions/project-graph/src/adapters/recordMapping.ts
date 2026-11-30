@@ -579,7 +579,7 @@ export function sessionRowEdges(row: SessionRow, roots: ReferenceRoots): Project
   for (const raw of ids) {
     if (typeof raw !== 'string' || !raw) continue;
     // `linkedTrackerItemIds` is not all tracker ids: 148 sessions in this
-    // workspace record entries like `file:nimbalyst-local/plans/foo.md`.
+    // workspace record entries like `file:alran-local/plans/foo.md`.
     // Prefixing those with `tracker:` produced an id no source can own, which
     // rendered as a permanently missing tracker item.
     const ref = resolveReferenceId(raw, roots);

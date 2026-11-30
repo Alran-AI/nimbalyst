@@ -1,6 +1,6 @@
 /**
- * Finding the browser app. The assets are the `@nimbalyst/wiki-web` package,
- * an exact-version dependency of `@nimbalyst/cli`, so an installed `nim`
+ * Finding the browser app. The assets are the `@alran/wiki-web` package,
+ * an exact-version dependency of `@alran/cli`, so an installed `nim`
  * resolves the copy published with it before any other. Separate installs let
  * an old global wiki-web serve a newer nim without a word (NIM-7547). The
  * plugin passes its own bundled copy with --assets.
@@ -11,7 +11,7 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WIKI_API_VERSION } from './api.js';
 
-export const WIKI_WEB_PACKAGE = '@nimbalyst/wiki-web';
+export const WIKI_WEB_PACKAGE = '@alran/wiki-web';
 
 export interface ResolvedAssets {
   dir: string;
@@ -23,7 +23,7 @@ export type AssetResolution = { ok: true; assets: ResolvedAssets } | { ok: false
 
 interface WikiWebManifest {
   version?: string;
-  nimbalystWikiApi?: number;
+  alranWikiApi?: number;
 }
 
 function readManifest(packageDir: string): WikiWebManifest | null {
@@ -37,18 +37,18 @@ function readManifest(packageDir: string): WikiWebManifest | null {
 function fromPackageDir(packageDir: string, source: ResolvedAssets['source']): AssetResolution {
   const dir = path.join(packageDir, 'dist');
   const manifest = readManifest(packageDir);
-  if (manifest?.nimbalystWikiApi !== undefined && manifest.nimbalystWikiApi !== WIKI_API_VERSION) {
+  if (manifest?.alranWikiApi !== undefined && manifest.alranWikiApi !== WIKI_API_VERSION) {
     return {
       ok: false,
       reason: 'incompatible',
-      detail: `${packageDir} speaks wiki API ${manifest.nimbalystWikiApi}; this nim speaks ${WIKI_API_VERSION}`,
+      detail: `${packageDir} speaks wiki API ${manifest.alranWikiApi}; this nim speaks ${WIKI_API_VERSION}`,
     };
   }
   if (!existsSync(path.join(dir, 'index.html'))) return { ok: false, reason: 'unbuilt', detail: `${dir} has no index.html` };
   return { ok: true, assets: { dir, version: manifest?.version ?? null, source } };
 }
 
-/** The package directory of an installed `@nimbalyst/wiki-web`, looked up from `from`. */
+/** The package directory of an installed `@alran/wiki-web`, looked up from `from`. */
 function installedPackageDir(from: string): string | null {
   try {
     const require = createRequire(path.join(from, 'noop.js'));
@@ -98,9 +98,9 @@ export function resolveWikiWebAssets(options: { flag?: string; projectRoot?: str
 
 /** What to tell someone whose `nim` has no browser assets. */
 export function installHint(cliVersion: string, resolution: Exclude<AssetResolution, { ok: true }>): string {
-  const spec = cliVersion && !cliVersion.startsWith('0.0.0') ? `@nimbalyst/cli@${cliVersion}` : '@nimbalyst/cli';
+  const spec = cliVersion && !cliVersion.startsWith('0.0.0') ? `@alran/cli@${cliVersion}` : '@alran/cli';
   const lines = [`nim wiki serve needs the browser app (${WIKI_WEB_PACKAGE}), which installs with nim.`, `  ${resolution.detail}`, '', 'Reinstall nim to get it back:', `  npm install -g ${spec}`];
-  if (resolution.reason === 'unbuilt') lines.push('', 'In the Nimbalyst repo, build it instead:', '  pnpm --filter @nimbalyst/wiki-web run build');
+  if (resolution.reason === 'unbuilt') lines.push('', 'In the Alran repo, build it instead:', '  pnpm --filter @alran/wiki-web run build');
   lines.push('', 'Or point at a built copy with --assets <dir>.');
   return lines.join('\n') + '\n';
 }

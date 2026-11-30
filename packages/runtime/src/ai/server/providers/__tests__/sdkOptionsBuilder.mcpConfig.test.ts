@@ -4,7 +4,7 @@
  * The builder used to set `strictMcpConfig: true` so the SDK ignored its own
  * discovery. That also hard-disabled every claude.ai account connector
  * (NIM-2240) and made the binary exit 1 on machines with an enterprise
- * managed-mcp.json. Nimbalyst now stays inside the ecosystem: no strict flag,
+ * managed-mcp.json. Alran now stays inside the ecosystem: no strict flag,
  * and "off" is written into Claude Code's own `disabledMcpServers`.
  */
 
@@ -144,7 +144,7 @@ describe('buildSdkOptions MCP config (NIM-2372)', () => {
   it.each([false, true])('avoids conflicting MCP options under enterprise lockdown (explicit-only: %s)', async (explicitOnly) => {
     if (explicitOnly) setHostEnvironment({ isPackaged: () => false, getAppPath: () => '/app', agentConfiguration: 'explicit-only' });
     const deps = makeDeps({
-      getMcpServersSnapshot: async () => ({ nimbalyst: { type: 'sse', url: 'http://127.0.0.1:1/mcp' } }),
+      getMcpServersSnapshot: async () => ({ alran: { type: 'sse', url: 'http://127.0.0.1:1/mcp' } }),
       hasEnterpriseMcpLockdown: () => true,
     } as any);
 
@@ -156,13 +156,13 @@ describe('buildSdkOptions MCP config (NIM-2372)', () => {
 
   it('passes the snapshot through when there is no lockdown', async () => {
     const deps = makeDeps({
-      getMcpServersSnapshot: async () => ({ nimbalyst: { type: 'sse', url: 'http://127.0.0.1:1/mcp' } }),
+      getMcpServersSnapshot: async () => ({ alran: { type: 'sse', url: 'http://127.0.0.1:1/mcp' } }),
       hasEnterpriseMcpLockdown: () => false,
     } as any);
 
     const { options } = await buildSdkOptions(deps, makeParams());
 
-    expect(Object.keys(options.mcpServers!)).toEqual(['nimbalyst']);
+    expect(Object.keys(options.mcpServers!)).toEqual(['alran']);
   });
 });
 

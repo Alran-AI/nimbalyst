@@ -40,16 +40,16 @@ import type {
   ItemPlacementNode,
   DocumentPlacementOptions,
 } from './teamSyncTypes';
-import type { PageParentKind } from '@nimbalyst/collab-protocol';
+import type { PageParentKind } from '@alran/collab-protocol';
 import { decodeDocEntry, lockedDocEntry, mergeQueuedMessage } from './teamDocEntries';
 import { asTeamMemberId } from '../auth/jwtScopes';
-import type { BoundedPreview } from '@nimbalyst/collab-protocol';
+import type { BoundedPreview } from '@alran/collab-protocol';
 import { appendSyncClientParams } from './syncClientInfo';
 import { TeamTypePlacementCache, typePlacementQueueKey } from './teamTypePlacements';
 import { TeamItemPlacementCache, itemPlacementQueueKey } from './teamItemPlacements';
 import { TeamPageMarksRequests, type TeamPageMarksFilters, type TeamPageMarksResult } from './teamPageMarks';
 import { TeamPageLinksRequests, type TeamPageLinksFilters, type TeamPageLinksResult } from './teamPageLinks';
-import { PageSearchRequests, type PageSearchRequest, type PageSearchResponse } from '@nimbalyst/collab-protocol';
+import { PageSearchRequests, type PageSearchRequest, type PageSearchResponse } from '@alran/collab-protocol';
 
 // ============================================================================
 // TeamSyncProvider

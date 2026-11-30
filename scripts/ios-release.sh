@@ -2,7 +2,7 @@
 
 set -e
 
-PLIST_PATH="packages/ios/NimbalystApp/Sources/Info.plist"
+PLIST_PATH="packages/ios/AlranApp/Sources/Info.plist"
 CHANGELOG_PATH="IOS_CHANGELOG.md"
 
 # The marketing version is NOT bumped here. After a release is accepted in the
@@ -41,7 +41,7 @@ echo "Releasing version: $NEW_VERSION (build $CURRENT_BUILD -> $NEW_BUILD)"
 
 # The widget extension is a separate bundle and App Store Connect rejects an
 # embedded extension whose version does not match the app's, so it is kept in step here.
-WIDGET_PLIST_PATH="packages/ios/NimbalystApp/NimbalystWidgets/Info.plist"
+WIDGET_PLIST_PATH="packages/ios/AlranApp/AlranWidgets/Info.plist"
 if [ -f "$WIDGET_PLIST_PATH" ]; then
   /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $NEW_VERSION" "$WIDGET_PLIST_PATH"
   /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NEW_BUILD" "$WIDGET_PLIST_PATH"

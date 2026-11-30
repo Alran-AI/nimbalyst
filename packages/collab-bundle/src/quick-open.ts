@@ -6,4 +6,4 @@
  * mode, and re-exporting it from `trackers-ui` would drag RevoGrid into a host
  * that only wanted a search order. Pure functions, no React, no state.
  */
-export * from '@nimbalyst/collab-client/quick-open';
+export * from '@alran/collab-client/quick-open';

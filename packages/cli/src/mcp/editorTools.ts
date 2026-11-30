@@ -8,13 +8,13 @@
  * rather than overwritten.
  *
  * The document code is the editors' own (`editor-models.mjs`, built with
- * `@nimbalyst/wiki-web` from the extensions' source), loaded from the browser
+ * `@alran/wiki-web` from the extensions' source), loaded from the browser
  * app's folder at first use. Without the browser app the tools say how to get it.
  */
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { LocalPage, LocalWiki } from '@nimbalyst/local-wiki';
+import type { LocalPage, LocalWiki } from '@alran/local-wiki';
 import { usageError } from '../cli/exitCodes.js';
 import type { OpenedWiki } from '../localWiki/open.js';
 import { findPage, localPageUri } from '../localWiki/tree.js';
