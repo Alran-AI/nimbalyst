@@ -25,14 +25,20 @@ import { asPersonalMemberId } from '../../auth/jwtScopes';
  *
  * Do not regenerate these constants to make a failing test pass. A failure
  * here means the change under test would orphan user data.
+ *
+ * These vectors were re-recorded on 2026-11-29 for the Alran rebrand: the salt
+ * brand prefix is now `alran:` and the test seed is Alran-branded, so the key
+ * space is deliberately different from the one Nimbalyst's legacy clients
+ * derived. There is no Nimbalyst data migration for this product; every Alran
+ * host (runtime, headless node, iOS) must derive from the `alran:` prefix.
  */
-const SEED = 'nimbalyst-personal-sync-test-seed';
+const SEED = 'alran-personal-sync-test-seed';
 const PERSONAL_MEMBER_ID = 'member-test-00000000-0000-4000-8000-000000000001';
-const EXPECTED_SALT = 'nimbalyst:member-test-00000000-0000-4000-8000-000000000001';
-const EXPECTED_RAW_KEY_HEX = '13229f5240fa0576fed3e5b5da7bef2bbbc9285d8f9cb6941e2900f6141daf0f';
+const EXPECTED_SALT = 'alran:member-test-00000000-0000-4000-8000-000000000001';
+const EXPECTED_RAW_KEY_HEX = 'c5c4012c7f764d720f11f5abb8f251ee6521d2d4b64e1ce8f8e056df542c9f0b';
 const FIXED_IV = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-const FIXED_CIPHERTEXT_B64 = 'uGALRlfzCnQgMv1sevQtH4qD83iFvmagOO0tgDpvvvJxJEgtPADPEgUSsDPUHw==';
-const EXPECTED_PLAINTEXT = 'nimbalyst personal sync vector';
+const FIXED_CIPHERTEXT_B64 = '/td8ays7lIRX8RAx44qQbRHtNz+eK9iFSF8kkMp2rTJXBoiNlT43c81B';
+const EXPECTED_PLAINTEXT = 'alran personal sync vector';
 
 // Returns the backing ArrayBuffer rather than the view: TypeScript 5.7 made
 // typed arrays generic over their buffer, so a plain `Uint8Array` is
