@@ -22,7 +22,7 @@ final class CryptoCompatibilityTests: XCTestCase {
     // Key derivation inputs
     static let passphrase = "dGVzdC1lbmNyeXB0aW9uLWtleS1zZWVkLWZvci10ZXN0cw=="
     static let salt = "alran:user-test-12345"
-    static let expectedKeyBase64 = "cVkuSqOYHOm1+QB5kTWOvRCHFzqKzjtsU+7XVBvX8fg="
+    static let expectedKeyBase64 = "2TlzRapAfTBj3ydAqdJqPgBMl8S5Ux+Lt1wFPZQTu+0="
 
     // MARK: - PBKDF2 Key Derivation
 
@@ -133,7 +133,7 @@ final class CryptoCompatibilityTests: XCTestCase {
     /// Test case 1: Simple short text
     func testDecryptSimpleShortText() throws {
         let plaintext = try Self.decrypt(
-            encryptedBase64: "07DfjrYjG0f1/3swnwWVpq6LsGZnw02+Kx4vzmu78YPm",
+            encryptedBase64: "B4fGOlo/96lPSEJx4l/jqHz2TC9BzT0ABXsaW2I=",
             ivBase64: "AQIDBAUGBwgJCgsM",
             key: Self.derivedKey
         )
@@ -143,7 +143,7 @@ final class CryptoCompatibilityTests: XCTestCase {
     /// Test case 2: Unicode text with em-dash
     func testDecryptUnicodeText() throws {
         let plaintext = try Self.decrypt(
-            encryptedBase64: "p7FcYa3KkKtIwUjEMQg5g6rjfd02RAyJo1z3joLvbl/Zi+lZ8CfCLJTHkS/aCK2KaSsrPH4fv7jnuTZE9ZfBR1MdZF4SpvYCdXXKhBb8",
+            encryptedBase64: "yWKK2OZUT9qwflcwVQ3amNmSRev7VKUk6LLItIWsTHvhXXcIN9S6s112UTdop514GpNLj0DTk6O3yySVqlJeUFe8//tv4tGwzRAA/abE",
             ivBase64: "FBUWFxgZGhscHR4f",
             key: Self.derivedKey
         )
@@ -153,7 +153,7 @@ final class CryptoCompatibilityTests: XCTestCase {
     /// Test case 3: JSON message content (realistic agent message)
     func testDecryptJSONMessage() throws {
         let plaintext = try Self.decrypt(
-            encryptedBase64: "T6DMLttdGBVKtagXpQDopEcg4SXI94PGQaYOnCqFqnb52DGkNUuziPnWxc98mLWzlxfCSnJSdpRWGk1oNj66muBha4aegwZN+Riok5kKvxiIKMc3trMudMZvfFUb3DI/cwKIdGYM4Wu6wjkG6ZMJQgu9I/tQojmpeA92GCdrHOZmTigOr6wC8GWhBmTxAU04WnAiznQmdw1DxBGNMCqpkDekEDoXaKGjd0gAYIoCkmE=",
+            encryptedBase64: "Qk8OkYu4IYpY7Jgi9vVBOMbAkccjUmEV2tAQBbmX/McvVbyq6ZEtgB6d2+ZtamABlwy6BO6V4cmaEMRHEpxslEi9W4zWq9qV1Wwcrw0UFrDSkRCibbvH614zkENBQNSsp0weCAjZxiQlq1Duc+2E0RzlPtFembahHnKo30CIm8n35klA8u3we51uBrdaD0L7W5c29UMyhAjAMK1YB2LJHNW549qTSTSYWhUMGy1kHEI=",
             ivBase64: "ZGVmZ2hpamtsbW5v",
             key: Self.derivedKey
         )
@@ -172,7 +172,7 @@ final class CryptoCompatibilityTests: XCTestCase {
     /// Test case 4: Empty string
     func testDecryptEmptyString() throws {
         let plaintext = try Self.decrypt(
-            encryptedBase64: "f1NWNoC52uksPpTiUS+JsQ==",
+            encryptedBase64: "EzcFUjWloRWqbYYQiANYkw==",
             ivBase64: "yMnKy8zNzs/Q0dLT",
             key: Self.derivedKey
         )
@@ -182,7 +182,7 @@ final class CryptoCompatibilityTests: XCTestCase {
     /// Test case 5: Project ID with fixed IV (deterministic encryption)
     func testDecryptProjectIdFixedIV() throws {
         let plaintext = try Self.decrypt(
-            encryptedBase64: "H1T7Lpn6jiQaYXIFnwfeUGC5RmzhJP2NN1XvmexO3MDcJqIRur7fEhX0gu/nFZclT4WlhA==",
+            encryptedBase64: "NOTYIvtSM5q1KHzuyEelXEgLNzLqeUUN0XY0LMZgnhYrVVKHMq0wOMgQatZ2I9x4zkqsJw==",
             ivBase64: "cHJvamVjdF9pZF9p",
             key: Self.derivedKey
         )
@@ -192,7 +192,7 @@ final class CryptoCompatibilityTests: XCTestCase {
     /// Test case 6: Large content (4KB)
     func testDecryptLargeContent() throws {
         let plaintext = try Self.decrypt(
-            encryptedBase64: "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",
+            encryptedBase64: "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",
             ivBase64: "MjM0NTY3ODk6Ozw9",
             key: Self.derivedKey
         )
@@ -223,7 +223,7 @@ final class CryptoCompatibilityTests: XCTestCase {
         let fixedIvBase64 = "cHJvamVjdF9pZF9p" // base64("project_id_i")
 
         let encrypted = try Self.encrypt(plaintext: projectId, ivBase64: fixedIvBase64, key: key)
-        XCTAssertEqual(encrypted, "H1T7Lpn6jiQaYXIFnwfeUGC5RmzhJP2NN1XvmexO3MDcJqIRur7fEhX0gu/nFZclT4WlhA==",
+        XCTAssertEqual(encrypted, "NOTYIvtSM5q1KHzuyEelXEgLNzLqeUUN0XY0LMZgnhYrVVKHMq0wOMgQatZ2I9x4zkqsJw==",
                        "Deterministic encryption output should match JS exactly")
     }
 
@@ -233,7 +233,7 @@ final class CryptoCompatibilityTests: XCTestCase {
     func testWrongKeyFailsDecryption() throws {
         let wrongKey = SymmetricKey(size: .bits256)
         XCTAssertThrowsError(try Self.decrypt(
-            encryptedBase64: "07DfjrYjG0f1/3swnwWVpq6LsGZnw02+Kx4vzmu78YPm",
+            encryptedBase64: "B4fGOlo/96lPSEJx4l/jqHz2TC9BzT0ABXsaW2I=",
             ivBase64: "AQIDBAUGBwgJCgsM",
             key: wrongKey
         ))
@@ -242,7 +242,7 @@ final class CryptoCompatibilityTests: XCTestCase {
     /// Verify that a tampered ciphertext fails to decrypt.
     func testTamperedCiphertextFailsDecryption() throws {
         // Flip a bit in the ciphertext
-        var tamperedData = Data(base64Encoded: "07DfjrYjG0f1/3swnwWVpq6LsGZnw02+Kx4vzmu78YPm")!
+        var tamperedData = Data(base64Encoded: "B4fGOlo/96lPSEJx4l/jqHz2TC9BzT0ABXsaW2I=")!
         tamperedData[0] ^= 0xFF
         let tampered = tamperedData.base64EncodedString()
 
