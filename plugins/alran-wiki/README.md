@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Alran-AI/nimbalyst-wiki/blob/main/.claude-plugin/plugin.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Falran%2Falran-wiki%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=2563eb" alt="Plugin version"></a>
+  <a href="https://github.com/Alran-AI/alran-wiki/blob/main/.claude-plugin/plugin.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Falran%2Falran-wiki%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=2563eb" alt="Plugin version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
   <a href="#claude-code"><img src="https://img.shields.io/badge/Claude%20Code-plugin-D97757" alt="Claude Code plugin"></a>
   <a href="#codex"><img src="https://img.shields.io/badge/Codex-plugin-111111" alt="Codex plugin"></a>
@@ -81,14 +81,14 @@ You need Node.js 22 or later on your `PATH`, with the npm that comes with it. Yo
 #### Claude Code
 
 ```
-/plugin marketplace add Alran-AI/nimbalyst-wiki
+/plugin marketplace add Alran-AI/alran-wiki
 /plugin install alran-wiki@alran-wiki
 ```
 
 #### Codex
 
 ```sh
-codex plugin marketplace add Alran-AI/nimbalyst-wiki
+codex plugin marketplace add Alran-AI/alran-wiki
 codex plugin add alran-wiki@alran-wiki
 ```
 
@@ -455,7 +455,7 @@ A session that is already open keeps the version it started with: run `/reload-p
 ```
 /plugin uninstall alran-wiki@alran
 /plugin marketplace remove alran
-/plugin marketplace add Alran-AI/nimbalyst-wiki
+/plugin marketplace add Alran-AI/alran-wiki
 /plugin install alran-wiki@alran-wiki
 ```
 
@@ -555,10 +555,10 @@ Agents can edit the files directly too. The MCP tools and `nim` add ids, orderin
 The Alran Wiki is built from the main [Alran repository](https://github.com/Alran-AI/nimbalyst) and published here with each release (the `SOURCE` file names the commit). Everything about the wiki is handled in this repository:
 
 - **Star this repository** to follow releases and help other people find it.
-- **Report a bug or request a feature** in [Issues](https://github.com/Alran-AI/nimbalyst-wiki/issues/new).
+- **Report a bug or request a feature** in [Issues](https://github.com/Alran-AI/alran-wiki/issues/new).
 - **Send a pull request** here. We apply accepted changes to the source in the main repository, credit you, and the next release brings them back here, so the pull request is closed rather than merged.
 
-[CONTRIBUTING.md](https://github.com/Alran-AI/nimbalyst-wiki/blob/main/CONTRIBUTING.md) shows where each part of this repository comes from. For the Alran app itself, use the [main repository](https://github.com/Alran-AI/nimbalyst).
+[CONTRIBUTING.md](https://github.com/Alran-AI/alran-wiki/blob/main/CONTRIBUTING.md) shows where each part of this repository comes from. For the Alran app itself, use the [main repository](https://github.com/Alran-AI/nimbalyst).
 
 ---
 
@@ -591,8 +591,8 @@ The same files open in the free, open-source [Alran app](https://alran.dev/wiki/
 </p>
 
 <p align="center">
-  <a href="https://github.com/Alran-AI/nimbalyst-wiki"><b>Star the Alran Wiki</b></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Alran-AI/nimbalyst-wiki/issues/new">Report an issue</a> &nbsp;·&nbsp;
-  <a href="https://github.com/Alran-AI/nimbalyst-wiki/blob/main/CONTRIBUTING.md">Contributing</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Alran-AI/alran-wiki"><b>Star the Alran Wiki</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Alran-AI/alran-wiki/issues/new">Report an issue</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Alran-AI/alran-wiki/blob/main/CONTRIBUTING.md">Contributing</a> &nbsp;·&nbsp;
   <a href="https://github.com/Alran-AI/nimbalyst">Alran on GitHub</a>
 </p>

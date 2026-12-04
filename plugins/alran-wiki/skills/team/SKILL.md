@@ -34,8 +34,8 @@ Otherwise ask once with the host's question tool: "The team wiki needs the alran
 
 On "Install", run these in the terminal yourself, in order:
 
-- **Claude Code**: `claude plugin marketplace list`. If no marketplace is named `alran-wiki`, run `claude plugin marketplace add Alran-AI/nimbalyst-wiki`. Then `claude plugin install alran-wiki-team@alran-wiki -y`.
-- **Codex**: `codex plugin marketplace list`. If no marketplace is named `alran-wiki`, run `codex plugin marketplace add Alran-AI/nimbalyst-wiki`. Then `codex plugin add alran-wiki-team@alran-wiki`.
+- **Claude Code**: `claude plugin marketplace list`. If no marketplace is named `alran-wiki`, run `claude plugin marketplace add Alran-AI/alran-wiki`. Then `claude plugin install alran-wiki-team@alran-wiki -y`.
+- **Codex**: `codex plugin marketplace list`. If no marketplace is named `alran-wiki`, run `codex plugin marketplace add Alran-AI/alran-wiki`. Then `codex plugin add alran-wiki-team@alran-wiki`.
 
 If a command fails, show its output and stop. A session only loads plugins when it starts, so tell the user exactly, then wait:
 
@@ -116,7 +116,7 @@ Ask with the host's question tool: invite people by email, create an invite link
 
 Tell the user to commit `.alran/wiki.json` (and `.alran/local-wiki.json` if it is checked in), so teammates' agents find the same team project. Do not commit it yourself.
 
-In Claude Code, offer once with the host's question tool to add the wiki plugins to this repository's settings, so teammates who open it in Claude Code are offered them. On yes, run `claude plugin marketplace add Alran-AI/nimbalyst-wiki --scope project`, `claude plugin install alran-wiki@alran-wiki --scope project -y` and `claude plugin install alran-wiki-team@alran-wiki --scope project -y`. They write `.claude/settings.json`; tell the user to commit it with the pin. Do not commit it yourself.
+In Claude Code, offer once with the host's question tool to add the wiki plugins to this repository's settings, so teammates who open it in Claude Code are offered them. On yes, run `claude plugin marketplace add Alran-AI/alran-wiki --scope project`, `claude plugin install alran-wiki@alran-wiki --scope project -y` and `claude plugin install alran-wiki-team@alran-wiki --scope project -y`. They write `.claude/settings.json`; tell the user to commit it with the pin. Do not commit it yourself.
 
 Close with one line on what teammates who use Claude Code do: install `alran-wiki` and `alran-wiki-team` (or accept them when Claude Code offers them for this repository), run `/mcp` and authenticate `alran-team`, and their agent uses the same pages.
 
