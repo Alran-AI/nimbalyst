@@ -9,8 +9,6 @@ export * from './storage/repositories/DocumentsRepository';
 // AI
 export * from './ai/types';
 export * from './ai/streaming';
-export * from './ai/client';
-export * from './ai/models';
 export * from './ai/tools';
 export * from './ai/modelConstants';
 export * from './ai/adapters/sessionStore';
