@@ -55,7 +55,6 @@ export const tasks = {
   ],
   'typecheck-ready': preparedTypecheck,
   scripts: [['node', '--test', '--test-reporter=dot', ...scriptTests], ['node', 'scripts/check-ui-invariants.mjs'], ['node', 'scripts/check-native-dialogs.mjs']],
-  sandbox: [[packageManager, 'run', 'test:cloudflare-sandbox']],
   'unit-build': [...workspaceDeps, ...bundleBuild],
   unit: [[packageManager, 'run', 'test:prepush']],
   transcript: [[packageManager, 'run', 'ios:build:transcript']],
@@ -65,9 +64,5 @@ export const tasks = {
 // docs can be fixtures, bundled prompts, or checked architectural contracts.
 export function classifyChanges(files) {
   const docsOnly = files.length > 0 && files.every(file => ['README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'LICENSE'].includes(file));
-  // Sandbox reads its package, container pins, protocol/runtime/node sources,
-  // and root tooling. Only proven renderer-only edits bypass its extra gate.
-  const rendererOnly = files.length > 0 && files.every(file =>
-    /^packages\/electron\/src\/renderer\/.*\.(tsx?|css)$/.test(file));
-  return { docsOnly, sandbox: !docsOnly && !rendererOnly };
+  return { docsOnly };
 }

@@ -221,7 +221,6 @@ packages/android/screenshots/
 
 # Auto-generated platform artifacts
 # (packages/android/app/schemas/ is committed: Room migration tests read it)
-packages/marketplace/.wrangler/
 
 # Scratch/working directories at repo root (not source)
 /marketing/
@@ -241,7 +240,6 @@ alran-android-upload.jks
 
 # Generated bundle / packaged extension artifact
 packages/electron/index.js
-packages/browser-extension/alran-web-clipper.zip
 # Built-in extensions ship via build:extensions + electron-builder, not as committed .nimext blobs
 packages/electron/resources/bundled-extensions/*.nimext
 
