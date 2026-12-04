@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TranscriptViewMessage } from '../../../../ai/server/transcript/TranscriptProjector';
 import { RichTranscriptView } from '../RichTranscriptView';
@@ -76,6 +76,11 @@ describe('RichTranscriptView Codex file_change routing', () => {
       />,
     );
 
+    // Normal mode shows the compact "Edited app.ts" group row; expanding it
+    // must reveal the red/green diff card.
+    expect(screen.getByText('Edited app.ts')).toBeDefined();
+    fireEvent.click(screen.getByTitle('Show details'));
+
     expect(container.querySelector('.rich-transcript-edit-card')).not.toBeNull();
     expect(container.querySelector('.rich-transcript-tool-card')).toBeNull();
     expect(screen.getByText('export const x = 1;')).toBeDefined();
@@ -96,6 +101,10 @@ describe('RichTranscriptView Codex file_change routing', () => {
         persistScrollState={false}
       />,
     );
+
+    // Normal mode: compact group row; expanding reveals the generic card.
+    expect(screen.getByText('Edited app.ts')).toBeDefined();
+    fireEvent.click(screen.getByTitle('Show details'));
 
     expect(container.querySelector('.rich-transcript-edit-card')).toBeNull();
     expect(container.querySelector('.rich-transcript-tool-card')).not.toBeNull();

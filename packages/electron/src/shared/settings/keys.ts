@@ -200,6 +200,11 @@ export const SETTINGS_REGISTRY = {
     { store: 'ai-settings', path: 'chatShowToolCalls' },
     true,
   ),
+  'ai.transcriptVerboseMode': setting(
+    z.boolean(),
+    { store: 'ai-settings', path: 'transcriptVerboseMode' },
+    false,
+  ),
   'ai.aiDebugLogging': setting(
     z.boolean(),
     { store: 'ai-settings', path: 'aiDebugLogging' },

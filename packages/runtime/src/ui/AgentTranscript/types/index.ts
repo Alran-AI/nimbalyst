@@ -18,6 +18,12 @@ export interface TranscriptSettings {
   compactMode: boolean;
   collapseTools: boolean;
   showSessionInit: boolean;
+  /**
+   * Verbose transcript mode: render every technical tool event as its own
+   * card instead of the compact, expandable activity groups (normal mode).
+   * Defaults to false (grouped).
+   */
+  verboseToolActivity?: boolean;
 }
 
 /**

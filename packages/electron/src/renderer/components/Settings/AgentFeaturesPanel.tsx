@@ -10,6 +10,7 @@ import {
 } from '../../store/atoms/appSettings';
 import { autoCommitEnabledAtom, setAutoCommitEnabledAtom } from '../../store/atoms/autoCommitAtoms';
 import { settingAtom } from '../../store/atoms/settingAtomFamily';
+import { useSettingState } from '../../hooks/useSetting';
 import { ALPHA_FEATURES, type AlphaFeatureTag } from '../../../shared/alphaFeatures';
 import { AlphaBadge, SETTINGS_ALPHA_TOOLTIP } from '../common/AlphaBadge';
 import { SettingsToggle } from '../GlobalSettings/SettingsToggle';
@@ -60,6 +61,7 @@ export function AgentFeaturesPanel() {
   const [aiDebugSettings] = useAtom(aiDebugSettingsAtom);
   const [, updateAIDebugSettings] = useAtom(setAIDebugSettingsAtom);
   const { showToolCalls, chatShowToolCalls, aiDebugLogging, showPromptAdditions } = aiDebugSettings;
+  const [verboseToolActivity, setVerboseToolActivity] = useSettingState('ai.transcriptVerboseMode');
   const [workflowSettingsLoading, setWorkflowSettingsLoading] = useState(false);
   const [preferredAgentLanguage, setPreferredAgentLanguage] = useState<string>('');
   const [apiUpstreamUrl, setApiUpstreamUrl] = useState<string>('');
@@ -516,6 +518,12 @@ export function AgentFeaturesPanel() {
           onChange={(checked) => updateAIDebugSettings({ chatShowToolCalls: checked })}
           name="Show Tool Calls in Chat"
           description="Display tool call rows in the AI chat view. Turn off to hide tool activity and see only the conversational messages."
+        />
+        <SettingsToggle
+          checked={verboseToolActivity}
+          onChange={(checked) => { void setVerboseToolActivity(checked); }}
+          name="Verbose tool activity"
+          description="Show every technical tool event as its own card in the transcript. Off (default) shows compact, expandable activity groups such as “Ran 3 shell commands”."
         />
       </div>
 
