@@ -55,6 +55,7 @@ import { activeTipIdAtom } from '../../tips/atoms';
 import { supportsWorkspaceSlashCommands } from '../Typeahead/slashCommandAutocomplete';
 import type { TextSelection } from './TextSelectionIndicator';
 import { type SerializableDocumentContext } from '../../hooks/useDocumentContext';
+import { useSetting } from '../../hooks/useSetting';
 import { serializeEditorContextItemsForIpc } from './editorContextSerialization';
 import { isClaudeCliTerminalSession } from './claudeCliInputRouting';
 import { expandSessionMentions } from './sessionMentions';
@@ -415,6 +416,7 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
   const isDataLoading = useAtomValue(sessionLoadingAtom(sessionId));
   const loadError = useAtomValue(sessionLoadErrorAtom(sessionId));
   const chatShowToolCalls = useAtomValue(chatShowToolCallsAtom);
+  const transcriptVerboseMode = useSetting('ai.transcriptVerboseMode');
   const [aiMode, setAiMode] = useAtom(sessionModeAtom(sessionId));
   const [currentModel, setCurrentModel] = useAtom(sessionModelAtom(sessionId));
   const [isArchived, setIsArchived] = useAtom(sessionArchivedAtom(sessionId));
@@ -2600,8 +2602,9 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
               showToolCalls: chatShowToolCalls,
               compactMode: false,
               collapseTools: false,
-              showThinking: true,
-              showSessionInit: false
+              showThinking: false,
+              showSessionInit: false,
+              verboseToolActivity: transcriptVerboseMode
             }}
             renderEmptyExtra={renderEmptyExtra}
             hideEmptyHelp={hideEmptyHelp}

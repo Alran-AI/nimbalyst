@@ -63,6 +63,7 @@ export function registerSettingsHandlers(ctx: AIServiceContext): void {
     const providerSettings = ctx.getNormalizedProviderSettings();
     const showToolCalls = ctx.getSettingsStore().get('showToolCalls', false) as boolean;
     const chatShowToolCalls = ctx.getSettingsStore().get('chatShowToolCalls', true) as boolean;
+    const transcriptVerboseMode = ctx.getSettingsStore().get('transcriptVerboseMode', false) as boolean;
     const aiDebugLogging = ctx.getSettingsStore().get('aiDebugLogging', false) as boolean;
     const showPromptAdditions = ctx.getSettingsStore().get('showPromptAdditions', false) as boolean;
     const showUsageIndicator = ctx.getSettingsStore().get('showUsageIndicator', true) as boolean;
@@ -87,6 +88,7 @@ export function registerSettingsHandlers(ctx: AIServiceContext): void {
       providerSettings,
       showToolCalls,
       chatShowToolCalls,
+      transcriptVerboseMode,
       aiDebugLogging,
       showPromptAdditions,
       showUsageIndicator,
@@ -177,6 +179,7 @@ export function registerSettingsHandlers(ctx: AIServiceContext): void {
 
     if (settings.showToolCalls !== undefined)        safeSet('ai.showToolCalls', settings.showToolCalls);
     if (settings.chatShowToolCalls !== undefined)    safeSet('ai.chatShowToolCalls', settings.chatShowToolCalls);
+    if (settings.transcriptVerboseMode !== undefined) safeSet('ai.transcriptVerboseMode', settings.transcriptVerboseMode);
     if (settings.aiDebugLogging !== undefined)       safeSet('ai.aiDebugLogging', settings.aiDebugLogging);
     if (settings.showPromptAdditions !== undefined)  safeSet('ai.showPromptAdditions', settings.showPromptAdditions);
     if (settings.customClaudeCodePath !== undefined) safeSet('ai.customClaudeCodePath', settings.customClaudeCodePath);

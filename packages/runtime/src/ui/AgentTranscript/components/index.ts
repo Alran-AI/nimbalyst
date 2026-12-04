@@ -15,6 +15,8 @@ export type { OpenCodexAuthSettingsEventDetail } from './CodexAuthRequiredWidget
 export { ContextLimitWidget } from './ContextLimitWidget';
 export { RateLimitWidget } from './RateLimitWidget';
 export { PromptsMenuButton, FloatingTranscriptActions } from './FloatingTranscriptActions';
+export { TurnChangesPanel } from './TurnChangesPanel';
+export { ActivityGroupRow } from './ActivityGroupRow';
 export { noopInteractiveWidgetHost } from './CustomToolWidgets';
 export type { InteractiveWidgetHost, PermissionScope, ToolPermissionResponse, ToolCallDiffResult } from './CustomToolWidgets';
 export { InteractivePromptWidget } from './InteractivePromptWidget';
