@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Whether the public alran/alran-wiki repository needs a new staging,
+// Whether the public Alran-AI/nimbalyst-wiki repository needs a new staging,
 // and why. That repository is publish output (see stage-wiki-repo.mjs): its
 // SOURCE file names the monorepo commit it was staged from, which is the
 // baseline here. Installs update by plugin version, so any change that ships
@@ -78,7 +78,7 @@ function pluginVersion(readJson) {
 
 export function mirrorStatus(mirrorDir = DEFAULT_MIRROR) {
   if (!existsSync(path.join(mirrorDir, '.git'))) {
-    return { status: 'NO MIRROR CLONE', note: `clone git@github.com:alran/alran-wiki.git into ${mirrorDir}`, mirrorDir };
+    return { status: 'NO MIRROR CLONE', note: `clone git@github.com:Alran-AI/nimbalyst-wiki.git into ${mirrorDir}`, mirrorDir };
   }
   const fetched = run('git', ['-C', mirrorDir, 'fetch', '--quiet', 'origin']) !== null;
   const remoteFile = (rel) => run('git', ['-C', mirrorDir, 'show', `origin/main:${rel}`]);

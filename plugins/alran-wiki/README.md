@@ -81,14 +81,14 @@ You need Node.js 22 or later on your `PATH`, with the npm that comes with it. Yo
 #### Claude Code
 
 ```
-/plugin marketplace add alran/alran-wiki
+/plugin marketplace add Alran-AI/nimbalyst-wiki
 /plugin install alran-wiki@alran-wiki
 ```
 
 #### Codex
 
 ```sh
-codex plugin marketplace add alran/alran-wiki
+codex plugin marketplace add Alran-AI/nimbalyst-wiki
 codex plugin add alran-wiki@alran-wiki
 ```
 
@@ -450,12 +450,12 @@ claude plugin update alran-wiki@alran-wiki
 
 A session that is already open keeps the version it started with: run `/reload-plugins` or start a new session in Claude Code, and start a new session in Codex.
 
-**Coming from 0.3.0?** That version was installed from the `alran/alran` marketplace. Switch to this one so you get updates and the browser view, then restart Claude Code. Your wiki is files in your repository, so nothing in it changes.
+**Coming from 0.3.0?** That version was installed from the `Alran-AI/nimbalyst` marketplace. Switch to this one so you get updates and the browser view, then restart Claude Code. Your wiki is files in your repository, so nothing in it changes.
 
 ```
 /plugin uninstall alran-wiki@alran
 /plugin marketplace remove alran
-/plugin marketplace add alran/alran-wiki
+/plugin marketplace add Alran-AI/nimbalyst-wiki
 /plugin install alran-wiki@alran-wiki
 ```
 

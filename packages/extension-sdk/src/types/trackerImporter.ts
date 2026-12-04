@@ -59,7 +59,7 @@ export interface TrackerImporterContribution {
 
 /** A configured import target within a provider (a GitHub repo, a Linear team, ...). */
 export interface ImporterBinding {
-  /** Per-binding id, e.g. 'alran/alran' for a GitHub repo. */
+  /** Per-binding id, e.g. 'Alran-AI/nimbalyst' for a GitHub repo. */
   id: string;
   /** Human-readable label for the binding chooser. */
   label: string;
