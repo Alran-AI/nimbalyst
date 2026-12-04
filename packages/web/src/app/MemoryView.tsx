@@ -33,7 +33,7 @@ export function MemoryView({ signedIn }: { signedIn: SignedIn }) {
   async function remember() {
     if (!text.trim()) return;
     try {
-      await services.memory.remember({ text: text.trim(), scope, source: 'alran-web' });
+      await services.memory.remember({ text: text.trim(), scope, source: 'api' });
       setText('');
       await load(query);
     } catch (err) {

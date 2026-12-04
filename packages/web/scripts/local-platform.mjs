@@ -9,7 +9,16 @@
  *   - alran-collab      (/v2/alran-collab/* and the collabv3 WebSocket relay)
  * and then the Alran web host (server/server.mjs) in front of it.
  *
- * The one simulated piece is the agent runtime: the Platform host does not wire an orchestrator yet
+ * The agent runtime is either REAL (`--runtime sandbox`, the CLI default): the Platform's local
+ * sandbox runtime (`services/agent-runtime/local`) runs `alran acp` in bubblewrap per session, with
+ * the member's settings, enabled Plugins/Skills and memory context; or the stand-in below
+ * (`--runtime stand-in`, the default for the e2e smoke, deterministic and offline).
+ *
+ * Settings and the Plugin/Skill Library come from `platform.alran-workspace` (`/v2/alran/*`).
+ * `--persist <prefix>` keeps the databases under fixed names (and does not drop them on exit), so
+ * sessions, transcripts, memory, settings and documents survive a restart.
+ *
+ * Historically the one simulated piece was the agent runtime: the Platform host does not wire an orchestrator yet
  * (Ottili-ONE/ottili-platform#110), so a turn would stay queued forever. This file plugs a stand-in
  * into the governance `runtime` port, the exact seam the orchestrator implements: on start it
  * completes the wake, and for each turn it begins the turn, appends session events the way the
@@ -128,6 +137,15 @@ export async function startLocalPlatform({
   adminUrl = process.env.OTTILI_PG_ADMIN_URL,
   port = 0,
   eventsMode = 'content',
+  runtimeMode = 'stand-in',
+  persist = null,
+  host = '127.0.0.1',
+  publicUrl = null,
+  accounts = { alice: PASSWORD, bob: PASSWORD },
+  runtimeRoot = null,
+  alranHome = process.env.AGENT_RUNTIME_ALRAN_HOME ?? `${process.env.HOME ?? '/root'}/.alran-code`,
+  credentialsFrom = process.env.AGENT_RUNTIME_LOCAL_CREDENTIALS ?? null,
+  storeIndexUrl = process.env.ALRAN_STORE_INDEX_URL ?? 'https://ai.ottili.one/v1/store/index.json',
   staticDir = path.resolve(here, '..', 'dist'),
   log = (line) => console.log(`[local-platform] ${line}`),
 } = {}) {
@@ -140,11 +158,12 @@ export async function startLocalPlatform({
   const governance = await fromPlatform(platformDir, 'services/agent-governance/src/index.mjs');
   const { createPgRuntime, Pool } = await fromPlatform(platformDir, 'packages/service-runtime/src/pg/runtime.mjs');
   const spine = await fromPlatform(platformDir, 'tests/spine/world.mjs');
+  const workspace = await fromPlatform(platformDir, 'services/alran-workspace/src/index.mjs');
 
   const suffix = randomBytes(4).toString('hex');
   const databases = [];
   const provision = async (name, migrations) => {
-    const database = `alran_web_${name}_${suffix}`;
+    const database = persist ? `${persist}_${name}` : `alran_web_${name}_${suffix}`;
     databases.push(database);
     return provisionDomainDatabase({ adminUrl, database, migrations });
   };
@@ -157,15 +176,55 @@ export async function startLocalPlatform({
   const memoryStore = memory.openMemoryStore({ url: memoryUrls.url, operatorUrl: memoryUrls.operatorUrl });
   const memoryService = new memory.MemoryService(memoryStore);
 
+  const workspaceUrls = await provision('workspace', workspace.MIGRATIONS);
+  const workspaceStore = workspace.openAlranWorkspaceStore({ url: workspaceUrls.url, operatorUrl: workspaceUrls.operatorUrl });
+  const workspaceService = new workspace.AlranWorkspaceService(workspaceStore, {
+    catalog: storeIndexUrl === 'off' ? null : workspace.createStoreCatalog({ url: storeIndexUrl, log }),
+  });
+
+  // Ottili Files through the host's own wiring (database + filesystem object store), so the Files
+  // section and the agent's file uploads use the real service. Skipped when the wiring cannot load.
+  let filesPort = null;
+  try {
+    const { WIRING: FILES } = await fromPlatform(platformDir, 'tooling/platform-host/wiring/files.mjs');
+    const { createIdFactory } = await fromPlatform(platformDir, 'packages/service-runtime/src/ids.mjs');
+    const filesDatabase = persist ? `${persist}_files` : `alran_web_files_${suffix}`;
+    process.env.OTTILI_FILES_DATABASE = filesDatabase;
+    databases.push(filesDatabase);
+    const filesDir = path.join(runtimeRoot ?? path.join(process.env.TMPDIR ?? '/tmp', `alran-runtime-${persist ?? suffix}`), 'files');
+    filesPort = await FILES.create({ clock: () => new Date(), ids: createIdFactory(), dataDir: filesDir, args: {}, engine: { kind: 'postgres', adminUrl } });
+  } catch (error) {
+    log(`files not wired: ${error.message}`);
+  }
+
   const governanceUrls = await provision('governance', null);
   const owner = new Pool({ connectionString: governanceUrls.ownerUrl, max: 2 });
   await governance.applyMigrations(owner);
   const governanceRuntime = createPgRuntime({ url: governanceUrls.ownerUrl, applicationName: 'alran-web-local', poolMax: 4 });
   let governanceService = null;
-  const standIn = createStandInRuntime({ getGovernance: () => governanceService, eventsMode, log });
+  let runtimePort;
+  if (runtimeMode === 'sandbox') {
+    const { createLocalAgentRuntime } = await fromPlatform(platformDir, 'services/agent-runtime/local/src/local-runtime.mjs');
+    const { createBubblewrapLauncher } = await fromPlatform(platformDir, 'services/agent-runtime/local/src/sandbox.mjs');
+    const root = runtimeRoot ?? path.join(process.env.TMPDIR ?? '/tmp', `alran-runtime-${persist ?? suffix}`);
+    runtimePort = createLocalAgentRuntime({
+      governance: () => governanceService,
+      root,
+      launch: createBubblewrapLauncher({ alranHome, authDir: credentialsFrom ? path.join(credentialsFrom, 'auth') : null }),
+      seedConfigFrom: credentialsFrom ? path.join(credentialsFrom, 'config.yaml') : null,
+      seedStoreCacheFrom: credentialsFrom ? path.join(credentialsFrom, 'store', 'cache') : null,
+      memory: memoryService,
+      preferences: workspaceService,
+      log: (line) => log(`runtime: ${line}`),
+    });
+    workspaceService.setHarness(runtimePort);
+    log(`agent runtime: alran acp in bubblewrap, root ${root}${credentialsFrom ? `, credentials from ${credentialsFrom}` : ''}`);
+  } else {
+    runtimePort = createStandInRuntime({ getGovernance: () => governanceService, eventsMode, log });
+  }
   governanceService = governance.createAgentGovernance({
     runtime: governanceRuntime,
-    ports: governance.ports.defaultPorts({ runtime: standIn }),
+    ports: governance.ports.defaultPorts({ runtime: runtimePort }),
     clock: () => new Date(),
   });
 
@@ -173,8 +232,14 @@ export async function startLocalPlatform({
   const realClock = Object.assign(() => new Date(), { advance: () => new Date(), set: () => {} });
   const world = spine.createWorld({
     clock: realClock,
-    credentials: spine.testCredentialAuthority({ alice: PASSWORD, bob: PASSWORD }),
-    domains: { 'alran-collab': collabService, 'agent-memory': memoryService, 'agent-governance': governanceService },
+    credentials: spine.testCredentialAuthority(accounts),
+    domains: {
+      'alran-collab': collabService,
+      'agent-memory': memoryService,
+      'agent-governance': governanceService,
+      'alran-workspace': workspaceService,
+      ...(filesPort?.service ? { files: filesPort.service } : {}),
+    },
   });
   const companyId = await spine.seedCompany(world, { slug: 'acme' });
   const gateway = world.gateway.server();
@@ -183,11 +248,11 @@ export async function startLocalPlatform({
 
   // Sign each account in once so the test world knows its subject, then make it an owner of acme.
   const subjects = {};
-  for (const username of ['alice', 'bob']) {
+  for (const [username, password] of Object.entries(accounts)) {
     const response = await fetch(`${gatewayUrl}/v2/auth/sessions`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ username, password: PASSWORD }),
+      body: JSON.stringify({ username, password }),
     });
     if (!response.ok) throw new Error(`seed sign-in for ${username} failed: HTTP ${response.status} ${await response.text()}`);
     const subjectId = (await response.json()).data.session.subject_id;
@@ -197,27 +262,31 @@ export async function startLocalPlatform({
 
   // The host must know its own URL (OIDC callback), so pick the port before creating it.
   const hostPort = port || (await new Promise((resolve) => {
-    const probe = net.createServer().listen(0, '127.0.0.1', () => {
+    const probe = net.createServer().listen(0, host, () => {
       const chosen = probe.address().port;
       probe.close(() => resolve(chosen));
     });
   }));
-  const hostUrl = `http://127.0.0.1:${hostPort}`;
-  const { server: host } = createAlranHost({ platformUrl: gatewayUrl, publicUrl: hostUrl, staticDir, devPasswordLogin: true });
-  await new Promise((resolve) => host.listen(hostPort, '127.0.0.1', resolve));
-  log(`platform gateway ${gatewayUrl}, Alran web ${hostUrl} (company acme = ${companyId}, events: ${eventsMode})`);
+  const hostUrl = publicUrl ?? `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${hostPort}`;
+  const { server: hostServer } = createAlranHost({ platformUrl: gatewayUrl, publicUrl: hostUrl, staticDir, devPasswordLogin: true });
+  await new Promise((resolve) => hostServer.listen(hostPort, host, resolve));
+  log(`platform gateway ${gatewayUrl}, Alran web ${hostUrl} on ${host}:${hostPort} (company acme = ${companyId}, runtime: ${runtimeMode}${persist ? `, databases ${persist}_*` : ''})`);
 
   async function close() {
-    host.closeAllConnections?.();
+    await runtimePort.close?.();
+    hostServer.closeAllConnections?.();
     collabService.syncHub?.closeAll?.();
     gateway.closeAllConnections?.();
-    await new Promise((resolve) => host.close(resolve));
+    await new Promise((resolve) => hostServer.close(resolve));
     await new Promise((resolve) => gateway.close(resolve));
     await world.close?.();
     await collabStore.close?.();
     await memoryStore.close?.();
+    await workspaceStore.close?.();
+    await filesPort?.close?.();
     await governanceRuntime.close?.();
     await owner.end();
+    if (persist) return;
     const admin = new Pool({ connectionString: adminUrl, max: 1 });
     try {
       for (const database of databases) await admin.query(`DROP DATABASE IF EXISTS "${database}" WITH (FORCE)`);
@@ -235,7 +304,20 @@ if (isMain) {
     const at = process.argv.indexOf(`--${name}`);
     return at > 0 ? process.argv[at + 1] : fallback;
   };
-  const platform = await startLocalPlatform({ port: Number(arg('port', '8080')), eventsMode: arg('events', 'content') });
+  // ALRAN_DEV_USERS="name:password,name2:password2" replaces the alice/bob test accounts.
+  const accounts = process.env.ALRAN_DEV_USERS
+    ? Object.fromEntries(process.env.ALRAN_DEV_USERS.split(',').map((pair) => pair.split(':')).filter(([u, p]) => u && p))
+    : undefined;
+  const platform = await startLocalPlatform({
+    port: Number(arg('port', '8080')),
+    eventsMode: arg('events', 'content'),
+    runtimeMode: arg('runtime', 'sandbox'),
+    persist: arg('persist', null),
+    host: arg('host', '127.0.0.1'),
+    publicUrl: arg('public-url', null),
+    runtimeRoot: arg('runtime-root', null),
+    ...(accounts ? { accounts } : {}),
+  });
   const shutdown = async () => {
     await platform.close().catch((error) => console.error(error));
     process.exit(0);

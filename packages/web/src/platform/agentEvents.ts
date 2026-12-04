@@ -48,7 +48,8 @@ export type TranscriptItem =
   | { kind: 'thought'; id: string; turnId: string | null; text: string }
   | ToolCallItem
   | { kind: 'plan'; id: string; turnId: string | null; entries: Array<{ content: string; status: string }>; count: number }
-  | { kind: 'permission'; id: string; turnId: string | null; toolCallId: string | null; title: string; options: Array<{ optionId: string; name: string; kind: string }> }
+  | { kind: 'permission'; id: string; turnId: string | null; requestId: string | null; toolCallId: string | null; title: string; options: Array<{ optionId: string; name: string; kind: string }>; decision: { outcome: string; optionId: string | null } | null }
+  | { kind: 'error'; id: string; turnId: string | null; message: string }
   | { kind: 'turn-summary'; id: string; turnId: string | null; messageChars: number; thoughtChars: number; contentAvailable: boolean };
 
 export interface TranscriptState {
@@ -56,6 +57,8 @@ export interface TranscriptState {
   lastSeq: number;
   usage: { used: number | null; size: number | null; cost: { amount: number; currency: string } | null };
   unknownEvents: Record<string, number>;
+  /** Turn lifecycle from the `alran.session.turn.*` events: turn id -> queued|running|completed|failed|cancelled. */
+  turnStates: Record<string, string>;
 }
 
 export const emptyTranscript = (): TranscriptState => ({
@@ -63,7 +66,16 @@ export const emptyTranscript = (): TranscriptState => ({
   lastSeq: 0,
   usage: { used: null, size: null, cost: null },
   unknownEvents: {},
+  turnStates: {},
 });
+
+const TURN_EVENT = /^alran\.session\.turn\.(queued|started|completed|failed|cancelled)\.v1$/u;
+
+/** The newest turn that has not ended, according to the event stream (survives a page reload). */
+export function liveTurnId(state: TranscriptState): string | null {
+  const open = Object.entries(state.turnStates).filter(([, s]) => s === 'queued' || s === 'running');
+  return open.length > 0 ? open[open.length - 1][0] : null;
+}
 
 const KIND_TOOL_NAMES: Record<string, string> = {
   read: 'Read',
@@ -161,11 +173,20 @@ export function applyEvent(previous: TranscriptState, event: AgentSessionEvent):
     lastSeq: event.seq,
     usage: { ...previous.usage },
     unknownEvents: previous.unknownEvents,
+    turnStates: previous.turnStates,
   };
   // History replayed by `session/load` is not new work; it is already in the transcript.
   if (event.replay) return state;
   const p = event.payload ?? {};
   const type = event.type.startsWith('agent.') ? event.type.slice('agent.'.length) : event.type;
+  const lifecycle = TURN_EVENT.exec(type);
+  if (lifecycle && event.turn_id) {
+    const word = lifecycle[1] === 'started' ? 'running' : lifecycle[1];
+    state.turnStates = { ...state.turnStates, [event.turn_id]: word };
+    return state;
+  }
+  // Other session lifecycle (created, state changes, checkpoints) is not part of the conversation.
+  if (type.startsWith('alran.session.')) return state;
 
   switch (type) {
     case 'acp.agent_message_chunk':
@@ -174,9 +195,16 @@ export function applyEvent(previous: TranscriptState, event: AgentSessionEvent):
     case 'acp.agent_thought_chunk':
       appendChunk(state, 'thought', event, textOf(p.content));
       break;
-    case 'acp.user_message_chunk':
+    case 'acp.user_message_chunk': {
+      // The runtime records the prompt it ran; it replaces the copy the page showed when sending.
+      const optimistic = state.items.findIndex((item) => item.kind === 'user' && item.id === `prompt-${event.turn_id}`);
+      if (optimistic >= 0) {
+        state.items[optimistic] = { kind: 'user', id: `user-${event.seq}`, turnId: event.turn_id, text: textOf(p.content) };
+        break;
+      }
       appendChunk(state, 'user', event, textOf(p.content));
       break;
+    }
     case 'acp.tool_call': {
       const id = String(p.toolCallId ?? p.tool_call_id ?? `tool-${event.seq}`);
       const existing = findTool(state, id);
@@ -245,9 +273,33 @@ export function applyEvent(previous: TranscriptState, event: AgentSessionEvent):
       const options = Array.isArray(p.options)
         ? (p.options as Array<{ optionId?: unknown; name?: unknown; kind?: unknown }>).map((o) => ({ optionId: String(o.optionId ?? ''), name: String(o.name ?? o.optionId ?? ''), kind: String(o.kind ?? '') }))
         : [];
-      state.items.push({ kind: 'permission', id: `perm-${event.seq}`, turnId: event.turn_id, toolCallId: typeof toolCall.toolCallId === 'string' ? toolCall.toolCallId : null, title: typeof toolCall.title === 'string' ? toolCall.title : 'Tool call', options });
+      state.items.push({
+        kind: 'permission',
+        id: `perm-${event.seq}`,
+        turnId: event.turn_id,
+        requestId: typeof p.requestId === 'string' ? p.requestId : null,
+        toolCallId: typeof toolCall.toolCallId === 'string' ? toolCall.toolCallId : null,
+        title: typeof toolCall.title === 'string' ? toolCall.title : 'Tool call',
+        options,
+        decision: null,
+      });
       break;
     }
+    case 'acp.permission_decision': {
+      for (let i = state.items.length - 1; i >= 0; i--) {
+        const item = state.items[i];
+        if (item.kind === 'permission' && item.requestId === p.requestId) {
+          state.items[i] = { ...item, decision: { outcome: String(p.outcome ?? 'selected'), optionId: typeof p.optionId === 'string' ? p.optionId : null } };
+          break;
+        }
+      }
+      break;
+    }
+    case 'acp.error':
+      state.items.push({ kind: 'error', id: `error-${event.seq}`, turnId: event.turn_id, message: String(p.message ?? 'The agent failed.') });
+      break;
+    case 'acp.current_mode_update':
+      break;
     case 'acp.turn_output': {
       const hasText = state.items.some((item) => item.turnId === event.turn_id && item.kind === 'assistant');
       state.items.push({
