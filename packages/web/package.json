@@ -11,7 +11,9 @@
     "preview": "vite preview",
     "typecheck": "node ../../scripts/tsc-native.mjs --noEmit -p tsconfig.json",
     "test": "vitest run --root ../.. packages/web",
-    "smoke": "node scripts/smoke-platform.mjs"
+    "smoke": "vitest run --config e2e/vitest.e2e.config.ts",
+    "local-platform": "node scripts/local-platform.mjs",
+    "start": "node server/server.mjs"
   },
   "devDependencies": {
     "@alran/collab-bundle": "workspace:*",

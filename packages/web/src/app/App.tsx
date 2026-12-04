@@ -26,7 +26,8 @@ export function App() {
   const [auth, setAuth] = useState<AuthState | null>(null);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [companyId, setCompanyId] = useState<string | null>(null);
-  const [section, setSection] = useState<Section>('sessions');
+  // A document link (`?doc=<id>`) opens the documents section directly.
+  const [section, setSection] = useState<Section>(() => (new URLSearchParams(location.search).has('doc') ? 'documents' : 'sessions'));
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
