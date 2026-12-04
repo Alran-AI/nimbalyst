@@ -1,7 +1,7 @@
 name: Publish Extension SDK to npm
 
 # Triggered manually only. Tag-based triggers used to live here, but
-# pushing `extension-sdk-v*` tags to alran/alran polluted the
+# pushing `extension-sdk-v*` tags to Alran-AI/nimbalyst polluted the
 # repo's `releases.atom` feed: electron-updater's GitHub provider
 # reads that feed and picks the topmost <entry>, so a stray SDK tag
 # at the top of the feed 404'd the desktop app's update check.

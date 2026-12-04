@@ -4,7 +4,7 @@
 // 2729-file merge commit on public main. The allowlist lives in local git config,
 // never in the repo, so contributors pushing to their own forks are unaffected:
 //
-//   git config alran.pushAllowUrl 'github\.com[:/]alran/alran(\.git)?$'
+//   git config alran.pushAllowUrl 'github\.com[:/]Alran-AI/nimbalyst(\.git)?$'
 //   git config alran.pushAllowRefs 'refs/heads/main,refs/tags/*'
 //
 // ALRAN_ALLOW_PUSH=1 lets a deliberate one-off push through.

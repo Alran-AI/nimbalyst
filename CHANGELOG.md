@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> Project renamed from Nimbalyst to Alran (https://alran.dev). Entries below this release keep the former name for historical accuracy.
+
 ### Added
 <!-- New features go here -->
 - Agent Mode's transcript now groups consecutive technical tool activity into compact rows (e.g. "Ran 3 shell commands", "Read 4 files", "Edited 2 files +18 −4") that expand to the full original tool details, so agent messages stay the focus of the stream

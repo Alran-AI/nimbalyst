@@ -249,7 +249,7 @@ export interface TrackerSavedViewSyncHooks {
 }
 
 export interface TrackerSyncEngineConfig {
-  /** WebSocket server URL, e.g. `wss://sync.alran.dev`. */
+  /** WebSocket server URL, e.g. `wss://<platform>/v2/alran-collab`. */
   serverUrl: string;
 
   /** B2B org ID; namespace prefix of the room ID. */

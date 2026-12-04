@@ -29,7 +29,7 @@ import {
 } from '../types';
 import { Gallery } from './Gallery';
 import { BottomBar } from './BottomBar';
-import { nanoBananaProvider } from '../providers/nanoBanana';
+import { IMAGE_GENERATION_UNAVAILABLE, nanoBananaProvider } from '../providers/nanoBanana';
 
 import { DEFAULT_MODEL, type GeminiImageModel, type ReferenceImage } from '../types';
 
@@ -340,9 +340,7 @@ export const ImageProjectEditor = forwardRef<unknown, EditorHostProps>(
 
         // Check if API key is configured
         if (!nanoBananaProvider.isConfigured()) {
-          setGenerationError(
-            'Google AI API key not configured. Please set your API key in the extension settings.'
-          );
+          setGenerationError(IMAGE_GENERATION_UNAVAILABLE);
           return;
         }
 

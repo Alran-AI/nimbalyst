@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Assembles the public alran/alran-wiki repository from this one. That
+// Assembles the public Alran-AI/alran-wiki repository from this one. That
 // repository is publish output: the plugin and its team add-on, laid out so
-// `/plugin marketplace add alran/alran-wiki` (Claude Code), `codex
-// plugin marketplace add alran/alran-wiki` and the Anthropic plugin
+// `/plugin marketplace add Alran-AI/alran-wiki` (Claude Code), `codex
+// plugin marketplace add Alran-AI/alran-wiki` and the Anthropic plugin
 // directory install it without cloning the monorepo. It holds no code: the
 // plugin runs `@alran/cli` from npm, pinned to its version, which also
 // brings the browser app. The source stays here; changes land here and are
@@ -19,7 +19,7 @@
 //   node scripts/stage-wiki-repo.mjs <dir>                      stage into <dir>
 //   node scripts/stage-wiki-repo.mjs <dir> --skip-npm-check     stage before npx can install @alran/cli@<version> (testing only)
 //
-// <dir> is usually a clone of alran/alran-wiki. Everything in it but
+// <dir> is usually a clone of Alran-AI/alran-wiki. Everything in it but
 // .git is replaced. Committing, tagging and pushing that clone is a separate,
 // manual step.
 

@@ -85,15 +85,26 @@ describe('selectEmbedder', () => {
     expect(s.mode).toBe('local');
   });
 
-  it('uses an explicitly configured key when local embeddings are off', () => {
+  it('uses an explicitly configured key and gateway when local embeddings are off', () => {
+    const s = selectEmbedder({
+      apiKeyConfigured: true,
+      apiKey: 'sk-configured',
+      baseUrl: 'https://gateway.example/v1',
+      localEnabled: false,
+      localModelCached: false,
+    });
+    expect(s.mode).toBe('openai');
+    expect(s.config).toEqual({ kind: 'openai', apiKey: 'sk-configured', baseUrl: 'https://gateway.example/v1' });
+  });
+
+  it('never falls back to a default provider host: a key without a gateway stays keyword-only', () => {
     const s = selectEmbedder({
       apiKeyConfigured: true,
       apiKey: 'sk-configured',
       localEnabled: false,
       localModelCached: false,
     });
-    expect(s.mode).toBe('openai');
-    expect(s.config).toEqual({ kind: 'openai', apiKey: 'sk-configured' });
+    expect(s.mode).toBe('sparse');
   });
 
   it('is keyword-only with no key and no local opt-in', () => {

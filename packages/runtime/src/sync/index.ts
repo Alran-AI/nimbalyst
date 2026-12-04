@@ -10,8 +10,9 @@
  *
  * // 1. Create sync provider with JWT auth
  * const syncProvider = createCollabV3Sync({
- *   serverUrl: 'wss://sync.alran.dev',
- *   jwt: stytchSessionJwt, // User ID extracted from 'sub' claim
+ *   // The Ottili Platform relay: wss://<platform>/v2/alran-collab (the provider appends /sync/{roomId}).
+ *   serverUrl: `${platformWsUrl}/v2/alran-collab`,
+ *   jwt: platformSessionId, // sent as ?token=; the gateway moves it into the session header
  *   encryptionKey: derivedKey, // Required for E2E encryption
  * });
  *

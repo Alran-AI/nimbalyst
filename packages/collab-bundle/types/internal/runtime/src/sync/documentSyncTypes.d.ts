@@ -14,7 +14,7 @@ interface DocumentSyncCommonConfig {
     replica?: LocalDocumentReplica;
     /** Existing Y.Doc for transitional callers that do not yet use a replica. */
     ydoc?: Doc;
-    /** WebSocket server URL (e.g., wss://sync.alran.dev) */
+    /** WebSocket server URL (the Ottili Platform relay, e.g. wss://<platform>/v2/alran-collab) */
     serverUrl: string;
     /** B2B organization ID */
     orgId: string;

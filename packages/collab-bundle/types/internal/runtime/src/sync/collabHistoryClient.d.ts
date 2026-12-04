@@ -18,7 +18,7 @@
 import type { DocRevisionCreateResponse, DocRevisionKind, DocRevisionListResponse, DocRevisionMetadata } from '@alran/collab-protocol';
 import type { TeamJwt } from '../auth/jwtScopes';
 export interface CollabHistoryClientConfig {
-    /** Sync server URL, e.g. `wss://sync.alran.dev`. Converted to https://. */
+    /** Sync server URL, e.g. `wss://<platform>/v2/alran-collab`. Converted to https://. */
     serverUrl: string;
     /** Async accessor for the room JWT (same as DocumentSyncConfig.getJwt). */
     getJwt: () => Promise<TeamJwt>;

@@ -116,11 +116,21 @@ function slotRequests(flags: Flags, log: (m: string) => void): SlotRequest[] {
           unavailableReason: `no API key in settings: ${lookup.detail}`,
         };
       }
+      // No default provider host: the eval needs an explicit OpenAI-compatible gateway.
+      const baseUrl = process.env.ALRAN_MEMORY_OPENAI_BASEURL;
+      if (!baseUrl) {
+        return {
+          key: 'openai',
+          label: 'openai embeddings',
+          config: null,
+          unavailableReason: 'no embeddings gateway configured (set ALRAN_MEMORY_OPENAI_BASEURL)',
+        };
+      }
       log(`openai key resolved from ${lookup.detail}`);
       return {
         key: 'openai',
         label: 'openai embeddings',
-        config: { kind: 'openai', apiKey: lookup.key },
+        config: { kind: 'openai', apiKey: lookup.key, baseUrl },
       };
     }
     if (name === 'local') {

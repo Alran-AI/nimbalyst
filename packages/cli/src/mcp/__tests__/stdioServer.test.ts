@@ -518,7 +518,7 @@ describe('plugin update check', () => {
       // The `alran` marketplace installs from the generated mirror too, so it reads the mirror's manifest.
       const claude = detectPluginInstall({ CLAUDE_PROJECT_DIR: '/repo' }, '/repo', claudeRoot);
       expect(claude).toMatchObject({ agent: 'claude', marketplace: 'alran' });
-      expect(claude?.url).toBe('https://raw.githubusercontent.com/alran/alran-wiki/main/.claude-plugin/plugin.json');
+      expect(claude?.url).toBe('https://raw.githubusercontent.com/Alran-AI/alran-wiki/main/.claude-plugin/plugin.json');
 
       expect(detectPluginInstall({}, '/repo', otherRoot)).toBeNull();
       expect(detectPluginInstall({}, '/repo', path.join(repoRoot, 'plugins/alran-wiki'))).toBeNull();

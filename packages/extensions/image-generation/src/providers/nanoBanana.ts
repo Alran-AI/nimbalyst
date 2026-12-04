@@ -23,9 +23,18 @@ import type {
 import { DEFAULT_MODEL, AVAILABLE_MODELS } from '../types';
 
 /**
- * Base API endpoint for Gemini models
+ * Gemini-compatible model endpoint. There is no default: Alran never calls a model provider
+ * from the client, so image generation stays off until the Ottili Platform AI gateway serves
+ * it (Ottili-ONE/ottili-platform#118) and a host sets the base with `setApiBase`.
  */
-const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+let GEMINI_API_BASE: string | null = null;
+
+export function setApiBase(base: string | null): void {
+  GEMINI_API_BASE = base ? base.replace(/\/+$/, '') : null;
+}
+
+export const IMAGE_GENERATION_UNAVAILABLE =
+  'Image generation is not available yet: it needs the Ottili Platform AI gateway (https://github.com/Ottili-ONE/ottili-platform/issues/118).';
 
 /**
  * Response structure from Imagen API (single-shot)
@@ -136,7 +145,7 @@ export class NanoBananaProvider implements ImageProvider {
    * Check if the provider is configured
    */
   isConfigured(): boolean {
-    return !!this.apiKey && this.apiKey.length > 0;
+    return GEMINI_API_BASE !== null && !!this.apiKey && this.apiKey.length > 0;
   }
 
   /**
@@ -165,10 +174,11 @@ export class NanoBananaProvider implements ImageProvider {
   async generateImage(request: GenerationRequest): Promise<GenerationResult> {
     console.log('[Provider] Generate request with model:', this.model, request);
 
+    if (GEMINI_API_BASE === null) {
+      throw new Error(IMAGE_GENERATION_UNAVAILABLE);
+    }
     if (!this.isConfigured()) {
-      throw new Error(
-        'Google AI is not configured. Please add your Google AI API key in Settings > Extensions > Image Generation.'
-      );
+      throw new Error('Image generation is not configured. Please add an API key in Settings > Extensions > Image Generation.');
     }
 
     // For Gemini models, use the unified endpoint

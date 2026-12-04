@@ -9,8 +9,6 @@ export * from './storage/repositories/DocumentsRepository';
 // AI
 export * from './ai/types';
 export * from './ai/streaming';
-export * from './ai/client';
-export * from './ai/models';
 export * from './ai/tools';
 export * from './ai/modelConstants';
 export * from './ai/adapters/sessionStore';
@@ -171,8 +169,6 @@ export type {
 } from './mockup/types';
 // Import for side effects - registers globals on Window
 import './mockup/types';
-// Config
-export { STYTCH_CONFIG, getStytchConfig } from './config/stytch';
 // Extensions
 export * from './extensions';
 // Services

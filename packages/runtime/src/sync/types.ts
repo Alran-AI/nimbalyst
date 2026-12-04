@@ -34,7 +34,7 @@ export interface MobilePushResult {
 }
 
 export interface SyncConfig {
-  /** WebSocket server URL (e.g., ws://localhost:8787 or wss://sync.alran.dev) */
+  /** WebSocket server URL (the Ottili Platform relay, e.g. wss://<platform>/v2/alran-collab) */
   serverUrl: string;
 
   /**
