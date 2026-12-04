@@ -8,6 +8,8 @@ import { ProviderIcon } from '../../icons/ProviderIcons';
 import { MaterialSymbol } from '../../icons/MaterialSymbol';
 import { formatMessageTime, formatDuration, formatTurnFinishedAt } from '../../../utils/dateUtils';
 import { isToolLikeMessage } from '../utils/messageTypeHelpers';
+import { computeActivityRows, type ActivityRow } from '../utils/activityAggregation';
+import { ActivityGroupRow } from './ActivityGroupRow';
 import { AttachmentStagingDeniedCard } from './AttachmentStagingDeniedCard';
 import {
   EDIT_TOOL_NAMES,
@@ -574,6 +576,15 @@ export interface TranscriptMessageRowProps {
   onToggleCollapse: (index: number) => void;
   onCopy: (message: TranscriptViewMessage, index: number) => void;
   registerMessageRef: (index: number, el: HTMLDivElement | null) => void;
+  /**
+   * Verbose transcript mode: render every technical tool event as its own
+   * card. When false (normal mode), consecutive same-category tool calls are
+   * shown as compact, expandable activity groups instead.
+   */
+  verboseToolActivity: boolean;
+  /** IDs of expanded activity groups. */
+  expandedGroups: ReadonlySet<string>;
+  onToggleGroup: (id: string) => void;
 }
 
 function renderToolEntry(entry: TranscriptToolEntry, shared: TranscriptToolShared) {
@@ -608,6 +619,9 @@ export const TranscriptMessageRow = React.memo(function TranscriptMessageRow({
   onToggleCollapse,
   onCopy,
   registerMessageRef,
+  verboseToolActivity,
+  expandedGroups,
+  onToggleGroup,
 }: TranscriptMessageRowProps) {
   const setRef = useCallback(
     (el: HTMLDivElement | null) => registerMessageRef(index, el),
@@ -619,6 +633,57 @@ export const TranscriptMessageRow = React.memo(function TranscriptMessageRow({
     ? parseChildSessionUpdate(message.text ?? '', message.promptActor)
     : null, [isUser, message.text, message.promptActor]);
   const { isNewGroup } = info;
+  const toolEntries = info.toolEntries;
+
+  // Compact-mode activity grouping. The entries array identity is stable
+  // across unchanged rows (computeTranscriptRowInfos reuses previous arrays
+  // by identity), so completed groups are recomputed exactly once and are not
+  // re-derived on every streamed event.
+  const activityRows: ActivityRow[] | null = useMemo(() => {
+    if (verboseToolActivity || !toolEntries || toolEntries.length === 0) return null;
+    return computeActivityRows(toolEntries.map(e => ({ index: e.index, message: e.message })));
+  }, [verboseToolActivity, toolEntries]);
+
+  const entryByIndex = useMemo(() => {
+    if (!activityRows || !toolEntries) return null;
+    return new Map(toolEntries.map(e => [e.index, e] as const));
+  }, [activityRows, toolEntries]);
+
+  /** Tool rows for this row: compact groups (normal mode) or full cards. */
+  const renderToolRows = () => {
+    if (!toolEntries) return null;
+    if (activityRows && entryByIndex) {
+      return (
+        <>
+          {activityRows.map(row => {
+            if (row.kind === 'group') {
+              return (
+                <ActivityGroupRow
+                  key={row.group.id}
+                  group={row.group}
+                  isExpanded={expandedGroups.has(row.group.id)}
+                  onToggle={onToggleGroup}
+                  renderEntries={entries =>
+                    entries.map(e => {
+                      const entry = entryByIndex.get(e.index);
+                      return entry ? renderToolEntry(entry, toolShared) : null;
+                    })
+                  }
+                />
+              );
+            }
+            const entry = entryByIndex.get(row.entry.index);
+            return entry ? (
+              <React.Fragment key={`card-${entry.index}`}>
+                {renderToolEntry(entry, toolShared)}
+              </React.Fragment>
+            ) : null;
+          })}
+        </>
+      );
+    }
+    return toolEntries.map(entry => renderToolEntry(entry, toolShared));
+  };
 
   switch (info.kind) {
     case 'hidden':
@@ -628,7 +693,7 @@ export const TranscriptMessageRow = React.memo(function TranscriptMessageRow({
     case 'orphanTool':
       return (
         <div className="rich-transcript-tool-container orphan ml-6 mb-2">
-          {info.toolEntries?.map(entry => renderToolEntry(entry, toolShared))}
+          {renderToolRows()}
         </div>
       );
 
@@ -760,8 +825,8 @@ export const TranscriptMessageRow = React.memo(function TranscriptMessageRow({
       )}
 
       {info.toolEntries && (
-        <div className={`rich-transcript-tool-messages flex flex-col gap-2 mb-1.5 ${isNewGroup ? 'indented ml-6' : ''}`}>
-          {info.toolEntries.map(entry => renderToolEntry(entry, toolShared))}
+        <div className={`rich-transcript-tool-messages flex flex-col gap-1.5 mb-1.5 ${isNewGroup ? 'indented ml-6' : ''}`}>
+          {renderToolRows()}
         </div>
       )}
 

@@ -446,8 +446,11 @@ const defaultSettings: TranscriptSettings = {
   showToolCalls: true,
   compactMode: false,
   collapseTools: false,
-  showThinking: true,
+  // Internal reasoning text is not shown by default; only explicit,
+  // agent-written progress messages are part of the normal stream.
+  showThinking: false,
   showSessionInit: false,
+  verboseToolActivity: false,
 };
 
 
@@ -549,6 +552,7 @@ export const RichTranscriptView = React.forwardRef<
 >(({ sessionId, sessionStatus, isProcessing, hasPendingInteractivePrompt, messages, provider, settings: propsSettings, onSettingsChange, showSettings, documentContext, workspacePath, renderEmptyExtra, hideEmptyHelp, readFile, onOpenFile, onOpenSession, onCompact, promptAdditions, currentTeammates, waitingForNoun, backgroundTasks, appStartTime, renderEmbeddedFile, canEmbedFile, loadToolCallDiffs, onSearchBarVisibilityChange, persistScrollState = true }, ref) => {
   const [collapsedMessages, setCollapsedMessages] = useState<Set<number>>(new Set());
   const [expandedTools, setExpandedTools] = useState<Set<string>>(new Set());
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const scrollButtonRef = useRef<HTMLDivElement>(null);
   const scrollButtonElementRef = useRef<HTMLButtonElement>(null);
   const [copiedMessageIndex, setCopiedMessageIndex] = useState<number | null>(null);
@@ -1094,6 +1098,18 @@ export const RichTranscriptView = React.forwardRef<
     });
   }, []);
 
+  const toggleGroupExpand = useCallback((groupId: string) => {
+    setExpandedGroups(prev => {
+      const next = new Set(prev);
+      if (next.has(groupId)) {
+        next.delete(groupId);
+      } else {
+        next.add(groupId);
+      }
+      return next;
+    });
+  }, []);
+
   const copyTranscriptViewMessageContent = useCallback(async (message: TranscriptViewMessage, index: number) => {
     try {
       await copyToClipboard(message.text ?? '');
@@ -1181,6 +1197,9 @@ export const RichTranscriptView = React.forwardRef<
       isCopied={copiedMessageIndex === index}
       showThinking={settings.showThinking}
       compactMode={settings.compactMode}
+      verboseToolActivity={settings.verboseToolActivity ?? false}
+      expandedGroups={expandedGroups}
+      onToggleGroup={toggleGroupExpand}
       provider={provider}
       documentContext={documentContext}
       appStartTime={appStartTime}
@@ -1237,6 +1256,15 @@ export const RichTranscriptView = React.forwardRef<
                   className="rich-transcript-settings-checkbox rounded border border-[var(--nim-border)]"
                 />
                 <span>Show Thinking</span>
+              </label>
+              <label className="rich-transcript-settings-label flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={settings.verboseToolActivity ?? false}
+                  onChange={(e) => onSettingsChange({ ...settings, verboseToolActivity: e.target.checked })}
+                  className="rich-transcript-settings-checkbox rounded border border-[var(--nim-border)]"
+                />
+                <span>Verbose tool activity</span>
               </label>
             </div>
           </div>
