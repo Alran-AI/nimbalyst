@@ -49,7 +49,7 @@ export interface LinkContext {
   trackerItem?: (ref: string) => { id: string; href: string } | null;
 }
 
-const CONSOLE_HOST = /^https?:\/\/console\.alran\.com\//i;
+const CONSOLE_HOST = /^https?:\/\/console\.alran\.dev\//i;
 const APP_ONLY = /^(alran|collab):/i;
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 const TRACKER_URN = /^alran:\/\/(?!doc\/)([^/?#\s]+)\/?$/i;

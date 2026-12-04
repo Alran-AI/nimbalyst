@@ -24,7 +24,7 @@ function makeRecord(fields: Record<string, unknown>, system: Partial<TrackerReco
 
 describe('parsePrUrl', () => {
   it('parses a canonical PR URL', () => {
-    expect(parsePrUrl('https://github.com/Alran-AI/nimbalyst/pull/712')).toEqual({
+    expect(parsePrUrl('https://github.com/alran/alran/pull/712')).toEqual({
       remote: 'alran/alran',
       number: 712,
     });
@@ -59,7 +59,7 @@ describe('parsePrUrl', () => {
 describe('getRecordPrReferences', () => {
   it('finds a url field stored as a {url, label} object', () => {
     const record = makeRecord({
-      prUrl: { url: 'https://github.com/Alran-AI/nimbalyst/pull/712', label: '#712' },
+      prUrl: { url: 'https://github.com/alran/alran/pull/712', label: '#712' },
     });
     expect(getRecordPrReferences(record)).toEqual([{ remote: 'alran/alran', number: 712 }]);
   });

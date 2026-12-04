@@ -8,10 +8,6 @@ import ts from 'typescript';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SYNC_SCOPE = [
   'packages/runtime/src/sync',
-  'packages/electron/src/main/services/sync',
-  'packages/electron/src/main/services/SyncManager.ts',
-  ...['MobileSyncHandler', 'mobileCreateRequestHandlers', 'pendingPromptPersistence', 'queuedPromptSyncPublisher']
-    .map((name) => `packages/electron/src/main/services/ai/${name}.ts`),
 ];
 export const SYNC_METHODS = new Set([
   'pushChange', 'syncSessionsToIndex', 'sendCreateSessionResponse',

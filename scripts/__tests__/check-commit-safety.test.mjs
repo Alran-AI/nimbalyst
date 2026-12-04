@@ -94,7 +94,7 @@ test('refuses force-added alran-local, agent-mistakes.md, and gitignored paths w
   expectRefusal(() => runCheck(repo), /alran-local\/plans\/secret plan\.md/);
   expectRefusal(() => runCheck(repo), /docs\/agent-mistakes\.md/);
   expectRefusal(() => runCheck(repo), /build\.log {2}\(matches a \.gitignore rule/);
-  expectRefusal(() => runCheck(repo), /git restore --staged -- docs\/agent-mistakes\.md 'alran-local\/plans\/secret plan\.md' build\.log/);
+  expectRefusal(() => runCheck(repo), /git restore --staged -- 'alran-local\/plans\/secret plan\.md' docs\/agent-mistakes\.md build\.log/);
   expectRefusal(() => git(['commit', '-q', '-m', 'leak']), /refusing to commit/);
 
   git(['restore', '--staged', '--', 'alran-local/plans/secret plan.md', 'docs/agent-mistakes.md', 'build.log']);

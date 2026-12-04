@@ -87,31 +87,6 @@ export const CONTRACT = {
  */
 export const HOSTS = [
   {
-    id: 'desktop-renderer',
-    label: 'Electron renderer (desktop app)',
-    probe: {
-      kind: 'extension-store',
-      imports: [
-        {
-          from: 'packages/electron/src/renderer/plugins/registerTrackerLinkPlugin.tsx',
-          names: ['registerTrackerLinkPlugin'],
-        },
-        {
-          from: 'packages/electron/src/renderer/plugins/registerDocumentLinkPlugin.tsx',
-          names: ['registerDocumentLinkPlugin'],
-        },
-      ],
-      calls: ['registerTrackerLinkPlugin', 'registerDocumentLinkPlugin'],
-    },
-    entry: 'packages/electron/src/renderer/App.tsx',
-    wiring: [
-      { symbol: 'registerTrackerLinkPlugin', call: true },
-      { symbol: 'registerDocumentLinkPlugin', call: true },
-    ],
-    fix: 'packages/electron/src/renderer/plugins/registerTrackerLinkPlugin.tsx'
-      + ' / registerDocumentLinkPlugin.tsx',
-  },
-  {
     id: 'collab-bundle',
     label: 'collab bundle (web console and WebView hosts)',
     // Registration is an exported function, not a module side effect: this

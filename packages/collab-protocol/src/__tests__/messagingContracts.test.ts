@@ -662,7 +662,7 @@ describe("Teams messaging protocol validation", () => {
           version: 1,
           format: "alranMarkdown",
           text: "[Doc](alran://document/doc-1)",
-          entities: [{ start: 0, end: 33, kind: "resource", refIndex: 0 }],
+          entities: [{ start: 0, end: 29, kind: "resource", refIndex: 0 }],
           attachments: [attachment()],
         },
         {
