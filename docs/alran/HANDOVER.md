@@ -1,6 +1,6 @@
 # Alran in the browser on the Ottili Platform: handover
 
-Updated: 2026-12-04 23:35 (Europe/Berlin). Branch `feat/alran-renderer-browser-20261204`, worktree `/ottili/work/worktrees/nimbalyst/alran-renderer-browser-20261204`.
+Updated: 2026-12-04 23:55 (Europe/Berlin). Branch `feat/alran-renderer-browser-20261204`, worktree `/ottili/work/worktrees/nimbalyst/alran-renderer-browser-20261204`.
 
 ## Goal (owner, 2026-12-04)
 
@@ -8,7 +8,7 @@ The real Nimbalyst renderer, named Alran, runs in the browser and is coupled ful
 
 ## Checklist (done = used in the running app as a signed-in member)
 
-- [x] Real renderer boots in the browser (Milestone 1): Project Manager window rendered from the real renderer, with its real main process behind it (screenshot `m1-boot.png`).
+- [x] Real renderer boots in the browser (Milestone 1): Project Manager (`m1-boot.png`), the tutorial project window in Agent mode after onboarding and a reload (`m1-agent-mode-after-reload.png`, onboarding stayed done), Project Manager listing the project (`m1-project-manager-recent.png`). Served over HTTPS at https://ottiliserver02.tailf3a9d6.ts.net:18490 (Tailnet).
 - [ ] Login (Platform OIDC; the local test world uses the door's development password form)
 - [ ] Agent harness: Alran Code only (Claude Code, Codex and the other agents removed, with their settings, onboarding and UI entries)
 - [ ] Agent mode: start a run, see the transcript, answer permissions
@@ -49,6 +49,8 @@ better-sqlite3 must be built for Node (`npm run build-release` in `node_modules/
 - Instance state (SQLite, settings store) lives in the member's sandbox directory; chat history and settings move to the Platform in the next steps.
 - PostHog analytics code is still present in the restored main process and must be removed (PR #1 had removed it).
 
-## Blocker at handover
+## Notes
 
-The server's disk is full (`/dev/sda1` 100 %, 0 bytes free at 23:20). The Platform test world's PostgreSQL (`alran-dev-pg`) cannot write its checkpoint and restarts in a loop, so sign-in answers HTTP 500. Freeing space needs the owner's decision.
+- 2026-12-04 23:20 the server disk ran full; the owner had it cleaned. The cleanup removed the worktrees' `node_modules` (reinstalled; better-sqlite3 rebuilt for Node) and the local Platform stack was restarted (new gateway port, see the session file).
+- The renderer needs a secure context (crypto.randomUUID): the door serves HTTPS with ALRAN_TLS_CERT/ALRAN_TLS_KEY (the host's existing Tailscale certificate, read only).
+- The tutorial's agent sessions are seeded demo transcripts that still name Claude; no agent has run yet.

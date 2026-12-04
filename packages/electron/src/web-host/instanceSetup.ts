@@ -32,7 +32,8 @@ if (!/^[A-Za-z0-9_-]{1,128}$/.test(identity.subjectId) || !/^[A-Za-z0-9_-]{1,128
 const userData = path.resolve(required('ALRAN_HOST_USER_DATA'));
 const home = path.resolve(required('ALRAN_HOST_HOME'));
 const temp = path.resolve(process.env.ALRAN_HOST_TEMP ?? path.join(userData, 'tmp'));
-for (const dir of [userData, home, temp, path.join(userData, 'logs')]) fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+// Electron's well-known folders exist on a desktop; they exist in the sandbox home too.
+for (const dir of [userData, home, temp, path.join(userData, 'logs'), ...['documents', 'downloads', 'desktop'].map((d) => path.join(home, d))]) fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
 
 hostContext.identity = identity;
 hostContext.paths = { userData, home, temp, appPath: path.resolve(required('ALRAN_HOST_APP_PATH')) };

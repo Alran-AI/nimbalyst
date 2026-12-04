@@ -32,6 +32,7 @@
  *   ALRAN_PLATFORM_BROWSER_URL the Platform as the BROWSER reaches it for the login redirect, when it
  *                             differs from ALRAN_PLATFORM_URL (e.g. inside docker). Default: ALRAN_PLATFORM_URL.
  *   PORT / HOST               listen address. Default 8080 / 127.0.0.1.
+ *   ALRAN_TLS_CERT / ALRAN_TLS_KEY  PEM files; when both are set the host serves HTTPS.
  *   ALRAN_STATIC_DIR          built app. Default ../dist next to this file.
  *   ALRAN_DEV_PASSWORD_LOGIN  "1" enables POST /auth/dev-login (username/password against the
  *                             Platform's legacy `POST /v2/auth/sessions`). For local test worlds only;
@@ -40,7 +41,7 @@
 import http from 'node:http';
 import https from 'node:https';
 import { randomBytes } from 'node:crypto';
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer, WebSocket } from 'ws';
@@ -454,7 +455,9 @@ export function createAlranHost(options) {
     });
   }
 
-  const server = http.createServer(onRequest);
+  // The renderer needs a secure context (crypto.randomUUID, crypto.subtle, clipboard), as it has
+  // in Electron: serve HTTPS when a certificate is configured.
+  const server = options.tls ? https.createServer(options.tls, onRequest) : http.createServer(onRequest);
   server.on('upgrade', onUpgrade);
   return { server, sessions };
 }
@@ -469,6 +472,9 @@ if (isMain) {
     platformBrowserUrl: process.env.ALRAN_PLATFORM_BROWSER_URL,
     publicUrl: process.env.ALRAN_PUBLIC_URL ?? `http://${host}:${port}`,
     staticDir: path.resolve(process.env.ALRAN_STATIC_DIR ?? path.join(here, '..', 'out', 'web')),
+    tls: process.env.ALRAN_TLS_CERT && process.env.ALRAN_TLS_KEY
+      ? { cert: readFileSync(process.env.ALRAN_TLS_CERT), key: readFileSync(process.env.ALRAN_TLS_KEY) }
+      : null,
     devPasswordLogin: process.env.ALRAN_DEV_PASSWORD_LOGIN === '1',
     instances: createInstanceManager({
       root: path.resolve(process.env.ALRAN_HOST_ROOT ?? path.join(here, '..', '..', '..', '.alran-host-data')),
@@ -480,6 +486,6 @@ if (isMain) {
     }),
   });
   server.listen(port, host, () => {
-    console.log(`alran-web: http://${host}:${port} -> ${process.env.ALRAN_PLATFORM_URL}`);
+    console.log(`alran-web: ${process.env.ALRAN_TLS_CERT ? 'https' : 'http'}://${host}:${port} -> ${process.env.ALRAN_PLATFORM_URL}`);
   });
 }
