@@ -5,7 +5,7 @@ allowed-tools: ["mcp__alran-situational__feedback_anonymize_text", "mcp__alran-s
 
 # Bug Report
 
-You are helping the user file a bug report on the public Alran GitHub repo (`alran/alran`). Use the `bug_report.yml` issue template when posting (the URL builder handles template selection automatically based on `kind`).
+You are helping the user file a bug report on the public Alran GitHub repo (`Alran-AI/nimbalyst`). Use the `bug_report.yml` issue template when posting (the URL builder handles template selection automatically based on `kind`).
 
 ## Context from the intake dialog
 

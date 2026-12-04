@@ -2,14 +2,13 @@
 
 <h1>Alran: Open-source visual workspace for building with Codex, Claude Code, OpenCode, and other coding agents. </h1><p><strong> Work on everything in one place: sessions, worktrees, tasks, docs, diagrams, mockups, commits, and code.</br> Visually editable. Deeply linked. </br>Free and MIT licensed. Desktop app for macOS, Windows, and Linux, with an iOS companion app.</p>
 
-![Version](https://img.shields.io/github/v/release/alran/alran)
+![Version](https://img.shields.io/github/v/release/Alran-AI/nimbalyst)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)
 
 <p>
 <a href="https://alran.dev">Website</a> ·
 <a href="#download">Download</a> ·
-<a href="https://docs.alran.dev/">Documentation</a> ·
-<a href="https://discord.gg/FgD9S2MCYB">Discord</a>
+<a href="https://alran.dev/docs">Documentation</a>
 </p>
 
 </div>
@@ -113,19 +112,6 @@ Alran automatically checks for updates and notifies you when a new version is av
 
 By default, fresh installs are on the **stable** release channel and only receive promoted releases. If you want early-access builds, switch to the **alpha** channel under **Settings → Advanced → Release Channel**. Alpha builds are rougher and may break; revert to stable any time.
 
-## Telemetry
-
-Alran sends **anonymous usage analytics** to PostHog so we can understand how the app is used and prioritize improvements. We never collect:
-
-- Usernames, emails, or IP addresses (no PII)
-- File contents or file paths (categorized buckets only)
-- API keys or authentication tokens
-- Document, session, or chat content
-
-A randomly-generated anonymous ID is used to correlate events from the same install. You can opt out at any time in **Settings → Advanced → Analytics**.
-
-For the complete list of every event we send and its properties, see [POSTHOG_EVENTS.md](./docs/POSTHOG_EVENTS.md). For the privacy rules our analytics code follows, see [ANALYTICS_GUIDE.md](./docs/ANALYTICS_GUIDE.md).
-
 ## Building from Source
 
 Alran is a TypeScript / Electron monorepo using pnpm workspaces. It needs Node 24 (see `.nvmrc`); pnpm is pinned by the `packageManager` field and provided by corepack.
@@ -161,8 +147,7 @@ For deeper architecture and contributor guidance, see [CLAUDE.md](./CLAUDE.md) a
 
 ## Community
 
-- [Documentation](https://docs.alran.dev/) — watch videos and read the docs
-- [Discord](https://discord.gg/FgD9S2MCYB) — join the discussion
+- [Documentation](https://alran.dev/docs) — watch videos and read the docs
 - [Website](https://alran.dev) — learn more about Alran
 
 ## License
@@ -191,3 +176,7 @@ Built with:
 - [React](https://reactjs.org/)
 - [Monaco Editor](https://microsoft.github.io/monaco-editor/)
 - [Excalidraw](https://excalidraw.com/)
+
+## Attribution
+
+Alran is based on [Nimbalyst](https://github.com/nimbalyst/nimbalyst), MIT licensed. The original copyright and license notices are preserved in [LICENSE](./LICENSE).

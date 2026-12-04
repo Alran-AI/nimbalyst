@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> Project renamed from Nimbalyst to Alran (https://alran.dev). Entries below this release keep the former name for historical accuracy.
+
 ### Added
 <!-- New features go here -->
 

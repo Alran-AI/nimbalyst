@@ -29,13 +29,13 @@ export const NPM_LATEST_URL = `https://registry.npmjs.org/${CLI_PACKAGE}/latest`
 
 /**
  * Where each marketplace publishes the manifest its installs update from. Both
- * marketplaces install from the generated alran/alran-wiki repository,
+ * marketplaces install from the generated Alran-AI/alran-wiki repository,
  * so both read its manifests: the monorepo's copy can be bumped before the
  * mirror is staged, which would announce a version no one can install yet.
  */
 const MIRROR_MANIFESTS: Record<PluginAgent, string> = {
-  claude: 'https://raw.githubusercontent.com/alran/alran-wiki/main/.claude-plugin/plugin.json',
-  codex: 'https://raw.githubusercontent.com/alran/alran-wiki/main/.codex-plugin/plugin.json',
+  claude: 'https://raw.githubusercontent.com/Alran-AI/alran-wiki/main/.claude-plugin/plugin.json',
+  codex: 'https://raw.githubusercontent.com/Alran-AI/alran-wiki/main/.codex-plugin/plugin.json',
 };
 export const MANIFEST_URLS: Record<string, Record<PluginAgent, string>> = {
   alran: MIRROR_MANIFESTS,
