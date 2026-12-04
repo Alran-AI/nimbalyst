@@ -9,7 +9,6 @@
  * package root; explicit runtime subpath imports continue to resolve normally.
  */
 
-export { STYTCH_CONFIG } from './config/stytch';
 export {
   asPersonalJwt,
   asPersonalMemberId,

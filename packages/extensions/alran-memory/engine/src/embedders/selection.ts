@@ -45,6 +45,11 @@ export interface EmbedderSelectionInput {
   cacheDir?: string;
   /** API key value, only read when `apiKeyConfigured` is true. */
   apiKey?: string | null;
+  /**
+   * The OpenAI-compatible embeddings gateway. Without one, semantic matching stays off:
+   * there is no default provider host (Ottili-ONE/ottili-platform#118).
+   */
+  baseUrl?: string | null;
 }
 
 export interface EmbedderSelection {
@@ -88,10 +93,10 @@ export function selectEmbedder(input: EmbedderSelectionInput): EmbedderSelection
     };
   }
 
-  if (input.apiKeyConfigured && input.apiKey) {
+  if (input.apiKeyConfigured && input.apiKey && input.baseUrl) {
     return {
       mode: 'openai',
-      config: { kind: 'openai', apiKey: input.apiKey },
+      config: { kind: 'openai', apiKey: input.apiKey, baseUrl: input.baseUrl },
       reason: 'semantic matching via the configured embedding provider',
       awaitingModelDownload: false,
     };

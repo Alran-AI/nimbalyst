@@ -172,8 +172,6 @@ export type {
 } from './mockup/types';
 // Import for side effects - registers globals on Window
 import './mockup/types';
-// Config
-export { STYTCH_CONFIG, getStytchConfig } from './config/stytch';
 // Extensions
 export * from './extensions';
 // Services

@@ -74,7 +74,8 @@ function buildEmbedderConfig(): EmbedderConfig {
   }
   if (kind === 'openai') {
     const apiKey = process.env.ALRAN_MEMORY_OPENAI_KEY;
-    if (!apiKey) {
+    const baseUrl = process.env.ALRAN_MEMORY_OPENAI_BASEURL;
+    if (!apiKey || !baseUrl) {
       log('optional semantic matching is unavailable; using local keyword retrieval');
       return { kind: 'sparse' };
     }
@@ -85,7 +86,7 @@ function buildEmbedderConfig(): EmbedderConfig {
       dims: process.env.ALRAN_MEMORY_OPENAI_DIMS
         ? Number(process.env.ALRAN_MEMORY_OPENAI_DIMS)
         : undefined,
-      baseUrl: process.env.ALRAN_MEMORY_OPENAI_BASEURL,
+      baseUrl,
     };
   }
   throw new Error(`Unknown embedder kind: ${kind}`);

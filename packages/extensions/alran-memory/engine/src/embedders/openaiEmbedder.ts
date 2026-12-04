@@ -11,15 +11,17 @@ export interface OpenAIEmbedderConfig {
   model?: string;
   /** Default: 1536 (text-embedding-3-small native dim). */
   dims?: number;
-  /** Override for OpenAI-compatible gateways. Default: https://api.openai.com/v1 */
-  baseUrl?: string;
+  /**
+   * The OpenAI-compatible embeddings endpoint base (e.g. the Ottili Platform AI gateway).
+   * Required: Alran never calls a model provider directly (Ottili-ONE/ottili-platform#118).
+   */
+  baseUrl: string;
   /** Max texts per request. Default: 128. */
   batchSize?: number;
 }
 
 const DEFAULT_MODEL = 'text-embedding-3-small';
 const DEFAULT_DIMS = 1536;
-const DEFAULT_BASE_URL = 'https://api.openai.com/v1';
 const DEFAULT_BATCH = 128;
 
 export class OpenAIEmbedder implements Embedder {
@@ -30,11 +32,12 @@ export class OpenAIEmbedder implements Embedder {
 
   constructor(config: OpenAIEmbedderConfig) {
     if (!config.apiKey) throw new Error('OpenAIEmbedder requires an apiKey');
+    if (!config.baseUrl) throw new Error('OpenAIEmbedder requires an explicit baseUrl (an OpenAI-compatible gateway)');
     const model = config.model ?? DEFAULT_MODEL;
     const dims = config.dims ?? DEFAULT_DIMS;
     this.info = { id: 'openai', model, dims };
     this.apiKey = config.apiKey;
-    this.baseUrl = (config.baseUrl ?? DEFAULT_BASE_URL).replace(/\/$/, '');
+    this.baseUrl = config.baseUrl.replace(/\/$/, '');
     this.batchSize = config.batchSize ?? DEFAULT_BATCH;
   }
 

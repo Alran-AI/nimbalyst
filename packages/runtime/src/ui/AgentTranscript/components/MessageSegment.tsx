@@ -6,7 +6,6 @@ import type { ChildUpdateDisplay } from '../utils/parseChildSessionUpdate';
 import { JSONViewer } from './JSONViewer';
 import { DiffViewer } from './DiffViewer';
 import { LoginRequiredWidget } from './LoginRequiredWidget';
-import { OpenAIAuthWidget } from './OpenAIAuthWidget';
 import { CodexAuthRequiredWidget } from './CodexAuthRequiredWidget';
 import { ContextLimitWidget } from './ContextLimitWidget';
 import { classifyContextFailure, isCompactionFailureText } from './contextFailureDetection';
@@ -131,16 +130,6 @@ export const MessageSegment = React.memo(function MessageSegment({
     return false;
   };
 
-  // Helper function to check if content indicates an OpenAI authentication error
-  // Matches 401 Unauthorized responses from api.openai.com
-  const isOpenAIAuthError = (text: string): boolean => {
-    const lowerText = text.toLowerCase();
-    return (
-      lowerText.includes('api.openai.com') &&
-      (lowerText.includes('401 unauthorized') || (lowerText.includes('401') && lowerText.includes('authentication')))
-    );
-  };
-
   // Helper function to check if content contains a rate limit marker
   const isRateLimitContent = (text: string): boolean => {
     return text.includes('[RATE_LIMIT_WARNING]') || text.includes('[RATE_LIMIT]');
@@ -220,11 +209,6 @@ export const MessageSegment = React.memo(function MessageSegment({
           onCompact={onCompact}
         />
       );
-    }
-
-    // Check if this is an OpenAI auth error in the message content
-    if (!isUser && isOpenAIAuthError(message.text ?? '')) {
-      return shouldShowLoginWidget ? <OpenAIAuthWidget /> : null;
     }
 
     // Check if this is a login-required error in the message content
@@ -378,21 +362,13 @@ export const MessageSegment = React.memo(function MessageSegment({
     const errorMessage = message.text || 'Error';
 
     // Pre-flight Codex app-server auth failure -- prefer the structured CTA
-    // over the generic OpenAIAuthWidget so the user gets a one-click jump to
+    // over a generic login error so the user gets a one-click jump to
     // the new Codex auth panel in Settings. shouldShowLoginWidget gates this
     // for history rendering (same rule as other auth widgets).
     if (message.isCodexAuthRequired && shouldShowLoginWidget) {
       return <CodexAuthRequiredWidget fallbackMessage={errorMessage} />;
     }
     if (message.isCodexAuthRequired && !shouldShowLoginWidget) {
-      return null;
-    }
-
-    // Check if this is an OpenAI authentication error
-    if (isOpenAIAuthError(errorMessage) && shouldShowLoginWidget) {
-      return <OpenAIAuthWidget />;
-    }
-    if (isOpenAIAuthError(errorMessage) && !shouldShowLoginWidget) {
       return null;
     }
 

@@ -6,7 +6,6 @@ export { MessageSegment } from './MessageSegment';
 export { FileEditsSidebar } from './FileEditsSidebar';
 export { TodosSidebar } from './TodosSidebar';
 export { LoginRequiredWidget } from './LoginRequiredWidget';
-export { OpenAIAuthWidget } from './OpenAIAuthWidget';
 export {
   CodexAuthRequiredWidget,
   OPEN_CODEX_AUTH_SETTINGS_EVENT,

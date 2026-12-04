@@ -77,7 +77,7 @@ export type ServerTeamState = ProtocolTeamState;
 // ============================================================================
 
 export interface TeamSyncConfig extends TypePlacementCallbacks, ItemPlacementCallbacks {
-  /** WebSocket server URL (e.g., wss://sync.alran.dev) */
+  /** WebSocket server URL (the Ottili Platform relay, e.g. wss://<platform>/v2/alran-collab) */
   serverUrl: string;
 
   /** Optional host WebSocket factory (Electron main and other non-DOM hosts). */

@@ -152,35 +152,13 @@ function collapseToEntities(hits: SearchHit[], limit: number): GlobalSearchResul
     .slice(0, limit);
 }
 
-/** Chat model used for auto-distillation. Cheap + good at structured extraction. */
-const DISTILL_MODEL = 'gpt-4o-mini';
-
 /**
- * One-shot OpenAI chat completion for fact distillation. Mirrors the embedder's
- * raw-fetch approach (key from the broker, never process.env) so the backend
- * module needs no extra dependency. Returns the assistant message text.
+ * Fact distillation needed a direct OpenAI chat completion from the client. Alran never calls a
+ * model provider from the client; it comes back through the Ottili Platform AI gateway
+ * (Ottili-ONE/ottili-platform#118). Until then the tool reports "unavailable".
  */
-async function chatComplete(messages: ChatMessage[], apiKey: string): Promise<string> {
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: DISTILL_MODEL,
-      temperature: 0,
-      messages,
-    }),
-  });
-  if (!res.ok) {
-    const body = await res.text().catch(() => '');
-    throw new Error(`OpenAI chat completion failed (${res.status}): ${body.slice(0, 300)}`);
-  }
-  const json = (await res.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-  return json.choices?.[0]?.message?.content ?? '';
+async function chatComplete(_messages: ChatMessage[], _apiKey: string): Promise<string> {
+  throw new Error('Fact distillation needs the Ottili Platform AI gateway (Ottili-ONE/ottili-platform#118)');
 }
 
 /**
