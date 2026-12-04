@@ -113,18 +113,39 @@ function decodeObject(record: Record<string, unknown>): Record<string, unknown> 
 /** Browser -> host frames. */
 export type ClientFrame =
   | { t: 'invoke'; id: number; channel: string; args: unknown[] }
-  | { t: 'send'; channel: string; args: unknown[] };
+  | { t: 'send'; channel: string; args: unknown[] }
+  /** The renderer finished starting (the page "loaded"). */
+  | { t: 'loaded' }
+  /** Tab state the main process asks Electron for: focus, size, colour scheme, user activity. */
+  | { t: 'env'; focused?: boolean; width?: number; height?: number; prefersDark?: boolean; active?: boolean }
+  | { t: 'command-result'; id: number; ok: boolean; value?: unknown; error?: string };
 
 /** Host -> browser frames. */
 export type HostFrame =
   | { t: 'result'; id: number; ok: true; value: unknown }
   | { t: 'result'; id: number; ok: false; error: { name: string; message: string } }
   | { t: 'event'; channel: string; args: unknown[] }
-  | { t: 'hello'; instance: string; boot: BootSnapshot };
+  | { t: 'hello'; instance: string; boot: BootSnapshot }
+  /** Something only the browser can do for the main process (open a URL, notify, set the title). */
+  | { t: 'command'; id: number; name: string; payload: unknown };
 
-/** What the preload's three synchronous channels need, read by the host before the renderer starts. */
+/** Query parameters the tab sends with the WebSocket upgrade. */
+export interface TabHello {
+  /** The window this tab rendered before a reload (sessionStorage), so it gets the same one back. */
+  window?: string;
+  prefersDark: boolean;
+  width: number;
+  height: number;
+  dpr: number;
+  locale: string;
+}
+
+/** What the renderer needs before it starts, read from the real main process by the host. */
 export interface BootSnapshot {
+  /** Values of the preload's synchronous channels, computed by their real `ipcMain.on` handlers. */
   sync: Record<string, unknown>;
+  /** Browser-build capability flags (desktop-only features are off). */
   capabilities: Record<string, boolean>;
   user: { subjectId: string; companyId: string; displayName: string | null };
+  window: { id: number; url: string };
 }

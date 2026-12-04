@@ -47,6 +47,13 @@ function deliver(frame: HostFrame) {
     }
     return;
   }
+  if (frame.t === 'command') {
+    void runCommand(frame.name, frame.payload).then(
+      (value) => post({ t: 'command-result', id: frame.id, ok: true, value: encode(value) }),
+      (error) => post({ t: 'command-result', id: frame.id, ok: false, error: error instanceof Error ? error.message : String(error) }),
+    );
+    return;
+  }
   if (frame.t === 'event') {
     const set = listeners.get(frame.channel);
     if (!set || set.size === 0) return;
@@ -60,6 +67,101 @@ function deliver(frame: HostFrame) {
       }
     }
   }
+}
+
+/**
+ * What the main process asks of the browser (see `src/web-host/electron`): each command is
+ * something Electron did natively and the browser does with its own API.
+ */
+async function runCommand(name: string, payload: unknown): Promise<unknown> {
+  switch (name) {
+    case 'open-external': {
+      const opened = window.open(String(payload), '_blank', 'noopener,noreferrer');
+      if (!opened) throw new Error('The browser blocked the new tab');
+      return true;
+    }
+    case 'title':
+      document.title = String(payload);
+      return true;
+    case 'focus':
+      window.focus();
+      return true;
+    case 'reload':
+      location.reload();
+      return true;
+    case 'print':
+      window.print();
+      return true;
+    case 'download': {
+      const a = document.createElement('a');
+      a.href = String(payload);
+      a.download = '';
+      a.click();
+      return true;
+    }
+    case 'clipboard-write':
+      await navigator.clipboard.writeText(String(payload));
+      return true;
+    case 'clipboard-read':
+      return navigator.clipboard.readText();
+    case 'clipboard-write-item': {
+      const { type, data, base64 } = payload as { type: string; data: string; base64: boolean };
+      const blob = base64
+        ? new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type })
+        : new Blob([data], { type });
+      await navigator.clipboard.write([new ClipboardItem({ [type]: blob })]);
+      return true;
+    }
+    case 'edit':
+      return document.execCommand(String(payload));
+    case 'attention':
+      return true;
+    case 'notification': {
+      const { title, body, silent } = payload as { title: string; body: string; silent: boolean };
+      if (!('Notification' in window)) throw new Error('This browser has no notifications');
+      if (Notification.permission === 'default') await Notification.requestPermission();
+      if (Notification.permission !== 'granted') throw new Error('Notifications are blocked for Alran in this browser');
+      return new Promise((resolve) => {
+        const n = new Notification(title, { body, silent });
+        n.onclick = () => { window.focus(); resolve({ clicked: true }); };
+        n.onclose = () => resolve({ clicked: false });
+      });
+    }
+    case 'message-box': {
+      const o = payload as { type?: string; title?: string; message?: string; detail?: string; buttons?: string[]; cancelId?: number; defaultId?: number };
+      const text = [o.message, o.detail].filter(Boolean).join('\n\n');
+      const buttons = o.buttons ?? ['OK'];
+      if (buttons.length <= 1) {
+        window.alert(text);
+        return { response: 0 };
+      }
+      if (buttons.length === 2) {
+        const cancel = o.cancelId ?? 1;
+        const ok = cancel === 0 ? 1 : 0;
+        return { response: window.confirm(`${text}\n\n[OK] = ${buttons[ok]}   [Cancel] = ${buttons[cancel]}`) ? ok : cancel };
+      }
+      const answer = window.prompt(`${text}\n\n${buttons.map((b, i) => `${i + 1}: ${b}`).join('\n')}`, String((o.defaultId ?? 0) + 1));
+      const index = answer === null ? (o.cancelId ?? buttons.length - 1) : Number(answer) - 1;
+      return { response: Number.isInteger(index) && index >= 0 && index < buttons.length ? index : (o.cancelId ?? buttons.length - 1) };
+    }
+    case 'window-hidden':
+    case 'window-closed':
+      // The main process closed this tab's window (e.g. the Project Manager after a project
+      // opened). Like Electron moving on to the next window, the tab takes the next free one.
+      sessionStorage.removeItem('alran-host-window');
+      setTimeout(() => location.reload(), 0);
+      return true;
+    default:
+      throw new Error(`Unknown Alran host command '${name}'`);
+  }
+}
+
+/** Report tab state (focus, size, colour scheme, activity) and the end of renderer start-up. */
+export function reportLoaded() {
+  post({ t: 'loaded' });
+}
+export function reportEnvironment(env: Omit<Extract<ClientFrame, { t: 'env' }>, 't'>) {
+  post({ t: 'env', ...env });
 }
 
 function post(frame: ClientFrame) {

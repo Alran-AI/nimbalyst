@@ -52,6 +52,8 @@ verifyDepsBeforeRun: warn
 allowBuilds:
   '@fortawesome/fontawesome-free': true
   '@vscode/ripgrep': true
+  # Windows installer tooling of the desktop build; not used by the browser build
+  electron-winstaller: false
   better-sqlite3: true
   bufferutil: true
   core-js: true

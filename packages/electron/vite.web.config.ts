@@ -19,7 +19,10 @@ function bootInsteadOfRendererEntry(): Plugin {
   return {
     name: 'alran-web-boot-entry',
     enforce: 'pre',
-    transformIndexHtml(html) {
+    transformIndexHtml: {
+      // Must run before Vite bundles the page's module scripts.
+      order: 'pre',
+      handler(html) {
       const entry = '<script type="module" src="./index.tsx"></script>';
       if (html.includes('web/boot.ts') || !html.includes('index.tsx')) {
         if (/src="[^"]*index\.tsx"/.test(html)) throw new Error('renderer index.html loads index.tsx alongside the web boot');
@@ -27,6 +30,7 @@ function bootInsteadOfRendererEntry(): Plugin {
       }
       if (!html.includes(entry)) throw new Error('renderer index.html no longer has the ./index.tsx entry the web boot replaces');
       return html.replace(entry, '<script type="module" src="../web/boot.ts"></script>');
+      },
     },
   };
 }
