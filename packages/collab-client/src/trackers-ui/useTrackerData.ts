@@ -14,7 +14,7 @@
  */
 
 import { useCallback, useRef, useSyncExternalStore } from 'react';
-import type { TrackerDataCommand, TrackerDataCommandResult } from '@nimbalyst/collab-client/trackers';
+import type { TrackerDataCommand, TrackerDataCommandResult } from '@alran/collab-client/trackers';
 import { useTrackerDataStoreOrThrow } from './TrackersUIProvider';
 import type { TrackerDataState } from './trackerDataStore';
 

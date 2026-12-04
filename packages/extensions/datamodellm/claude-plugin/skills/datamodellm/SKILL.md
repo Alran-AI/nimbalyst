@@ -1,11 +1,11 @@
 ---
 name: datamodellm
-description: Create visual data models for database schemas using Nimbalyst's DataModelLM editor. Use when the user wants to design a data model, database schema, entity relationship diagram, or Prisma schema.
+description: Create visual data models for database schemas using Alran's DataModelLM editor. Use when the user wants to design a data model, database schema, entity relationship diagram, or Prisma schema.
 ---
 
 # DataModelLM - Visual Data Modeling
 
-DataModelLM is Nimbalyst's visual editor for creating database schemas using Prisma format. It displays entity-relationship diagrams with a visual canvas.
+DataModelLM is Alran's visual editor for creating database schemas using Prisma format. It displays entity-relationship diagrams with a visual canvas.
 
 ## When to Use DataModelLM
 
@@ -23,16 +23,16 @@ DataModelLM is Nimbalyst's visual editor for creating database schemas using Pri
 
 ### Required Header
 
-Every DataModelLM file MUST start with a `@nimbalyst` metadata comment:
+Every DataModelLM file MUST start with a `@alran` metadata comment:
 
 ```prisma
-// @nimbalyst {"viewport":{"x":0,"y":0,"zoom":1},"positions":{},"entityViewMode":"standard"}
+// @alran {"viewport":{"x":0,"y":0,"zoom":1},"positions":{},"entityViewMode":"standard"}
 ```
 
 ### Basic Structure
 
 ```prisma
-// @nimbalyst {"viewport":{"x":0,"y":0,"zoom":1},"positions":{},"entityViewMode":"standard"}
+// @alran {"viewport":{"x":0,"y":0,"zoom":1},"positions":{},"entityViewMode":"standard"}
 
 datasource db {
   provider = "postgresql"
@@ -113,7 +113,7 @@ model Category {
 
 ## Best Practices
 
-1. **Always include the @nimbalyst header** - Required for visual editor
+1. **Always include the @alran header** - Required for visual editor
 2. **Use meaningful model names** - PascalCase, singular (User not Users)
 3. **Include timestamps** - Add createdAt and updatedAt to most models
 4. **Define explicit relations** - Always specify @relation with fields and references

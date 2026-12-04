@@ -9,8 +9,8 @@
  * comment mode never re-renders the mockup.
  */
 
-export const COMMENT_MODE_CLASS = "nimbalyst-comment-mode";
-export const COMMENT_TARGET_CLASS = "nimbalyst-comment-target";
+export const COMMENT_MODE_CLASS = "alran-comment-mode";
+export const COMMENT_TARGET_CLASS = "alran-comment-target";
 
 export const COMMENT_MODE_STYLES = `
 .${COMMENT_MODE_CLASS}, .${COMMENT_MODE_CLASS} * {

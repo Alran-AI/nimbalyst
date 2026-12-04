@@ -96,19 +96,19 @@ describe('providerPayloadSlots -- codex', () => {
   });
 });
 
-describe('providerPayloadSlots -- Nimbalyst envelope', () => {
-  it('surfaces nimbalyst_tool_result so a policy can decline it explicitly', () => {
+describe('providerPayloadSlots -- Alran envelope', () => {
+  it('surfaces alran_tool_result so a policy can decline it explicitly', () => {
     // The registry reports the slot; declining is the retention pass's call,
     // because this payload may be the user's own AskUserQuestion answers.
-    const chunk = { type: 'nimbalyst_tool_result', tool_use_id: 't', result: '{"answers":{}}' };
+    const chunk = { type: 'alran_tool_result', tool_use_id: 't', result: '{"answers":{}}' };
     const slots = providerPayloadSlots(chunk, 'claude-code');
 
     expect(slots.map((s) => s.path)).toEqual(['result']);
-    expect(slots[0].kind).toBe('nimbalystToolResult');
+    expect(slots[0].kind).toBe('alranToolResult');
   });
 
-  it('offers no slot on a nimbalyst_tool_use call', () => {
-    const chunk = { type: 'nimbalyst_tool_use', id: 't', name: 'AskUserQuestion', input: { questions: [] } };
+  it('offers no slot on a alran_tool_use call', () => {
+    const chunk = { type: 'alran_tool_use', id: 't', name: 'AskUserQuestion', input: { questions: [] } };
     expect(paths(chunk, 'claude-code')).toEqual([]);
   });
 });

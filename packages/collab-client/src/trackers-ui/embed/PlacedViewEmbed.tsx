@@ -10,11 +10,11 @@
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type JSX, type ReactNode } from 'react';
-import type { CollabOpenOptions } from '@nimbalyst/collab-client/core';
-import { createPlacedViewUrl, type PlacedViewTarget } from '@nimbalyst/runtime/core/placedViewUrl';
-import { QuadrantChart } from '@nimbalyst/runtime/ui/quadrant/QuadrantChart';
-import { globalRegistry } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import type { SavedView } from '@nimbalyst/collab-client/trackers';
+import type { CollabOpenOptions } from '@alran/collab-client/core';
+import { createPlacedViewUrl, type PlacedViewTarget } from '@alran/runtime/core/placedViewUrl';
+import { QuadrantChart } from '@alran/runtime/ui/quadrant/QuadrantChart';
+import { globalRegistry } from '@alran/runtime/plugins/TrackerPlugin/models';
+import type { SavedView } from '@alran/collab-client/trackers';
 import { useTrackersUI } from '../TrackersUIProvider';
 import { useTrackerDataSelector } from '../useTrackerData';
 import { useTrackerViewRows } from '../useTrackerViewRows';
@@ -24,7 +24,7 @@ import { quadrantData } from './quadrantData';
 import { ChartViewEmbed } from './ChartViewEmbed';
 import { PlacedViewNote } from './PlacedViewNote';
 import { MarksListEmbed } from './MarksListEmbed';
-import { getDefaultColumnConfig, resolveColumnsForType } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+import { getDefaultColumnConfig, resolveColumnsForType } from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 import { PlacedViewSettings } from './PlacedViewSettings';
 import type { PlacedViewHandoff } from '../page/placedViewHandoff';
 import { createTrackerFilterFields } from '../createTrackerFilterFields';

@@ -26,7 +26,7 @@ import {
   useRole,
 } from '@floating-ui/react';
 import { windowControlsClearance } from '../../../ui/floating/windowControlsClearance';
-import type { CitationFieldValue, FieldDefinition } from '@nimbalyst/tracker-schema';
+import type { CitationFieldValue, FieldDefinition } from '@alran/tracker-schema';
 import { MaterialSymbol } from '../../../ui/icons/MaterialSymbol';
 import { CitationInspector, type CitationInspectorHost } from './CitationInspector';
 import type { RelationshipCandidate } from './RelationshipFieldEditor';

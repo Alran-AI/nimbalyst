@@ -11,8 +11,8 @@ import * as Y from 'yjs';
 import {
   registerCollabContentAdapter,
   getRevisionSnapshotFns,
-} from '@nimbalyst/collab-adapters';
-import type { CollabContentAdapter } from '@nimbalyst/collab-adapters';
+} from '@alran/collab-adapters';
+import type { CollabContentAdapter } from '@alran/collab-adapters';
 import { previewRevisionSnapshot } from '../revisionSnapshotBridge';
 
 const textAdapter: CollabContentAdapter = {

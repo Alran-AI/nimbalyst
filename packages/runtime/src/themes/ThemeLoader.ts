@@ -1,7 +1,7 @@
 /**
  * Theme Loader
  *
- * Platform-agnostic theme loading system for Nimbalyst.
+ * Platform-agnostic theme loading system for Alran.
  * Handles discovery, validation, and lifecycle management of themes.
  *
  * Unlike extensions, themes are data-only and cannot contain executable code.
@@ -15,7 +15,7 @@ import type {
   ThemeValidationResult,
   ThemeSource,
   ThemeColorKey,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 const THEME_MANIFEST_FILENAME = 'theme.json';
 const MAX_THEME_SIZE_BYTES = 5 * 1024 * 1024; // 5MB

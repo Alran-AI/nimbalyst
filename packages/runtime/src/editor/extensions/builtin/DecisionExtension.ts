@@ -36,7 +36,7 @@ import { DECISION_TRANSFORMER } from "../../plugins/DecisionPlugin/DecisionTrans
 import { INSERT_DECISION_COMMAND } from "../../plugins/DecisionPlugin/DecisionCommands";
 import { setExtensionContributions } from "../extensionContributionsStore";
 
-const NAME = "@nimbalyst/editor/decision";
+const NAME = "@alran/editor/decision";
 
 function $decisionIdAppearsBefore(target: DecisionNode, id: string): boolean {
   const stack: LexicalNode[] = [...$getRoot().getChildren()].reverse();

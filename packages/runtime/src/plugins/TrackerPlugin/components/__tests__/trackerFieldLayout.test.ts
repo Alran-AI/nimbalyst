@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, it, expect } from 'vitest';
 import { globalRegistry } from '../../models';
-import { emptyLabelRegistry, type TrackerDataModel } from '@nimbalyst/tracker-schema';
+import { emptyLabelRegistry, type TrackerDataModel } from '@alran/tracker-schema';
 import {
   resolveTrackerLabelFields,
   unwrapLabelFieldValues,

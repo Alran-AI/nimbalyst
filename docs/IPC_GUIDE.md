@@ -1,10 +1,10 @@
-# IPC Guide for Nimbalyst
+# IPC Guide for Alran
 
-This document explains how inter-process communication (IPC) is organized in the Electron application that powers Nimbalyst. Use it as a reference when adding new platform features or debugging communication between the renderer and the main process.
+This document explains how inter-process communication (IPC) is organized in the Electron application that powers Alran. Use it as a reference when adding new platform features or debugging communication between the renderer and the main process.
 
 ## Architecture Overview
 
-Nimbalyst runs as a typical secure Electron app:
+Alran runs as a typical secure Electron app:
 - **Main process** (Node.js environment) manages application state, filesystem access, and window lifecycles. Its entry point is `packages/electron/src/main/index.ts`.
 - **Preload script** (`packages/electron/src/preload/index.ts`) runs in an isolated context for every `BrowserWindow`. It exposes a curated `window.electronAPI` object via `contextBridge` so renderers never import `electron` directly.
 - **Renderer** (React app in `packages/electron/src/renderer/`) consumes the safe API surface exported by the preload script and never touches Node globals.
@@ -194,7 +194,7 @@ When invoking IPC from the renderer:
 
 **CRITICAL: Workspace-scoped IPC handlers MUST take `workspacePath` as a required parameter.**
 
-Nimbalyst is multi-window: every workspace runs in its own `BrowserWindow`. Any IPC channel that operates on workspace-scoped data (sessions, files, trackers, worktrees, project state, etc.) MUST receive `workspacePath` from the renderer as an explicit argument. The renderer always knows its window's workspace — pass it.
+Alran is multi-window: every workspace runs in its own `BrowserWindow`. Any IPC channel that operates on workspace-scoped data (sessions, files, trackers, worktrees, project state, etc.) MUST receive `workspacePath` from the renderer as an explicit argument. The renderer always knows its window's workspace — pass it.
 
 Main-process handlers and services MUST NOT fall back to module-level "current workspace" state (e.g. a `currentWorkspacePath` field on a singleton service). That state is shared across all windows and last-write-wins between them: whichever window most recently set it wins, and other windows silently get the wrong workspace context. Symptoms include:
 
@@ -290,7 +290,7 @@ For legacy channels where the preload signature is locked, you can resolve the w
 - Validate arguments in the main handler before touching the filesystem or executing shell commands.
 - Prefer whitelisting operations instead of passing through arbitrary channel names from the renderer.
 
-Following this pattern keeps Nimbalyst's IPC predictable, testable, and secure while still letting features evolve quickly.
+Following this pattern keeps Alran's IPC predictable, testable, and secure while still letting features evolve quickly.
 
 ## Related Documentation
 

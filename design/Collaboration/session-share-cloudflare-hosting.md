@@ -38,7 +38,7 @@ Builds on Phase 1 (HTML export) by uploading the same self-contained HTML file t
 
 - Phase 1 complete: `SessionHtmlExporter` generates self-contained HTML files
 - Stytch authentication already in place (same accounts used for sync)
-- CollabV3 Cloudflare Worker already deployed at `sync.nimbalyst.com`
+- CollabV3 Cloudflare Worker already deployed at `sync.alran.dev`
 
 ## Architecture
 
@@ -62,13 +62,13 @@ The collabv3 Worker already has:
 - Stytch JWT validation
 - CORS configuration
 - Environment setup (dev/staging/production)
-- Domain at `sync.nimbalyst.com`
+- Domain at `sync.alran.dev`
 
 Adding a few HTTP routes for upload/serve is simpler than deploying a separate Worker. The share functionality is a natural extension of the sync infrastructure.
 
 ### Cloudflare resources needed
 
-1. **R2 Bucket** (`nimbalyst-session-shares`)
+1. **R2 Bucket** (`alran-session-shares`)
   - Stores the HTML files
   - Key format: `shares/{shareId}.html`
   - No public access - served through Worker (allows access control later)
@@ -85,12 +85,12 @@ Adding a few HTTP routes for upload/serve is simpler than deploying a separate W
 ### URL format
 
 ```
-https://sync.nimbalyst.com/share/{shareId}
+https://sync.alran.dev/share/{shareId}
 ```
 
 Where `shareId` is a 22-character base62 random ID (a-z, A-Z, 0-9), providing ~131 bits of entropy. Example: `aB3kM9xPqR7nWz2vLc4jYh`. Compact enough for URLs, cryptographically unguessable.
 
-Alternatively, could use a dedicated subdomain like `share.nimbalyst.com` pointing to the same Worker, which reads cleaner. Decision: start with `sync.nimbalyst.com/share/` and add a subdomain later if desired.
+Alternatively, could use a dedicated subdomain like `share.alran.dev` pointing to the same Worker, which reads cleaner. Decision: start with `sync.alran.dev/share/` and add a subdomain later if desired.
 
 ## Data Model
 
@@ -186,7 +186,7 @@ async function handleShareUpload(request: Request, env: Env) {
   ).bind(shareId, userId, sessionId, title, r2Key, html.length, new Date().toISOString()).run();
 
   // 7. Return URL
-  const shareUrl = `https://sync.nimbalyst.com/share/${shareId}`;
+  const shareUrl = `https://sync.alran.dev/share/${shareId}`;
   return Response.json({ shareId, url: shareUrl });
 }
 ```
@@ -245,7 +245,7 @@ safeHandle('share:sessionAsLink', async (event, options: { sessionId: string }) 
   const html = exportSessionToHtml(session);
 
   // 3. Upload to server
-  const serverUrl = getSyncServerUrl(); // https://sync.nimbalyst.com
+  const serverUrl = getSyncServerUrl(); // https://sync.alran.dev
   const response = await fetch(`${serverUrl}/share`, {
     method: 'POST',
     headers: {
@@ -329,11 +329,11 @@ Shared Links
   [list of shared links]
   ┌─────────────────────────────────────────────────────────┐
   │  Fix token validation bug                    12 views   │
-  │  sync.nimbalyst.com/share/aB3kM...   Feb 5, 2026       │
+  │  sync.alran.dev/share/aB3kM...   Feb 5, 2026       │
   │                              [Copy link]  [Delete]      │
   ├─────────────────────────────────────────────────────────┤
   │  Database migration plan                      3 views   │
-  │  sync.nimbalyst.com/share/xR7pQ...   Feb 3, 2026       │
+  │  sync.alran.dev/share/xR7pQ...   Feb 3, 2026       │
   │                              [Copy link]  [Delete]      │
   └─────────────────────────────────────────────────────────┘
 
@@ -362,7 +362,7 @@ Shared Links
 
 ## Security considerations
 
-1. **Upload requires auth**: Only authenticated Nimbalyst users can upload. Prevents abuse.
+1. **Upload requires auth**: Only authenticated Alran users can upload. Prevents abuse.
 2. **Viewing is public**: Anyone with the link can view. This is intentional - the point is easy sharing. The share ID (22 chars, base62) provides ~131 bits of entropy - on par with cryptographic tokens and infeasible to brute-force.
 3. **Content is NOT encrypted**: Unlike sync messages, shared sessions are stored in plaintext HTML on R2. This is by design - recipients need to view them without any key.
 4. **Owner can delete**: Users can remove their shares at any time.
@@ -433,7 +433,7 @@ Shared Links
 
 - **Expiring links**: Option to set TTL when sharing (1 day, 1 week, 30 days)
 - **Custom slugs**: Let users choose a readable URL slug
-- **Share subdomain**: `share.nimbalyst.com/{shareId}` for cleaner URLs
+- **Share subdomain**: `share.alran.dev/{shareId}` for cleaner URLs
 - **Password-protected shares**: Optional password for sensitive sessions
 - **OG meta tags**: Add OpenGraph tags to the HTML so Slack/Discord show rich previews
 - **Share analytics**: View count trends, geographic breakdown

@@ -3,14 +3,14 @@
  *
  * Users who route Claude Code through their own gateway (a local model router,
  * a corporate proxy) name their models in Claude's settings.json under
- * `modelPicker.options`. Nimbalyst stores such a selection as
+ * `modelPicker.options`. Alran stores such a selection as
  * `claude-code:custom/<model>` (or `claude-code-cli:custom/<model>`) and passes
  * `<model>` to the SDK / CLI verbatim: no pinning, no `[1m]` rewriting, case
  * preserved. The `custom/` namespace can never collide with a built-in variant,
  * so a router model named `opus` still stays a custom model.
  *
  * `behavesAs` (a full Anthropic model id such as `claude-opus-4-8`) tells
- * Nimbalyst which built-in variant's capabilities to assume (context window,
+ * Alran which built-in variant's capabilities to assume (context window,
  * effort, thinking). Options are registered per process by whoever loads the
  * model list (main from Claude settings, renderer from the fetched model list).
  */

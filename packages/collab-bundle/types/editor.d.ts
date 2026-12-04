@@ -397,7 +397,7 @@ export type EditorBridgeMessage =
   | { type: 'flushCompleted'; requestId: string; result: CollabEditorFlushResult }
   | { type: 'error'; message: string; stack?: string };
 
-export interface NimbalystEditorBridgeApi {
+export interface AlranEditorBridgeApi {
   mount(request: BridgeMountRequest): void;
   provideTeamJwt(response: BridgeAuthResponse): void;
   flush(request: BridgeFlushRequest): Promise<CollabEditorFlushResult>;
@@ -491,7 +491,7 @@ export declare function openConsoleLink(href: string): boolean;
 export type PageReferenceOpener = (documentId: string, options: { newTab: boolean }) => void;
 /**
  * How this host opens an `@` reference chip to a team page
- * (`nimbalyst://doc/<id>`). Returns the uninstall.
+ * (`alran://doc/<id>`). Returns the uninstall.
  */
 export declare function setPageReferenceOpener(next: PageReferenceOpener): () => void;
 /** Opens a relative file link (`Personas/CMO.md`) as written; `currentDocumentPath` is null in the browser. */

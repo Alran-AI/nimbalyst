@@ -2,12 +2,12 @@
  * Where the project's local wiki folder is.
  *
  * Resolution order: an explicit location (`--location`), else the project's
- * setting file `.nimbalyst/local-wiki.json` (`{ "location": "nimbalyst-local/wiki" }`,
- * which the desktop app reads too), else the default `nimbalyst-local/wiki`.
+ * setting file `.alran/local-wiki.json` (`{ "location": "alran-local/wiki" }`,
+ * which the desktop app reads too), else the default `alran-local/wiki`.
  * A relative setting is relative to the project root.
  *
  * The project root is the MAIN checkout, also from inside a git worktree:
- * `nimbalyst-local/` is gitignored, so a worktree has no copy of it, and every
+ * `alran-local/` is gitignored, so a worktree has no copy of it, and every
  * worktree of a project shares one local wiki.
  */
 import { execFileSync } from 'node:child_process';
@@ -15,9 +15,9 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { usageError } from '../cli/exitCodes.js';
 
-export const DEFAULT_LOCATION = 'nimbalyst-local/wiki';
+export const DEFAULT_LOCATION = 'alran-local/wiki';
 /** The folder whose contents are local-only by convention (gitignored). */
-const LOCAL_ONLY_DIR = 'nimbalyst-local';
+const LOCAL_ONLY_DIR = 'alran-local';
 
 function git(dir: string, args: string[]): string | undefined {
   try {
@@ -38,7 +38,7 @@ export function projectRoot(startDir: string): string {
 }
 
 export function settingPath(root: string): string {
-  return path.join(root, '.nimbalyst', 'local-wiki.json');
+  return path.join(root, '.alran', 'local-wiki.json');
 }
 
 export function readLocationSetting(root: string): string | undefined {
@@ -100,7 +100,7 @@ export function readMigratedTo(root: string): MigratedTo | undefined {
   return { orgId: value.orgId, projectId: value.projectId, at: typeof value.at === 'string' ? value.at : '' };
 }
 
-/** Records the move in `.nimbalyst/local-wiki.json`, keeping every other key. */
+/** Records the move in `.alran/local-wiki.json`, keeping every other key. */
 export function writeMigratedTo(root: string, migratedTo: MigratedTo): void {
   const file = settingPath(root);
   // A setting file we cannot parse holds the wiki's location; never write over it.
@@ -127,7 +127,7 @@ export function readPublishTarget(root: string): PublishTarget | undefined {
   return { orgId: value.orgId, projectId: value.projectId, ...(typeof value.publishedAt === 'string' ? { publishedAt: value.publishedAt } : {}) };
 }
 
-/** Records the publish target in `.nimbalyst/local-wiki.json`, keeping every other key. */
+/** Records the publish target in `.alran/local-wiki.json`, keeping every other key. */
 export function writePublishTarget(root: string, publish: PublishTarget): void {
   const file = settingPath(root);
   if (fs.existsSync(file)) readLocationSetting(root);
@@ -183,8 +183,8 @@ export function workspaceForFolder(folder: string, isWiki: (dir: string) => bool
 }
 
 /**
- * Makes sure a wiki under `nimbalyst-local/` is gitignored, by adding
- * `nimbalyst-local/` to the root `.gitignore` when git does not already ignore
+ * Makes sure a wiki under `alran-local/` is gitignored, by adding
+ * `alran-local/` to the root `.gitignore` when git does not already ignore
  * it. A wiki anywhere else is meant to be checked in and is left alone, as is a
  * folder outside git. Returns whether `.gitignore` changed.
  */

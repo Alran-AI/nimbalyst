@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import { DisplayViewSettings } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/DisplayViewSettings';
-import { DisplayOptionsColumnList } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/DisplayOptionsColumnList';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import { DisplayViewSettings } from '@alran/runtime/plugins/TrackerPlugin/components/DisplayViewSettings';
+import { DisplayOptionsColumnList } from '@alran/runtime/plugins/TrackerPlugin/components/DisplayOptionsColumnList';
 import type { PlacedViewSettingsProps } from './PlacedViewSettings';
 import { PlacedViewFilterSettings } from './PlacedViewFilterSettings';
 

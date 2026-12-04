@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { CollabDocumentTypeDescriptor } from '@nimbalyst/collab-client/core';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { CollabDocumentTypeDescriptor } from '@alran/collab-client/core';
 import {
   flattenCollabFolderOptions,
   type CollabTreeNode,
   type SharedFolder,
   type SharedParentKind,
-} from '@nimbalyst/collab-client/docs';
+} from '@alran/collab-client/docs';
 import { buildCollabTreeDestinations, type CollabTreeDestination } from './collabTreeDestinations';
 
 export interface CollabCreateItemDialogProps {

@@ -1,5 +1,5 @@
 /**
- * `@nimbalyst/markdown-ydoc` -- markdown <-> Lexical Y.Doc conversion for
+ * `@alran/markdown-ydoc` -- markdown <-> Lexical Y.Doc conversion for
  * hosts with no editor: the collab worker, the CLI, headless nodes.
  *
  * The conversion lives in the runtime (`runtime/src/sync/markdownYDoc.ts`),

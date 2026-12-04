@@ -26,7 +26,7 @@
  */
 
 import {
-  NIMBALYST_CANVAS_NAMESPACE,
+  ALRAN_CANVAS_NAMESPACE,
   toCanvasCoordinate,
   type CanvasAnyNode,
   type CanvasDocument,
@@ -47,7 +47,7 @@ const MAX_PLACEMENT_STEPS = 8;
 /**
  * A revision, as the document's room reports it.
  *
- * Structurally a subset of `DocRevisionMetadata` from `@nimbalyst/collab-protocol`,
+ * Structurally a subset of `DocRevisionMetadata` from `@alran/collab-protocol`,
  * restated rather than imported: this module is bundled for two hosts and has no
  * other reason to depend on the protocol package, and a narrower input is also a
  * narrower contract for a host that gets its history from somewhere else.
@@ -358,7 +358,7 @@ export function pinCanvasRevisionCard(
     y: placement.y,
     width,
     height,
-    [NIMBALYST_CANVAS_NAMESPACE]: {
+    [ALRAN_CANVAS_NAMESPACE]: {
       label:
         input.sequence === undefined
           ? sourceLabel

@@ -12,7 +12,7 @@
  * the user as-is.
  */
 
-export const CREW_EXTENSION_ID = 'com.nimbalyst.crew';
+export const CREW_EXTENSION_ID = 'com.alran.crew';
 
 /** The host namespaces backend tools as `<last id segment>.<tool name>`. */
 export const CREW_TOOL_NAMESPACE = 'crew';
@@ -55,7 +55,7 @@ export type CrewScheduleSpec = {
 );
 
 /**
- * A parsed `nimbalyst-local/crew/<slug>.md`. `avatarPath` maps to frontmatter
+ * A parsed `alran-local/crew/<slug>.md`. `avatarPath` maps to frontmatter
  * `avatar`; `directive` is the markdown body; slug comes from the filename.
  */
 export interface CrewMemberDefinition {
@@ -305,7 +305,7 @@ export interface CrewUpdateMemberRequest extends CrewMemberRequest {
 export type CrewUpdateMemberResponse = CrewMemberSnapshot;
 
 export type CrewDeleteMemberRequest = CrewMemberRequest;
-/** Files are moved under `nimbalyst-local/crew/.deleted/`, never unlinked. Sessions are left alone. */
+/** Files are moved under `alran-local/crew/.deleted/`, never unlinked. Sessions are left alone. */
 export interface CrewDeleteMemberResponse {
   archivedTo: string;
 }

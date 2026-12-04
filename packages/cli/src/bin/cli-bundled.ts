@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `nim` entry for the copy that ships inside the Nimbalyst app.
+ * `nim` entry for the copy that ships inside the Alran app.
  *
  * Identical to `cli.ts` except that it declares the bundled channel first, so
  * the SQLite binding is loaded from the app's own per-target copy rather than

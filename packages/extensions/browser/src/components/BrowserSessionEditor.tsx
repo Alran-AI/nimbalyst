@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
-import { useEditorLifecycle } from '@nimbalyst/extension-sdk';
+import type { EditorHostProps } from '@alran/extension-sdk';
+import { useEditorLifecycle } from '@alran/extension-sdk';
 import {
   BROWSER_VIRTUAL_PREFIX,
   createBrowserSession,
@@ -63,7 +63,7 @@ function serializeDocument(doc: BrowserSessionDocument): string {
  * survives restart).
  */
 export function BrowserSessionEditor({ host }: EditorHostProps): JSX.Element {
-  // Fileless ("virtual://com.nimbalyst.browser/…") tabs carry their URL in the
+  // Fileless ("virtual://com.alran.browser/…") tabs carry their URL in the
   // path; .browser.json tabs load it from file content. For virtual tabs we also
   // mirror the *live* URL into extension storage so restore reopens the last
   // page rather than the one the tab was first opened with.

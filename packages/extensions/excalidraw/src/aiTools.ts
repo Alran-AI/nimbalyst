@@ -28,7 +28,7 @@ function noEditorError(context: { activeFilePath?: string }): { success: false; 
   return {
     success: false,
     error: `Could not connect to Excalidraw editor for ${path}. ` +
-      'Nimbalyst could not initialize its hidden editor. Try again; if the file does not exist yet, create it first with the Write tool. ' +
+      'Alran could not initialize its hidden editor. Try again; if the file does not exist yet, create it first with the Write tool. ' +
       'Do not call extension_test_open_file as a prerequisite.',
   };
 }
@@ -220,7 +220,7 @@ export const aiTools = [
     name: 'get_elements',
     scope: 'global' as const,
     access: { kind: 'editor-read' } as const,
-    description: 'Get list of diagram elements with labels and group membership. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Get list of diagram elements with labels and group membership. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {},
@@ -261,7 +261,7 @@ export const aiTools = [
     name: 'add_rectangle',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Add a labeled rectangle to the diagram. Rectangles are rounded by default. Use x,y for explicit positioning, or nearElement for relative placement. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Add a labeled rectangle to the diagram. Rectangles are rounded by default. Use x,y for explicit positioning, or nearElement for relative placement. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -380,7 +380,7 @@ export const aiTools = [
     name: 'add_arrow',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Add an arrow connecting two elements. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Add an arrow connecting two elements. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -464,7 +464,7 @@ export const aiTools = [
     name: 'update_element',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Update text, color, or style of existing element. Can look up by ID or label. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Update text, color, or style of existing element. Can look up by ID or label. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -581,7 +581,7 @@ export const aiTools = [
     name: 'remove_element',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Remove an element by ID or label. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Remove an element by ID or label. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -705,7 +705,7 @@ export const aiTools = [
     name: 'import_mermaid',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Import a Mermaid diagram into Excalidraw. Use this to create complex architecture diagrams, flowcharts, and system designs. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Import a Mermaid diagram into Excalidraw. Use this to create complex architecture diagrams, flowcharts, and system designs. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -799,7 +799,7 @@ export const aiTools = [
     name: 'clear_all',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Remove all elements from the diagram. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Remove all elements from the diagram. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {},
@@ -826,7 +826,7 @@ export const aiTools = [
     name: 'add_frame',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Add a frame (container with title) to group related elements. Frames have a title bar and can contain other elements. Use this to create visual sections like "Browser", "Services", "Database" in architecture diagrams. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Add a frame (container with title) to group related elements. Frames have a title bar and can contain other elements. Use this to create visual sections like "Browser", "Services", "Database" in architecture diagrams. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -905,7 +905,7 @@ export const aiTools = [
     name: 'add_row',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Add multiple labeled rectangles arranged horizontally in a row. Great for creating groups of related items side by side. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Add multiple labeled rectangles arranged horizontally in a row. Great for creating groups of related items side by side. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -1007,7 +1007,7 @@ export const aiTools = [
     name: 'add_column',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Add multiple labeled rectangles arranged vertically in a column. Great for creating stacked items or lists. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Add multiple labeled rectangles arranged vertically in a column. Great for creating stacked items or lists. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -1109,7 +1109,7 @@ export const aiTools = [
     name: 'align_elements',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Align multiple elements by their labels. Use this to make elements line up neatly. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Align multiple elements by their labels. Use this to make elements line up neatly. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -1261,7 +1261,7 @@ export const aiTools = [
     name: 'distribute_elements',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Distribute elements evenly with equal spacing between them. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Distribute elements evenly with equal spacing between them. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -1421,7 +1421,7 @@ export const aiTools = [
     name: 'move_element',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Move an element to specific coordinates or by a relative offset. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Move an element to specific coordinates or by a relative offset. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -1532,7 +1532,7 @@ export const aiTools = [
     name: 'group_elements',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Group multiple elements together so they move as a unit. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Group multiple elements together so they move as a unit. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -1608,7 +1608,7 @@ export const aiTools = [
     name: 'set_elements_in_frame',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Move elements into a frame so they become children of that frame. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Move elements into a frame so they become children of that frame. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -1692,7 +1692,7 @@ export const aiTools = [
     name: 'add_arrows',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Add multiple arrows in a single batch operation. Much more efficient than calling add_arrow repeatedly when creating diagrams with many connections. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Add multiple arrows in a single batch operation. Much more efficient than calling add_arrow repeatedly when creating diagrams with many connections. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -1809,7 +1809,7 @@ export const aiTools = [
     name: 'add_elements',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Add multiple rectangles in a single batch operation. Much more efficient than calling add_rectangle repeatedly when creating diagrams with many elements. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Add multiple rectangles in a single batch operation. Much more efficient than calling add_rectangle repeatedly when creating diagrams with many elements. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {
@@ -1936,7 +1936,7 @@ export const aiTools = [
     name: 'remove_elements',
     scope: 'global' as const,
     access: { kind: 'editor-write' } as const,
-    description: 'Remove multiple elements in a single batch operation. Much more efficient than calling remove_element repeatedly. The target file must already exist but does not need to be open; Nimbalyst mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
+    description: 'Remove multiple elements in a single batch operation. Much more efficient than calling remove_element repeatedly. The target file must already exist but does not need to be open; Alran mounts it in a hidden editor from filePath. Do not call extension_test_open_file first.',
     parameters: {
       type: 'object' as const,
       properties: {

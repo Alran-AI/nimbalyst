@@ -3,9 +3,9 @@
  *
  * Exports `TrackerReferenceNode` as a portable markdown link and imports two
  * link forms back into a `TrackerReferenceNode`: a console item link
- * (`https://console.nimbalyst.com/org/<org>/project/<p>/page/item/NIM-123`,
+ * (`https://console.alran.dev/org/<org>/project/<p>/page/item/NIM-123`,
  * or `/app/item/<key>` for a local item), which new references are written
- * as, and `[NIM-123](nimbalyst://NIM-123)`, which older bodies keep until the
+ * as, and `[NIM-123](alran://NIM-123)`, which older bodies keep until the
  * reference is replaced. The node keeps the link it was read with, so either
  * form round-trips byte for byte. The reference key comes from the link and
  * the chip shows the item. Either form keeps its written label
@@ -13,7 +13,7 @@
  * so saving never changes a link's text.
  * The title attribute holds space-separated `k=v` tokens: `view=` (omitted for
  * the default chip) then `rel=<predicateId>` (omitted for a plain link), e.g.
- * `[NIM-1](nimbalyst://NIM-1 "view=card rel=built-on")`. Import accepts either
+ * `[NIM-1](alran://NIM-1 "view=card rel=built-on")`. Import accepts either
  * order and drops unknown tokens; unsupported views normalize to the chip.
  *
  * Scheme-gated so it never collides with `DocumentReferenceTransformer`, whose
@@ -40,7 +40,7 @@ import {
 import { isTranscludeTitle } from '../../editor/plugins/TransclusionPlugin/transclusionLink';
 
 const TRACKER_REFERENCE_IMPORT_REGEXP = new RegExp(
-  String.raw`(?<!!)\[([^\]]+)\]\((nimbalyst:\/\/(${TRACKER_REFERENCE_KEY_PATTERN})|${TRACKER_REFERENCE_CONSOLE_HREF_PATTERN})(?:\s+(?:"([^"]*)"|'([^']*)'|\(([^()]*)\)))?\s*\)`,
+  String.raw`(?<!!)\[([^\]]+)\]\((alran:\/\/(${TRACKER_REFERENCE_KEY_PATTERN})|${TRACKER_REFERENCE_CONSOLE_HREF_PATTERN})(?:\s+(?:"([^"]*)"|'([^']*)'|\(([^()]*)\)))?\s*\)`,
 );
 function titleToken(title: string | undefined, name: string): string | undefined {
   return title?.match(new RegExp(String.raw`(?:^|\s)${name}=([^\s]+)(?:\s|$)`))?.[1];
@@ -66,7 +66,7 @@ export const TrackerReferenceTransformer: TextMatchTransformer = {
     const title = tokens.length ? ` "${tokens.join(' ')}"` : '';
     return `[${node.getLabel() ?? key}](${node.getHref() ?? `${TRACKER_REFERENCE_URN_SCHEME}${key}`}${title})`;
   },
-  // Match only tracker issue keys and local tracker URNs. Other nimbalyst://
+  // Match only tracker issue keys and local tracker URNs. Other alran://
   // namespaces (including action links) must remain ordinary links.
   importRegExp: TRACKER_REFERENCE_IMPORT_REGEXP,
   regExp: TRACKER_REFERENCE_REGEXP,
@@ -88,7 +88,7 @@ export const TrackerReferenceTransformer: TextMatchTransformer = {
     }
     const view = normalizeTrackerReferenceView(titleToken(title, 'view'));
     const relation = normalizeTrackerReferenceRelation(titleToken(title, 'rel'));
-    // null keeps the `nimbalyst://KEY` form; a console link is kept as written.
+    // null keeps the `alran://KEY` form; a console link is kept as written.
     // The label is stored only when it is not the key.
     const label = writtenLabel !== referenceKey ? writtenLabel : null;
     textNode.replace($createTrackerReferenceNode(referenceKey, view, relation, urnKey ? null : href, label));

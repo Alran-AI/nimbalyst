@@ -14,7 +14,7 @@ import {
   releaseNoteLines,
   renderReleaseNotes,
   type TrackerRecord,
-} from '@nimbalyst/tracker-core';
+} from '@alran/tracker-core';
 
 const releaseContext = createTrackerCoreContext(() => undefined);
 const statusOf = (item: TrackerRecord): string => String(item.fields.status ?? '');

@@ -18,7 +18,7 @@ import { createGitHubSource } from '../sources/githubSource';
 import { createDocsSource, createMemorySource, createPlansSource } from '../sources/fileSources';
 import { resolveOptions, type CancelSignal, type IndexSourceContext } from '../types';
 import { resolveEventWindows } from '../eventScope';
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 
 const WS = '/ws';
 const SIGNAL: CancelSignal = { cancelled: false, throwIfCancelled: () => {} };
@@ -403,7 +403,7 @@ describe('github source', () => {
 });
 
 describe('plan fields come only from real frontmatter', () => {
-  async function planNode(body: string, path = 'nimbalyst-local/plans/p.md') {
+  async function planNode(body: string, path = 'alran-local/plans/p.md') {
     const { host } = createTestHost({
       workspacePath: WS,
       execs: [
@@ -482,11 +482,11 @@ describe('visibility reflects where a file actually lives', () => {
       ],
     });
 
-  it('marks gitignored nimbalyst-local documents local, not workspace-shared', async () => {
-    // `nimbalyst-local/` is gitignored (`.gitignore:168`). A plan there is not
+  it('marks gitignored alran-local documents local, not workspace-shared', async () => {
+    // `alran-local/` is gitignored (`.gitignore:168`). A plan there is not
     // shared with the workspace or the team at all, so reporting it as
     // workspace-shared overstates who can see it.
-    const plans = enumerating('nimbalyst-local/plans/a.md');
+    const plans = enumerating('alran-local/plans/a.md');
     const plansSource = createPlansSource();
     const plansCtx = ctxFor(plans.host);
     await plansSource.prepare(plansCtx);
@@ -505,10 +505,10 @@ describe('visibility reflects where a file actually lives', () => {
     expect(doc.visibility).toBe('workspace-shared');
   });
 
-  it('marks an architecture diagram under nimbalyst-local local even though the docs root is shared', async () => {
+  it('marks an architecture diagram under alran-local local even though the docs root is shared', async () => {
     // The docs source spans BOTH tracked and gitignored roots, so a per-source
     // constant cannot be right for all of its records.
-    const local = enumerating('nimbalyst-local/architecture/x.excalidraw');
+    const local = enumerating('alran-local/architecture/x.excalidraw');
     const source = createDocsSource();
     const ctx = ctxFor(local.host);
     await source.prepare(ctx);
@@ -537,7 +537,7 @@ describe('memory source indexes only what a fact actually records', () => {
   });
 
   it('states that facts carry no citations rather than inventing relationships', async () => {
-    const path = 'nimbalyst-local/voice-memory/20260627-a-fact-06ec0ff6.md';
+    const path = 'alran-local/voice-memory/20260627-a-fact-06ec0ff6.md';
     const { host } = createTestHost({
       workspacePath: WS,
       execs: [

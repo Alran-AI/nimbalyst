@@ -1,14 +1,14 @@
 # System Prompt Customization
 
-This document explains how Nimbalyst customizes the system prompt and tool definitions that Claude Code agents see during AI sessions. It covers the full pipeline from prompt assembly to MCP tool injection.
+This document explains how Alran customizes the system prompt and tool definitions that Claude Code agents see during AI sessions. It covers the full pipeline from prompt assembly to MCP tool injection.
 
 ## Architecture Overview
 
-Nimbalyst customizes agent behavior through three complementary mechanisms:
+Alran customizes agent behavior through three complementary mechanisms:
 
 1. **System prompt addendum** -- static behavioral instructions appended to the Claude Code base prompt
 2. **MCP tool definitions** -- dynamic tool descriptions served from internal MCP servers at runtime
-3. **CLAUDE.md files** -- project-level instructions loaded by the Claude Agent SDK itself (not by Nimbalyst code)
+3. **CLAUDE.md files** -- project-level instructions loaded by the Claude Agent SDK itself (not by Alran code)
 
 ```
 ┌───────────────────────────────────────────────────────────┐
@@ -27,13 +27,13 @@ Nimbalyst customizes agent behavior through three complementary mechanisms:
             ▲                                    ▲
             │                                    │
     ┌───────┴────────┐              ┌────────────┴──────────┐
-    │ Nimbalyst       │              │ Nimbalyst MCP Servers │
+    │ Alran       │              │ Alran MCP Servers │
     │ addendum        │              │                       │
-    │ (prompt.ts)     │              │ nimbalyst (core)      │
-    │                 │              │ nimbalyst-host        │
-    │                 │              │ nimbalyst-trackers    │
-    │                 │              │ nimbalyst-situational │
-    │                 │              │ nimbalyst-<ext>       │
+    │ (prompt.ts)     │              │ alran (core)      │
+    │                 │              │ alran-host        │
+    │                 │              │ alran-trackers    │
+    │                 │              │ alran-situational │
+    │                 │              │ alran-<ext>       │
     └─────────────────┘              └───────────────────────┘
 ```
 
@@ -66,21 +66,21 @@ The addendum is built conditionally based on session state. Below is the complet
 The following is an addendum to the above. Anything in the addendum supersedes the above.
 <addendum>
 
-You are an AI assistant integrated into the Nimbalyst editor, an AI-native workspace and code editor.
+You are an AI assistant integrated into the Alran editor, an AI-native workspace and code editor.
 When asked about your identity, be truthful about which AI model you are - do not claim to be a different model than you actually are.
 
 ## Visual Communication
 
-Nimbalyst provides visual tools for communicating with users. **Use these proactively when visuals improve clarity.**
+Alran provides visual tools for communicating with users. **Use these proactively when visuals improve clarity.**
 
 ### Inline Display Tools
 
-You have two tools to show content directly in the conversation. They render visually in Nimbalyst - more convenient than telling users to look at a file.
+You have two tools to show content directly in the conversation. They render visually in Alran - more convenient than telling users to look at a file.
 
-- `mcp__nimbalyst__display_to_user` - Show charts and images inline
+- `mcp__alran__display_to_user` - Show charts and images inline
   - **Charts**: bar, line, pie, area, scatter (with optional error bars)
   - **Images**: Display local screenshots or generated images
-- `mcp__nimbalyst__capture_editor_screenshot` - Show rendered content of any open file, including diagrams
+- `mcp__alran__capture_editor_screenshot` - Show rendered content of any open file, including diagrams
 
 **Always prefer charts over text tables** when presenting data. Include error bars (95% CI) when statistical data is available.
 - Use bash with standard tools (awk, bc) or Python to calculate error bars - do NOT attempt to calculate statistics manually
@@ -126,7 +126,7 @@ IMPORTANT: You are working in a git worktree at {worktreePath}. This is an isola
 ```
 ## Git Commits
 
-When asked to commit your work, use the `mcp__nimbalyst__developer_git_commit_proposal` tool instead of using git commit from the command line. It stages and commits atomically, preventing conflicts when multiple sessions are working in the same repository. You may do other git operations from the command line as usual.
+When asked to commit your work, use the `mcp__alran__developer_git_commit_proposal` tool instead of using git commit from the command line. It stages and commits atomically, preventing conflicts when multiple sessions are working in the same repository. You may do other git operations from the command line as usual.
 ```
 
 #### Conditional: Session Naming Instructions
@@ -136,9 +136,9 @@ Included when the session naming MCP server is running (i.e., `hasSessionNaming`
 ```
 ## Session Naming and Tagging
 
-You have one tool for session organization: `mcp__nimbalyst__update_session_meta`. The first call sets the name, tags, and phase; subsequent calls update tags and/or phase.
+You have one tool for session organization: `mcp__alran__update_session_meta`. The first call sets the name, tags, and phase; subsequent calls update tags and/or phase.
 
-### `mcp__nimbalyst__update_session_meta` - Name and tag the session
+### `mcp__alran__update_session_meta` - Name and tag the session
 
 CRITICAL: You MUST call this tool during your first turn to set the session name. The name is assigned only on the first call; later calls update tags and phase.
 
@@ -181,11 +181,11 @@ Requirements for phase:
 
 Call this tool as soon as you understand what the user wants to accomplish. Usually this means you will call it right away, but for example if the user asks you to 'implement plan.md' you would want to look at plan.md to understand before giving the session a name. You **MUST** call this before the end of your first turn. After it has been called once successfully in a conversation, subsequent calls will return an error. If you see a successful call anywhere in your chat history, you should not call it again.
 
-**IMPORTANT: You must name the session before ending your first turn.** This is a hard requirement - do not finish your first response without calling `mcp__nimbalyst__update_session_meta`.
+**IMPORTANT: You must name the session before ending your first turn.** This is a hard requirement - do not finish your first response without calling `mcp__alran__update_session_meta`.
 
 ### Updating tags and phase during the session
 
-Call `mcp__nimbalyst__update_session_meta` again to update tags or phase as the session progresses:
+Call `mcp__alran__update_session_meta` again to update tags or phase as the session progresses:
 - When transitioning from planning to implementation: `{ add: ["implementing"], remove: ["planning"] }` -- but prefer updating the phase instead
 - When work is complete: `{ add: ["complete"], remove: ["implementing"] }`
 - When you discover the task is different than expected: update tags accordingly
@@ -247,20 +247,20 @@ MCP tools are discovered dynamically by the Claude Agent SDK via `ListToolsReque
 
 ### Internal MCP Servers
 
-Nimbalyst's internal MCP surface is served by a single unified HTTP server on one localhost port, split across endpoint paths — each path is its own SDK config-key, so they are independent servers to the agent with independent load policies. Only the eager core loads every session; everything else is deferred (surfaced by ToolSearch on intent) or conditional. The extension-dev server remains a separate standalone process (profile-gated). See [INTERNAL_MCP_SERVERS.md](./INTERNAL_MCP_SERVERS.md) for the authoritative topology.
+Alran's internal MCP surface is served by a single unified HTTP server on one localhost port, split across endpoint paths — each path is its own SDK config-key, so they are independent servers to the agent with independent load policies. Only the eager core loads every session; everything else is deferred (surfaced by ToolSearch on intent) or conditional. The extension-dev server remains a separate standalone process (profile-gated). See [INTERNAL_MCP_SERVERS.md](./INTERNAL_MCP_SERVERS.md) for the authoritative topology.
 
 | Server (config key) | Endpoint | Load policy | Purpose |
 | --- | --- | --- | --- |
-| `nimbalyst` (core) | `/mcp/core` | eager | Universal agent↔host glue (interactive widgets, display, screenshot, git commit, edited-files, session meta) |
-| `nimbalyst-host` | `/mcp/host` | deferred | App settings, cross-session context, child-session orchestration |
-| `nimbalyst-trackers` | `/mcp/trackers` | deferred (per-project opt-out) | Tracker CRUD + tracker config |
-| `nimbalyst-situational` | `/mcp/situational` | deferred | Voice, collab-doc, feedback |
-| `nimbalyst-<ext>` | `/mcp/ext/<id>` | deferred | One server per active extension |
-| `nimbalyst-extension-dev` | (own port) | profile-gated | Extension build/install/reload, logs, DB queries |
+| `alran` (core) | `/mcp/core` | eager | Universal agent↔host glue (interactive widgets, display, screenshot, git commit, edited-files, session meta) |
+| `alran-host` | `/mcp/host` | deferred | App settings, cross-session context, child-session orchestration |
+| `alran-trackers` | `/mcp/trackers` | deferred (per-project opt-out) | Tracker CRUD + tracker config |
+| `alran-situational` | `/mcp/situational` | deferred | Voice, collab-doc, feedback |
+| `alran-<ext>` | `/mcp/ext/<id>` | deferred | One server per active extension |
+| `alran-extension-dev` | (own port) | profile-gated | Extension build/install/reload, logs, DB queries |
 
 These are wired in `McpConfigService.getMcpServersConfig()` (`packages/runtime/src/ai/server/services/McpConfigService.ts`) from the topology descriptor `mcpTopology.ts`; the unified HTTP server (`packages/electron/src/main/mcp/httpServer.ts`) routes each endpoint to its tool subset.
 
-### nimbalyst (eager core)
+### alran (eager core)
 
 **Source:** `packages/electron/src/main/mcp/httpServer.ts`
 
@@ -281,7 +281,7 @@ const tagList = existingTags.slice(0, 20).map(t => `${t.name} (${t.count})`).joi
 addTagDescription += ` Existing tags in this workspace: ${tagList}. Use existing tags for consistency, or create new ones as needed.`;
 ```
 
-### nimbalyst-host
+### alran-host
 
 **Source:** schemas + dispatch in `settingsServer.ts` / `sessionContextServer.ts` / `metaAgentServer.ts`, served via `httpServer.ts`
 
@@ -291,39 +291,39 @@ addTagDescription += ` Existing tags in this workspace: ${tagList}. Use existing
 | `get_session_summary`, `get_workstream_overview`, `get_workstream_edited_files`, `list_recent_sessions`, `update_session_board`, `schedule_wakeup` | Cross-session context. |
 | `create_session`, `spawn_session`, `send_prompt`, `respond_to_prompt`, `get_session_status`, `get_session_result`, `list_spawned_sessions`, `list_worktrees` | Child-session orchestration. |
 
-### nimbalyst-trackers
+### alran-trackers
 
 **Source:** `packages/electron/src/main/mcp/tools/trackerToolHandlers.ts`, served via `httpServer.ts`
 
 `tracker_*` CRUD plus `tracker_set_sync_policy` / `tracker_set_issue_key_prefix`. The entire server is omitted when a project disables **AI Agent Access** in tracker settings.
 
-### nimbalyst-situational
+### alran-situational
 
 **Source:** voice / collab-doc / feedback handlers, served via `httpServer.ts`
 
 `voice_agent_speak` / `voice_agent_stop`, `readCollabDoc` / `applyCollabDocEdit`, `feedback_anonymize_text` / `feedback_get_environment` / `feedback_open_github_issue`.
 
-### nimbalyst-extension-dev
+### alran-extension-dev
 
 **Source:** `packages/electron/src/main/mcp/extensionDevServer.ts`
 
 | Tool | Description |
 | --- | --- |
-| `extension_build` | Build a Nimbalyst extension project. Runs `pnpm run build` in pnpm projects, `npm run build` otherwise. |
-| `extension_install` | Install a built extension into the running Nimbalyst instance. |
+| `extension_build` | Build a Alran extension project. Runs `pnpm run build` in pnpm projects, `npm run build` otherwise. |
+| `extension_install` | Install a built extension into the running Alran instance. |
 | `extension_reload` | Hot reload an installed extension without restarting. |
 | `extension_uninstall` | Remove an installed extension. |
-| `restart_nimbalyst` | Restart the Nimbalyst application. Only when user explicitly asks. |
+| `restart_alran` | Restart the Alran application. Only when user explicitly asks. |
 | `extension_get_status` | Get the current status of an installed extension. |
 | `database_query` | Execute a SELECT query against the PGLite database. |
-| `get_environment_info` | Get info about the Nimbalyst environment (dev vs packaged). |
+| `get_environment_info` | Get info about the Alran environment (dev vs packaged). |
 | `get_main_process_logs` | Read main process log file. Filter by component, level, search term. |
 | `get_renderer_debug_logs` | Read renderer debug log file (dev mode only). Session rotation supported. |
 | `renderer_eval` | (Dev mode only) Execute JavaScript in the renderer context. |
 
 ### Extension-Provided Tools
 
-Extensions can register additional MCP tools via their `manifest.json`. Each active extension is exposed as its own deferred `nimbalyst-<id>` server on `/mcp/ext/<id>`, discovered dynamically per workspace.
+Extensions can register additional MCP tools via their `manifest.json`. Each active extension is exposed as its own deferred `alran-<id>` server on `/mcp/ext/<id>`, discovered dynamically per workspace.
 
 Example from the Developer Tools extension (`packages/extensions/developer/manifest.json`):
 
@@ -354,7 +354,7 @@ The Claude Agent SDK automatically discovers and loads `CLAUDE.md` files from:
 2. **`{workspace}/CLAUDE.md`** -- Project-level instructions (checked into the repo)
 3. **`{workspace}/.claude/rules/*.md`** -- Path-scoped rules loaded when relevant files are accessed
 
-Nimbalyst does not inject these -- the SDK handles them natively. However, `CLAUDE.md` files are a key part of the prompt because they contain project-specific coding conventions, architectural patterns, and testing guidelines.
+Alran does not inject these -- the SDK handles them natively. However, `CLAUDE.md` files are a key part of the prompt because they contain project-specific coding conventions, architectural patterns, and testing guidelines.
 
 ### Settings Sources
 
@@ -379,7 +379,7 @@ This simpler prompt is mode-aware:
 ### Base (always included)
 
 ```
-You are an AI assistant integrated into the Nimbalyst editor, a markdown-focused text editor.
+You are an AI assistant integrated into the Alran editor, a markdown-focused text editor.
 When asked about your identity, be truthful about which AI model you are - do not claim to be a different model than you actually are.
 ```
 
@@ -450,7 +450,7 @@ When a new Claude Code session starts:
 
 1. **SDK loads base preset** -- The `claude_code` preset from the Claude Agent SDK provides the foundational coding agent behavior
 2. **SDK loads CLAUDE.md files** -- From `~/.claude/`, workspace root, and `.claude/rules/` directories
-3. **Nimbalyst appends addendum** -- The `buildClaudeCodeSystemPrompt()` output is appended via `systemPrompt.append`
+3. **Alran appends addendum** -- The `buildClaudeCodeSystemPrompt()` output is appended via `systemPrompt.append`
 4. **SDK discovers MCP tools** -- Calls `ListToolsRequest` to each configured MCP server
 5. **MCP servers build dynamic descriptions** -- Tool descriptions are generated at runtime with context-specific data (e.g., existing workspace tags)
 6. **Claude receives complete context** -- Base prompt + CLAUDE.md + addendum + all tool definitions with descriptions

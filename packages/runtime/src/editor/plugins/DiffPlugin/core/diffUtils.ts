@@ -119,7 +119,7 @@
 
 import type {Transformer} from '@lexical/markdown';
 // Deep paths, not the `markdown` barrel: this engine also runs headless in the
-// collab worker (`@nimbalyst/markdown-ydoc`), which must not load React.
+// collab worker (`@alran/markdown-ydoc`), which must not load React.
 import {$convertFromEnhancedMarkdownString} from '../../../markdown/EnhancedMarkdownImport';
 import {$convertToEnhancedMarkdownString} from '../../../markdown/EnhancedMarkdownExport';
 import type {LexicalEditor, SerializedLexicalNode, TextNode} from 'lexical';

@@ -1,7 +1,7 @@
 /**
  * `nim mcp --plugin-root <dir>` and `nim mcp --plugin-agent codex`: the
- * `nimbalyst-local` server as the nimbalyst-wiki plugin starts it, through a
- * pinned `npx @nimbalyst/cli@<version>`. Claude Code passes
+ * `alran-local` server as the alran-wiki plugin starts it, through a
+ * pinned `npx @alran/cli@<version>`. Claude Code passes
  * `${CLAUDE_PLUGIN_ROOT}` and starts it in the project. Codex expands no
  * variables in a plugin's MCP args and npx replaces `PWD` with its own working
  * directory, so Codex starts it in the project with no plugin root, and the

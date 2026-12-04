@@ -9,8 +9,8 @@
  */
 
 import { useEffect, useState, type JSX } from 'react';
-import { collabOpenOptions, type CollabOpenOptions } from '@nimbalyst/collab-client/core';
-import { decodeViewAttrValue, type PlacedViewMarksKind } from '@nimbalyst/runtime/core/placedViewUrl';
+import { collabOpenOptions, type CollabOpenOptions } from '@alran/collab-client/core';
+import { decodeViewAttrValue, type PlacedViewMarksKind } from '@alran/runtime/core/placedViewUrl';
 import {
   getPageMarksSource,
   onPageMarksSourceChange,

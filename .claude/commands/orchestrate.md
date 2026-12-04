@@ -1,9 +1,9 @@
 ---
-description: Coordinate Nimbalyst sibling sessions with explicit model routing, file ownership, independent review, and run retrospectives.
+description: Coordinate Alran sibling sessions with explicit model routing, file ownership, independent review, and run retrospectives.
 ---
 # /orchestrate
 
-Coordinate the requested work through Nimbalyst sibling sessions. Optimize for time to accepted output, including review, fixes, and integration. Keep the scope and authorization supplied by the user; orchestration does not itself authorize commits, deployments, restarts, or messages to people.
+Coordinate the requested work through Alran sibling sessions. Optimize for time to accepted output, including review, fixes, and integration. Keep the scope and authorization supplied by the user; orchestration does not itself authorize commits, deployments, restarts, or messages to people.
 
 ## Usage
 
@@ -11,17 +11,17 @@ Coordinate the requested work through Nimbalyst sibling sessions. Optimize for t
 - `/orchestrate retrospect <run or workstream>` — analyze an existing run and propose workflow or preference changes. Do not launch workers or apply those changes.
 - `/orchestrate experiment <bounded task and models>` — compare implementations against the same brief and acceptance criteria, using separate artifacts. This mode authorizes only the specified comparison.
 
-The text after the command is the task. When omitted, use an unambiguous task from the conversation; otherwise ask through Nimbalyst's interactive input tool. Do not interpret an investigation request as implementation approval.
+The text after the command is the task. When omitted, use an unambiguous task from the conversation; otherwise ask through Alran's interactive input tool. Do not interpret an investigation request as implementation approval.
 
-This file is the canonical source. Nimbalyst exports it to provider skills; do not edit generated copies. Resolve the links below relative to `.claude/commands/orchestrate.md`, even when reading an exported skill.
+This file is the canonical source. Alran exports it to provider skills; do not edit generated copies. Resolve the links below relative to `.claude/commands/orchestrate.md`, even when reading an exported skill.
 
 ## Preferences and run setup
 
-Read the [local orchestration policy](../../nimbalyst-local/agent-policy/orchestration.md) if present. It is the single source for model choices, effort, and concurrency defaults. Current user instructions override it. If it is absent, use preferences explicitly supplied in the conversation; ask once for missing routing choices rather than inventing them. Do not silently substitute a model that is unavailable or change an existing session's model.
+Read the [local orchestration policy](../../alran-local/agent-policy/orchestration.md) if present. It is the single source for model choices, effort, and concurrency defaults. Current user instructions override it. If it is absent, use preferences explicitly supplied in the conversation; ask once for missing routing choices rather than inventing them. Do not silently substitute a model that is unavailable or change an existing session's model.
 
 Read the governing plan and applicable repository instructions. For tracker-linked work, use `work_radar` when available, then link the session. For plan implementation, follow the progress conventions in [implement](implement.md), with the orchestrator owning the plan edits. Inspect `get_workstream_overview` and relevant active sessions before assigning work.
 
-Keep a short run ledger at `nimbalyst-local/orchestration/<orchestrator-session-id>.md`, holding only what session tools cannot recover later:
+Keep a short run ledger at `alran-local/orchestration/<orchestrator-session-id>.md`, holding only what session tools cannot recover later:
 
 - Task, plan, authorization, and starting revision.
 - One row per slice: task ID, session ID, owned files, status.
@@ -38,7 +38,7 @@ Establish one minimal real user journey before expanding a large batch: entry po
 
 Launch only disjoint, ready work that helps completion. Use the policy's concurrency limit as a starting point, not a quota; count active workers, not lifetime launches. Do not create another session for a trivial local action or spawn recursively without an agreed slice and ownership. Investigators may disprove the brief's suspected cause with evidence.
 
-Use Nimbalyst `spawn_session`, not provider-native subagents as a substitute for visible managed siblings. Pass `model`, `effortLevel`, and `notifyOnComplete: true` explicitly. Omitted model uses the app default; omitted effort does not inherit; notifications default off. Discover the current tool schema and supported models rather than guessing aliases. Record effective settings when observable, including clamping. Do not set `isolated` for work that belongs in this workstream; inherit the working directory unless the user requests a separate worktree.
+Use Alran `spawn_session`, not provider-native subagents as a substitute for visible managed siblings. Pass `model`, `effortLevel`, and `notifyOnComplete: true` explicitly. Omitted model uses the app default; omitted effort does not inherit; notifications default off. Discover the current tool schema and supported models rather than guessing aliases. Record effective settings when observable, including clamping. Do not set `isolated` for work that belongs in this workstream; inherit the working directory unless the user requests a separate worktree.
 
 Each brief must be self-contained and include:
 
@@ -72,13 +72,13 @@ Workers run focused behavioral checks. Once writers settle, the orchestrator run
 
 For risky persistence, authority, startup, or lifecycle changes, exercise real production callers and relevant transitions. Do not turn a failing first-open flow green by adding an extra mutation or other test-only workaround. Distinguish component tests, live runtime proof, human visual acceptance, and deployment. No amount of peer review substitutes for a missing acceptance check.
 
-When a commit is requested, inspect the selected diff's dependency closure, including imports, exports, shared types, generated output, and registration. In a mixed checkout, validate the selected snapshot when those dependencies are in doubt; a green working tree can hide a broken commit. Coordinate missing dependencies with their owner instead of silently bundling unrelated work. Use Nimbalyst's commit proposal tool. Record commit and deployment status separately for every affected repository; an app commit cannot close a server-enforced criterion.
+When a commit is requested, inspect the selected diff's dependency closure, including imports, exports, shared types, generated output, and registration. In a mixed checkout, validate the selected snapshot when those dependencies are in doubt; a green working tree can hide a broken commit. Coordinate missing dependencies with their owner instead of silently bundling unrelated work. Use Alran's commit proposal tool. Record commit and deployment status separately for every affected repository; an app commit cannot close a server-enforced criterion.
 
 ## Finish and learn
 
 Summarize accepted behavior, unresolved findings, proof and its limits, and the exact ownership/repository state. Keep plan and session metadata honest; idle, handed off, reviewed, committed, and deployed are different facts. End settled workers without acknowledgement loops. Do not claim acceptance while awaiting a required human decision.
 
-For a retrospective, read the ledger for scope and dispositions, and derive timings, models, and communication volume from Nimbalyst session tools and read-only database MCP queries; never open the live database directly. Report time to accepted output when recorded, provider-turn time and coverage, queue delay, communication volume, review/fix cycles, integration escapes, and human UX ratings. Separate human-origin prompts from agent notifications. Queue rows can be superseded/deleted; stored model selection can change; absent completion timing is unknown, not zero. Do not infer model speed from session age, task-agnostic medians, raw token totals, or unverified finding counts.
+For a retrospective, read the ledger for scope and dispositions, and derive timings, models, and communication volume from Alran session tools and read-only database MCP queries; never open the live database directly. Report time to accepted output when recorded, provider-turn time and coverage, queue delay, communication volume, review/fix cycles, integration escapes, and human UX ratings. Separate human-origin prompts from agent notifications. Queue rows can be superseded/deleted; stored model selection can change; absent completion timing is unknown, not zero. Do not infer model speed from session age, task-agnostic medians, raw token totals, or unverified finding counts.
 
 For an experiment, keep the task, starting artifact, constraints, and acceptance rubric comparable. Record model and effort per variant. Evaluate visual fit/usability with the human separately from correctness, accessibility, and code quality; use blind artifact selection when practical. Include review and rework in the outcome. Do not expand a bounded comparison into production implementation without authorization.
 

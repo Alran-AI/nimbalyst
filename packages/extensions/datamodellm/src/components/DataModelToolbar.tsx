@@ -6,11 +6,11 @@
 
 import { useState, useCallback } from 'react';
 import { LayoutControls } from '../layout/LayoutControls';
-import { MaterialSymbol, copyToClipboard } from '@nimbalyst/extension-sdk';
+import { MaterialSymbol, copyToClipboard } from '@alran/extension-sdk';
 import type { DataModelStoreApi } from '../store';
 import type { EntityViewMode } from '../types';
 import { exportSchema, getAvailableFormats, type ExportFormat } from '../export-service';
-import type { EditorHost } from '@nimbalyst/extension-sdk';
+import type { EditorHost } from '@alran/extension-sdk';
 
 interface DataModelToolbarProps {
   store: DataModelStoreApi;

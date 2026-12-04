@@ -4,7 +4,7 @@ import {
   TrackerReferencePicker as HostTrackerReferencePicker,
   navigateToTrackerReference as hostNavigateToTrackerReference,
   useResolvedTrackerReference as hostUseResolvedTrackerReference,
-} from '@nimbalyst/runtime';
+} from '@alran/runtime';
 
 export interface ResolvedTrackerReference {
   id: string;

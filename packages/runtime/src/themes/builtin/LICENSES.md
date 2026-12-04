@@ -22,7 +22,7 @@ See `monokai/LICENSE` for the full license text.
 
 ## Other Themes
 
-The following themes are created by Nimbalyst and are licensed under the same license as the Nimbalyst application:
+The following themes are created by Alran and are licensed under the same license as the Alran application:
 
 - **Light**: Default light theme
 - **Dark**: Default dark theme

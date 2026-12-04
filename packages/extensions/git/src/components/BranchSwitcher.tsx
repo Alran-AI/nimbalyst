@@ -3,7 +3,7 @@ import {
   useFloating, offset, flip, shift, size, FloatingPortal,
   useDismiss, useRole, useInteractions, autoUpdate,
 } from '@floating-ui/react';
-import { copyToClipboard } from '@nimbalyst/extension-sdk';
+import { copyToClipboard } from '@alran/extension-sdk';
 
 /**
  * #1959: the toolbar branch button. Shows the CHECKED-OUT branch and switches
@@ -82,8 +82,8 @@ type SwitchResult =
       needsConfirm?: PreflightResult;
     };
 
-/** Ask the host to open the session that owns a Nimbalyst worktree. */
-export const OPEN_WORKTREE_SESSION_EVENT = 'nimbalyst:open-worktree-session';
+/** Ask the host to open the session that owns a Alran worktree. */
+export const OPEN_WORKTREE_SESSION_EVENT = 'alran:open-worktree-session';
 
 const ipc = (window as unknown as {
   electronAPI: { invoke: (channel: string, ...args: unknown[]) => Promise<unknown> };
@@ -741,7 +741,7 @@ export function BranchSwitcher({
                 {list?.worktreeLookupFailed && (
                   <div className="git-branch-switcher-warning">
                     <span className="git-branch-switcher-glyph">!</span>
-                    <span>Could not read Nimbalyst worktree records; switching is unavailable until they load.</span>
+                    <span>Could not read Alran worktree records; switching is unavailable until they load.</span>
                   </div>
                 )}
                 {list?.managedWorktree && (

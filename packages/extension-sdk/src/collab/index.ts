@@ -5,7 +5,7 @@
  * in `useEditorLifecycle` and therefore `react` — a peer dependency the host
  * injects at runtime. A codec or a codec test that only touches `Y.Doc` has no
  * React installed, so importing the root barrel fails to resolve for it.
- * `@nimbalyst/extension-sdk/collab` is the entry those consumers import
+ * `@alran/extension-sdk/collab` is the entry those consumers import
  * instead, so nobody has to reach into `dist/` by path.
  */
 export { COLLAB_INIT_ORIGIN } from './origins.js';

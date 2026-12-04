@@ -7,8 +7,8 @@
  * hold. The UI expects `{ itemId, title, trackerType }`, so reads enrich ids
  * against every item the wiki holds, and writes reduce values back to ids.
  */
-import type { TrackerItem } from '@nimbalyst/collab-bundle/trackers-ui';
-import type { LocalTrackerItem } from '@nimbalyst/local-wiki';
+import type { TrackerItem } from '@alran/collab-bundle/trackers-ui';
+import type { LocalTrackerItem } from '@alran/local-wiki';
 import type { WikiTypeInfo } from '../api/client';
 
 /** Keys `TrackerItem` carries itself; every other field is a custom field. */

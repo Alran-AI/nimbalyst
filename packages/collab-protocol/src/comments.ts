@@ -135,7 +135,7 @@ export type MessageAttachment = {
  *
  * Entity positions are UTF-8 byte offsets into `text`. `plainText` means no
  * inline interpretation at all, including no emoji shortcode substitution.
- * `nimbalystMarkdown` names Nimbalyst's bounded inline dialect rather than
+ * `alranMarkdown` names Alran's bounded inline dialect rather than
  * promising general Markdown behavior.
  *
  * `attachments` is additive and optional: a body without files is byte-identical
@@ -144,7 +144,7 @@ export type MessageAttachment = {
  */
 export type RichCommentBody = {
   version: 1;
-  format: "plainText" | "nimbalystMarkdown";
+  format: "plainText" | "alranMarkdown";
   text: string;
   entities?: BodyEntity[];
   attachments?: MessageAttachment[];
@@ -161,7 +161,7 @@ export type ReactionAggregate = {
  *
  * A legacy two-field CommentCapabilities also exists in
  * packages/runtime/src/editor/commenting/types.ts. Import this seven-field
- * protocol contract from @nimbalyst/collab-protocol and alias it when both
+ * protocol contract from @alran/collab-protocol and alias it when both
  * contracts are in scope.
  */
 export type CommentCapabilities = {

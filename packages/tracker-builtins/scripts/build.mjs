@@ -25,8 +25,8 @@ const packagesDir = path.resolve(packageRoot, '..');
 // The workspace packages' `exports` point at `dist/`, which may not be built;
 // both steps read their sources directly.
 const alias = {
-  '@nimbalyst/tracker-schema': path.join(packagesDir, 'tracker-schema/src/index.ts'),
-  '@nimbalyst/tracker-core': path.join(packagesDir, 'tracker-core/src/index.ts'),
+  '@alran/tracker-schema': path.join(packagesDir, 'tracker-schema/src/index.ts'),
+  '@alran/tracker-core': path.join(packagesDir, 'tracker-core/src/index.ts'),
 };
 
 /** Vite's `?raw` suffix, which `ModelLoader.ts` uses for the builtin YAML. */

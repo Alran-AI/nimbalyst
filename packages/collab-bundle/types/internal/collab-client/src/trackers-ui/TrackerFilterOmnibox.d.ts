@@ -23,7 +23,7 @@ import type { JSX, ReactNode } from 'react';
 import { type TrackerFieldFilter, type TrackerFilterSet } from '../../../runtime/src/plugins/TrackerPlugin/models/index';
 import type { TrackerFilterField } from './trackerFilterFields';
 import { type TagTokenOption } from '../trackers/trackerFilterTokens';
-export declare const TRACKER_FOCUS_SEARCH_EVENT = "nimbalyst:tracker-focus-search";
+export declare const TRACKER_FOCUS_SEARCH_EVENT = "alran:tracker-focus-search";
 export declare function dispatchTrackerFocusSearch(): void;
 export interface TrackerFilterOmniboxProps {
     /** The shared free-text query. Same state the toolbar search input drives. */

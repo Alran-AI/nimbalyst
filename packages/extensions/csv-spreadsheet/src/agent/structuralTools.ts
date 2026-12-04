@@ -5,7 +5,7 @@
  * edit is one undo step.
  */
 
-import type { AIToolContext, ExtensionAITool, ExtensionToolResult } from '@nimbalyst/extension-sdk';
+import type { AIToolContext, ExtensionAITool, ExtensionToolResult } from '@alran/extension-sdk';
 import { isFormulaText, type SheetState } from '../commands/sheetState';
 import { rewriteFormulaForStructuralEdit } from '../structure/rewriteFormula';
 import type { StructuralEdit } from '../structure/structuralEdit';

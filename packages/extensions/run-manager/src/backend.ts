@@ -2,7 +2,7 @@
  * Run Manager backend module. Runs in an Electron utility process, once per
  * open project, while Developer Mode is on (`requiresDeveloperMode`).
  *
- * It reads the project's run targets from `.nimbalyst/run.json`, starts each
+ * It reads the project's run targets from `.alran/run.json`, starts each
  * one as a command terminal through `ctx.services.terminals`, and registers
  * the agent tools plus the panel-only tools the Runs panel calls. Nothing
  * starts on its own. The host stops every terminal this module created when
@@ -15,7 +15,7 @@ import type {
   BackendMcpToolDefinition,
   BackendPanelsService,
   BackendTerminalsService,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 import { RUNS_PANEL_ID, RUN_CONFIG_PATH, runsBadge, type RunsBadge } from './shared/types';
 import { findListenerPid, isPortOpen, stopExternalProcess } from './backend/probes';
 import { RunManager } from './backend/runManager';
@@ -106,7 +106,7 @@ export async function activate(ctx: ActivateCtx) {
 
   await manager.reloadConfig().catch((error) => log('error', `[run] could not read ${RUN_CONFIG_PATH}: ${String(error)}`));
 
-  // Stat polling rather than fs.watch: the file, and the .nimbalyst folder,
+  // Stat polling rather than fs.watch: the file, and the .alran folder,
   // may not exist yet, and editors replace the file on save.
   const onConfigChanged = () => {
     manager.reloadConfig().catch((error) => log('error', `[run] could not reload ${RUN_CONFIG_PATH}: ${String(error)}`));

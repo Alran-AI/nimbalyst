@@ -2,8 +2,8 @@
  * Shared plumbing for the local wiki tools: definitions from the shared
  * contract, the wiki each call opens, and how failures become results.
  */
-import { LocalWikiError } from '@nimbalyst/local-wiki';
-import { pageToolContract, type PageToolName } from '@nimbalyst/collab-protocol';
+import { LocalWikiError } from '@alran/local-wiki';
+import { pageToolContract, type PageToolName } from '@alran/collab-protocol';
 import { CliError, usageError } from '../cli/exitCodes.js';
 import type { WikiLocation, Workspace } from '../localWiki/locate.js';
 import { NoLocalWikiError, type InitResult, type OpenedWiki } from '../localWiki/open.js';
@@ -35,7 +35,7 @@ export const USE_TOOL_NAME = 'useLocalWiki';
 const LOCAL_SECTION = {
   type: 'string',
   enum: ['team', 'personal'],
-  description: "Wiki section. Only the local wiki here ('personal' or omitted); 'team' is refused, use the nimbalyst-team server for team pages.",
+  description: "Wiki section. Only the local wiki here ('personal' or omitted); 'team' is refused, use the alran-team server for team pages.",
 };
 
 const LOCAL_PAGE_REF = {
@@ -126,7 +126,7 @@ export function requireStr(args: Args, key: string): string {
 export function noLocalWikiResult(err: NoLocalWikiError): McpToolResult {
   return textResult(
     `No local wiki at ${err.dir}. Call \`${INIT_TOOL_NAME}\` to create one ` +
-      '(default nimbalyst-local/wiki, kept out of git; pass `location` for a checked-in folder such as docs/wiki).',
+      '(default alran-local/wiki, kept out of git; pass `location` for a checked-in folder such as docs/wiki).',
     true,
   );
 }

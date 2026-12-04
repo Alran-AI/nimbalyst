@@ -4,10 +4,10 @@
 // 2729-file merge commit on public main. The allowlist lives in local git config,
 // never in the repo, so contributors pushing to their own forks are unaffected:
 //
-//   git config nimbalyst.pushAllowUrl 'github\.com[:/]nimbalyst/nimbalyst(\.git)?$'
-//   git config nimbalyst.pushAllowRefs 'refs/heads/main,refs/tags/*'
+//   git config alran.pushAllowUrl 'github\.com[:/]alran/alran(\.git)?$'
+//   git config alran.pushAllowRefs 'refs/heads/main,refs/tags/*'
 //
-// NIMBALYST_ALLOW_PUSH=1 lets a deliberate one-off push through.
+// ALRAN_ALLOW_PUSH=1 lets a deliberate one-off push through.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -27,12 +27,12 @@ function refAllowed(ref, patterns) {
 export function checkPushDestination({ url, refs, config, override = false }) {
   if (override || (!config.urlPattern && !config.refs)) return { ok: true };
   if (config.urlPattern && !new RegExp(config.urlPattern).test(url)) {
-    return { ok: false, reason: `remote ${url} is not in nimbalyst.pushAllowUrl` };
+    return { ok: false, reason: `remote ${url} is not in alran.pushAllowUrl` };
   }
   const patterns = (config.refs ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   const denied = patterns.length ? refs.filter((ref) => !refAllowed(ref, patterns)) : [];
   if (denied.length) {
-    return { ok: false, reason: `${denied.join(', ')} not in nimbalyst.pushAllowRefs` };
+    return { ok: false, reason: `${denied.join(', ')} not in alran.pushAllowRefs` };
   }
   return { ok: true };
 }
@@ -50,8 +50,8 @@ function main() {
   const result = checkPushDestination({
     url,
     refs: parsePushRefs(readFileSync(0, 'utf8')),
-    config: { urlPattern: gitConfig('nimbalyst.pushAllowUrl'), refs: gitConfig('nimbalyst.pushAllowRefs') },
-    override: process.env.NIMBALYST_ALLOW_PUSH === '1',
+    config: { urlPattern: gitConfig('alran.pushAllowUrl'), refs: gitConfig('alran.pushAllowRefs') },
+    override: process.env.ALRAN_ALLOW_PUSH === '1',
   });
   if (!result.ok) {
     console.error(`[check-push-destination] ERROR: refusing to push: ${result.reason}.`);

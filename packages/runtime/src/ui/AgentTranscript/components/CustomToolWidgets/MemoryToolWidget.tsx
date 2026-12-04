@@ -1,5 +1,5 @@
 /**
- * MemoryToolWidget - Custom widget for the nimbalyst-memory extension's
+ * MemoryToolWidget - Custom widget for the alran-memory extension's
  * retrieval tools (`recall`, `search_project_knowledge`, and their
  * `memory_`-prefixed variants).
  *

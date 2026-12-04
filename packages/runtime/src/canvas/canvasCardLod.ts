@@ -21,7 +21,7 @@
  *
  * THE HIDDEN-SURFACE DECISION, which is the non-obvious one:
  *
- * Nimbalyst keeps every mode component mounted and toggles them with CSS
+ * Alran keeps every mode component mounted and toggles them with CSS
  * `display`. In Agent mode the entire editor pane is `display: none`, and inside
  * that subtree the React Flow root, every node wrapper, and every handle measure
  * 0x0. `IntersectionObserver` reports nothing intersecting -- not "unknown", but
@@ -46,7 +46,7 @@ export type CanvasCardLod = 'cold' | 'warm' | 'hot';
 
 /**
  * The scale a card is activated at, and the band that counts as "already there"
- * ([NIM-3845](nimbalyst://NIM-3845)).
+ * ([NIM-3845](alran://NIM-3845)).
  *
  * Activation policy lives beside the LOD policy because `hot` is an LOD state:
  * "which card is the real editor" and "may it be at this zoom" are one decision.

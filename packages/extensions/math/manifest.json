@@ -1,9 +1,9 @@
 {
-  "id": "com.nimbalyst.math",
+  "id": "com.alran.math",
   "name": "Math",
   "version": "1.0.0",
   "description": "Render LaTeX-style math in the agent transcript and Lexical editor via KaTeX.",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "styles": "dist/index.css",
   "apiVersion": "1.0.0",
@@ -18,7 +18,7 @@
     "lexicalExtensions": ["MathLexicalExtension"],
     "slashCommands": [
       {
-        "id": "com.nimbalyst.math.inline",
+        "id": "com.alran.math.inline",
         "title": "Math (inline)",
         "description": "Insert an inline LaTeX math formula",
         "icon": "functions",
@@ -26,7 +26,7 @@
         "handler": "insertInlineMath"
       },
       {
-        "id": "com.nimbalyst.math.block",
+        "id": "com.alran.math.block",
         "title": "Math (block)",
         "description": "Insert a block LaTeX math formula",
         "icon": "calculate",

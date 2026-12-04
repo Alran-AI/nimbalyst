@@ -3,7 +3,7 @@
  *
  * Its raw log is not a vendor wire format. The language server streams nothing
  * and reports no events; the host's own tool loop decides what happened, so the
- * rows are Nimbalyst's own minimal record of a turn:
+ * rows are Alran's own minimal record of a turn:
  *
  *   direction 'input',  metadata.role 'user'      -> plain prompt text
  *   direction 'output', metadata.role 'assistant' -> plain answer text

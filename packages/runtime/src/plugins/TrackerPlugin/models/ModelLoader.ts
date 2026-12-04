@@ -2,7 +2,7 @@
  * Model loader for built-in and custom tracker definitions
  */
 
-import { parseTrackerYAML, parseTrackerTypeYAML } from '@nimbalyst/tracker-schema';
+import { parseTrackerYAML, parseTrackerTypeYAML } from '@alran/tracker-schema';
 import {
   deriveTrackerTypeDeclaration,
   globalRegistry,
@@ -12,8 +12,8 @@ import {
   type TrackerDataModel,
   type TrackerTypeDeclaration,
   type TrackerTypeLookup,
-} from '@nimbalyst/tracker-schema';
-import { parseTrackerSchemaPatchYAML, resolveTrackerSchemaPatch } from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
+import { parseTrackerSchemaPatchYAML, resolveTrackerSchemaPatch } from '@alran/tracker-schema';
 
 // Built-in tracker definitions are authored as YAML under ./builtins and bundled
 // as raw strings via Vite's `?raw` loader (see runtime/src/env.d.ts). This is the
@@ -91,7 +91,7 @@ export function isTrackerPatchFileName(fileName: string): boolean {
  * Resolve a workspace schema file's content to a fully-resolved model,
  * whichever of the two on-disk shapes it is.
  *
- * Every reader of `.nimbalyst/trackers/*.yaml` must go through this. Running
+ * Every reader of `.alran/trackers/*.yaml` must go through this. Running
  * the full-model parser over a patch throws `Missing required field:
  * displayName` — which is how the renderer silently dropped every builtin
  * override on each workspace load, and how the Settings "Edit schema override"
@@ -226,7 +226,7 @@ export async function loadCustomTrackersFromDirectory(
   fs: any // File system interface
 ): Promise<void> {
   // This function would be implemented in the Electron layer
-  // to read YAML files from .nimbalyst/trackers/ directory
+  // to read YAML files from .alran/trackers/ directory
   console.log(`[TrackerPlugin] Loading custom trackers from: ${directoryPath}`);
 }
 

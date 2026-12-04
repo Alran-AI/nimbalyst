@@ -17,7 +17,7 @@ import {
   type Readiness,
   type TrackerRecord,
   type TrackerTypeModel,
-} from '@nimbalyst/tracker-core';
+} from '@alran/tracker-core';
 import { openDatabase } from '../db/openDatabase.js';
 import {
   appendActivity,
@@ -67,7 +67,7 @@ export class DirectGateway implements TrackerGateway {
     this.dbPath = dbPath ?? resolveSqlitePath();
     if (!fs.existsSync(this.dbPath)) {
       throw connectionError(
-        `No Nimbalyst database at ${this.dbPath}. Is Nimbalyst installed? Pass --db <file> to point elsewhere.`,
+        `No Alran database at ${this.dbPath}. Is Alran installed? Pass --db <file> to point elsewhere.`,
       );
     }
     try {
@@ -92,7 +92,7 @@ export class DirectGateway implements TrackerGateway {
     if (v == null) return;
     if (v < MIN_SUPPORTED_SCHEMA) {
       throw schemaError(
-        `Database schema v${v} is older than this nim build supports (min v${MIN_SUPPORTED_SCHEMA}). Upgrade Nimbalyst.`,
+        `Database schema v${v} is older than this nim build supports (min v${MIN_SUPPORTED_SCHEMA}). Upgrade Alran.`,
       );
     }
     if (v > MAX_KNOWN_SCHEMA) {
@@ -100,7 +100,7 @@ export class DirectGateway implements TrackerGateway {
       // than refuse. Writes (phase 2) will hard-refuse here.
       process.stderr.write(
         `nim: warning: database schema v${v} is newer than this nim build knows (v${MAX_KNOWN_SCHEMA}). ` +
-          `Reads proceed; consider upgrading @nimbalyst/cli.\n`,
+          `Reads proceed; consider upgrading @alran/cli.\n`,
       );
     }
   }
@@ -157,8 +157,8 @@ export class DirectGateway implements TrackerGateway {
       // opened has none, and answering from SQL alone would give a queue that
       // disagrees with the one the app shows -- worse than not answering.
       throw connectionError(
-        '--inbox needs the running Nimbalyst app: the triage predicate reads each type\'s schema. ' +
-          'Start Nimbalyst, or drop --inbox to list without it.',
+        '--inbox needs the running Alran app: the triage predicate reads each type\'s schema. ' +
+          'Start Alran, or drop --inbox to list without it.',
       );
     }
     if (filters.where?.some((clause) => clause.field === READINESS_FILTER_FIELD)) {
@@ -284,7 +284,7 @@ export class DirectGateway implements TrackerGateway {
     if (missingTypes.length > 0) {
       throw schemaError(
         `Cannot compute readiness because these tracker types have no materialized schema: ` +
-          `${missingTypes.join(', ')}. Open this workspace in Nimbalyst once to materialize them.`,
+          `${missingTypes.join(', ')}. Open this workspace in Alran once to materialize them.`,
       );
     }
     const modelsByType = new Map(typeModels.map((model) => [model.type, model]));
@@ -399,14 +399,14 @@ export class DirectGateway implements TrackerGateway {
     const live = discoverEndpoint();
     if (live && this.dbPath === resolveDefaultSqlitePath()) {
       throw writeNotPermittedError(
-        'Nimbalyst is running and owns this database — writes must route through the app. ' +
-          'Re-run without --offline (live mode), or quit Nimbalyst to write directly.',
+        'Alran is running and owns this database — writes must route through the app. ' +
+          'Re-run without --offline (live mode), or quit Alran to write directly.',
       );
     }
     if (this.schemaVersion != null && this.schemaVersion > MAX_KNOWN_SCHEMA) {
       throw schemaError(
         `Database schema v${this.schemaVersion} is newer than this nim build can safely write ` +
-          `(v${MAX_KNOWN_SCHEMA}). Upgrade @nimbalyst/cli before writing.`,
+          `(v${MAX_KNOWN_SCHEMA}). Upgrade @alran/cli before writing.`,
       );
     }
 
@@ -655,7 +655,7 @@ export class DirectGateway implements TrackerGateway {
       if (row.document_path) {
         this.refuseWrite(
           'Offline update of file-backed tracker items (inline/frontmatter documents) is not ' +
-            'supported. Start Nimbalyst so the change flows through the document service (live mode).',
+            'supported. Start Alran so the change flows through the document service (live mode).',
         );
       }
 
@@ -818,7 +818,7 @@ export class DirectGateway implements TrackerGateway {
 
   async linkSession(): Promise<void> {
     this.refuseWrite(
-      'link-session requires live mode (a running Nimbalyst). It links an in-app AI session.',
+      'link-session requires live mode (a running Alran). It links an in-app AI session.',
     );
   }
 
@@ -842,8 +842,8 @@ export class DirectGateway implements TrackerGateway {
 
   private importersNeedLive(): never {
     throw connectionError(
-      'Importers require live mode (a running Nimbalyst). The importer backends are ' +
-        'hosted by the app and cannot run offline. Start Nimbalyst and retry.',
+      'Importers require live mode (a running Alran). The importer backends are ' +
+        'hosted by the app and cannot run offline. Start Alran and retry.',
     );
   }
 

@@ -192,23 +192,23 @@ Communication between Swift and the embedded transcript WKWebView:
 
 ```typescript
 // Load a session's messages into the transcript
-window.nimbalyst.loadSession({
+window.alran.loadSession({
   sessionId: string,
   messages: DecryptedMessage[],  // full cached history from SQLite
   metadata: { title, provider, model, mode, isExecuting }
 })
 
 // Append a new real-time message
-window.nimbalyst.appendMessage(message: DecryptedMessage)
+window.alran.appendMessage(message: DecryptedMessage)
 
 // Update session metadata (title change, executing state change)
-window.nimbalyst.updateMetadata(metadata: Partial<SessionMetadata>)
+window.alran.updateMetadata(metadata: Partial<SessionMetadata>)
 
 // Clear current session (navigating away)
-window.nimbalyst.clearSession()
+window.alran.clearSession()
 
 // Apply theme
-window.nimbalyst.setTheme({ isDark: boolean, colors: Record<string, string> })
+window.alran.setTheme({ isDark: boolean, colors: Record<string, string> })
 ```
 
 ### JS -> Swift (via `WKScriptMessageHandler`)
@@ -234,7 +234,7 @@ bridge.postMessage({ type: 'scroll_position', offset: number })
 
 | Current Web Component | Native Replacement | Notes |
 |---|---|---|
-| `App.tsx` (React Router) | `NimbalystApp.swift` with `NavigationStack` | SwiftUI app lifecycle |
+| `App.tsx` (React Router) | `AlranApp.swift` with `NavigationStack` | SwiftUI app lifecycle |
 | `ProjectListScreen.tsx` | `ProjectListView.swift` | SwiftUI `List`, `.refreshable`, `NavigationLink` |
 | `SessionListScreen.tsx` | `SessionListView.swift` | SwiftUI `List`, search, status badges |
 | `SessionDetailScreen.tsx` header | `SessionDetailView.swift` header | Native nav bar with title, status, voice button |
@@ -268,7 +268,7 @@ The web build becomes a single-page transcript app with no routing, no data fetc
 
 **Completed (Foundation Package):**
 - [x] Create standalone Swift Package project with GRDB dependency
-  - Location: `packages/capacitor/ios/NimbalystNative/`
+  - Location: `packages/capacitor/ios/AlranNative/`
   - SPM with GRDB.swift 7.9.0, targets: library + tests
   - Builds clean on macOS 13+ / iOS 16+
 - [x] Create SQLite database schema with GRDB migrations (projects, sessions, messages, sync_state, queued_prompts)
@@ -299,13 +299,13 @@ The web build becomes a single-page transcript app with no routing, no data fetc
   - Client messages: index_sync_request, device_announce, create_session_request, session_control, register_push_token
   - Server messages: index_sync_response, index_broadcast, index_delete_broadcast, project_broadcast, create_session_response_broadcast, error, devices_list
 - [x] Create SwiftUI app skeleton with NavigationStack/NavigationSplitView
-  - `NimbalystApp.swift`, `AppState.swift`
+  - `AlranApp.swift`, `AppState.swift`
   - `ProjectListView`, `SessionListView`, `SessionDetailView` (placeholder views)
   - iPad split view support, dark mode
 
 **Remaining:**
-- [x] Add CryptoManager tests to NimbalystNative (port from CryptoCompatibility)
-  - 14 XCTests ported to NimbalystNative test target
+- [x] Add CryptoManager tests to AlranNative (port from CryptoCompatibility)
+  - 14 XCTests ported to AlranNative test target
 - [x] Integration test: SyncManager end-to-end with mock WebSocket
   - 4 SyncIntegration tests: decrypt+store, bulk sync, upsert, missing title
 
@@ -331,8 +331,8 @@ The web build becomes a single-page transcript app with no routing, no data fetc
   - Live updates to title, executing state, queued prompts from real-time broadcasts
   - Provider/model info display
   - Placeholder for Phase 3 WKWebView transcript
-- [x] Dark theme color constants matching Nimbalyst desktop theme
-  - `NimbalystColors` enum with all darkThemeColors (bg, text, primary, success, etc.)
+- [x] Dark theme color constants matching Alran desktop theme
+  - `AlranColors` enum with all darkThemeColors (bg, text, primary, success, etc.)
   - `Color(hex:)` extension for hex color initialization
 - [x] `RelativeTimestamp` utility (now, Xm ago, Xh ago, Xd ago, date)
 - [x] Session deletion: `deleteSession()`, `session(byId:)`, `refreshSessionCount()`
@@ -387,14 +387,14 @@ The web build becomes a single-page transcript app with no routing, no data fetc
 
 **Completed:**
 - [x] Standalone transcript web entry point (`transcript.html` + `src/transcript/main.tsx` + `src/transcript/styles.css`)
-  - Imports `AgentTranscriptPanel`, `transformAgentMessagesToUI` from `@nimbalyst/runtime`
-  - `window.nimbalyst` bridge: `loadSession()`, `appendMessage()`, `updateMetadata()`, `clearSession()`
+  - Imports `AgentTranscriptPanel`, `transformAgentMessagesToUI` from `@alran/runtime`
+  - `window.alran` bridge: `loadSession()`, `appendMessage()`, `updateMetadata()`, `clearSession()`
   - `createMobileBridgeHost()` for interactive widget responses back to Swift
   - Dark-only CSS variables, iOS safe area support, text selection control
 - [x] Separate Vite config for transcript (`vite.config.transcript.ts`)
   - IIFE format output (no ES module CORS issues with `file://` URLs in WKWebView)
   - `wkwebview-compat` plugin strips `crossorigin` and replaces `type="module"` with `defer`
-  - Deep imports to avoid barrel `@nimbalyst/runtime` index (prevents pulling in Excalidraw/Mermaid)
+  - Deep imports to avoid barrel `@alran/runtime` index (prevents pulling in Excalidraw/Mermaid)
   - Produces `dist-transcript/transcript.html` + single JS bundle (~2.2MB)
 - [x] `TranscriptWebView.swift` - WKWebView SwiftUI wrapper (`UIViewRepresentable`)
   - `WKScriptMessageHandler` bridge: handles `ready`, `prompt`, `interactive_response`, `haptic`, `js_error`
@@ -429,7 +429,7 @@ The web build becomes a single-page transcript app with no routing, no data fetc
   expected format and silently dropped all messages (producing 0 UI messages from 2000+ raw
   messages). Fixed by unwrapping the envelope in `bridgeMessageToRaw()` to extract
   `envelope.content` as the actual message content.
-- [x] **Test data format mismatch**: Test data in `NimbalystAppMain.swift` used raw inner content
+- [x] **Test data format mismatch**: Test data in `AlranAppMain.swift` used raw inner content
   directly (no envelope), which meant the test path never exercised the real data format. Fixed by
   wrapping test data in the envelope format via `JSONSerialization`, and using the correct message
   formats (`{"prompt":"..."}` for user input, `{"type":"text","content":"..."}` for assistant output).
@@ -523,7 +523,7 @@ The web build becomes a single-page transcript app with no routing, no data fetc
 
 ### 3. Full Native Rewrite (Including Transcript)
 - Rewrite everything in SwiftUI including the transcript renderer
-- **Why not**: The transcript renderer is complex (tool widgets, code blocks, interactive prompts, virtual scrolling) and shares code with the desktop app via `@nimbalyst/runtime`. Maintaining a parallel Swift implementation would be unsustainable.
+- **Why not**: The transcript renderer is complex (tool widgets, code blocks, interactive prompts, virtual scrolling) and shares code with the desktop app via `@alran/runtime`. Maintaining a parallel Swift implementation would be unsustainable.
 
 ### 4. React Native
 - Replace Capacitor with React Native

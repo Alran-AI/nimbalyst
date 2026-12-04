@@ -16,7 +16,7 @@ export default defineConfig({
       fileName: () => 'index.js',
     },
     rollupOptions: {
-      external: [/^@nimbalyst\//],
+      external: [/^@alran\//],
       output: { inlineDynamicImports: true },
     },
     outDir: 'dist',

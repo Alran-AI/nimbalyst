@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { FloatingFocusManager, FloatingPortal, flip, offset, shift, useClick, useDismiss, useFloating, useInteractions, useRole } from '@floating-ui/react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { TrackerColumnDef } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { TrackerColumnDef } from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 import type { TrackerFilterField } from '../trackerFilterFields';
 import { PlacedViewSettingsSection, VIEW_LAYOUTS, type ViewSettingsSection } from './PlacedViewSettingsSection';
 

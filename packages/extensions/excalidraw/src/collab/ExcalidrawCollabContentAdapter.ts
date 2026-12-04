@@ -11,7 +11,7 @@
  * clear + seed is appropriate.
  */
 import type * as Y from 'yjs';
-import type { CollabContentAdapter } from '@nimbalyst/extension-sdk';
+import type { CollabContentAdapter } from '@alran/extension-sdk';
 import type { ExcalidrawFile } from '../types';
 import { yjsToExcalidraw } from './excalidrawHelpers';
 import {

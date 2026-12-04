@@ -9,8 +9,8 @@
  * DB. No I/O here.
  */
 
-import type { FieldDefinition, TrackerRelationshipValue } from '@nimbalyst/tracker-schema';
-import { normalizeRelationshipValue as normalizeCoreRelationshipValue } from '@nimbalyst/tracker-core';
+import type { FieldDefinition, TrackerRelationshipValue } from '@alran/tracker-schema';
+import { normalizeRelationshipValue as normalizeCoreRelationshipValue } from '@alran/tracker-core';
 
 /** A relationship vocabulary entry (label + behavior hints for a field). */
 export interface TrackerRelationshipType {

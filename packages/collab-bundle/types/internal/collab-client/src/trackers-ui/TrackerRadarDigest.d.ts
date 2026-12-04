@@ -1,6 +1,6 @@
 import React from "react";
 import type { TrackerRecord } from "../../../runtime/src/core/TrackerRecord";
-import { type RadarActionItem, type RadarEvent, type RadarLane, type RadarMark, type RadarStalledItem, type TrackerRadarModel } from "@nimbalyst/tracker-core";
+import { type RadarActionItem, type RadarEvent, type RadarLane, type RadarMark, type RadarStalledItem, type TrackerRadarModel } from "@alran/tracker-core";
 export interface DigestMove {
     event: RadarEvent;
     lane: RadarLane;

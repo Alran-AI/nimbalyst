@@ -1,11 +1,11 @@
 <resources>
-    <string name="app_name">Nimbalyst</string>
+    <string name="app_name">Alran</string>
 
     <!-- Pairing -->
-    <string name="pairing_title">Pair with Nimbalyst</string>
-    <string name="pairing_instructions">Open Nimbalyst in the desktop app, go to Settings &gt; Mobile Sync, and scan the QR code to pair this device.</string>
+    <string name="pairing_title">Pair with Alran</string>
+    <string name="pairing_instructions">Open Alran in the desktop app, go to Settings &gt; Mobile Sync, and scan the QR code to pair this device.</string>
     <string name="pairing_scan_button">Scan QR Code</string>
-    <string name="pairing_invalid_qr">Invalid QR code. Make sure you\'re scanning a Nimbalyst pairing code.</string>
+    <string name="pairing_invalid_qr">Invalid QR code. Make sure you\'re scanning a Alran pairing code.</string>
 
     <!-- Sign in -->
     <string name="login_title">Sign In</string>

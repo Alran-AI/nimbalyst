@@ -32,13 +32,13 @@ import type {
   CreateCommentThreadResult,
   MountedCommentAnchorAdapter,
   ReplyToCommentResult,
-} from '@nimbalyst/extension-sdk/types/comments';
+} from '@alran/extension-sdk/types/comments';
 import type { Doc } from 'yjs';
 
 import {
   collabCommentAnchorAdapterRegistry,
   createRepositoryCollabCommentController,
-} from '@nimbalyst/runtime/editor/commenting/CollabCommentControllerRegistry';
+} from '@alran/runtime/editor/commenting/CollabCommentControllerRegistry';
 import {
   COMMENT_BOUNDS,
   CollabCommentControllerError,
@@ -47,7 +47,7 @@ import {
   validateCommentBody,
   validateCommentMentions,
   validateCommentMutationId,
-} from '@nimbalyst/runtime/editor/commenting/commentValidation';
+} from '@alran/runtime/editor/commenting/commentValidation';
 import {
   createComment,
   createThread,
@@ -55,14 +55,14 @@ import {
   normalizeCommentActor,
   YDocCommentRepository,
   type ThreadSnapshot,
-} from '@nimbalyst/runtime/editor/commenting/YDocCommentRepository';
+} from '@alran/runtime/editor/commenting/YDocCommentRepository';
 import type {
   Comment,
   CommentActor,
   CommentAnchor as RuntimeCommentAnchor,
   CommentMentionPayload,
   CommentReplyPayload,
-} from '@nimbalyst/runtime/editor/commenting/types';
+} from '@alran/runtime/editor/commenting/types';
 
 const NO_CAPABILITIES: CommentCapabilities = Object.freeze({
   read: false,

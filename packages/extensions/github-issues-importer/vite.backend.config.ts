@@ -3,7 +3,7 @@ import { resolve } from 'path';
 
 // Backend module bundle. Runs in an Electron utility-process (Node), loaded by
 // the host's extensionBackendBootstrap via dynamic import. Node built-ins stay
-// external; @nimbalyst/* imports are type-only and erased.
+// external; @alran/* imports are type-only and erased.
 export default defineConfig({
   mode: 'production',
   build: {
@@ -19,7 +19,7 @@ export default defineConfig({
         'os',
         'path',
         'util',
-        /^@nimbalyst\//,
+        /^@alran\//,
       ],
       output: { inlineDynamicImports: true },
     },

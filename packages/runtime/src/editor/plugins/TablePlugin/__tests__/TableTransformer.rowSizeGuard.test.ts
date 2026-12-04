@@ -11,7 +11,7 @@ import {
   isTableRowOversized,
 } from '../tableRowSizeGuard';
 
-// Regression coverage for nimbalyst#321. Reporter @aawbeck described a
+// Regression coverage for alran#321. Reporter @aawbeck described a
 // crash-on-load loop triggered by a 442KB markdown file containing one
 // table with 83 rows of ~5,451 chars per row (5 cells of ~1,090 chars
 // each). The TableTransformer's `$createTableCell` path recursively

@@ -4,14 +4,14 @@
  * Page bodies go from the files to the server and never into the report.
  *
  * Editor pages (drawings, spreadsheets, ...) move when the editors' document
- * code is installed (`@nimbalyst/wiki-web`'s editor models); without it they
+ * code is installed (`@alran/wiki-web`'s editor models); without it they
  * are listed as not moved before anything is sent. Files markdown pages link
  * to (images, attachments) are uploaded into those pages' team documents.
  *
  * Nothing local is deleted or moved (.claude/rules/destructive-data-paths.md):
  * the files stay as the recoverable copy. Only after a verified import (every
  * page reported, no errors, Home reads back) is the move recorded as
- * `migratedTo` in `.nimbalyst/local-wiki.json` and a banner line put on the
+ * `migratedTo` in `.alran/local-wiki.json` and a banner line put on the
  * local Home. Until then a re-run resumes through the server's upsert.
  */
 import * as path from 'node:path';
@@ -88,7 +88,7 @@ export async function moveLocalWikiToTeam(opened: OpenedWiki, options: MoveOptio
   if (publishing) {
     throw new MoveRefusal(
       `This local wiki publishes to team project ${publishing.orgId}/${publishing.projectId} (\`nim wiki publish\`), with the files as the source. ` +
-        'Moving it would make the team copy the source instead. Remove `publish` from .nimbalyst/local-wiki.json first if that is what the user wants.',
+        'Moving it would make the team copy the source instead. Remove `publish` from .alran/local-wiki.json first if that is what the user wants.',
     );
   }
   const { models, editorTypes } = await editorModels(opened, deps.loadEditorModels);
@@ -107,8 +107,8 @@ export async function moveLocalWikiToTeam(opened: OpenedWiki, options: MoveOptio
 
   const server = resolveServer();
   if (!deps.call && !loadCredentials(server)) {
-    if (report.dryRun) return { ...report, note: 'Not signed in to Nimbalyst Teams yet, so no target project was checked. Call teamSignIn (or run nim login).' };
-    throw new MoveRefusal('Not signed in to Nimbalyst Teams on this machine. Call teamSignIn (or run `nim login`), then try again.', 'teamSignIn');
+    if (report.dryRun) return { ...report, note: 'Not signed in to Alran Teams yet, so no target project was checked. Call teamSignIn (or run nim login).' };
+    throw new MoveRefusal('Not signed in to Alran Teams on this machine. Call teamSignIn (or run `nim login`), then try again.', 'teamSignIn');
   }
   const call = pacedCaller({ ...deps, call: deps.call ?? ((name, args) => callTool(server, name, args)) });
 
@@ -119,7 +119,7 @@ export async function moveLocalWikiToTeam(opened: OpenedWiki, options: MoveOptio
     throw new MoveRefusal(
       status?.state === 'ambiguous'
         ? 'This repository resolves to several team projects. Pass `project` ({ orgId, projectId }) for the one to move into.'
-        : 'This repository is not connected to a team project yet. Create or bind one first (the /nimbalyst-wiki:team skill walks through it).',
+        : 'This repository is not connected to a team project yet. Create or bind one first (the /alran-wiki:team skill walks through it).',
       status?.state === 'ambiguous' ? 'project' : 'team_create',
     );
   }
@@ -130,7 +130,7 @@ export async function moveLocalWikiToTeam(opened: OpenedWiki, options: MoveOptio
   if (previous && (previous.orgId !== project.orgId || previous.projectId !== project.projectId)) {
     throw new MoveRefusal(
       `This local wiki was already moved to another team project (${previous.orgId}/${previous.projectId}) on ${previous.at}. ` +
-        'Moving it again would make a second copy; remove `migratedTo` from .nimbalyst/local-wiki.json first if that is what the user wants.',
+        'Moving it again would make a second copy; remove `migratedTo` from .alran/local-wiki.json first if that is what the user wants.',
     );
   }
   if (report.dryRun) return { ...report, homeLink: typeof status.homeLink === 'string' ? status.homeLink : undefined };

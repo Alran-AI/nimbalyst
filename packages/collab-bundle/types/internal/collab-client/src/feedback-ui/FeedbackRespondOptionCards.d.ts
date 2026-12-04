@@ -21,7 +21,7 @@
  * image the option never had.
  */
 import React from 'react';
-import type { FeedbackAskArtifact, StructuredInputSingleSelectOption } from '@nimbalyst/collab-protocol';
+import type { FeedbackAskArtifact, StructuredInputSingleSelectOption } from '@alran/collab-protocol';
 import type { FeedbackArtifactActionResolver } from './FeedbackArtifactSubjects';
 /**
  * Returning nullish is a supported answer, not a failure: "I have a renderer,

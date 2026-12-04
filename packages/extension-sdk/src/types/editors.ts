@@ -2,14 +2,14 @@
  * Types for shared editor components.
  *
  * These types correspond to the MarkdownEditor and MonacoEditor components
- * available from `@nimbalyst/runtime`. Extensions import the components at
+ * available from `@alran/runtime`. Extensions import the components at
  * runtime (they're provided by the host via the externals system) and use
  * these types for type checking.
  *
  * @example
  * ```tsx
- * import { MonacoEditor } from '@nimbalyst/runtime';
- * import type { EditorHostProps, MonacoEditorProps } from '@nimbalyst/extension-sdk';
+ * import { MonacoEditor } from '@alran/runtime';
+ * import type { EditorHostProps, MonacoEditorProps } from '@alran/extension-sdk';
  *
  * export const MyEditor = ({ host }: EditorHostProps) => {
  *   return <MonacoEditor host={host} fileName={host.fileName} />;

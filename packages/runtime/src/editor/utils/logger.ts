@@ -1,5 +1,5 @@
 /**
- * Simple logger for the @nimbalyst/runtime editor
+ * Simple logger for the @alran/runtime editor
  * Syncs with the main logger if available
  */
 

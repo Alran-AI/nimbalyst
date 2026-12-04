@@ -1,6 +1,6 @@
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import type { TrackerRelationshipLabelResolver } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import { getCellValue, resolveColumnFieldName, resolveColumnsForType } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import type { TrackerRelationshipLabelResolver } from '@alran/runtime/plugins/TrackerPlugin/models';
+import { getCellValue, resolveColumnFieldName, resolveColumnsForType } from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 import { formatValue } from '../grid/trackerGridColumns';
 
 /** The same field labels and values as a table, in the order chosen for this view. */

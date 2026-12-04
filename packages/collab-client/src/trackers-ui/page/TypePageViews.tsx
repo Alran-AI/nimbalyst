@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { CollabOpenOptions } from '../../core';
-import { createPlacedViewMarkdown, type PlacedViewScope } from '@nimbalyst/runtime/core/placedViewUrl';
-import type { NamedPageViewsController, NamedPageViewsSnapshot } from '@nimbalyst/runtime/editor/plugins/EmbedPlugin/namedPageViewsController';
+import { createPlacedViewMarkdown, type PlacedViewScope } from '@alran/runtime/core/placedViewUrl';
+import type { NamedPageViewsController, NamedPageViewsSnapshot } from '@alran/runtime/editor/plugins/EmbedPlugin/namedPageViewsController';
 import { LazyPlacedViewEmbed } from '../embed/LazyPlacedViewEmbed';
 import type { PlacedViewHandoff } from './placedViewHandoff';
 

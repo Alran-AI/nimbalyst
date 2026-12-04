@@ -84,13 +84,13 @@ describe('ChangesTab commit', () => {
 
   it('sends the selection to a new session when committing with AI', async () => {
     const listener = vi.fn();
-    window.addEventListener('nimbalyst:commit-with-ai', listener);
+    window.addEventListener('alran:commit-with-ai', listener);
 
     renderTab();
     fireEvent.click(await screen.findByRole('checkbox', { name: 'src/picked.ts' }));
     fireEvent.click(screen.getByRole('button', { name: /Commit with AI/ }));
 
-    window.removeEventListener('nimbalyst:commit-with-ai', listener);
+    window.removeEventListener('alran:commit-with-ai', listener);
     // Absolute paths and an explicit repo: the picked repo need not be the
     // session's primary root, and a repo-relative path resolved against that
     // root points at a different repo, or at nothing. The workspace is the

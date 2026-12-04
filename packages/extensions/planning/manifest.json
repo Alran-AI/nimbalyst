@@ -1,18 +1,18 @@
 {
-  "id": "com.nimbalyst.planning",
+  "id": "com.alran.planning",
   "name": "Planning",
   "version": "1.0.4",
   "description": "Structured planning and tracking with YAML frontmatter",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "apiVersion": "1.0.0",
   "marketplace": {
-    "changelog": "1.0.4: /launch-new-session nests a worker that reports back under the session that started it, and moving a session no longer appoints or messages a manager.\n1.0.3: /implement keeps the plan checklist current as phases land, and the skill refers to the Wiki section by its new name.\n1.0.2: New /planning:nimbalyst-coach command reviews your project and recent sessions and suggests extensions, features, and agent-instruction changes.",
+    "changelog": "1.0.4: /launch-new-session nests a worker that reports back under the session that started it, and moving a session no longer appoints or messages a manager.\n1.0.3: /implement keeps the plan checklist current as phases land, and the skill refers to the Wiki section by its new name.\n1.0.2: New /planning:alran-coach command reviews your project and recent sessions and suggests extensions, features, and agent-instruction changes.",
     "categories": ["ai-tools"],
     "tags": ["planning", "tracker", "implementation", "frontmatter", "workflow"],
     "icon": "checklist",
     "featured": false,
     "tagline": "Structured plan, implement, and tracker workflows for AI sessions",
-    "longDescription": "Planning adds the structured workflows behind Nimbalyst's design, implementation, and tracker commands. Use it to create plan documents, execute them with progress tracking, and manage bugs, tasks, and decisions with consistent YAML-backed structure.",
+    "longDescription": "Planning adds the structured workflows behind Alran's design, implementation, and tracker commands. Use it to create plan documents, execute them with progress tracking, and manage bugs, tasks, and decisions with consistent YAML-backed structure.",
     "highlights": [
       "Structured design and implementation workflows",
       "Tracker commands for bugs, tasks, ideas, and decisions",
@@ -52,7 +52,7 @@
           "description": "Tidy your Sessions board -- fix phases, mark work complete, flag old sessions to archive"
         },
         {
-          "name": "nimbalyst-coach",
+          "name": "alran-coach",
           "description": "Review this project and your recent sessions, then suggest extensions, features, and agent-instruction changes"
         }
       ]

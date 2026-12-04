@@ -9,8 +9,8 @@
  * under unsaved edits shows a bar to load the file or keep these edits.
  */
 import { Component, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
-import { loadBrowserExtension } from '@nimbalyst/web-editors/registry';
-import type { ExtensionEditorComponent } from '@nimbalyst/collab-bundle/editor';
+import { loadBrowserExtension } from '@alran/web-editors/registry';
+import type { ExtensionEditorComponent } from '@alran/collab-bundle/editor';
 import { wikiApi, wikiChanges } from '../api/client';
 import { isStaticSite } from '../api/staticSite';
 import { DraftStoreContext } from '../app/drafts';

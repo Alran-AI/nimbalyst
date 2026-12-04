@@ -1,10 +1,10 @@
 {
   "name": "wiki",
   "version": "1.0.0",
-  "description": "Wiki setup, writing guide, and authoring guidance for the Nimbalyst Wiki",
+  "description": "Wiki setup, writing guide, and authoring guidance for the Alran Wiki",
   "author": {
-    "name": "Nimbalyst",
-    "url": "https://nimbalyst.com"
+    "name": "Alran",
+    "url": "https://alran.dev"
   },
   "keywords": [
     "knowledge",

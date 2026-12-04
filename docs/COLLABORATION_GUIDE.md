@@ -1,6 +1,6 @@
 # Collaboration Guide for Extension Editors
 
-How to add real-time collaboration ("Share to Team") to a Nimbalyst extension editor.
+How to add real-time collaboration ("Share to Team") to a Alran extension editor.
 
 ## What you get from the host
 
@@ -125,7 +125,7 @@ Awareness for Mindmap typically carries `editingNodeId` so the editor can render
 
 ### Pattern C: rich text (Lexical / TipTap / ProseMirror)
 
-Use the editor library's official yJS binding (`@lexical/yjs`, `y-prosemirror`, etc.). The Lexical / markdown path in Nimbalyst is special-cased through `CollabLexicalProvider` and does NOT go through `useCollaborativeEditor` — it has its own production-tested wiring. If you're shipping a new rich-text editor, write a similar adapter rather than reinventing the rich-text-on-CRDT problem.
+Use the editor library's official yJS binding (`@lexical/yjs`, `y-prosemirror`, etc.). The Lexical / markdown path in Alran is special-cased through `CollabLexicalProvider` and does NOT go through `useCollaborativeEditor` — it has its own production-tested wiring. If you're shipping a new rich-text editor, write a similar adapter rather than reinventing the rich-text-on-CRDT problem.
 
 ## Step 4: The binding class
 
@@ -184,7 +184,7 @@ ALWAYS pass `this` (the binding instance) as the second argument to `yDoc.transa
 When the SDK hook calls `initializeFromContent`, it wraps your call in `yDoc.transact(..., COLLAB_INIT_ORIGIN)`. If your binding's remote-change observer fires during seeding (you registered it before the seed ran, or the seed happens after binding for a non-empty doc), check the origin:
 
 ```typescript
-import { COLLAB_INIT_ORIGIN } from '@nimbalyst/extension-sdk';
+import { COLLAB_INIT_ORIGIN } from '@alran/extension-sdk';
 
 const onRemote = (events, txn) => {
   if (txn.origin === this) return;
@@ -289,7 +289,7 @@ Only do this in collab mode (gate on `host.collaboration` presence). In local-on
 ## Step 8: Wire the hook
 
 ```typescript
-import { useCollaborativeEditor, COLLAB_INIT_ORIGIN } from '@nimbalyst/extension-sdk';
+import { useCollaborativeEditor, COLLAB_INIT_ORIGIN } from '@alran/extension-sdk';
 import * as Y from 'yjs';
 
 function YourEditor({ host }: EditorHostProps) {
@@ -344,7 +344,7 @@ Sign in as different team members in each. Share a `.yourext` file from instance
 
 - **History.** `host.openHistory()` is a no-op for non-markdown collab documents. The two-tier history (file snapshots + Lexical-aware diffs) is markdown-only today.
 
-- **Mobile viewer.** The shared file viewer at `share.nimbalyst.com` renders extension formats as static snapshots, not real-time. Collaborative edits land for collaborators in-app; viewer URLs refresh on the next snapshot.
+- **Mobile viewer.** The shared file viewer at `share.alran.dev` renders extension formats as static snapshots, not real-time. Collaborative edits land for collaborators in-app; viewer URLs refresh on the next snapshot.
 
 - **Review gate.** The `host.collaboration` surface does not yet expose review-gate hooks for non-markdown editors. The transport-level review gate (block autosave until accept) is in place, but extensions can't yet render per-element "remote change pending" overlays. An optional `onReviewGateChange` SDK callback is planned but not in this round.
 

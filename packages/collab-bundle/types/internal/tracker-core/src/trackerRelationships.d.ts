@@ -10,7 +10,7 @@ export interface TrackerRelationshipValue {
     /**
      * Pins the reference to one exact revision of the target (knowledge-scopes
      * contract 4.2). A UUID; absent means the live item. Mirrored from the richer
-     * declaration in `@nimbalyst/tracker-schema`, which cannot be imported here.
+     * declaration in `@alran/tracker-schema`, which cannot be imported here.
      */
     revisionId?: string;
     /** Room-assigned display number for `revisionId`. Advisory; never resolves. */

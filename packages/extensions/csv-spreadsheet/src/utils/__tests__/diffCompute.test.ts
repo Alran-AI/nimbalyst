@@ -7,9 +7,9 @@ function makeCSV(rows: string[][]): string {
   return rows.map(row => row.join(',')).join('\n');
 }
 
-// Helper to create CSV with nimbalyst metadata header
+// Helper to create CSV with alran metadata header
 function makeCSVWithMeta(rows: string[][]): string {
-  const meta = '# nimbalyst: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":0}';
+  const meta = '# alran: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":0}';
   return meta + '\n' + rows.map(row => row.join(',')).join('\n');
 }
 

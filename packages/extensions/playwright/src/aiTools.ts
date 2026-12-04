@@ -1,4 +1,4 @@
-import type { ExtensionAITool } from '@nimbalyst/extension-sdk';
+import type { ExtensionAITool } from '@alran/extension-sdk';
 import { getRunner } from './testRunner';
 import { getHistoryStore } from './historyStore';
 import type { TestNode } from './types';

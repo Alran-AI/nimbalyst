@@ -138,7 +138,7 @@ Impact:
 - [ ] keywords
 - [ ] license
 - [ ] Verify the published tarball contents with `npm pack --dry-run`.
-- [ ] Publish `@nimbalyst/extension-sdk` to npm from a clean tag.
+- [ ] Publish `@alran/extension-sdk` to npm from a clean tag.
 - [ ] Decide whether docs/examples live in-repo only or should also be published elsewhere.
 
 ### Validation and QA
@@ -152,7 +152,7 @@ Impact:
 - [ ] install package
 - [ ] scaffold extension
 - [ ] build extension
-- [ ] install extension into Nimbalyst
+- [ ] install extension into Alran
 - [ ] use editor/tool successfully
 - [ ] Verify at least one binary/custom editor and one AI-tool-only extension in the shipping app.
 

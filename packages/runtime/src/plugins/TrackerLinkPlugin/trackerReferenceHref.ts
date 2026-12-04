@@ -1,5 +1,5 @@
 /**
- * Which `nimbalyst://<rest>` hrefs are tracker references.
+ * Which `alran://<rest>` hrefs are tracker references.
  *
  * Tracker keys take several real shapes, so an allowlist of key *patterns* is
  * not viable: issue keys (`NIM-123`), type-prefixed record ids
@@ -8,14 +8,14 @@
  * inserts `record.issueKey ?? record.id`, so any item without an allocated
  * issue key is referenced by its raw id — those exist in real databases.
  *
- * The reliable discriminator is the slash: every other `nimbalyst://`
+ * The reliable discriminator is the slash: every other `alran://`
  * namespace is `host/path` (`action/open-project-manager`, `doc/<id>`,
  * `folder/<id>`, `tracker/<id>`, `install/<extId>`, `auth/callback`), while a
  * tracker key never contains one. Reserved hosts are also rejected bare so a
- * future `nimbalyst://action` with no path cannot be mistaken for a key.
+ * future `alran://action` with no path cannot be mistaken for a key.
  */
 
-import { buildConsoleLink, CONSOLE_LINK_ORIGIN, parseConsoleLink, type ConsoleTeamScope } from '@nimbalyst/collab-protocol';
+import { buildConsoleLink, CONSOLE_LINK_ORIGIN, parseConsoleLink, type ConsoleTeamScope } from '@alran/collab-protocol';
 
 /** Hosts owned by the deep-link router; never tracker keys. */
 const RESERVED_LINK_HOSTS = new Set([
@@ -44,7 +44,7 @@ export function isTrackerReferenceKey(value: string): boolean {
   return !RESERVED_LINK_HOSTS.has(value.toLowerCase());
 }
 
-const URN_SCHEME = 'nimbalyst://';
+const URN_SCHEME = 'alran://';
 const URL_SEGMENT = String.raw`[^/\s()"?#]+`;
 
 function escapeRegExp(value: string): string {
@@ -53,8 +53,8 @@ function escapeRegExp(value: string): string {
 
 /**
  * A console link to a typed page, the form new references are written in:
- * `https://console.nimbalyst.com/org/<org>/project/<project>/page/item/<KEY>`
- * (older links: `.../trackers/item/<KEY>`) for a team item, `https://console.nimbalyst.com/app/item/<KEY>` for a local
+ * `https://console.alran.dev/org/<org>/project/<project>/page/item/<KEY>`
+ * (older links: `.../trackers/item/<KEY>`) for a team item, `https://console.alran.dev/app/item/<KEY>` for a local
  * one. A trailing query or hash is allowed; links to pages, types and views
  * are not tracker references. `consoleLinks.ts` in collab-protocol owns the
  * shape; this pattern only finds candidates, which `trackerReferenceKeyFromHref`
@@ -63,7 +63,7 @@ function escapeRegExp(value: string): string {
 export const TRACKER_REFERENCE_CONSOLE_HREF_PATTERN = `${escapeRegExp(CONSOLE_LINK_ORIGIN)}/(?:org/${URL_SEGMENT}/project/${URL_SEGMENT}/(?:page|trackers)/item|app/item)/${URL_SEGMENT}(?:[?#][^\\s()"]*)?`;
 
 /**
- * The reference key a link points at: `nimbalyst://KEY` (the Phase 3 form,
+ * The reference key a link points at: `alran://KEY` (the Phase 3 form,
  * still read everywhere) or a console item link. Null for any other href.
  */
 export function trackerReferenceKeyFromHref(href: string): string | null {
@@ -79,7 +79,7 @@ export function trackerReferenceKeyFromHref(href: string): string | null {
 /**
  * Builds the link a newly created reference is written with. The host
  * registers it once it knows its team (the console link to the item);
- * without one, a new reference is written as `nimbalyst://KEY`.
+ * without one, a new reference is written as `alran://KEY`.
  */
 let hrefBuilder: ((referenceKey: string) => string | null) | null = null;
 
@@ -87,7 +87,7 @@ export function setTrackerReferenceHrefBuilder(builder: ((referenceKey: string) 
   hrefBuilder = builder;
 }
 
-/** The href for a new reference, or null to write the `nimbalyst://KEY` form. */
+/** The href for a new reference, or null to write the `alran://KEY` form. */
 export function buildTrackerReferenceHref(referenceKey: string): string | null {
   return hrefBuilder?.(referenceKey) ?? null;
 }
@@ -150,7 +150,7 @@ export function acquireConsoleReferenceScope(scope: ConsoleTeamScope): () => voi
 
 /**
  * The team project a reference's link names when it is not `home`; null for a
- * reference this host resolves (`nimbalyst://KEY`, a local link, or its own
+ * reference this host resolves (`alran://KEY`, a local link, or its own
  * project's link).
  */
 export function trackerReferenceForeignScope(

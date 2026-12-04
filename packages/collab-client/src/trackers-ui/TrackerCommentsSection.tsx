@@ -18,11 +18,11 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { TrackerIdentity } from '@nimbalyst/runtime/core/DocumentService';
-import type { TrackerCommentEntry } from '@nimbalyst/tracker-engine';
-import { isSameIdentity } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
-import type { TrackerMutationRejection } from '@nimbalyst/collab-client/trackers';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { TrackerIdentity } from '@alran/runtime/core/DocumentService';
+import type { TrackerCommentEntry } from '@alran/tracker-engine';
+import { isSameIdentity } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import type { TrackerMutationRejection } from '@alran/collab-client/trackers';
 import { formatTrackerMutationRejection } from './TrackerMutationRejectionNotice';
 
 /** A comment awaiting its round trip; carries no server id yet. */

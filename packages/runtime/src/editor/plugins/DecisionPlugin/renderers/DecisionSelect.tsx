@@ -15,7 +15,7 @@ import {
   type DecisionBlockSource,
   type DecisionSelectTally,
   type FeedbackAnswer,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 
 import { DecisionRow } from './DecisionPrimitives';
 import type { DecisionMember } from '../../../decisions/types';

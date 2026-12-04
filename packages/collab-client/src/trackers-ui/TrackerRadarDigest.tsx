@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { MaterialSymbol } from "@nimbalyst/runtime/ui/icons/MaterialSymbol";
-import type { TrackerRecord } from "@nimbalyst/runtime/core/TrackerRecord";
-import { getRecordTitle } from "@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors";
+import { MaterialSymbol } from "@alran/runtime/ui/icons/MaterialSymbol";
+import type { TrackerRecord } from "@alran/runtime/core/TrackerRecord";
+import { getRecordTitle } from "@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors";
 import {
   formatRadarRelativeTime,
   trackerRadarActorKey,
@@ -11,7 +11,7 @@ import {
   type RadarMark,
   type RadarStalledItem,
   type TrackerRadarModel,
-} from "@nimbalyst/tracker-core";
+} from "@alran/tracker-core";
 
 export interface DigestMove {
   event: RadarEvent;

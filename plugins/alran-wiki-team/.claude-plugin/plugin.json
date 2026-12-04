@@ -1,0 +1,16 @@
+{
+  "name": "alran-wiki-team",
+  "version": "0.12.7",
+  "description": "The team wiki server for Alran Wiki: your team's pages on Alran Teams. Install it with alran-wiki; its team skill installs this for you when you move a wiki to a team.",
+  "author": {
+    "name": "Alran",
+    "url": "https://alran.dev"
+  },
+  "homepage": "https://alran.dev",
+  "repository": "https://github.com/Alran-AI/nimbalyst-wiki",
+  "license": "MIT",
+  "keywords": [
+    "wiki",
+    "team"
+  ]
+}

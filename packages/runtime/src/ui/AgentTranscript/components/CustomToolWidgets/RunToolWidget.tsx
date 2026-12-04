@@ -14,7 +14,7 @@ import { interactiveWidgetHostAtom } from '../../../../store/atoms/interactiveWi
 import type { CustomToolWidgetProps } from './index';
 
 /** Owner of the run terminals: the Run Manager extension. */
-const RUN_EXTENSION_ID = 'com.nimbalyst.run';
+const RUN_EXTENSION_ID = 'com.alran.run';
 
 type RunAction = 'start' | 'stop' | 'restart';
 

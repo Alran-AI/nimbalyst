@@ -21,7 +21,7 @@
 
 import { indexedDB as fakeIndexedDB } from 'fake-indexeddb';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { asTeamJwt, asTeamMemberId } from '@nimbalyst/collab-protocol';
+import { asTeamJwt, asTeamMemberId } from '@alran/collab-protocol';
 import {
   TrackerSyncEngine,
   type TrackerSyncEngineConfig,

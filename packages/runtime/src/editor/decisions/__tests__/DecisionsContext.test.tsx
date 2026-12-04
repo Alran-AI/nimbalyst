@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import * as Y from "yjs";
-import type { DocumentDecisionDeliveryState } from "@nimbalyst/collab-protocol";
+import type { DocumentDecisionDeliveryState } from "@alran/collab-protocol";
 import { DecisionsProvider, useDecisionVotes } from "../DecisionsContext";
 import type { DecisionsConfig } from "../types";
 import { parseDecisionFence } from "../../plugins/DecisionPlugin/decisionFence";
@@ -204,11 +204,11 @@ it("withholds edited-open raw state until authorization loads and drops private 
     at: 1,
   });
   let resolveOld!: (
-    result: import("@nimbalyst/collab-protocol").DocumentDecisionResult
+    result: import("@alran/collab-protocol").DocumentDecisionResult
   ) => void;
   const requestDecision = vi.fn(
     () =>
-      new Promise<import("@nimbalyst/collab-protocol").DocumentDecisionResult>(
+      new Promise<import("@alran/collab-protocol").DocumentDecisionResult>(
         (resolve) => {
           resolveOld = resolve;
         }
@@ -435,7 +435,7 @@ it("blocks repeat mutations during refresh and fails closed if refreshed authori
     if (command.operation === "list") {
       if (++lists === 1) return { ...authority, decisions: [privateState] };
       return new Promise<
-        import("@nimbalyst/collab-protocol").DocumentDecisionResult
+        import("@alran/collab-protocol").DocumentDecisionResult
       >((_resolve, reject) => {
         rejectRefresh = reject;
       });
@@ -518,7 +518,7 @@ it("does not reinstall a mutation result after subscription invalidation before 
     ? L
     : never;
   let resolveAnswer!: (
-    result: import("@nimbalyst/collab-protocol").DocumentDecisionResult
+    result: import("@alran/collab-protocol").DocumentDecisionResult
   ) => void;
   const state = {
     ...privateState,
@@ -536,7 +536,7 @@ it("does not reinstall a mutation result after subscription invalidation before 
     if (command.operation === "list")
       return { ...authority, decisions: [state] };
     return new Promise<
-      import("@nimbalyst/collab-protocol").DocumentDecisionResult
+      import("@alran/collab-protocol").DocumentDecisionResult
     >((resolve) => {
       resolveAnswer = resolve;
     });

@@ -10,14 +10,14 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAtomValue } from 'jotai';
-import type { FieldDefinition } from '@nimbalyst/tracker-schema';
+import type { FieldDefinition } from '@alran/tracker-schema';
 import { MaterialSymbol } from '../../../ui/icons/MaterialSymbol';
 import { TrackerTypeRow } from '../components/TrackerTypeRow';
 import { useTrackerChipFieldSections } from '../components/trackerChipFields';
 import { useTrackerRelationshipCandidates } from '../components/useTrackerRelationshipCandidates';
 import type { TeamMemberOption } from '../components/TrackerFieldEditor';
 import { ModelLoader } from '../models/ModelLoader';
-import type { TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { TrackerDataModel } from '@alran/tracker-schema';
 import type { TrackerRecord } from '../../../core/TrackerRecord';
 import { trackerItemsMapAtom } from '../trackerDataAtoms';
 import { getRecordTitle } from '../trackerRecordAccessors';

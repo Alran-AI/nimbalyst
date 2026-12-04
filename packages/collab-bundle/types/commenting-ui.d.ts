@@ -4,7 +4,7 @@
  * On desktop an extension reaches these components through the renderer's
  * import map, which hands it the host's already-loaded module. A browser has no
  * import map: the console resolves the extension's externalized
- * `@nimbalyst/runtime/editor/commenting/ui` specifier to this entry instead
+ * `@alran/runtime/editor/commenting/ui` specifier to this entry instead
  * (see the alias in `packages/web-console/vite.config.ts`).
  *
  * It has to be *this* entry and not the runtime source directly. The console

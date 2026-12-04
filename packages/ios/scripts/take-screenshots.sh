@@ -1,5 +1,5 @@
 #!/bin/bash
-# App Store screenshot automation for Nimbalyst iOS
+# App Store screenshot automation for Alran iOS
 #
 # Builds the app in screenshot mode, launches on multiple simulators,
 # and captures screenshots of each screen.
@@ -13,11 +13,11 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 IOS_DIR="$(dirname "$SCRIPT_DIR")"
-APP_DIR="$IOS_DIR/NimbalystApp"
+APP_DIR="$IOS_DIR/AlranApp"
 REPO_ROOT="$(dirname "$(dirname "$IOS_DIR")")"
 OUTPUT_DIR="$IOS_DIR/screenshots"
-SCHEME="NimbalystApp"
-BUNDLE_ID="com.nimbalyst.app"
+SCHEME="AlranApp"
+BUNDLE_ID="com.alran.app"
 
 # Default screens to capture
 ALL_SCREENS="projects sessions detail settings pairing"
@@ -47,7 +47,7 @@ if [ ${#CUSTOM_SIMS[@]} -gt 0 ]; then
     ALL_SIMULATORS=("${CUSTOM_SIMS[@]}")
 fi
 
-echo "=== Nimbalyst App Store Screenshots ==="
+echo "=== Alran App Store Screenshots ==="
 echo "Screens: $SCREENS"
 echo "Simulators: ${ALL_SIMULATORS[*]}"
 echo ""
@@ -85,7 +85,7 @@ fi
 echo "[3/4] Building for simulator..."
 DERIVED_DATA="$APP_DIR/build"
 xcodebuild build \
-    -project NimbalystApp.xcodeproj \
+    -project AlranApp.xcodeproj \
     -scheme "$SCHEME" \
     -destination "generic/platform=iOS Simulator" \
     -derivedDataPath "$DERIVED_DATA" \
@@ -93,7 +93,7 @@ xcodebuild build \
     echo "Build failed. Check Xcode project configuration."
     exit 1
 }
-APP_PATH=$(find "$DERIVED_DATA" -name "NimbalystApp.app" -path "*/Debug-iphonesimulator/*" | head -1)
+APP_PATH=$(find "$DERIVED_DATA" -name "AlranApp.app" -path "*/Debug-iphonesimulator/*" | head -1)
 if [ -z "$APP_PATH" ]; then
     echo "Could not find built app. Build may have failed."
     exit 1

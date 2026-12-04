@@ -9,14 +9,14 @@
  */
 
 import React, { useMemo } from 'react';
-import type { CollabOpenOptions } from '@nimbalyst/collab-client/core';
-import { globalRegistry } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import { resolveRoleFieldName } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import type { CollabOpenOptions } from '@alran/collab-client/core';
+import { globalRegistry } from '@alran/runtime/plugins/TrackerPlugin/models';
+import { resolveRoleFieldName } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
 import type { TrackerGridDerivedColumn } from '../grid/TrackerGridSurface';
 import { typeWithSubtypes } from '../../docs/collabPageTree';
 import { LazyTrackerViewEmbed as TrackerViewEmbed } from '../embed/LazyTrackerViewEmbed';
-import type { NamedPageViewsController } from '@nimbalyst/runtime/editor/plugins/EmbedPlugin/namedPageViewsController';
-import type { PlacedViewScope } from '@nimbalyst/runtime/core/placedViewUrl';
+import type { NamedPageViewsController } from '@alran/runtime/editor/plugins/EmbedPlugin/namedPageViewsController';
+import type { PlacedViewScope } from '@alran/runtime/core/placedViewUrl';
 import { TypePageViews } from './TypePageViews';
 import type { PlacedViewHandoff } from './placedViewHandoff';
 import { createTypePageView } from '../embed/typePageView';

@@ -16,7 +16,7 @@ describe('EditorScreenshotWidget', () => {
     const message = {
       type: 'tool_call',
       toolCall: {
-        toolName: 'mcp__nimbalyst__capture_editor_screenshot',
+        toolName: 'mcp__alran__capture_editor_screenshot',
         arguments: { file_path: '/ws/doc.md' },
         result: JSON.stringify([{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: imageBase64 } }]),
       },

@@ -36,7 +36,7 @@
  * and nobody wrote it down, so it is covered by a test rather than trusted.
  */
 import React from 'react';
-import type { FeedbackAskArtifact } from '@nimbalyst/collab-protocol';
+import type { FeedbackAskArtifact } from '@alran/collab-protocol';
 /**
  * Structurally identical to the extension SDK's `EditorViewport`, and declared
  * here rather than imported for the reason `structuredInput.ts` gives for

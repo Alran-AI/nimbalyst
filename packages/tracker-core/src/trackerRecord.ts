@@ -82,7 +82,7 @@ export interface TrackerRecordSystem {
   documentId?: string;
   activity?: TrackerActivity[];
   comments?: TrackerComment[];
-  /** Structured origin (how the item entered Nimbalyst; pointer to upstream for imports). */
+  /** Structured origin (how the item entered Alran; pointer to upstream for imports). */
   origin?: TrackerOrigin;
   /**
    * When a person decided this item is correctly where it is and retired it from
@@ -109,7 +109,7 @@ export interface TrackerRecord {
   localKey?: string;
   /**
    * `local-wiki`: a typed page or table row of a Local wiki folder, read
-   * through `@nimbalyst/local-wiki` in the renderer. It exists only in the
+   * through `@alran/local-wiki` in the renderer. It exists only in the
    * renderer's tracker map and must never be written to a database, synced or
    * shared; its edits go to the library.
    */

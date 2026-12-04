@@ -1,11 +1,11 @@
 /**
- * `@nimbalyst/runtime` for extension bundles in the wiki's browser view: the
+ * `@alran/runtime` for extension bundles in the wiki's browser view: the
  * shared browser bridge, with Monaco self-hosted (see `monacoSetup.ts`). The
  * local exports below take precedence over the re-exported ones.
  */
 import React from 'react';
 
-export * from '@nimbalyst/web-editors/runtime-bridge';
+export * from '@alran/web-editors/runtime-bridge';
 
 function lazyMonaco<P>(load: () => Promise<React.ComponentType<P>>): React.ComponentType<P> {
   const Lazy = React.lazy(async () => {
@@ -22,8 +22,8 @@ function lazyMonaco<P>(load: () => Promise<React.ComponentType<P>>): React.Compo
 }
 
 export const MonacoEditor = lazyMonaco(
-  async () => (await import('@nimbalyst/runtime-source/editors/MonacoEditor')).MonacoEditor,
+  async () => (await import('@alran/runtime-source/editors/MonacoEditor')).MonacoEditor,
 );
 export const MonacoCodeEditor = lazyMonaco(
-  async () => (await import('@nimbalyst/runtime-source/editors/MonacoCodeEditor')).MonacoCodeEditor,
+  async () => (await import('@alran/runtime-source/editors/MonacoCodeEditor')).MonacoCodeEditor,
 );

@@ -63,7 +63,7 @@ runs:
           node_modules
           packages/*/node_modules
           packages/extensions/*/node_modules
-          packages/extensions/nimbalyst-memory/engine/node_modules
+          packages/extensions/alran-memory/engine/node_modules
           packages/extension-sdk-docs/examples/*/node_modules
         key: node-modules-pnpm-android-${{ runner.os }}-node24-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'patches/**') }}
 
@@ -95,7 +95,7 @@ runs:
     # their built `dist`, produced by `prepare` scripts during a scripted
     # install. `--ignore-scripts` skips those, and a cache hit skips the
     # install entirely, so build them here or the transcript bundle fails
-    # with: Failed to resolve entry for package "@nimbalyst/tracker-core".
+    # with: Failed to resolve entry for package "@alran/tracker-core".
     - name: Build workspace deps
       shell: bash
       run: pnpm run build:workspace-deps
@@ -178,10 +178,10 @@ runs:
       shell: bash
       working-directory: packages/android
       env:
-        NIMBALYST_ANDROID_KEYSTORE: ${{ github.workspace }}/packages/android/app/ci-release.keystore
-        NIMBALYST_ANDROID_KEYSTORE_PASSWORD: ${{ inputs.keystore-password }}
-        NIMBALYST_ANDROID_KEY_ALIAS: ${{ inputs.key-alias }}
-        NIMBALYST_ANDROID_KEY_PASSWORD: ${{ inputs.key-password }}
+        ALRAN_ANDROID_KEYSTORE: ${{ github.workspace }}/packages/android/app/ci-release.keystore
+        ALRAN_ANDROID_KEYSTORE_PASSWORD: ${{ inputs.keystore-password }}
+        ALRAN_ANDROID_KEY_ALIAS: ${{ inputs.key-alias }}
+        ALRAN_ANDROID_KEY_PASSWORD: ${{ inputs.key-password }}
       run: ./gradlew :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease
 
     # Prove the release APK is actually signed. Without this a future signing

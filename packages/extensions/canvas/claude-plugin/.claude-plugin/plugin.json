@@ -1,10 +1,10 @@
 {
   "name": "canvas",
   "version": "1.0.0",
-  "description": "Authoring guidance for Nimbalyst Project Canvas boards",
+  "description": "Authoring guidance for Alran Project Canvas boards",
   "author": {
-    "name": "Nimbalyst",
-    "url": "https://nimbalyst.com"
+    "name": "Alran",
+    "url": "https://alran.dev"
   },
   "keywords": ["canvas", "board", "json-canvas", "layout", "diagram"]
 }

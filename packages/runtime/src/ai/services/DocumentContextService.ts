@@ -12,7 +12,7 @@ import { hashContent, computeDiff } from '../../utils/documentDiff';
 import {
   collabDocumentTypeFromFileType,
   isCollabDocumentFileType,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 import type { AIProviderType } from '../server/types';
 
 import type {

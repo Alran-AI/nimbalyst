@@ -55,7 +55,7 @@ import {
   resolveCanvasCardRevision,
 } from './canvasRevisions';
 import type { CanvasCardLod } from './canvasCardLod';
-import { NIMBALYST_CANVAS_NAMESPACE, type CanvasSide } from './CanvasDocument';
+import { ALRAN_CANVAS_NAMESPACE, type CanvasSide } from './CanvasDocument';
 import type { CanvasCardClaimant } from './canvasPresence';
 // The lock glyph's chrome lives beside the selection bar that turns lock on
 // and off, so the card does not depend on the surface's stylesheet for it.
@@ -175,7 +175,7 @@ export function canvasColorValue(color: unknown): string | null {
  * stack like any other edit.
  */
 export function isCanvasNodeLocked(node: CanvasCardData['node']): boolean {
-  const extension = node[NIMBALYST_CANVAS_NAMESPACE];
+  const extension = node[ALRAN_CANVAS_NAMESPACE];
   return (
     typeof extension === 'object' &&
     extension !== null &&
@@ -438,7 +438,7 @@ function ImageBody({
 }) {
   const url = canvasCardUrl(node);
   if (url) {
-    const screen = node['x-nimbalyst']?.screen;
+    const screen = node['x-alran']?.screen;
     if (screen && typeof screen === 'object') {
       const historical =
         (screen as Record<string, unknown>).evidence === 'historical-staged';

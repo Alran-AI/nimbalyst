@@ -46,7 +46,7 @@ export interface TrackerFieldEditorProps {
  *
  * Parses through `parseDate` rather than `new Date`: a `date` field holds a
  * calendar day (`YYYY-MM-DD`), and bare `new Date` reads that as UTC midnight,
- * which renders as the previous day anywhere west of Greenwich (nimbalyst#1135).
+ * which renders as the previous day anywhere west of Greenwich (alran#1135).
  */
 export declare function formatDateTimeDisplay(value: any): {
     display: string;

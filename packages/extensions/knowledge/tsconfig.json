@@ -17,7 +17,7 @@
       "node"
     ],
     "paths": {
-      "@nimbalyst/runtime/core/*": ["../../runtime/src/core/*"]
+      "@alran/runtime/core/*": ["../../runtime/src/core/*"]
     }
   },
   "include": [

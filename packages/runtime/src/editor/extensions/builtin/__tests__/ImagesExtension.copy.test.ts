@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { copyImageToClipboard } from '../../../../utils/clipboard';
 import { $createImageNode } from '../../../plugins/ImagesPlugin/ImageNode';
-import { buildNimbalystRootExtension } from '../../NimbalystEditorExtensions';
+import { buildAlranRootExtension } from '../../AlranEditorExtensions';
 import { createTransformers } from '../../../markdown';
 
 vi.mock('../../../../utils/clipboard', () => ({
@@ -22,7 +22,7 @@ vi.mock('../../../../utils/clipboard', () => ({
 
 function createCollabEditor(): LexicalEditor & { dispose(): void } {
   return buildEditorFromExtensions(
-    buildNimbalystRootExtension({
+    buildAlranRootExtension({
       collaboration: true,
       extensionDependencies: [RichTextExtension],
       markdownTransformers: createTransformers(),

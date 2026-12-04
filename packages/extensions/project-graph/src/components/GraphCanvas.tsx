@@ -135,7 +135,7 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
   const [tickCount, setTickCount] = useState(0); // bump to trigger DOM overlay reposition
 
   // Theme-aware label colors. We read the CSS vars from the panel root so the
-  // canvas labels follow whatever Nimbalyst theme is active (light/dark/custom).
+  // canvas labels follow whatever Alran theme is active (light/dark/custom).
   // Default values are the dark-theme fallbacks from styles.css.
   const themeColorsRef = useRef({
     text: '#e6e8ee',
@@ -585,7 +585,7 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
       }
       redrawHalos();
     }
-    // Re-read on theme changes (Nimbalyst sets inline styles on documentElement
+    // Re-read on theme changes (Alran sets inline styles on documentElement
     // and toggles data-theme/class) and on browser color-scheme changes.
     const root = document.documentElement;
     const observer = new MutationObserver(applyThemeColors);

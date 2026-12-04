@@ -1,17 +1,17 @@
 /**
- * Nimbalyst Tailwind CSS Preset for Extensions
+ * Alran Tailwind CSS Preset for Extensions
  *
- * This preset provides the Nimbalyst theme colors and utilities for use in extensions.
+ * This preset provides the Alran theme colors and utilities for use in extensions.
  * Extensions that use Tailwind CSS should extend this preset to ensure consistent
  * theming with the host application.
  *
  * @example
  * ```ts
  * // tailwind.config.ts
- * import { nimbalystPreset } from '@nimbalyst/extension-sdk/tailwind';
+ * import { alranPreset } from '@alran/extension-sdk/tailwind';
  *
  * export default {
- *   presets: [nimbalystPreset],
+ *   presets: [alranPreset],
  *   content: ['./src/**\/*.{ts,tsx}'],
  * };
  * ```
@@ -20,11 +20,11 @@
 import type { Config } from 'tailwindcss';
 
 /**
- * Nimbalyst theme color configuration for Tailwind CSS.
+ * Alran theme color configuration for Tailwind CSS.
  * These map to the --nim-* CSS variables defined by the host application.
  */
-export const nimbalystColors = {
-  // Nimbalyst theme colors - conventional naming that matches CSS/Tailwind mental models
+export const alranColors = {
+  // Alran theme colors - conventional naming that matches CSS/Tailwind mental models
   nim: {
     // Backgrounds (use: bg-nim, bg-nim-secondary, etc.)
     DEFAULT: 'var(--nim-bg)',
@@ -66,7 +66,7 @@ export const nimbalystColors = {
 /**
  * Shorthand background color utilities for common patterns.
  */
-export const nimbalystBackgroundColors = {
+export const alranBackgroundColors = {
   nim: 'var(--nim-bg)',
   'nim-secondary': 'var(--nim-bg-secondary)',
   'nim-tertiary': 'var(--nim-bg-tertiary)',
@@ -80,7 +80,7 @@ export const nimbalystBackgroundColors = {
 /**
  * Shorthand text color utilities for common patterns.
  */
-export const nimbalystTextColors = {
+export const alranTextColors = {
   nim: 'var(--nim-text)',
   'nim-muted': 'var(--nim-text-muted)',
   'nim-faint': 'var(--nim-text-faint)',
@@ -97,41 +97,41 @@ export const nimbalystTextColors = {
 /**
  * Shorthand border color utilities.
  */
-export const nimbalystBorderColors = {
+export const alranBorderColors = {
   nim: 'var(--nim-border)',
   'nim-focus': 'var(--nim-border-focus)',
   'nim-primary': 'var(--nim-primary)',
 };
 
 /**
- * Nimbalyst Tailwind CSS preset.
+ * Alran Tailwind CSS preset.
  *
  * Use this preset in your extension's tailwind.config.ts to get access
- * to the Nimbalyst theme colors and utilities.
+ * to the Alran theme colors and utilities.
  *
  * @example
  * ```ts
  * // tailwind.config.ts
- * import { nimbalystPreset } from '@nimbalyst/extension-sdk/tailwind';
+ * import { alranPreset } from '@alran/extension-sdk/tailwind';
  *
  * export default {
- *   presets: [nimbalystPreset],
+ *   presets: [alranPreset],
  *   content: ['./src/**\/*.{ts,tsx}'],
  * };
  * ```
  */
-export const nimbalystPreset: Config = {
+export const alranPreset: Config = {
   content: [],
   darkMode: ['class', '[data-theme="dark"], [data-theme="crystal-dark"]'],
   theme: {
     extend: {
-      colors: nimbalystColors,
-      backgroundColor: nimbalystBackgroundColors,
-      textColor: nimbalystTextColors,
-      borderColor: nimbalystBorderColors,
+      colors: alranColors,
+      backgroundColor: alranBackgroundColors,
+      textColor: alranTextColors,
+      borderColor: alranBorderColors,
     },
   },
   plugins: [],
 };
 
-export default nimbalystPreset;
+export default alranPreset;

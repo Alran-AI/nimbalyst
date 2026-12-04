@@ -8,7 +8,7 @@ Play Store screenshot and screencast capture for the Android app, using an emula
 pnpm run android:screenshots                                    # every listing screen
 pnpm run android:screenshots --screens=sessions,detail        # a subset
 pnpm run android:screenshots --device=emulator-5554           # use a device that's already up
-pnpm run android:screenshots --avd=Nimbalyst_Tablet_10in --out=/tmp/tablet-10   # tablet set into its own folder
+pnpm run android:screenshots --avd=Alran_Tablet_10in --out=/tmp/tablet-10   # tablet set into its own folder
 pnpm run android:walkthrough                                     # scripted demo video
 pnpm run android:walkthrough --manual --duration=120           # record a real device you drive
 ```
@@ -22,11 +22,11 @@ Output lands in `packages/android/screenshots/` (gitignored — these are build 
 `MainActivity` checks two launch-intent extras and, when present, renders a single screen over seeded demo data instead of the normal pairing/login gate:
 
 ```bash
-adb shell am start -n com.nimbalyst.app/.MainActivity \
+adb shell am start -n com.alran.app/.MainActivity \
   --ez screenshot_mode true --es screenshot_screen sessions
 ```
 
-The implementation lives in the **debug source set** (`app/src/debug/java/com/nimbalyst/app/screenshots/`), with an inert stub of the same API in `app/src/release/java/`. That's the Android equivalent of iOS's `#if DEBUG`: demo data and the fake paired state cannot reach a release build, and `MainActivity` still compiles against both variants.
+The implementation lives in the **debug source set** (`app/src/debug/java/com/alran/app/screenshots/`), with an inert stub of the same API in `app/src/release/java/`. That's the Android equivalent of iOS's `#if DEBUG`: demo data and the fake paired state cannot reach a release build, and `MainActivity` still compiles against both variants.
 
 When screenshot mode is on:
 
@@ -34,7 +34,7 @@ When screenshot mode is on:
 2. Demo projects, sessions (including a meta agent with nested workers, a workstream, and a shared worktree), and a full transcript are seeded into Room through the same repository calls sync uses, so the screens observe them through their normal flows.
 3. The desktop settings the phone keeps (model list, default model, Meta Agent gate) are written through `SettingsSyncApplier`. `SyncManager` reads them at process start, so they appear from the second launch; the script's warm-up launch covers that.
 4. `ScreenshotDocuments` installs the real `DocumentSyncManager` with an in-process socket that answers the sync request with demo files encrypted under the demo key, so the Files tab and the editor run their normal sync path without a server.
-5. `ScreenshotHost` hides the navigation bars (a large-screen launcher pins a taskbar of other apps' icons along the bottom) and renders the requested screen. Workspace screens run the real app shell (`NimbalystAndroidApp`) with the navigation preset, so a tablet at 700dp or wider shows the list and the detail side by side; on a tablet the session screens also select the showcase session so the detail pane is never empty.
+5. `ScreenshotHost` hides the navigation bars (a large-screen launcher pins a taskbar of other apps' icons along the bottom) and renders the requested screen. Workspace screens run the real app shell (`AlranAndroidApp`) with the navigation preset, so a tablet at 700dp or wider shows the list and the detail side by side; on a tablet the session screens also select the showcase session so the detail pane is never empty.
 
 `SyncManager.enterScreenshotMode()` additionally checks `FLAG_DEBUGGABLE` at runtime and no-ops otherwise.
 
@@ -95,9 +95,9 @@ The captures use three AVDs on the `android-34` `google_apis` arm64 image, sized
 
 | AVD | Base profile | Screen | Density | Layout |
 | --- | --- | --- | --- | --- |
-| `Nimbalyst_Phone_1080x1920` | `pixel_2` | 1080x1920 | 420 | phone |
-| `Nimbalyst_Tablet_7in` | `Nexus 7 2013` | 1920x1080 landscape | 320 (960dp wide) | list + detail |
-| `Nimbalyst_Tablet_10in` | `pixel_tablet` | 2560x1440 landscape | 320 (1280dp wide) | list + detail |
+| `Alran_Phone_1080x1920` | `pixel_2` | 1080x1920 | 420 | phone |
+| `Alran_Tablet_7in` | `Nexus 7 2013` | 1920x1080 landscape | 320 (960dp wide) | list + detail |
+| `Alran_Tablet_10in` | `pixel_tablet` | 2560x1440 landscape | 320 (1280dp wide) | list + detail |
 
 To recreate one: `avdmanager create avd -n <name> -k "system-images;android-34;google_apis;arm64-v8a" -d <profile>`, then in `~/.android/avd/<name>.avd/config.ini` set `hw.lcd.width`, `hw.lcd.height`, `hw.lcd.density`, `hw.initialOrientation=landscape` (tablets), `skin.name=<W>x<H>`, `skin.path=_no_skin`, and `hw.gpu.enabled=yes`.
 

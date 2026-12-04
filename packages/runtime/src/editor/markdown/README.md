@@ -2,7 +2,7 @@
 
 ## Overview
 
-The markdown system in Nimbalyst is designed to support both core markdown functionality and plugin-specific extensions. The architecture separates transformers into two categories to prepare for future plugin-based configuration.
+The markdown system in Alran is designed to support both core markdown functionality and plugin-specific extensions. The architecture separates transformers into two categories to prepare for future plugin-based configuration.
 
 ## Structure
 
@@ -27,7 +27,7 @@ These transformers require specific plugins to be loaded:
 
 ## Supported entry points
 
-All Nimbalyst code converts between markdown and Lexical state through the
+All Alran code converts between markdown and Lexical state through the
 **Enhanced** wrappers; do not call `$convertFromMarkdownString` /
 `$convertToMarkdownString` from `@lexical/markdown` directly. The wrappers
 extract YAML frontmatter, normalize 2-/3-/4-space list indents to a consistent
@@ -43,7 +43,7 @@ import {
   $convertNodeToEnhancedMarkdownString,
   $convertSelectionToEnhancedMarkdownString,
   getEditorTransformers,
-} from '@nimbalyst/runtime/editor';
+} from '@alran/runtime/editor';
 
 // Full-document import (frontmatter + normalization)
 $convertFromEnhancedMarkdownString(content, getEditorTransformers());

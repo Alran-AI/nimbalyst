@@ -3,8 +3,8 @@ import {
   type TrackerNavigationEntry,
   type TrackerNavigationFolder,
   type TrackerTypePlacement,
-} from '@nimbalyst/runtime/sync/trackerNavigation';
-import type { TrackerDataModel } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+} from '@alran/runtime/sync/trackerNavigation';
+import type { TrackerDataModel } from '@alran/runtime/plugins/TrackerPlugin/models';
 
 export interface TrackerNavigationFolderNode {
   folder: TrackerNavigationFolder;

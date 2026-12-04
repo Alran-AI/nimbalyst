@@ -1,20 +1,20 @@
 /**
  * Types for DocumentSync -- client-side Yjs sync layer.
  *
- * Wire-protocol message shapes come from `@nimbalyst/collab-protocol` and
+ * Wire-protocol message shapes come from `@alran/collab-protocol` and
  * are shared with the sync server. This file adds the client-side config
  * surface, review-gate state, and awareness types the renderer consumes.
  */
 import type { Doc } from 'yjs';
 import type { LocalDocumentReplica } from './LocalDocumentReplica';
 import type { PersonalJwt, PersonalMemberId, TeamJwt, TeamMemberId } from '../auth/jwtScopes';
-export type { DocClientMessage, DocServerMessage, DocSyncRequestMessage, DocUpdateMessage, DocCompactMessage, DocAwarenessMessage, DocSetMetadataMessage, DocSyncResponseMessage, DocUpdateBroadcastMessage, DocUpdateAckMessage, DocAwarenessBroadcastMessage, DocErrorMessage, EncryptedDocUpdate, EncryptedDocSnapshot, } from '@nimbalyst/collab-protocol';
+export type { DocClientMessage, DocServerMessage, DocSyncRequestMessage, DocUpdateMessage, DocCompactMessage, DocAwarenessMessage, DocSetMetadataMessage, DocSyncResponseMessage, DocUpdateBroadcastMessage, DocUpdateAckMessage, DocAwarenessBroadcastMessage, DocErrorMessage, EncryptedDocUpdate, EncryptedDocSnapshot, } from '@alran/collab-protocol';
 interface DocumentSyncCommonConfig {
     /** Existing durable replica to attach to. The provider never destroys it. */
     replica?: LocalDocumentReplica;
     /** Existing Y.Doc for transitional callers that do not yet use a replica. */
     ydoc?: Doc;
-    /** WebSocket server URL (e.g., wss://sync.nimbalyst.com) */
+    /** WebSocket server URL (e.g., wss://sync.alran.dev) */
     serverUrl: string;
     /** B2B organization ID */
     orgId: string;
@@ -137,7 +137,7 @@ export type SerializedRelativePosition = string;
  *   editor-specific keys (e.g. `selectedElementIds`, `tool`, `editingNodeId`).
  *
  * Server-side validation: none. The DocumentRoom relays the encrypted blob
- * verbatim. This is a private protocol consumed only by Nimbalyst clients,
+ * verbatim. This is a private protocol consumed only by Alran clients,
  * so widening the type here is safe.
  */
 export type AwarenessState = Record<string, unknown> & {
@@ -155,7 +155,7 @@ export type AwarenessState = Record<string, unknown> & {
      * remote state immediately; older clients ignore it and fall back to their
      * existing stale-state cleanup while retaining the required user block.
      */
-    nimbalystDeparture?: {
+    alranDeparture?: {
         version: 1;
     };
     /** Lexical-style cursor block (markdown path only). */

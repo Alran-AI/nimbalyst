@@ -5,10 +5,10 @@
  * given another type through Set type takes that type's fields instead.
  *
  * The values and their one validation gate (`normalizePageFields`) live in
- * `@nimbalyst/collab-protocol` so the sync server validates Team writes the
+ * `@alran/collab-protocol` so the sync server validates Team writes the
  * same way; this module adds the field definitions the UI renders.
  */
-import type { FieldDefinition } from '@nimbalyst/tracker-schema';
+import type { FieldDefinition } from '@alran/tracker-schema';
 
 export {
   PAGE_STATUSES,
@@ -17,7 +17,7 @@ export {
   samePageFields,
   type PageFields,
   type PageStatus,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 
 /** All of a page's fields, in display order (the Search table's columns). */
 export const PAGE_FIELDS: readonly FieldDefinition[] = [

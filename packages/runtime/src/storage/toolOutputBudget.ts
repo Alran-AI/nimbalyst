@@ -1,7 +1,7 @@
 /**
  * toolOutputBudget -- bounds what a single agent message can cost on local disk.
  *
- * Measured on a real 10-month install (see nimbalyst-local plan
+ * Measured on a real 10-month install (see alran-local plan
  * "Bound local database growth"): `ai_agent_messages` held 7.13 GB of content,
  * of which tool traffic was 87%. User prompts plus agent text -- the parts a
  * user would actually miss -- were 391 MB, 5.5%. The single largest row was

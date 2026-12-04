@@ -4,7 +4,7 @@ import { createGridOperations } from '../gridOperations';
 import { detectFileLayout, parseCSV } from '../csvParser';
 import { createFakeGrid, createMetaStore } from '../../commands/__tests__/fakeGrid';
 
-vi.mock('@nimbalyst/extension-sdk', () => ({ copyToClipboard: vi.fn(async () => undefined), readClipboard: vi.fn(async () => '') }));
+vi.mock('@alran/extension-sdk', () => ({ copyToClipboard: vi.fn(async () => undefined), readClipboard: vi.fn(async () => '') }));
 
 /** Open `csv` the way the editor does and return its grid operations. */
 function open(csv: string) {
@@ -19,7 +19,7 @@ function open(csv: string) {
 }
 
 /**
- * A plain CSV stays plain: the `# nimbalyst:` line is written only for
+ * A plain CSV stays plain: the `# alran:` line is written only for
  * something the user set. An auto-detected header row is not that -- the
  * reload detects it again from the same bytes.
  */
@@ -52,7 +52,7 @@ describe('plain CSV save', () => {
   });
 
   it('keeps a header count the user set', async () => {
-    const csv = '# nimbalyst: {"hasHeaders":true,"headerRowCount":2,"frozenColumnCount":0}\nA,B\nC,D\n1,2\n';
+    const csv = '# alran: {"hasHeaders":true,"headerRowCount":2,"frozenColumnCount":0}\nA,B\nC,D\n1,2\n';
     expect(await open(csv).ops.toCSV()).toBe(csv);
   });
 
@@ -75,12 +75,12 @@ describe('plain CSV save', () => {
     const { ops } = open('Name,Qty\nBob,2\n');
     await ops.updateHeaderRowCount(0);
     const saved = await ops.toCSV();
-    expect(saved.startsWith('# nimbalyst:')).toBe(true);
+    expect(saved.startsWith('# alran:')).toBe(true);
     expect(parseCSV(saved).data.headerRowCount).toBe(0);
   });
 
   it('keeps an existing line even when everything is at its default', async () => {
-    const csv = '# nimbalyst: {"hasHeaders":false,"headerRowCount":0,"frozenColumnCount":0}\n1,2\n';
-    expect((await open(csv).ops.toCSV()).startsWith('# nimbalyst:')).toBe(true);
+    const csv = '# alran: {"hasHeaders":false,"headerRowCount":0,"frozenColumnCount":0}\n1,2\n';
+    expect((await open(csv).ops.toCSV()).startsWith('# alran:')).toBe(true);
   });
 });

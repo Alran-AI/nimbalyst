@@ -1,5 +1,5 @@
 {
-  "name": "@nimbalyst/extension-crew",
+  "name": "@alran/extension-crew",
   "version": "0.1.0",
   "description": "Crew: long-running agent personas with schedules, chapters, and a journal",
   "private": true,
@@ -17,7 +17,7 @@
     "js-yaml": "^4.3.2"
   },
   "devDependencies": {
-    "@nimbalyst/extension-sdk": "workspace:*",
+    "@alran/extension-sdk": "workspace:*",
     "@types/js-yaml": "^4.0.9",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",

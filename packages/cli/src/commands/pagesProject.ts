@@ -3,8 +3,8 @@
  * bound its remote to. `status`, `pin`, `bind`, and `create-project` live
  * here, with the target resolution every other `nim wiki` call uses.
  *
- * Membership is decided in Nimbalyst Teams, never here: the pin in
- * `.nimbalyst/wiki.json` only chooses among projects the caller can already
+ * Membership is decided in Alran Teams, never here: the pin in
+ * `.alran/wiki.json` only chooses among projects the caller can already
  * reach, and the server re-checks it on every call.
  */
 import type { ParsedArgs } from '../cli/parse.js';
@@ -78,7 +78,7 @@ export function teamsCtx(args: ParsedArgs, server: string, startDir: string): Pa
     // A pin lives in this checkout's wiki.json, so it can only be for this checkout's remote.
     if (args.verb === 'pin' && explicitRepo && explicitRepo !== origin) {
       throw usageError(
-        `'nim wiki pin' writes ${root}/.nimbalyst/wiki.json, which is for ${origin ?? 'a checkout with no origin remote'}, not --repo ${explicitRepo}. Run it from that repository's checkout.`,
+        `'nim wiki pin' writes ${root}/.alran/wiki.json, which is for ${origin ?? 'a checkout with no origin remote'}, not --repo ${explicitRepo}. Run it from that repository's checkout.`,
       );
     }
     return { args, server, root, base: { repo: explicitRepo ?? origin } };
@@ -122,24 +122,24 @@ function renderStatus(ctx: PagesCtx, res: any): string {
       `${repo ? safeText(repo) : 'This checkout'} is connected to more than one team project you can reach:`,
       renderRows(res.projects ?? [], PROJECT_COLUMNS, opts, (p) => p.projectId),
       '',
-      'Pick one and pin it (writes .nimbalyst/wiki.json; commit it so teammates resolve the same project):',
+      'Pick one and pin it (writes .alran/wiki.json; commit it so teammates resolve the same project):',
       '  nim wiki pin --org <orgId> --project <projectId>',
     ].join('\n');
   }
 
   if (res?.state !== 'unbound') return renderObject({ repo, state: res?.state }, opts);
   const teams: TeamRef[] = Array.isArray(res.teams) ? res.teams : [];
-  const lines = [`${repo ? safeText(repo) : 'This checkout'} is not connected to a Nimbalyst team project.`];
+  const lines = [`${repo ? safeText(repo) : 'This checkout'} is not connected to a Alran team project.`];
   if (teams.length === 0) {
     lines.push(
-      'You are not in any Nimbalyst team yet. Create a team and a project in the Nimbalyst console, or ask a team admin to invite you.',
+      'You are not in any Alran team yet. Create a team and a project in the Alran console, or ask a team admin to invite you.',
     );
     return lines.join('\n');
   }
   lines.push('', 'Your teams:', renderRows(teams, TEAM_COLUMNS, opts, (t) => t.orgId), '');
   const adminOf = teams.filter((t) => isAdmin(t.role));
   if (adminOf.length === 0 || !repo) {
-    lines.push(repo ? 'Ask a team admin to connect this repo in Nimbalyst.' : 'This checkout has no origin remote to connect.');
+    lines.push(repo ? 'Ask a team admin to connect this repo in Alran.' : 'This checkout has no origin remote to connect.');
     return lines.join('\n');
   }
   lines.push('You can connect it to a project in a team you administer:');
@@ -186,7 +186,7 @@ export async function runPin(ctx: PagesCtx): Promise<number> {
   return print(ctx, { pinned: choice, project }, () =>
     outputOptions(ctx.args).quiet
       ? pinText(choice)
-      : `Pinned ${safeText(named(project.projectName, project.projectId))} in .nimbalyst/wiki.json. Commit it so teammates resolve the same project.`,
+      : `Pinned ${safeText(named(project.projectName, project.projectId))} in .alran/wiki.json. Commit it so teammates resolve the same project.`,
   );
 }
 

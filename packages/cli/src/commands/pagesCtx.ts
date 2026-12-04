@@ -10,7 +10,7 @@ import { callTool } from '../cloud/pagesClient.js';
 export interface PagesCtx {
   args: ParsedArgs;
   server: string;
-  /** Directory `.nimbalyst/wiki.json` lives in. */
+  /** Directory `.alran/wiki.json` lives in. */
   root: string;
   /** Arguments every tool call carries: `repo`, plus `project` when pinned. */
   base: Record<string, unknown>;

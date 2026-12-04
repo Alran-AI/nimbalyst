@@ -1,13 +1,13 @@
 ---
 name: canvas
-description: Author Nimbalyst Project Canvas boards (.canvas files) — an infinite canvas whose cards are live editors for real workspace files and shared documents, arranged spatially and wired with edges. Use when the user asks for a canvas, a board, a spatial layout of documents or mockups, a flow of screens, or a workspace overview.
+description: Author Alran Project Canvas boards (.canvas files) — an infinite canvas whose cards are live editors for real workspace files and shared documents, arranged spatially and wired with edges. Use when the user asks for a canvas, a board, a spatial layout of documents or mockups, a flow of screens, or a workspace overview.
 ---
 
 # Project Canvas
 
 A `.canvas` file is a board: an infinite canvas whose cards can be sticky notes, text, images, frames, or **live editors mounted on real workspace files and shared documents**. A mockup card renders the mockup. A spreadsheet card renders the grid. A mindmap card renders the mindmap.
 
-The editor is built into Nimbalyst, so any workspace can open a `.canvas` file you write. Write the JSON directly with the Write tool; there is no MCP tool for boards.
+The editor is built into Alran, so any workspace can open a `.canvas` file you write. Write the JSON directly with the Write tool; there is no MCP tool for boards.
 
 ## When to use a canvas
 
@@ -19,13 +19,13 @@ Use Excalidraw for freeform drawings and architecture sketches. Use MockupLM for
 
 ## File format
 
-JSON Canvas 1.0 superset. Every spec field keeps its spec meaning, Nimbalyst data lives under `x-nimbalyst`, and unknown keys at any level are preserved verbatim so a board written by another tool survives a round-trip.
+JSON Canvas 1.0 superset. Every spec field keeps its spec meaning, Alran data lives under `x-alran`, and unknown keys at any level are preserved verbatim so a board written by another tool survives a round-trip.
 
 ```json
 {
   "nodes": [],
   "edges": [],
-  "x-nimbalyst": {
+  "x-alran": {
     "version": 1,
     "meta": {
       "name": "Onboarding flow",
@@ -59,9 +59,9 @@ On save the editor rewrites keys into a fixed order, sorts `edges` by `id`, and 
 
 ## Cards
 
-What a card *draws as* is decided by `x-nimbalyst.reference`, not by the spec `type`. The spec `type` is chosen so a plain JSON Canvas reader still shows something true. Always write both.
+What a card *draws as* is decided by `x-alran.reference`, not by the spec `type`. The spec `type` is chosen so a plain JSON Canvas reader still shows something true. Always write both.
 
-`x-nimbalyst.label` sets the card's label.
+`x-alran.label` sets the card's label.
 
 ### File card — mounts the real editor
 
@@ -74,7 +74,7 @@ What a card *draws as* is decided by `x-nimbalyst.reference`, not by the spec `t
   "width": 640,
   "height": 440,
   "file": "design/mockups/login.mockup.html",
-  "x-nimbalyst": {
+  "x-alran": {
     "reference": { "kind": "file", "path": "design/mockups/login.mockup.html" },
     "label": "Login"
   }
@@ -95,9 +95,9 @@ Point a file card at a file that exists. A card for a missing path renders as an
   "y": 0,
   "width": 640,
   "height": 440,
-  "url": "nimbalyst://doc/{orgId}/{documentId}",
-  "x-nimbalyst": {
-    "reference": { "kind": "doc", "uri": "nimbalyst://doc/{orgId}/{documentId}" },
+  "url": "alran://doc/{orgId}/{documentId}",
+  "x-alran": {
+    "reference": { "kind": "doc", "uri": "alran://doc/{orgId}/{documentId}" },
     "label": "Product brief"
   }
 }
@@ -126,11 +126,11 @@ Only write a doc card when you have a real org and document id. Do not guess the
   "height": 180,
   "color": "5",
   "text": "Do we verify email before or after the first document?",
-  "x-nimbalyst": { "reference": { "kind": "native", "nativeKind": "sticky" } }
+  "x-alran": { "reference": { "kind": "native", "nativeKind": "sticky" } }
 }
 ```
 
-A node with no `x-nimbalyst.reference` still renders — it falls back to its spec `type`, which is what makes a board from another tool useful rather than a wall of placeholders. Writing the reference is what gets you a sticky note instead of a plain text card.
+A node with no `x-alran.reference` still renders — it falls back to its spec `type`, which is what makes a board from another tool useful rather than a wall of placeholders. Writing the reference is what gets you a sticky note instead of a plain text card.
 
 A node whose `type` is outside the spec renders as an "unsupported card" placeholder and is written back untouched. Never use that as a way to smuggle in data.
 
@@ -161,7 +161,7 @@ A node whose `type` is outside the spec renders as an "unsupported card" placeho
 
 Edges render as smooth-step arrows with an optional centered `label`. Set `fromSide` / `toSide` deliberately — an edge left to route itself between two cards on the same row will loop around them.
 
-`x-nimbalyst.flow` (`kind: "flow"`, with `fromElementSelector` and `trigger`) is defined on the edge and preserved through save, but the editor does not yet act on it. Do not describe a board as a click-through prototype on the strength of it.
+`x-alran.flow` (`kind: "flow"`, with `fromElementSelector` and `trigger`) is defined on the edge and preserved through save, but the editor does not yet act on it. Do not describe a board as a click-through prototype on the strength of it.
 
 ## Worked example
 
@@ -178,7 +178,7 @@ An onboarding flow: three mockup screens wired left to right, a frame around the
       "width": 2180,
       "height": 640,
       "label": "Onboarding",
-      "x-nimbalyst": { "reference": { "kind": "native", "nativeKind": "group" } }
+      "x-alran": { "reference": { "kind": "native", "nativeKind": "group" } }
     },
     {
       "id": "signup",
@@ -188,7 +188,7 @@ An onboarding flow: three mockup screens wired left to right, a frame around the
       "width": 640,
       "height": 440,
       "file": "design/mockups/signup.mockup.html",
-      "x-nimbalyst": {
+      "x-alran": {
         "reference": { "kind": "file", "path": "design/mockups/signup.mockup.html" },
         "label": "Sign up"
       }
@@ -201,7 +201,7 @@ An onboarding flow: three mockup screens wired left to right, a frame around the
       "width": 640,
       "height": 440,
       "file": "design/mockups/verify.mockup.html",
-      "x-nimbalyst": {
+      "x-alran": {
         "reference": { "kind": "file", "path": "design/mockups/verify.mockup.html" },
         "label": "Verify email"
       }
@@ -214,7 +214,7 @@ An onboarding flow: three mockup screens wired left to right, a frame around the
       "width": 640,
       "height": 440,
       "file": "design/mockups/first-document.mockup.html",
-      "x-nimbalyst": {
+      "x-alran": {
         "reference": { "kind": "file", "path": "design/mockups/first-document.mockup.html" },
         "label": "First document"
       }
@@ -228,7 +228,7 @@ An onboarding flow: three mockup screens wired left to right, a frame around the
       "height": 180,
       "color": "5",
       "text": "Can verification be deferred until the first share?",
-      "x-nimbalyst": { "reference": { "kind": "native", "nativeKind": "sticky" } }
+      "x-alran": { "reference": { "kind": "native", "nativeKind": "sticky" } }
     }
   ],
   "edges": [
@@ -258,7 +258,7 @@ An onboarding flow: three mockup screens wired left to right, a frame around the
       "color": "5"
     }
   ],
-  "x-nimbalyst": {
+  "x-alran": {
     "version": 1,
     "meta": {
       "name": "Onboarding flow",
@@ -274,4 +274,4 @@ An onboarding flow: three mockup screens wired left to right, a frame around the
 - Every file card's path exists in the workspace, and matches in both `file` and `reference.path`
 - Geometry on the 20px grid, no overlapping cards, gutters left for toolbars
 - Frames earlier in `nodes` than the cards they contain
-- `x-nimbalyst.meta.name` set
+- `x-alran.meta.name` set

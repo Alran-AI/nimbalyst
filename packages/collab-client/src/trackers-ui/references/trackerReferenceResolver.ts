@@ -24,11 +24,11 @@ import {
   type PredicateDefinition,
   type StatusCategory,
   type TrackerDataModel,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 import {
   isRelationshipField,
   normalizeRelationshipValue,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerRelationships';
+} from '@alran/runtime/plugins/TrackerPlugin/models/trackerRelationships';
 
 import type {
   TrackerDataChange,
@@ -40,12 +40,12 @@ import {
   searchTrackerReferenceCandidates,
   type TrackerReferenceCandidate,
   type TrackerReferenceSearchResult,
-} from '@nimbalyst/runtime/plugins/TrackerLinkPlugin/trackerReferenceSearch';
+} from '@alran/runtime/plugins/TrackerLinkPlugin/trackerReferenceSearch';
 import { readStoredFieldValue } from '../../trackers/relationshipFieldStorage';
 import type { TrackerReferenceStatusOption } from './trackerReferenceLifecycle';
 
 export type { TrackerReferenceStatusOption } from './trackerReferenceLifecycle';
-export type { TrackerReferenceSearchResult } from '@nimbalyst/runtime/plugins/TrackerLinkPlugin/trackerReferenceSearch';
+export type { TrackerReferenceSearchResult } from '@alran/runtime/plugins/TrackerLinkPlugin/trackerReferenceSearch';
 
 export interface TrackerReferenceActor {
   email: string;

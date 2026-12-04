@@ -66,8 +66,8 @@ describe("sanitizeHtml", () => {
 
   it("constrains link and image targets", () => {
     expect(sanitizeHtml('<a href="javascript:alert(1)">x</a>')).toBe("<a>x</a>");
-    expect(sanitizeHtml('<a href="https://nimbalyst.com">x</a>')).toContain(
-      'href="https://nimbalyst.com"'
+    expect(sanitizeHtml('<a href="https://alran.dev">x</a>')).toContain(
+      'href="https://alran.dev"'
     );
     expect(sanitizeHtml('<img src="data:text/html;base64,PHN2Zz4="/>')).toBe("<img/>");
   });

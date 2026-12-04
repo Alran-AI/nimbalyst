@@ -112,7 +112,7 @@ describe('file -> grid -> file round trip', () => {
 describe('metadata line', () => {
   it('round-trips every metadata field through serializeToCSV', () => {
     const csv = [
-      '# nimbalyst: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":1,'
+      '# alran: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":1,'
         + '"columnFormats":{"1":{"type":"number"}},"columnWidths":{"0":180},"cellStyles":{"A1":{"bold":true}}}',
       'Name\tValue',
       'Alpha\t1',

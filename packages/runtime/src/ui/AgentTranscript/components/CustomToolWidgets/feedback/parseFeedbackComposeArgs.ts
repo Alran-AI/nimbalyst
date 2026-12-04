@@ -19,7 +19,7 @@ import type {
   FeedbackRequestRecipient,
   FeedbackRequestVisibility,
   ResourceRef,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 import {
   createEmptyFeedbackComposeDraft,
   type FeedbackComposeDraft,

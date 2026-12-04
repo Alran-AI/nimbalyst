@@ -1,5 +1,5 @@
 {
-  "name": "@nimbalyst/tracker-engine",
+  "name": "@alran/tracker-engine",
   "version": "0.1.0",
   "description": "Tracker sync engine, protocol, and persistence",
   "license": "MIT",
@@ -30,8 +30,8 @@
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@nimbalyst/tracker-core": "workspace:*",
-    "@nimbalyst/tracker-schema": "workspace:*",
-    "@nimbalyst/collab-protocol": "workspace:*"
+    "@alran/tracker-core": "workspace:*",
+    "@alran/tracker-schema": "workspace:*",
+    "@alran/collab-protocol": "workspace:*"
   }
 }

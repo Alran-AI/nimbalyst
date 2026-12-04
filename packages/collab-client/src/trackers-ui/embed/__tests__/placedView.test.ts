@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it, vi } from 'vitest';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
 import { quadrantData } from '../quadrantData';
 import { CHART_CATEGORY, CHART_VALUE, chartData } from '../chartData';
 import { placedViewDefinition } from '../placedViewDefinition';

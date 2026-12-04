@@ -3,7 +3,7 @@ import type {
   ExtensionManifest,
   ExtensionModule,
   SettingsPanelProps,
-} from "@nimbalyst/extension-sdk";
+} from "@alran/extension-sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ExtensionLoader } from "../ExtensionLoader";
 import {

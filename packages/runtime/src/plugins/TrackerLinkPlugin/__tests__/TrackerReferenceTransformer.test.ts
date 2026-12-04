@@ -2,7 +2,7 @@
 /**
  * Round-trip tests for tracker reference markdown handling.
  *
- * A tracker reference is stored as `[NIM-123](nimbalyst://NIM-123)` and must:
+ * A tracker reference is stored as `[NIM-123](alran://NIM-123)` and must:
  *  - import into a TrackerReferenceNode carrying the reference key (and the
  *    written label when it is not the key),
  *  - export back to the same markdown, label included,
@@ -77,8 +77,8 @@ describe('TrackerReferenceTransformer', () => {
   });
 
   it.each(['action', 'auth', 'doc', 'folder', 'install', 'tracker'])('does not claim reserved host %s with a view title', (host) => {
-    expect(TrackerReferenceTransformer.importRegExp!.exec(`[link](nimbalyst://${host} "view=card")`)).toBeNull();
-    expect(TrackerReferenceTransformer.regExp.exec(`[link](nimbalyst://${host} "view=card")`)).toBeNull();
+    expect(TrackerReferenceTransformer.importRegExp!.exec(`[link](alran://${host} "view=card")`)).toBeNull();
+    expect(TrackerReferenceTransformer.regExp.exec(`[link](alran://${host} "view=card")`)).toBeNull();
   });
 
   it.each([
@@ -92,12 +92,12 @@ describe('TrackerReferenceTransformer', () => {
     ['"view= card"', 'chip'],
   ])('normalizes title %s to %s', (title, view) => {
     editor.update(() => {
-      $convertFromEnhancedMarkdownString(`[label](nimbalyst://NIM-123 ${title})`, getTestTransformers());
+      $convertFromEnhancedMarkdownString(`[label](alran://NIM-123 ${title})`, getTestTransformers());
       const node = $getRoot().getFirstDescendant();
       expect($isTrackerReferenceNode(node)).toBe(true);
       expect((node as TrackerReferenceNode).getView()).toBe(view);
       const expectedTitle = view === 'chip' ? '' : ` "view=${view}"`;
-      expect($convertToMarkdownString(getTestTransformers())).toBe(`[label](nimbalyst://NIM-123${expectedTitle})`);
+      expect($convertToMarkdownString(getTestTransformers())).toBe(`[label](alran://NIM-123${expectedTitle})`);
     }, { discrete: true });
   });
 
@@ -109,18 +109,18 @@ describe('TrackerReferenceTransformer', () => {
     ['"view=card rel="', 'card', null, '"view=card"'],
   ])('imports relation title %s and re-exports it canonically', (title, view, relation, expectedTitle) => {
     editor.update(() => {
-      $convertFromEnhancedMarkdownString(`[label](nimbalyst://NIM-123 ${title})`, getTestTransformers());
+      $convertFromEnhancedMarkdownString(`[label](alran://NIM-123 ${title})`, getTestTransformers());
       const node = $getRoot().getFirstDescendant() as TrackerReferenceNode;
       expect(node.getView()).toBe(view);
       expect(node.getRelation()).toBe(relation);
-      expect($convertToMarkdownString(getTestTransformers())).toBe(`[label](nimbalyst://NIM-123 ${expectedTitle})`);
+      expect($convertToMarkdownString(getTestTransformers())).toBe(`[label](alran://NIM-123 ${expectedTitle})`);
     }, { discrete: true });
   });
 
-  it('keeps the written label of a nimbalyst:// link, storing nothing extra when it is the key', () => {
+  it('keeps the written label of a alran:// link, storing nothing extra when it is the key', () => {
     for (const [markdown, label] of [
-      ['[the sync engine](nimbalyst://NIM-12 "rel=built-on") carries every edit.', 'the sync engine'],
-      ['[NIM-12](nimbalyst://NIM-12 "rel=built-on") carries every edit.', null],
+      ['[the sync engine](alran://NIM-12 "rel=built-on") carries every edit.', 'the sync engine'],
+      ['[NIM-12](alran://NIM-12 "rel=built-on") carries every edit.', null],
     ] as const) {
       editor.update(() => {
         $getRoot().clear();
@@ -147,16 +147,16 @@ describe('TrackerReferenceTransformer', () => {
   });
 
   it('does not claim images with tracker view titles', () => {
-    const markdown = '![image](nimbalyst://NIM-123 "view=card")';
+    const markdown = '![image](alran://NIM-123 "view=card")';
     expect(TrackerReferenceTransformer.importRegExp!.exec(markdown)).toBeNull();
     expect(TrackerReferenceTransformer.regExp.exec(markdown)).toBeNull();
   });
 
-  it('imports a nimbalyst:// link into a TrackerReferenceNode with only the key', () => {
+  it('imports a alran:// link into a TrackerReferenceNode with only the key', () => {
     editor.update(
       () => {
         $convertFromEnhancedMarkdownString(
-          'See [NIM-123](nimbalyst://NIM-123) for details.',
+          'See [NIM-123](alran://NIM-123) for details.',
           getTestTransformers(),
         );
       },
@@ -182,11 +182,11 @@ describe('TrackerReferenceTransformer', () => {
     expect(found!.getReferenceKey()).toBe('NIM-123');
   });
 
-  it('round-trips [NIM-123](nimbalyst://NIM-123) back to identical markdown', () => {
+  it('round-trips [NIM-123](alran://NIM-123) back to identical markdown', () => {
     editor.update(
       () => {
         $convertFromEnhancedMarkdownString(
-          'See [NIM-123](nimbalyst://NIM-123) for details.',
+          'See [NIM-123](alran://NIM-123) for details.',
           getTestTransformers(),
         );
       },
@@ -201,14 +201,14 @@ describe('TrackerReferenceTransformer', () => {
       { discrete: true },
     );
 
-    expect(exported).toContain('[NIM-123](nimbalyst://NIM-123)');
+    expect(exported).toContain('[NIM-123](alran://NIM-123)');
   });
 
   it('supports local short-id reference keys (tk_...)', () => {
     editor.update(
       () => {
         $convertFromEnhancedMarkdownString(
-          '[tk_a1b2c3](nimbalyst://tk_a1b2c3)',
+          '[tk_a1b2c3](alran://tk_a1b2c3)',
           getTestTransformers(),
         );
       },
@@ -223,11 +223,11 @@ describe('TrackerReferenceTransformer', () => {
       { discrete: true },
     );
 
-    expect(exported).toContain('[tk_a1b2c3](nimbalyst://tk_a1b2c3)');
+    expect(exported).toContain('[tk_a1b2c3](alran://tk_a1b2c3)');
   });
 
   describe('console links', () => {
-    const TEAM = 'https://console.nimbalyst.com/org/org-1/project/tp-1/trackers/item/NIM-123';
+    const TEAM = 'https://console.alran.dev/org/org-1/project/tp-1/trackers/item/NIM-123';
 
     function roundTrip(markdown: string): { exported: string; node: TrackerReferenceNode | null } {
       let exported = '';
@@ -246,8 +246,8 @@ describe('TrackerReferenceTransformer', () => {
     it.each([
       `[NIM-123](${TEAM} "view=card rel=built-on")`,
       `[NIM-123](${TEAM})`,
-      '[tk_a1](https://console.nimbalyst.com/app/item/tk_a1 "rel=owned-by")',
-      '[NIM-123](nimbalyst://NIM-123 "rel=built-on")',
+      '[tk_a1](https://console.alran.dev/app/item/tk_a1 "rel=owned-by")',
+      '[NIM-123](alran://NIM-123 "rel=built-on")',
     ])('round-trips %s byte for byte', (markdown) => {
       const { exported, node } = roundTrip(markdown);
       expect(node).not.toBeNull();
@@ -255,7 +255,7 @@ describe('TrackerReferenceTransformer', () => {
     });
 
     it('keeps the written label of a console link through markdown, JSON and clone', () => {
-      const markdown = '[the sync engine](https://console.nimbalyst.com/org/o/project/p/page/item/NIM-12 "rel=built-on") carries every edit.';
+      const markdown = '[the sync engine](https://console.alran.dev/org/o/project/p/page/item/NIM-12 "rel=built-on") carries every edit.';
       const { exported, node } = roundTrip(markdown);
       expect(exported).toBe(markdown);
       editor.update(() => {
@@ -270,7 +270,7 @@ describe('TrackerReferenceTransformer', () => {
     });
 
     it('reads the key, view and relation from a console item link', () => {
-      const { node } = roundTrip(`[label](https://console.nimbalyst.com/org/o/project/p/trackers/item/NIM%2D9 "view=card rel=built-on")`);
+      const { node } = roundTrip(`[label](https://console.alran.dev/org/o/project/p/trackers/item/NIM%2D9 "view=card rel=built-on")`);
       editor.read(() => {
         expect(node!.getReferenceKey()).toBe('NIM-9');
         expect(node!.getView()).toBe('card');
@@ -278,25 +278,25 @@ describe('TrackerReferenceTransformer', () => {
       });
     });
 
-    it('keeps an old nimbalyst:// link as written even when new links are https', () => {
-      setTrackerReferenceHrefBuilder((key) => `https://console.nimbalyst.com/org/o/project/p/trackers/item/${key}`);
-      expect(roundTrip('[NIM-1](nimbalyst://NIM-1 "rel=built-on")').exported).toBe('[NIM-1](nimbalyst://NIM-1 "rel=built-on")');
+    it('keeps an old alran:// link as written even when new links are https', () => {
+      setTrackerReferenceHrefBuilder((key) => `https://console.alran.dev/org/o/project/p/trackers/item/${key}`);
+      expect(roundTrip('[NIM-1](alran://NIM-1 "rel=built-on")').exported).toBe('[NIM-1](alran://NIM-1 "rel=built-on")');
     });
 
-    it('writes a new reference as the host link when one is registered, else as nimbalyst://', () => {
+    it('writes a new reference as the host link when one is registered, else as alran://', () => {
       let exported = '';
       editor.update(() => {
         $getRoot().append($createParagraphNode().append($createTrackerReferenceNode('NIM-5', 'chip', 'built-on')));
         exported = $convertToMarkdownString(getTestTransformers());
       }, { discrete: true });
-      expect(exported).toBe('[NIM-5](nimbalyst://NIM-5 "rel=built-on")');
+      expect(exported).toBe('[NIM-5](alran://NIM-5 "rel=built-on")');
 
-      setTrackerReferenceHrefBuilder((key) => `https://console.nimbalyst.com/org/o/project/p/trackers/item/${key}`);
+      setTrackerReferenceHrefBuilder((key) => `https://console.alran.dev/org/o/project/p/trackers/item/${key}`);
       editor.update(() => {
         $getRoot().clear().append($createParagraphNode().append($createTrackerReferenceNode('NIM-5', 'chip', 'built-on')));
         exported = $convertToMarkdownString(getTestTransformers());
       }, { discrete: true });
-      expect(exported).toBe('[NIM-5](https://console.nimbalyst.com/org/o/project/p/trackers/item/NIM-5 "rel=built-on")');
+      expect(exported).toBe('[NIM-5](https://console.alran.dev/org/o/project/p/trackers/item/NIM-5 "rel=built-on")');
     });
 
     it('writes new references for the team project a mounted editor is in, until it releases it', () => {
@@ -310,12 +310,12 @@ describe('TrackerReferenceTransformer', () => {
       };
       const releaseA = acquireConsoleReferenceScope({ orgId: 'o', projectId: 'a' });
       const releaseB = acquireConsoleReferenceScope({ orgId: 'o', projectId: 'b' });
-      expect(exportNew()).toBe('[NIM-5](https://console.nimbalyst.com/org/o/project/b/page/item/NIM-5)');
+      expect(exportNew()).toBe('[NIM-5](https://console.alran.dev/org/o/project/b/page/item/NIM-5)');
       expect(getTrackerReferenceHomeScope()).toEqual({ orgId: 'o', projectId: 'b' });
       releaseB();
-      expect(exportNew()).toBe('[NIM-5](https://console.nimbalyst.com/org/o/project/a/page/item/NIM-5)');
+      expect(exportNew()).toBe('[NIM-5](https://console.alran.dev/org/o/project/a/page/item/NIM-5)');
       releaseA();
-      expect(exportNew()).toBe('[NIM-5](nimbalyst://NIM-5)');
+      expect(exportNew()).toBe('[NIM-5](alran://NIM-5)');
       expect(getTrackerReferenceHomeScope()).toBeUndefined();
     });
 
@@ -333,8 +333,8 @@ describe('TrackerReferenceTransformer', () => {
 
     it('does not claim console links to pages, types or other sites', () => {
       for (const markdown of [
-        '[Spec](https://console.nimbalyst.com/org/o/project/p/document/doc-1)',
-        '[Bugs](https://console.nimbalyst.com/org/o/project/p/trackers/type/bug)',
+        '[Spec](https://console.alran.dev/org/o/project/p/document/doc-1)',
+        '[Bugs](https://console.alran.dev/org/o/project/p/trackers/type/bug)',
         '[x](https://example.com/org/o/project/p/trackers/item/NIM-1)',
       ]) {
         expect(TrackerReferenceTransformer.importRegExp!.exec(markdown)).toBeNull();
@@ -345,12 +345,12 @@ describe('TrackerReferenceTransformer', () => {
   it('does not claim app-action links', () => {
     expect(
       TrackerReferenceTransformer.importRegExp!.exec(
-        '[Open projects](nimbalyst://action/open-project-manager)',
+        '[Open projects](alran://action/open-project-manager)',
       ),
     ).toBeNull();
     expect(
       TrackerReferenceTransformer.regExp.exec(
-        '[Open projects](nimbalyst://action/open-project-manager)',
+        '[Open projects](alran://action/open-project-manager)',
       ),
     ).toBeNull();
   });

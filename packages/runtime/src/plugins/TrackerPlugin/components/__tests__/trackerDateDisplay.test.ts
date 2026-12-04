@@ -3,7 +3,7 @@
 /**
  * A tracker `date` field stores a calendar day (`YYYY-MM-DD`), not an instant.
  * Rendering it through bare `new Date(str)` parses it as UTC midnight, which
- * reads as the previous day west of Greenwich (nimbalyst#1135). These tests run
+ * reads as the previous day west of Greenwich (alran#1135). These tests run
  * under America/New_York so that shift is observable.
  */
 
@@ -47,7 +47,7 @@ describe('tracker date-only display in a behind-UTC timezone', () => {
  * The relative formatter used by the grid and table columns. A calendar day is
  * not an instant, so it is compared by local calendar day rather than elapsed
  * milliseconds; without that, "today" at 8pm reads "20h ago" and every future
- * date falls through the `minutes < 1` branch to "Just now" (nimbalyst#1156).
+ * date falls through the `minutes < 1` branch to "Just now" (alran#1156).
  */
 describe('relative tracker date labels around the reported 8pm-ET boundary', () => {
   // Aug 4 2026, 8:00pm in New York -- the moment from the bug report.

@@ -5,7 +5,7 @@
  * any wider rule the range cuts through.
  */
 
-import type { ExtensionAITool } from '@nimbalyst/extension-sdk';
+import type { ExtensionAITool } from '@alran/extension-sdk';
 import type { CellColor } from '../types';
 import type { ListOption, ValidationRule } from '../validation/types';
 import { setValidationRule } from '../validation/entry';

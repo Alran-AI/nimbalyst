@@ -14,7 +14,7 @@
  * headless entry never pulls in an editor.
  */
 import { applyUpdate, decodeStateVector, encodeStateAsUpdate, encodeStateVector } from 'yjs';
-import { lexicalYDocToMarkdown, markdownToLexicalYUpdate } from '@nimbalyst/runtime/sync/markdownYDoc';
+import { lexicalYDocToMarkdown, markdownToLexicalYUpdate } from '@alran/runtime/sync/markdownYDoc';
 import type { TrackerBodyRoom } from './trackerBodyRoom';
 
 export { trackerBodyDocumentId, type TrackerBodyRoom } from './trackerBodyRoom';

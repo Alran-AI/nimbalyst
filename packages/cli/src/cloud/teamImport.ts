@@ -216,7 +216,7 @@ export function teamForm(
     const fileExtension = editorPage(localId)?.fileExtension;
     const entry = lookups.entryFor(localId);
     if (!fileExtension || !entry?.nodeId.startsWith('document:')) return undefined;
-    return { uri: `nimbalyst://doc/${encodeURIComponent(entry.id)}?orgId=${encodeURIComponent(lookups.orgId)}`, fileExtension };
+    return { uri: `alran://doc/${encodeURIComponent(entry.id)}?orgId=${encodeURIComponent(lookups.orgId)}`, fileExtension };
   };
   const embeds = location && page.body ? rewriteEmbedsForTeam(page.body, location, byPath, embedFor) : { body: page.body, rewritten: 0 };
   const pageLinks = location && embeds.body ? rewriteWikiLinks(embeds.body, location, byPath, lookups.linkFor) : { body: embeds.body, rewritten: 0 };

@@ -69,7 +69,7 @@ test('a recorded run reads CURRENT until a real source edit, then STALE naming t
 
   // A zipped-up local-only directory at the root is not a test input either,
   // and hashing one costs a full read of the archive on every fingerprint.
-  writeFileSync(path.join(repo, 'nimbalyst-local.zip'), 'PK');
+  writeFileSync(path.join(repo, 'alran-local.zip'), 'PK');
   assert.equal(compareTreeFingerprint(recorded, repo, ENV).verdict, 'current');
 
   writeFileSync(path.join(repo, 'src.ts'), 'export const a = 2;\n');

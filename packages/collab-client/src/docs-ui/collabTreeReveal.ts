@@ -1,4 +1,4 @@
-import type { CollabTreeNode } from '@nimbalyst/collab-client/docs';
+import type { CollabTreeNode } from '@alran/collab-client/docs';
 
 /** The key a row's open/closed state is stored under in the sidebar. */
 export function expansionKeyOf(node: CollabTreeNode): string {

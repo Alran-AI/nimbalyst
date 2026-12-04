@@ -2,7 +2,7 @@
  * The console link a new typed-page reference is written with, so the desktop
  * and the web console write the same link for the same item.
  */
-import { buildConsoleLink } from '@nimbalyst/collab-protocol';
+import { buildConsoleLink } from '@alran/collab-protocol';
 
 /** A host's team project as console links address it, or null when it has none. */
 export interface ConsoleReferenceTeam {

@@ -2,7 +2,7 @@ import type { DocumentFeedbackIndexClientState } from './DocumentFeedbackIndexCl
 /**
  * Types for TeamSync -- client-side team state sync layer.
  *
- * Wire-protocol message shapes come from `@nimbalyst/collab-protocol` and
+ * Wire-protocol message shapes come from `@alran/collab-protocol` and
  * are shared with the sync server. This file adds the client-side config
  * surface (callbacks, status) and the decrypted projections (`TeamState`,
  * `DocIndexEntry`) that the renderer consumes.
@@ -18,7 +18,7 @@ import type {
   EncryptedFolderNode as ProtocolEncryptedFolderNode,
   PageFields,
   PageParentKind,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 import type { TeamJwt, TeamMemberId } from '../auth/jwtScopes';
 import type { TypePlacementCallbacks } from './teamTypePlacements';
 import type { ItemPlacementCallbacks } from './teamItemPlacements';
@@ -51,7 +51,7 @@ export type {
   FeedbackIndexSyncResponseMessage,
   FeedbackIndexBroadcastMessage,
   PageParentKind,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 
 /**
  * Where a registered or moved document sits among the page tree. `parentKind`
@@ -77,7 +77,7 @@ export type ServerTeamState = ProtocolTeamState;
 // ============================================================================
 
 export interface TeamSyncConfig extends TypePlacementCallbacks, ItemPlacementCallbacks {
-  /** WebSocket server URL (e.g., wss://sync.nimbalyst.com) */
+  /** WebSocket server URL (e.g., wss://sync.alran.dev) */
   serverUrl: string;
 
   /** Optional host WebSocket factory (Electron main and other non-DOM hosts). */

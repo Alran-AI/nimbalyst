@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { LexicalEditor } from 'lexical';
-import type { DecisionBlockSource, FeedbackAskType } from '@nimbalyst/collab-protocol';
+import type { DecisionBlockSource, FeedbackAskType } from '@alran/collab-protocol';
 import { INSERT_DECISION_COMMAND } from './DecisionCommands';
 import { buildDecisionDraft } from './decisionDraft';
 import './DecisionComponent.css';

@@ -11,7 +11,7 @@ If you need to bump the version instead, use `/ios-release` (which runs `scripts
 ### 1. Read the version being released
 
 ```bash
-/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" packages/ios/NimbalystApp/Sources/Info.plist
+/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" packages/ios/AlranApp/Sources/Info.plist
 ```
 
 This is the version we're tagging. Do NOT modify `Info.plist`.
@@ -85,9 +85,9 @@ Then copy the output into the Xcode resources directory (these files are gitigno
 
 ```bash
 cd packages/ios && \
-  rm -f NimbalystApp/Resources/transcript-dist/assets/transcript-*.js && \
-  cp dist-transcript/transcript.html NimbalystApp/Resources/transcript-dist/transcript.html && \
-  cp dist-transcript/assets/* NimbalystApp/Resources/transcript-dist/assets/
+  rm -f AlranApp/Resources/transcript-dist/assets/transcript-*.js && \
+  cp dist-transcript/transcript.html AlranApp/Resources/transcript-dist/transcript.html && \
+  cp dist-transcript/assets/* AlranApp/Resources/transcript-dist/assets/
 ```
 
 (Xcode's pre-build script regenerates these on archive too, but rebuilding here surfaces any build errors before the user opens Xcode.)
@@ -142,12 +142,12 @@ Print the App Store "What's New" text in a fenced block for easy copy-paste, the
 
 ```
 Next:
-1. Open packages/ios/NimbalystApp/NimbalystApp.xcodeproj in Xcode
-2. Select the NimbalystApp scheme + "Any iOS Device"
+1. Open packages/ios/AlranApp/AlranApp.xcodeproj in Xcode
+2. Select the AlranApp scheme + "Any iOS Device"
 3. Confirm the Build number in target General is greater than the highest TestFlight build for v<VERSION>
 4. Product > Archive
 5. Distribute App > App Store Connect > Upload
-6. In App Store Connect: My Apps > Nimbalyst > + Version <VERSION>
+6. In App Store Connect: My Apps > Alran > + Version <VERSION>
 7. Select the uploaded build
 8. Paste the "What's New" text above into "What's New in This Version"
 9. Choose manual or automatic release after approval

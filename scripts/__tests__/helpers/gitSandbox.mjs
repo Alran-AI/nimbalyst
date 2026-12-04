@@ -15,7 +15,7 @@ export function sandboxEnv(extra = {}) {
   for (const key of Object.keys(env)) {
     if (key.startsWith('GIT_')) delete env[key];
   }
-  delete env.NIMBALYST_LARGE_COMMIT;
+  delete env.ALRAN_LARGE_COMMIT;
   const missingConfig = path.join(tmpdir(), 'nim-git-sandbox-absent-gitconfig');
   env.GIT_CONFIG_GLOBAL = missingConfig;
   env.GIT_CONFIG_SYSTEM = missingConfig;
@@ -24,7 +24,7 @@ export function sandboxEnv(extra = {}) {
 }
 
 // Fixtures NEVER borrow a real contributor's identity; see check-push-authors.
-export const FIXTURE_AUTHOR = { name: 'Ada Contributor', email: 'ada@nimbalyst.dev' };
+export const FIXTURE_AUTHOR = { name: 'Ada Contributor', email: 'ada@alran.dev' };
 
 export function makeGit(cwd, extraEnv = {}) {
   const env = sandboxEnv(extraEnv);

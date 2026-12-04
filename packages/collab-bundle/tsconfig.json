@@ -15,24 +15,24 @@
     "esModuleInterop": true,
     "jsx": "react-jsx",
     "paths": {
-      "@nimbalyst/tracker-core": ["../tracker-core/src/index.ts"],
-      "@nimbalyst/tracker-core/*": ["../tracker-core/src/*"],
+      "@alran/tracker-core": ["../tracker-core/src/index.ts"],
+      "@alran/tracker-core/*": ["../tracker-core/src/*"],
       // The browser barrel, as in vite.config.ts, so the emitted types match the JS.
-      "@nimbalyst/tracker-schema": ["../tracker-schema/src/browser.ts"],
-      "@nimbalyst/tracker-schema/*": ["../tracker-schema/src/*"],
-      "@nimbalyst/tracker-engine": ["../tracker-engine/src/index.ts"],
-      "@nimbalyst/tracker-engine/*": ["../tracker-engine/src/*"],
-      "@nimbalyst/collab-client": ["../collab-client/src/core/index.ts"],
-      "@nimbalyst/collab-client/*": ["../collab-client/src/*/index.ts"],
-      "@nimbalyst/runtime/*": ["../runtime/src/*"],
+      "@alran/tracker-schema": ["../tracker-schema/src/browser.ts"],
+      "@alran/tracker-schema/*": ["../tracker-schema/src/*"],
+      "@alran/tracker-engine": ["../tracker-engine/src/index.ts"],
+      "@alran/tracker-engine/*": ["../tracker-engine/src/*"],
+      "@alran/collab-client": ["../collab-client/src/core/index.ts"],
+      "@alran/collab-client/*": ["../collab-client/src/*/index.ts"],
+      "@alran/runtime/*": ["../runtime/src/*"],
       // A handful of extension-SDK subpaths are published under a name that is
       // not their source filename, so the wildcard below resolves them to a
       // file that does not exist. `noCheck` hides that at compile time and the
       // declaration rewrite in scripts/build-types.mjs is where it surfaces --
       // keep these two lists in step.
-      "@nimbalyst/extension-sdk/file-tree": ["../extension-sdk/src/fileDirectoryTree.ts"],
-      "@nimbalyst/extension-sdk/file-mask": ["../extension-sdk/src/fileMask.ts"],
-      "@nimbalyst/extension-sdk/*": ["../extension-sdk/src/*"]
+      "@alran/extension-sdk/file-tree": ["../extension-sdk/src/fileDirectoryTree.ts"],
+      "@alran/extension-sdk/file-mask": ["../extension-sdk/src/fileMask.ts"],
+      "@alran/extension-sdk/*": ["../extension-sdk/src/*"]
     }
   },
   "include": [

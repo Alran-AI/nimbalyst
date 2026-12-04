@@ -11,7 +11,7 @@ Run E2E tests in a dev container for isolation. This command manages the full co
 When this command is invoked, you MUST:
 
 1. **Ensure Docker is running** - Start Docker Desktop if needed
-2. **Build image if needed** - Check if `nimbalyst-devcontainer:latest` exists, build if not
+2. **Build image if needed** - Check if `alran-devcontainer:latest` exists, build if not
 3. **Create unique container** - Start a container with a unique name based on worktree + timestamp
 4. **Wait for initialization** - Run post-create setup if this is a fresh container
 5. **Execute tests** - Run the requested tests inside the container
@@ -26,7 +26,7 @@ Use a unique container name to prevent conflicts:
 # Generate unique container name with timestamp
 WORKTREE_NAME=$(basename "$(pwd)")
 TIMESTAMP=$(date +%s)
-CONTAINER_NAME="nimbalyst-e2e-${WORKTREE_NAME}-${TIMESTAMP}"
+CONTAINER_NAME="alran-e2e-${WORKTREE_NAME}-${TIMESTAMP}"
 ```
 
 This ensures:
@@ -53,24 +53,24 @@ if ! docker info > /dev/null 2>&1; then
 fi
 
 # 2. Check if image exists, build if needed
-if ! docker images | grep -q nimbalyst-devcontainer; then
+if ! docker images | grep -q alran-devcontainer; then
   echo "Building dev container image..."
-  docker build -t nimbalyst-devcontainer:latest -f .devcontainer/Dockerfile .
+  docker build -t alran-devcontainer:latest -f .devcontainer/Dockerfile .
 fi
 
 # 3. Create unique container
 # CRITICAL: Always use create-container.sh — it isolates ALL node_modules dirs
 # with anonymous Docker volumes so pnpm install doesn't corrupt host darwin binaries.
-CONTAINER_NAME="nimbalyst-e2e-$(basename "$(pwd)")-$(date +%s)"
+CONTAINER_NAME="alran-e2e-$(basename "$(pwd)")-$(date +%s)"
 CONTAINER_NAME=$(bash .devcontainer/create-container.sh "${CONTAINER_NAME}")
 
 # 4. Run setup (always run on fresh container)
 echo "Running container setup..."
-docker exec -w /workspaces/nimbalyst "${CONTAINER_NAME}" bash .devcontainer/post-create.sh
+docker exec -w /workspaces/alran "${CONTAINER_NAME}" bash .devcontainer/post-create.sh
 
 # 5. Run tests
 echo "Running tests..."
-docker exec -w /workspaces/nimbalyst "${CONTAINER_NAME}" \
+docker exec -w /workspaces/alran "${CONTAINER_NAME}" \
   bash .devcontainer/run-e2e-tests.sh [test-pattern]
 
 # Save exit code
@@ -123,7 +123,7 @@ These directories are gitignored and accessible from both host and container.
 
 ### Showing Results to the User
 
-After tests complete, convert video recordings to GIF and display them inline using `mcp__nimbalyst__display_to_user`:
+After tests complete, convert video recordings to GIF and display them inline using `mcp__alran__display_to_user`:
 
 ```bash
 # Convert WebM to GIF using ffmpeg
@@ -140,14 +140,14 @@ If previous runs crashed or were interrupted, you may need to clean up:
 
 ```bash
 # List all E2E containers (running and stopped)
-docker ps -a --filter "name=nimbalyst-e2e-"
+docker ps -a --filter "name=alran-e2e-"
 
 # Remove all E2E containers from this worktree
 WORKTREE_NAME=$(basename "$(pwd)")
-docker rm -f $(docker ps -aq --filter "name=nimbalyst-e2e-${WORKTREE_NAME}-")
+docker rm -f $(docker ps -aq --filter "name=alran-e2e-${WORKTREE_NAME}-")
 
 # Remove ALL E2E containers (all worktrees)
-docker rm -f $(docker ps -aq --filter "name=nimbalyst-e2e-")
+docker rm -f $(docker ps -aq --filter "name=alran-e2e-")
 ```
 
 ## Workflow Summary
@@ -170,7 +170,7 @@ docker rm -f $(docker ps -aq --filter "name=nimbalyst-e2e-")
 
 **Setup failures:**
 - Check logs: `docker logs "${CONTAINER_NAME}"`
-- Try rebuilding: `docker rm -f "${CONTAINER_NAME}" && docker rmi nimbalyst-devcontainer:latest`
+- Try rebuilding: `docker rm -f "${CONTAINER_NAME}" && docker rmi alran-devcontainer:latest`
 
 **Port conflicts:**
 - Each container runs tests sequentially, so port 5273 is only used internally

@@ -37,7 +37,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { FeedbackAskArtifact } from '@nimbalyst/collab-protocol';
+import type { FeedbackAskArtifact } from '@alran/collab-protocol';
 import {
   FloatingFocusManager,
   FloatingOverlay,
@@ -295,7 +295,7 @@ export const FeedbackArtifactDetailPopover: React.FC<FeedbackArtifactDetailPopov
               Persistent and quiet, and load-bearing for a reason the visual
               weight does not suggest: the content below is live, so without a
               frame that names what this is, an unbuilt control inside someone's
-              mockup reads as a broken part of Nimbalyst.
+              mockup reads as a broken part of Alran.
             */}
             <div className="feedback-artifact-detail-chrome flex shrink-0 items-center gap-2 border-b border-nim bg-nim px-3 py-2">
               <span className="min-w-0 flex-1 truncate text-xs font-semibold text-nim select-text">

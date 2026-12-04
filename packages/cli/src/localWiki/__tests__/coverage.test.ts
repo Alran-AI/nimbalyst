@@ -132,10 +132,10 @@ describe('pagesForFiles', () => {
   });
 
   it('uses the page file mtime for a wiki git does not track, and says so', async () => {
-    const { root, opened } = await repo('nimbalyst-local/wiki');
+    const { root, opened } = await repo('alran-local/wiki');
     // initLocalWiki gitignored the private wiki, so its pages have no commits.
-    expect(git(root, ['log', '--format=%H', '--', 'nimbalyst-local'])).toBe('');
-    const page = path.join(root, 'nimbalyst-local/wiki/Sync protocol.md');
+    expect(git(root, ['log', '--format=%H', '--', 'alran-local'])).toBe('');
+    const page = path.join(root, 'alran-local/wiki/Sync protocol.md');
     utimesSync(page, new Date('2025-12-01T00:00:00Z'), new Date('2025-12-01T00:00:00Z'));
     const result = await pagesForFiles(opened, { startDir: root, files: ['src/sync/a.ts'] });
     expect(result.pages).toEqual([expect.objectContaining({ id: 'page-sync', stale: true, clock: 'mtime', lastChange: '2025-12-01T00:00:00.000Z' })]);

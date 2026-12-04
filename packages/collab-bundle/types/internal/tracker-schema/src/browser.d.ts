@@ -6,12 +6,12 @@
  * registry-file parsers.
  *
  * Why a second barrel: the collab bundle's `trackers-ui` entry re-exports the
- * package root wholesale (through `@nimbalyst/collab-client/trackers`), so
+ * package root wholesale (through `@alran/collab-client/trackers`), so
  * every root export is retained in its eager graph whether anything calls it
- * or not. The bundle resolves the bare `@nimbalyst/tracker-schema` here
+ * or not. The bundle resolves the bare `@alran/tracker-schema` here
  * instead; desktop, the collab server and the published package keep the full
  * root. Browser code that needs an authoring export imports its module by
- * subpath (`@nimbalyst/tracker-schema/labelRegistryAuthoring`), which keeps it
+ * subpath (`@alran/tracker-schema/labelRegistryAuthoring`), which keeps it
  * in whichever lazy chunk asked for it.
  *
  * `validateLabelRegistry` is the exception: the schema lane decodes a

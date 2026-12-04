@@ -1,7 +1,7 @@
 /**
  * Records whose storage the host owns instead of the tracker services: on
  * desktop, the Local wiki's typed pages and table rows, which are files written
- * by `@nimbalyst/local-wiki`. The table and board write paths ask here first, so
+ * by `@alran/local-wiki`. The table and board write paths ask here first, so
  * an edit to such a record reaches its file instead of a database write that
  * cannot find it.
  */

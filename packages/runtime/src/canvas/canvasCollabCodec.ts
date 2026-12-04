@@ -6,12 +6,12 @@
  *   nodes   Y.Map<id, Y.Map<field>>   node fields minus `id`, plus the z rank
  *   edges   Y.Map<id, Y.Map<field>>   edge fields minus `id`
  *   meta    Y.Map<field>              board metadata: the contents of
- *                                     `x-nimbalyst.meta`, flat and first-class
+ *                                     `x-alran.meta`, flat and first-class
  *                                     (`name`, `description`, `viewport`, ...)
  *   extras  Y.Map<'topLevel'|'namespace', object>
  *                                     verbatim pass-through for keys we do not
  *                                     model: unrecognised document-level keys
- *                                     and `x-nimbalyst` keys other than `meta`
+ *                                     and `x-alran` keys other than `meta`
  *
  * `meta` holds only user-facing board metadata, so the canvas UI and the
  * Slice 4 binding can bind to it directly; nothing the codec needs for its own
@@ -24,11 +24,11 @@
 import type {
   CollabCodec,
   CollabContentFileSource,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 import * as Y from 'yjs';
 
 import {
-  NIMBALYST_CANVAS_NAMESPACE,
+  ALRAN_CANVAS_NAMESPACE,
   type CanvasAnyNode,
   type CanvasDocument,
   type CanvasEdge,
@@ -75,7 +75,7 @@ export function canvasNodeFields(node: CanvasAnyNode): Map<string, unknown> {
       ? NODE_FILE_KEY_PREFIX + key : key,
     value,
   ]));
-  const namespace = node[NIMBALYST_CANVAS_NAMESPACE];
+  const namespace = node[ALRAN_CANVAS_NAMESPACE];
   const rest = { ...namespace };
   for (const [name, key] of Object.entries(NODE_EXTENSION_FIELDS)) {
     // Older peers may have exported the CRDT field as a top-level file key.
@@ -84,8 +84,8 @@ export function canvasNodeFields(node: CanvasAnyNode): Map<string, unknown> {
     fields.set(key, namespace?.[name] ?? (compatible ? legacy : null));
     delete rest[name];
   }
-  if (Object.keys(rest).length > 0) fields.set(NIMBALYST_CANVAS_NAMESPACE, rest);
-  else fields.delete(NIMBALYST_CANVAS_NAMESPACE);
+  if (Object.keys(rest).length > 0) fields.set(ALRAN_CANVAS_NAMESPACE, rest);
+  else fields.delete(ALRAN_CANVAS_NAMESPACE);
   return fields;
 }
 
@@ -168,14 +168,14 @@ export const canvasCollabCodec: CollabCodec = {
 
   toPlainText(yDoc) {
     const document = readCanvasDocumentFromYDoc(yDoc);
-    const meta = document[NIMBALYST_CANVAS_NAMESPACE]?.meta;
+    const meta = document[ALRAN_CANVAS_NAMESPACE]?.meta;
     const lines: string[] = [];
     if (typeof meta?.name === 'string' && meta.name) lines.push(meta.name);
     if (typeof meta?.description === 'string' && meta.description) {
       lines.push(meta.description);
     }
     for (const node of document.nodes ?? []) {
-      const label = node[NIMBALYST_CANVAS_NAMESPACE]?.label;
+      const label = node[ALRAN_CANVAS_NAMESPACE]?.label;
       if (typeof label === 'string' && label) {
         lines.push(label);
         continue;
@@ -337,7 +337,7 @@ function patchFields(
 }
 
 function boardMetaFields(document: CanvasDocument): Map<string, unknown> {
-  const meta = document[NIMBALYST_CANVAS_NAMESPACE]?.meta;
+  const meta = document[ALRAN_CANVAS_NAMESPACE]?.meta;
   return new Map(isRecord(meta) ? Object.entries(meta) : []);
 }
 
@@ -347,14 +347,14 @@ function extrasFields(document: CanvasDocument): Map<string, unknown> {
   const topLevel: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(document)) {
     if (key === 'nodes' || key === 'edges') continue;
-    if (key === NIMBALYST_CANVAS_NAMESPACE) continue;
+    if (key === ALRAN_CANVAS_NAMESPACE) continue;
     topLevel[key] = value;
   }
   if (Object.keys(topLevel).length > 0) {
     fields.set(CANVAS_EXTRAS_TOP_LEVEL, topLevel);
   }
 
-  const namespace = document[NIMBALYST_CANVAS_NAMESPACE];
+  const namespace = document[ALRAN_CANVAS_NAMESPACE];
   if (isRecord(namespace)) {
     const rest: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(namespace)) {
@@ -387,7 +387,7 @@ export function readCanvasDocumentFromYDoc(
   const meta = readFields(getCanvasYMeta(yDoc));
   if (Object.keys(meta).length > 0) namespace.meta = meta;
   if (Object.keys(namespace).length > 0) {
-    document[NIMBALYST_CANVAS_NAMESPACE] = namespace;
+    document[ALRAN_CANVAS_NAMESPACE] = namespace;
   }
 
   return document as CanvasDocument;
@@ -411,7 +411,7 @@ function readNodes(
         node[key] = value;
       }
     });
-    const namespace = { ...asRecord(node[NIMBALYST_CANVAS_NAMESPACE]) };
+    const namespace = { ...asRecord(node[ALRAN_CANVAS_NAMESPACE]) };
     for (const [name, key] of Object.entries(NODE_EXTENSION_FIELDS)) {
       if (!fields.has(key)) continue; // Older rooms still store these in the blob.
       const value = fields.get(key);
@@ -419,8 +419,8 @@ function readNodes(
       else namespace[name] = value;
     }
     if (Object.keys(namespace).length > 0) {
-      node[NIMBALYST_CANVAS_NAMESPACE] = namespace;
-    } else delete node[NIMBALYST_CANVAS_NAMESPACE];
+      node[ALRAN_CANVAS_NAMESPACE] = namespace;
+    } else delete node[ALRAN_CANVAS_NAMESPACE];
     entries.push({ node: node as CanvasAnyNode, rank });
   });
 
@@ -455,7 +455,7 @@ function readEdges(source: Y.Map<Y.Map<unknown>>): CanvasEdge[] {
  * more than "Card: 4f3a".
  */
 function canvasNodeFieldLabel(fields: Y.Map<unknown>): string {
-  const namespace = fields.get(NIMBALYST_CANVAS_NAMESPACE);
+  const namespace = fields.get(ALRAN_CANVAS_NAMESPACE);
   if (isRecord(namespace) && typeof namespace.label === 'string') {
     if (namespace.label) return namespace.label;
   }

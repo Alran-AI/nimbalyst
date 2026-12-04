@@ -1,7 +1,7 @@
 {
-  "name": "@nimbalyst/excalidraw-extension",
+  "name": "@alran/excalidraw-extension",
   "version": "1.0.0",
-  "description": "Excalidraw diagram editor extension for Nimbalyst",
+  "description": "Excalidraw diagram editor extension for Alran",
   "main": "dist/index.js",
   "types": "src/index.tsx",
   "exports": {

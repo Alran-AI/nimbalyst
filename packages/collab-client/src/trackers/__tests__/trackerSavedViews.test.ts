@@ -1,14 +1,14 @@
 // @vitest-environment node
 import { describe, it, expect, beforeAll } from 'vitest';
-import { dbRowToRecord, type TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { loadBuiltinTrackers } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/ModelLoader';
+import { dbRowToRecord, type TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { loadBuiltinTrackers } from '@alran/runtime/plugins/TrackerPlugin/models/ModelLoader';
 import {
   READINESS_FILTER_FIELD,
   STATUS_CATEGORY_FILTER_FIELD,
-} from '@nimbalyst/tracker-schema';
-import { computeReadiness } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerReadiness';
-import { getRecordStatus } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
-import type { TrackerIdentity } from '@nimbalyst/runtime/core/DocumentService';
+} from '@alran/tracker-schema';
+import { computeReadiness } from '@alran/runtime/plugins/TrackerPlugin/models/trackerReadiness';
+import { getRecordStatus } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import type { TrackerIdentity } from '@alran/runtime/core/DocumentService';
 import {
   countFilteredTrackerItemsByTypes,
   filterTrackerItems,
@@ -383,7 +383,7 @@ describe('filterTrackerItems', () => {
   });
 
   it('falls back to the newest attributed activity, including creation and agents', () => {
-    const agent: TrackerIdentity = { email: null, displayName: 'Nimbalyst Agent', gitName: null, gitEmail: null };
+    const agent: TrackerIdentity = { email: null, displayName: 'Alran Agent', gitName: null, gitEmail: null };
     const items = [
       {
         ...makeItem('activity', {}),

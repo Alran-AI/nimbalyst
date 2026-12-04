@@ -1,6 +1,6 @@
 ---
 name: review-contribution
-description: Review a community-contributed PR for safety, correctness, and adherence to Nimbalyst rules
+description: Review a community-contributed PR for safety, correctness, and adherence to Alran rules
 ---
 Review a community-contributed PR and answer one question: **is there anything that blocks merging?** Non-blocking improvements get a brief mention so the maintainer can clean them up post-merge -- they do not belong in the response to the contributor.
 
@@ -177,8 +177,8 @@ Each agent checks one area and returns **blockers only, plus one line of "everyt
 - **Correctness** -- logic bugs, races, missing awaits, error-swallowing `catch {}`, fail-loud violations, sentinel/default values masking routing bugs.
 - **Operational risk** -- blast radius, hot-path involvement (file watchers, IPC dispatch, AI streaming, sync), reversibility, loud-vs-silent failure mode.
 - **Data compatibility** -- persisted state defaults (`STATE_PERSISTENCE.md`), DB migration safety, `TIMESTAMPTZ` for timestamps, wire-protocol camelCase, breaking changes to file formats / settings / session/transcript storage.
-- **Nimbalyst rules** -- IPC listeners centralized in `store/listeners/`, no `localStorage` in renderer, no dynamic `await import()` in main process, no `process.env.*_API_KEY` fallbacks, no direct PGLite file access, workspace-scoped IPC takes `workspacePath`, `@floating-ui/react` for floating UI, editor state owned by editors, synchronous Jotai derived atoms, semantic DOM markers, SQL `snake_case` / wire `camelCase`.
-- **Stray `NIM-###` references** -- grep the diff for `NIM-[0-9]`. A contributor running their own Nimbalyst gets their own tracker numbering, so any key they add resolves to an unrelated item in our workspace. Treat one in a code comment as a merge-time fix; one baked into a **runtime log string** is worse, because it ships a false key into users' `main.log` and sends future debugging at the wrong item. Never "look up" a contributed key against our tracker and report what it says -- the match is a coincidence.
+- **Alran rules** -- IPC listeners centralized in `store/listeners/`, no `localStorage` in renderer, no dynamic `await import()` in main process, no `process.env.*_API_KEY` fallbacks, no direct PGLite file access, workspace-scoped IPC takes `workspacePath`, `@floating-ui/react` for floating UI, editor state owned by editors, synchronous Jotai derived atoms, semantic DOM markers, SQL `snake_case` / wire `camelCase`.
+- **Stray `NIM-###` references** -- grep the diff for `NIM-[0-9]`. A contributor running their own Alran gets their own tracker numbering, so any key they add resolves to an unrelated item in our workspace. Treat one in a code comment as a merge-time fix; one baked into a **runtime log string** is worse, because it ships a false key into users' `main.log` and sends future debugging at the wrong item. Never "look up" a contributed key against our tracker and report what it says -- the match is a coincidence.
 - **Behavior change & UX** -- combined into one check. What does the user see differently? Anything that surprises an existing user? Ambiguous labels, missing error states, accessibility regressions.
 - **Test coverage & CI** -- are tests required for this change? E2E tests using the AI simulator (not real AI)? `test.describe.configure({ mode: 'serial' })` in any new spec? CI status from `gh pr checks` and whether failures are caused by this PR. If the PR changes an import specifier in source (barrel -> deep path, a move, a rename), grep the test tree for the old specifier: a `vi.mock()` nobody imports anymore is a silent no-op that loads the real module, and the resulting failures land in files the PR never touched.
 - **Cross-platform** -- path separators, `CmdOrCtrl`, case-sensitive FS, native deps.
@@ -292,7 +292,7 @@ When a category does expand, lead with whether each finding is **blocker** or **
 - **Correctness:** [one line + optional bullets]
 - **Operational Risk:** [one line + optional bullets]
 - **Data Compatibility:** [one line + optional bullets]
-- **Nimbalyst Rules Adherence:** [one line + optional bullets]
+- **Alran Rules Adherence:** [one line + optional bullets]
 - **Behavior Change & UX:** [one line + optional bullets]
 - **Test Coverage & CI:** [one line + optional bullets]
 - **Cross-Platform:** [one line + optional bullets]

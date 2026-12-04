@@ -8,7 +8,7 @@
  * CollabContentAdapter.
  *
  * Pair it with a live binding (e.g. `createMonacoCollabBinding` from
- * `@nimbalyst/runtime`) that wires the editor model to the SAME `Y.Text`
+ * `@alran/runtime`) that wires the editor model to the SAME `Y.Text`
  * field this adapter reads/writes.
  *
  * Bootstrap-race safety: two clients opening an empty doc both seed the same

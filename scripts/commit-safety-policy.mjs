@@ -5,7 +5,7 @@
 //
 // Background (2026-10-10): an agent landing a four-file contributor PR produced
 // a 2,800-file merge commit that carried the maintainer's gitignored
-// nimbalyst-local/ working files onto public main. Every check here exists to
+// alran-local/ working files onto public main. Every check here exists to
 // make that shape of commit impossible to create and, failing that, impossible
 // to push.
 import { spawnSync } from 'node:child_process';
@@ -14,7 +14,7 @@ import { spawnSync } from 'node:child_process';
 export const LARGE_COMMIT_FILE_LIMIT = 200;
 
 /** Set to '1' to let one deliberate oversized commit or push through. */
-export const LARGE_COMMIT_OVERRIDE_ENV = 'NIMBALYST_LARGE_COMMIT';
+export const LARGE_COMMIT_OVERRIDE_ENV = 'ALRAN_LARGE_COMMIT';
 
 /**
  * The file-count limit is opt-in per clone, like the push allowlist in
@@ -22,11 +22,11 @@ export const LARGE_COMMIT_OVERRIDE_ENV = 'NIMBALYST_LARGE_COMMIT';
  * checkout; a contributor running `git merge main` on their own branch would
  * otherwise hit it for a normal workflow. Enable it once on a maintainer machine:
  *
- *   git config nimbalyst.commitSizeLimit true
+ *   git config alran.devmitSizeLimit true
  *
  * The forbidden-path checks apply everywhere; they cost contributors nothing.
  */
-export const SIZE_LIMIT_CONFIG_KEY = 'nimbalyst.commitSizeLimit';
+export const SIZE_LIMIT_CONFIG_KEY = 'alran.devmitSizeLimit';
 
 export function readSizeLimitEnforced(cwd = process.cwd()) {
   const result = spawnSync('git', ['config', '--get', '--type=bool', SIZE_LIMIT_CONFIG_KEY], { cwd, encoding: 'utf8' });
@@ -34,7 +34,7 @@ export function readSizeLimitEnforced(cwd = process.cwd()) {
 }
 
 /** Repo-relative directory prefixes that must never be committed. */
-const FORBIDDEN_PREFIXES = ['nimbalyst-local/'];
+const FORBIDDEN_PREFIXES = ['alran-local/'];
 
 /** Basenames that must never be committed at any depth. */
 const FORBIDDEN_BASENAMES = new Set(['agent-mistakes.md']);

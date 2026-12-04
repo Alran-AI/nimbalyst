@@ -1,6 +1,6 @@
 These pages hold what the people on this project said and decided, and the context they needed to decide it. Agents can look up everything else. People and agents read this page before writing here.
 
-Edit this page to fit your team. It overrides the base guide Nimbalyst ships.
+Edit this page to fit your team. It overrides the base guide Alran ships.
 
 ## What belongs here
 
@@ -69,4 +69,4 @@ What we use for each need. Change any row to suit the team: if you prefer drawin
 - Your edits land directly, without review. Keep each edit small, never delete or rewrite what a person wrote without asking, and tell the person which pages you changed.
 - When you are unsure whether something belongs here, leave it out and ask.
 
-Based on the Nimbalyst base guide, version 8.
+Based on the Alran base guide, version 8.

@@ -71,7 +71,7 @@ export type OntologyChange = ChangeBase & (LabelChange | {
     predicate: string;
     /** Restrict to these pages; default every entity with the field filled. */
     pageIds?: string[];
-    /** When set, this entity is the claim's subject and the page is its object (Nimbalyst competes-with X). */
+    /** When set, this entity is the claim's subject and the page is its object (Alran competes-with X). */
     subjectId?: string;
     /** Qualifier name -> entity field it is read from. */
     qualifiers?: Record<string, string>;

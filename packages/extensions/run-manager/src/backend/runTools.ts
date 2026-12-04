@@ -41,7 +41,7 @@ export const RUN_AGENT_TOOL_DESCRIPTORS: RunToolDescriptor[] = [
     name: 'list',
     description:
       `List this project's run targets: the long-running processes (dev server, worker, watcher) defined in ${RUN_CONFIG_PATH}. ` +
-      'Each has a status (stopped, starting, running, stopping, crashed, or external when its port is held by a process Nimbalyst did not start), ' +
+      'Each has a status (stopped, starting, running, stopping, crashed, or external when its port is held by a process Alran did not start), ' +
       'and where known its pid, port, url, uptime and last exit code. Use this to answer "is the server running".',
     inputSchema: { type: 'object', properties: {} },
   },
@@ -56,7 +56,7 @@ export const RUN_AGENT_TOOL_DESCRIPTORS: RunToolDescriptor[] = [
     name: 'stop',
     description:
       'Stop a run target: SIGTERM to its whole process group, SIGKILL after 5 seconds. Stopping a target that is not running is not an error. ' +
-      'A target running outside Nimbalyst (status external) cannot be stopped with this tool.',
+      'A target running outside Alran (status external) cannot be stopped with this tool.',
     inputSchema: { type: 'object', properties: { id: idProperty }, required: ['id'] },
   },
   {

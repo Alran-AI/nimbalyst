@@ -20,8 +20,8 @@ import {
   type PinnedExtensionBundle,
 } from '../vite.mjs';
 
-const CSV_PIN = { package: '@nimbalyst/extension-csv-spreadsheet', slug: 'csv-spreadsheet' };
-const MOCKUPLM_PIN = { package: '@nimbalyst/mockuplm', slug: 'mockuplm' };
+const CSV_PIN = { package: '@alran/extension-csv-spreadsheet', slug: 'csv-spreadsheet' };
+const MOCKUPLM_PIN = { package: '@alran/mockuplm', slug: 'mockuplm' };
 const CSV_VERSION_OVERRIDE = `${pinnedExtensionEnvPrefix(CSV_PIN.slug)}_BUNDLE_VERSION`;
 
 const temporaryDirectories: string[] = [];
@@ -51,7 +51,7 @@ function createExtensionFixture(
   }));
   if (writeManifest) {
     fs.writeFileSync(path.join(root, 'manifest.json'), JSON.stringify({
-      id: `com.nimbalyst.${pin.slug}`,
+      id: `com.alran.${pin.slug}`,
       version: manifestVersion,
     }));
   }
@@ -84,7 +84,7 @@ async function loadPinnedEntrySource(installedRoot: string): Promise<string> {
 }
 
 afterEach(() => {
-  delete process.env.NIMBALYST_EXTENSION_CHECKOUTS;
+  delete process.env.ALRAN_EXTENSION_CHECKOUTS;
   for (const directory of temporaryDirectories.splice(0)) {
     fs.rmSync(directory, { recursive: true, force: true });
   }
@@ -173,7 +173,7 @@ describe('pinned extension development bundle', () => {
       const moduleSource = String(await plugin.load.call({} as never, String(moduleId)));
       expect(moduleSource).toContain(JSON.stringify(bundle.entryPath));
       // The injected <style> id is what keeps two extensions' CSS apart.
-      expect(moduleSource).toContain(`nimbalyst-extension-${bundle.slug}-${bundle.version}`);
+      expect(moduleSource).toContain(`alran-extension-${bundle.slug}-${bundle.version}`);
     }
 
     expect(await plugin.resolveId.call({} as never, 'virtual:not-a-pinned-extension')).toBeNull();
@@ -200,10 +200,10 @@ describe('pinned extension development bundle', () => {
     temporaryDirectories.push(checkouts, app);
     fs.writeFileSync(path.join(app, 'package.json'), '{}');
     const mindmapPin = PINNED_EXTENSIONS.find((pin) => pin.slug === 'mindmap')!;
-    expect(findPinnedExtensionRoot(mindmapPin, app)).not.toBe(path.join(checkouts, 'nimbalyst-mindmap'));
+    expect(findPinnedExtensionRoot(mindmapPin, app)).not.toBe(path.join(checkouts, 'alran-mindmap'));
 
-    process.env.NIMBALYST_EXTENSION_CHECKOUTS = checkouts;
-    const root = path.join(checkouts, 'nimbalyst-mindmap');
+    process.env.ALRAN_EXTENSION_CHECKOUTS = checkouts;
+    const root = path.join(checkouts, 'alran-mindmap');
     fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
     fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: mindmapPin.package }));
     fs.writeFileSync(path.join(root, 'manifest.json'), JSON.stringify({ id: 'com.example.mindmap', name: 'Mind map', version: '1.2.3', marketplace: { icon: 'hub', screenshots: ['x.png'] } }));

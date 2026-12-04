@@ -1,10 +1,10 @@
 # Git Integration Architecture
 
-This document explains how Nimbalyst integrates with git to provide real-time status updates throughout the application.
+This document explains how Alran integrates with git to provide real-time status updates throughout the application.
 
 ## Overview
 
-Nimbalyst uses an **event-driven architecture** for git integration. All git status updates are triggered by file system events, not polling. This provides immediate updates while minimizing system resource usage.
+Alran uses an **event-driven architecture** for git integration. All git status updates are triggered by file system events, not polling. This provides immediate updates while minimizing system resource usage.
 
 ## Core Components
 
@@ -23,7 +23,7 @@ When changes are detected, GitRefWatcher:
 3. For commits: identifies changed files and auto-approves pending reviews
 4. Emits `git:commit-detected` event with commit details
 
-**Key principle**: GitRefWatcher detects ALL git operations regardless of source - Nimbalyst UI, CLI, VS Code, or any other git tool.
+**Key principle**: GitRefWatcher detects ALL git operations regardless of source - Alran UI, CLI, VS Code, or any other git tool.
 
 ### 2. GitStatusService (Main Process)
 

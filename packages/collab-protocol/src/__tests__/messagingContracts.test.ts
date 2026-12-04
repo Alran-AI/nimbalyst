@@ -504,7 +504,7 @@ describe("Teams messaging protocol validation", () => {
   it("accepts a body carrying an image attachment", () => {
     const body: RichCommentBody = {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: "here it is",
       attachments: [attachment()],
     };
@@ -515,7 +515,7 @@ describe("Teams messaging protocol validation", () => {
   it("accepts 8 attachments and rejects 9", () => {
     const within = {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: "",
       attachments: Array.from(
         { length: MAX_ATTACHMENTS_PER_MESSAGE },
@@ -547,7 +547,7 @@ describe("Teams messaging protocol validation", () => {
   it("accepts an attachment at 10 MiB and rejects one byte more", () => {
     const at: RichCommentBody = {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: "",
       attachments: [attachment({ byteSize: MAX_MESSAGE_ATTACHMENT_BYTES })],
     };
@@ -574,7 +574,7 @@ describe("Teams messaging protocol validation", () => {
     expect(
       validateRichCommentBody({
         version: 1,
-        format: "nimbalystMarkdown",
+        format: "alranMarkdown",
         text: "",
         attachments: [attachment(), attachment()],
       })
@@ -606,7 +606,7 @@ describe("Teams messaging protocol validation", () => {
     expect(
       validateRichCommentBody({
         version: 1,
-        format: "nimbalystMarkdown",
+        format: "alranMarkdown",
         text: "",
         attachments: [attachment(overrides as Partial<MessageAttachment>)],
       })
@@ -622,7 +622,7 @@ describe("Teams messaging protocol validation", () => {
     expect(
       validateRichCommentBody({
         version: 1,
-        format: "nimbalystMarkdown",
+        format: "alranMarkdown",
         text: "report.pdf",
         attachments: [{ ...withoutDimensions, mimeType: "application/pdf" }],
       })
@@ -632,7 +632,7 @@ describe("Teams messaging protocol validation", () => {
   it("round-trips an attachment body through JSON unchanged", () => {
     const body = {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: "see this",
       attachments: [attachment(), attachment({ assetId: "asset-2" })],
     } as const;
@@ -645,12 +645,12 @@ describe("Teams messaging protocol validation", () => {
     // field is absent, not present-and-empty.
     const body = {
       version: 1,
-      format: "nimbalystMarkdown",
+      format: "alranMarkdown",
       text: "no files here",
     } as const;
 
     expect(JSON.stringify(body)).toBe(
-      '{"version":1,"format":"nimbalystMarkdown","text":"no files here"}'
+      '{"version":1,"format":"alranMarkdown","text":"no files here"}'
     );
     expect(validateRichCommentBody(body)).toEqual({ valid: true, errors: [] });
   });
@@ -660,9 +660,9 @@ describe("Teams messaging protocol validation", () => {
       validateRichCommentBody(
         {
           version: 1,
-          format: "nimbalystMarkdown",
-          text: "[Doc](nimbalyst://document/doc-1)",
-          entities: [{ start: 0, end: 33, kind: "resource", refIndex: 0 }],
+          format: "alranMarkdown",
+          text: "[Doc](alran://document/doc-1)",
+          entities: [{ start: 0, end: 29, kind: "resource", refIndex: 0 }],
           attachments: [attachment()],
         },
         {
@@ -753,7 +753,7 @@ function feedbackRequest(
 ): FeedbackRequest {
   return {
     id: "feedback-1",
-    urn: "nimbalyst://feedback-request/feedback-1",
+    urn: "alran://feedback-request/feedback-1",
     orgId: "org-1",
     author: {
       kind: "user",

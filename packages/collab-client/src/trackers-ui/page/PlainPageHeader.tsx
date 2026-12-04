@@ -7,11 +7,11 @@
  * Presentational: the host saves the title and fields and runs Set type.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import type { FieldDefinition } from '@nimbalyst/tracker-schema';
-import { TrackerTypeRow } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/TrackerTypeRow';
-import type { TeamMemberOption } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/TrackerFieldEditor';
+import type { FieldDefinition } from '@alran/tracker-schema';
+import { TrackerTypeRow } from '@alran/runtime/plugins/TrackerPlugin/components/TrackerTypeRow';
+import type { TeamMemberOption } from '@alran/runtime/plugins/TrackerPlugin/components/TrackerFieldEditor';
 import { PAGE_HEADER_FIELDS, type PageFields } from '../../docs/pageFields';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { sanitizeTitleInput, useAutoSizedTitle } from './trackerTitleAutoSize';
 import { PageFacts, type PageFact } from './PageFacts';
 import './TrackerPageView.css';

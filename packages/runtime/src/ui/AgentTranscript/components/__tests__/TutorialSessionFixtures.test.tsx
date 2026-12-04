@@ -7,7 +7,7 @@ import {
   projectRawMessagesToViewMessages,
   type RawMessage,
   type TranscriptViewMessage,
-} from "@nimbalyst/runtime/ai/server/transcript";
+} from "@alran/runtime/ai/server/transcript";
 import {
   AskUserQuestionWidget,
   CrossSessionToolWidget,
@@ -15,7 +15,7 @@ import {
   TrackerToolWidget,
   VisualDisplayWidget,
   getCustomToolWidget,
-} from "@nimbalyst/runtime/ui/AgentTranscript/components/CustomToolWidgets";
+} from "@alran/runtime/ui/AgentTranscript/components/CustomToolWidgets";
 
 const FIXTURE_DIRECTORY = path.resolve(
   process.cwd(),
@@ -85,19 +85,19 @@ describe("tutorial session fixtures", () => {
 
     expect([...byName.keys()]).toEqual([
       "Edit",
-      "mcp__nimbalyst__display_to_user",
+      "mcp__alran__display_to_user",
       "AskUserQuestion",
-      "mcp__nimbalyst__capture_editor_screenshot",
+      "mcp__alran__capture_editor_screenshot",
     ]);
     expect(
       messages.every((message) => message.toolCall.status === "completed")
     ).toBe(true);
-    expect(getCustomToolWidget("mcp__nimbalyst__display_to_user")).toBe(
+    expect(getCustomToolWidget("mcp__alran__display_to_user")).toBe(
       VisualDisplayWidget
     );
     expect(getCustomToolWidget("AskUserQuestion")).toBe(AskUserQuestionWidget);
     expect(
-      getCustomToolWidget("mcp__nimbalyst__capture_editor_screenshot")
+      getCustomToolWidget("mcp__alran__capture_editor_screenshot")
     ).toBe(EditorScreenshotWidget);
     expect(getCustomToolWidget("Edit")).toBeUndefined();
     expect(byName.get("Edit")?.toolCall.arguments).toMatchObject({
@@ -106,7 +106,7 @@ describe("tutorial session fixtures", () => {
     });
     expect(
       (
-        byName.get("mcp__nimbalyst__display_to_user")?.toolCall.arguments
+        byName.get("mcp__alran__display_to_user")?.toolCall.arguments
           .items as Array<{ chart: { data: unknown[] } }>
       )[0].chart.data
     ).toHaveLength(6);
@@ -127,7 +127,7 @@ describe("tutorial session fixtures", () => {
     expect(screen.getByTestId("ask-user-question-completed")).toBeDefined();
     expect(screen.queryByTestId("ask-user-question-pending")).toBeNull();
 
-    const screenshot = byName.get("mcp__nimbalyst__capture_editor_screenshot");
+    const screenshot = byName.get("mcp__alran__capture_editor_screenshot");
     const readFile = vi.fn();
     render(
       <EditorScreenshotWidget
@@ -152,20 +152,20 @@ describe("tutorial session fixtures", () => {
     );
 
     expect(messages.map((message) => message.toolCall.toolName)).toEqual([
-      "mcp__nimbalyst-trackers__tracker_create",
-      "mcp__nimbalyst-trackers__tracker_link_session",
-      "mcp__nimbalyst-host__spawn_session",
+      "mcp__alran-trackers__tracker_create",
+      "mcp__alran-trackers__tracker_link_session",
+      "mcp__alran-host__spawn_session",
     ]);
     expect(
       messages.every((message) => message.toolCall.status === "completed")
     ).toBe(true);
-    expect(getCustomToolWidget("mcp__nimbalyst-trackers__tracker_create")).toBe(
+    expect(getCustomToolWidget("mcp__alran-trackers__tracker_create")).toBe(
       TrackerToolWidget
     );
     expect(
-      getCustomToolWidget("mcp__nimbalyst-trackers__tracker_link_session")
+      getCustomToolWidget("mcp__alran-trackers__tracker_link_session")
     ).toBe(TrackerToolWidget);
-    expect(getCustomToolWidget("mcp__nimbalyst-host__spawn_session")).toBe(
+    expect(getCustomToolWidget("mcp__alran-host__spawn_session")).toBe(
       CrossSessionToolWidget
     );
     expect(messages.at(-1)?.toolCall.result).toContain(DRAFT_SESSION_ID);

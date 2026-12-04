@@ -1,7 +1,7 @@
 {
-  "name": "@nimbalyst/extension-csv-spreadsheet",
+  "name": "@alran/extension-csv-spreadsheet",
   "version": "1.0.0",
-  "description": "CSV Spreadsheet extension for Nimbalyst - edit CSV files with formulas",
+  "description": "CSV Spreadsheet extension for Alran - edit CSV files with formulas",
   "main": "dist/index.js",
   "type": "module",
   "exports": {
@@ -21,7 +21,7 @@
     "use-undoable": "^5.0.0"
   },
   "devDependencies": {
-    "@nimbalyst/extension-sdk": "workspace:*",
+    "@alran/extension-sdk": "workspace:*",
     "@revolist/react-datagrid": "4.21.4",
     "@revolist/revogrid": "4.21.4",
     "@types/papaparse": "^5.3.14",

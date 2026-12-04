@@ -182,7 +182,7 @@ describe('frontmatterUtils — extension-owned automationStatus', () => {
     });
   });
 
-  // CRLF tolerance regression coverage for nimbalyst#68. On Windows with
+  // CRLF tolerance regression coverage for alran#68. On Windows with
   // `git config core.autocrlf=true`, files arrive with `\r\n` line endings.
   // The frontmatter regexes used to require bare `\n`, so the entire
   // automations / Tracker pipeline silently treated the files as

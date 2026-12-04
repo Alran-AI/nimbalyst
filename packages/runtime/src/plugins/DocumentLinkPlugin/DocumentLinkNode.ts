@@ -270,12 +270,12 @@ export const DocumentReferenceTransformer: TextMatchTransformer = {
  *
  * Inside a collab document, an `@` reference targets a shared document rather
  * than a local file. Its markdown link uses a collab scheme
- * (`nimbalyst://doc/{id}?orgId={org}` deep link, or the internal
+ * (`alran://doc/{id}?orgId={org}` deep link, or the internal
  * `collab://org:{org}:doc:{id}` URI) instead of a file path.
  *
  * Export is handled by {@link DocumentReferenceTransformer} — a collab
  * reference is still a `DocumentReferenceNode` whose `__path` already holds the
- * collab target, so the shared export produces `[Title](nimbalyst://doc/...)`.
+ * collab target, so the shared export produces `[Title](alran://doc/...)`.
  * This transformer is import-only: the main transformer's regex deliberately
  * excludes `://` targets, so collab links need their own import path.
  */
@@ -284,8 +284,8 @@ export const CollabDocumentReferenceTransformer: TextMatchTransformer = {
     export: () => null, // Export flows through DocumentReferenceTransformer.
     // Match markdown links whose target is a collab scheme. Excludes images
     // ((?<!!) / (?!!\[)) the same way the main transformer does.
-    importRegExp: /(?<!!)\[(?!!\[)([^\]]+)\]\((nimbalyst:\/\/doc\/[^\s)]+|collab:\/\/[^\s)]+)(?:\s+"([^"]*)")?\)/,
-    regExp: /(?<!!)\[(?!!\[)([^\]]+)\]\((nimbalyst:\/\/doc\/[^\s)]+|collab:\/\/[^\s)]+)(?:\s+"([^"]*)")?\)$/,
+    importRegExp: /(?<!!)\[(?!!\[)([^\]]+)\]\((alran:\/\/doc\/[^\s)]+|collab:\/\/[^\s)]+)(?:\s+"([^"]*)")?\)/,
+    regExp: /(?<!!)\[(?!!\[)([^\]]+)\]\((alran:\/\/doc\/[^\s)]+|collab:\/\/[^\s)]+)(?:\s+"([^"]*)")?\)$/,
     replace: (textNode, match) => {
         const [, name, target, title] = match;
         const attrs = parseEmbedAttrs(title);

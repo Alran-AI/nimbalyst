@@ -6,7 +6,7 @@
  * request/response pairs — protocol errors are deliberately small and carry
  * no request id — while `conversationEvent` broadcasts arrive independently.
  *
- * Server counterpart: nimbalyst-collab packages/collabv3/src/ConversationRoom.ts.
+ * Server counterpart: alran-collab packages/collabv3/src/ConversationRoom.ts.
  */
 
 import type { Actor, CommentDeliveryHints } from "./comments.js";

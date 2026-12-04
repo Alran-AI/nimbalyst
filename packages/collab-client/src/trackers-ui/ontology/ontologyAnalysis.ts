@@ -9,7 +9,7 @@
  * and the records, so desktop settings and the web console's Tracker setup
  * screen render the same numbers.
  */
-import type { FieldDefinition, LabelRegistry, PredicateDefinition, TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { FieldDefinition, LabelRegistry, PredicateDefinition, TrackerDataModel } from '@alran/tracker-schema';
 import { computeContentHealth, factBoxPredicates, healthLabelRegistry } from './ontologyContentHealth';
 import { computeLabelSchemaHealth } from './ontologyLabelSchemaHealth';
 import { isFallbackRegistry, recordRole } from './ontologyLabels';

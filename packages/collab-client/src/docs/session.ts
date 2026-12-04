@@ -1,12 +1,12 @@
 import { atom, type Atom, type WritableAtom } from 'jotai';
 import { atomFamily } from 'jotai-family';
-import { store } from '@nimbalyst/runtime/store';
+import { store } from '@alran/runtime/store';
 import {
   isEntityUnread,
   mergeReceipt,
   type ReadReceipt,
   type UnreadEntitySnapshot,
-} from '@nimbalyst/runtime/readReceipts/readReceipts';
+} from '@alran/runtime/readReceipts/readReceipts';
 import {
   CollabScopeResolutionError,
   isPersonalCollabScope,
@@ -14,7 +14,7 @@ import {
   type CollabHost,
   type CollabPersonalStateRow,
   type CollabScope,
-} from '@nimbalyst/collab-client/core';
+} from '@alran/collab-client/core';
 import { classifyChangedDocs, selectFavoriteDocs, selectRecentDocs, type ChangedSharedDoc } from './collabDiscovery';
 import {
   collectFolderSubtree,
@@ -30,7 +30,7 @@ import {
 import { pagesTrashedWith, restoredParentGone } from './collabTrash';
 import { applyPageFieldsPatch } from './pageFields';
 import type { CollabDocsCommand, CollabDocsDataChange, CollabDocsDataSource } from './dataSource';
-import type { PageSearchRequest, PageSearchResponse } from '@nimbalyst/collab-protocol';
+import type { PageSearchRequest, PageSearchResponse } from '@alran/collab-protocol';
 import { searchSectionPages } from './pageSearch';
 import type { SharedDocument, SharedFolder, SharedItemPlacement, SharedParentKind, SharedTypePlacement } from './types';
 

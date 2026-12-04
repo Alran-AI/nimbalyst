@@ -2,7 +2,7 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CrewModal } from '../CrewBits';
 
-vi.mock('@nimbalyst/extension-sdk', () => ({
+vi.mock('@alran/extension-sdk', () => ({
   MaterialSymbol: () => null,
   navigateToTrackerReference: vi.fn(),
 }));

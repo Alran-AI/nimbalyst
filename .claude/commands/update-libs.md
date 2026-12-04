@@ -43,11 +43,11 @@ Goal: tell the user what would change and what to consider, without modifying an
   - **MCP SDK**: fetch https://github.com/modelcontextprotocol/typescript-sdk/releases.
   - **Codex SDK**: use `gh release view rust-v<version> --repo openai/codex --json body` for each version in the gap (npm `@openai/codex-sdk` releases are tagged `rust-v<version>` in openai/codex). The npm page returns 403 to WebFetch, so don't waste a call there.
 
-4. **Read the changelog for us, not just at us.** Go through every entry in the gap and sort each one into one of these buckets. This is the core of the report — the version bump is mechanical; the value is knowing what the changelog means for Nimbalyst. Grep our actual usage before deciding (`from '@anthropic-ai/claude-agent-sdk'`, `from '@openai/codex-sdk'`, MCP SDK imports; and the option-builders `sdkOptionsBuilder.ts`, `CodexSDKProtocol.ts:buildThreadOptions`).
+4. **Read the changelog for us, not just at us.** Go through every entry in the gap and sort each one into one of these buckets. This is the core of the report — the version bump is mechanical; the value is knowing what the changelog means for Alran. Grep our actual usage before deciding (`from '@anthropic-ai/claude-agent-sdk'`, `from '@openai/codex-sdk'`, MCP SDK imports; and the option-builders `sdkOptionsBuilder.ts`, `CodexSDKProtocol.ts:buildThreadOptions`).
 
   - **Bug fixes that help us** — a fix for something we've hit or could hit. Cross-reference our known-pain areas: prompt-cache prefix stability, background-task completion semantics, resume/flush behavior, streaming/token accounting, MCP tool-call handling, session lifecycle. If a fix lands on a bug we have an open tracker item or a workaround for, call that out explicitly — it may let us delete a workaround.
   - **Breaking / action-required changes** — anything that changes the API surface we consume (`query()`, `client.startThread()`, `client.resumeThread()`, options shape), removes/renames an option we pass, changes a default, or changes runtime behavior we depend on. For each, state exactly what we'd have to change and where. Deprecations: confirm via Grep whether we use the deprecated symbol; if we don't, say so.
-  - **New features worth adopting** — new options, tools, or capabilities we don't use yet but probably should. Note whether we currently pass/handle it and roughly what wiring it up would touch. Flag anything that would be a genuinely new Nimbalyst capability (worth its own follow-up session), separate from the mechanical upgrade.
+  - **New features worth adopting** — new options, tools, or capabilities we don't use yet but probably should. Note whether we currently pass/handle it and roughly what wiring it up would touch. Flag anything that would be a genuinely new Alran capability (worth its own follow-up session), separate from the mechanical upgrade.
   - **Irrelevant / internal-only** — internal refactors and changes that don't touch the API surface we consume. Summarize these in one line; don't dwell.
 
 5. **Assign a risk level** (Low / Medium / High) per in-scope library based on the above — driven by the breaking/action-required bucket, not by how many versions we're jumping.
@@ -74,7 +74,7 @@ Include a section only for in-scope libraries.
 - **Current**: [version] (for claude-agent-sdk, also root `overrides`: [version])
 - **Latest**: [version]
 - **Versions in gap**: [list]
-- **Fixes that help us**: [bullets — each tied to a concrete Nimbalyst code path or tracker item, or "none relevant"]
+- **Fixes that help us**: [bullets — each tied to a concrete Alran code path or tracker item, or "none relevant"]
 - **Breaking / action-required**: [bullets — what changes and the file we'd touch, or "none"]
 - **Features worth adopting**: [bullets — what it is + what wiring it up would touch, or "none"]
 - **Other changes**: [one line]
@@ -105,7 +105,7 @@ Do not start until the user has explicitly approved. Only touch the packages the
   - Check whether `minimumReleaseAge` blocked the new version, and whether the `overrides` pin in `pnpm-workspace.yaml` was bumped.
   - Use `pnpm view <package>@<version> --json` to confirm the version exists and read its `dependencies`.
   - Re-run `pnpm install` and verify again. Do not hand-edit `pnpm-lock.yaml`.
-4. **Verify Codex platform binaries** (if codex in scope) — `@openai/codex-sdk` depends on `@openai/codex`, which has optional platform-specific binary packages (e.g., `@openai/codex-darwin-arm64`). Check `ls node_modules/@openai/codex-darwin-arm64/vendor/`. If missing: `pnpm --filter @nimbalyst/electron --filter @nimbalyst/runtime add @openai/codex-sdk@<version>`, then verify again.
+4. **Verify Codex platform binaries** (if codex in scope) — `@openai/codex-sdk` depends on `@openai/codex`, which has optional platform-specific binary packages (e.g., `@openai/codex-darwin-arm64`). Check `ls node_modules/@openai/codex-darwin-arm64/vendor/`. If missing: `pnpm --filter @alran/electron --filter @alran/runtime add @openai/codex-sdk@<version>`, then verify again.
 5. **Verify claude-agent-sdk platform binaries** (if claude in scope) — check `node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/` (or host platform) exists.
 6. **Verify the lockfile diff** — `git diff --stat pnpm-lock.yaml pnpm-workspace.yaml` should show only the updated packages and their trees; optional native platform packages must still be present.
 7. **Apply any action-required code changes** identified in Phase 1 (option renames, default changes). Behavioral changes ship with a test per the repo rule.

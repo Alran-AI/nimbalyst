@@ -6,7 +6,7 @@
  * qualifiers. The registry is the declaration of those verbs, and it is a
  * SCHEMA ARTIFACT, not project configuration. Per decision 12 the room owns it
  * and publishes it to every client exactly like a type definition;
- * `.nimbalyst/predicates.yaml` is a local copy, never the distribution
+ * `.alran/predicates.yaml` is a local copy, never the distribution
  * mechanism. The transport lives in `schemaSyncPayload.ts` and rides the lane
  * type definitions already ride.
  *

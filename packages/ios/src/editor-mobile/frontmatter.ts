@@ -4,7 +4,7 @@
  * written back exactly as it was loaded, so a phone edit never re-serializes
  * the YAML that the desktop, `nim` and git diff against.
  *
- * Same block rule as `@nimbalyst/local-wiki` `parseMarkdownFile`: a leading
+ * Same block rule as `@alran/local-wiki` `parseMarkdownFile`: a leading
  * `---` line, then a closing `---` or `...` line. Without a closing line the
  * whole text is body, as before.
  */

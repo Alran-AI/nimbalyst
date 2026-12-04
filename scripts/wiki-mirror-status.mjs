@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Whether the public nimbalyst/nimbalyst-wiki repository needs a new staging,
+// Whether the public alran/alran-wiki repository needs a new staging,
 // and why. That repository is publish output (see stage-wiki-repo.mjs): its
 // SOURCE file names the monorepo commit it was staged from, which is the
 // baseline here. Installs update by plugin version, so any change that ships
@@ -10,7 +10,7 @@
 //
 //   node scripts/wiki-mirror-status.mjs [--mirror <dir>] [--json]
 //
-// <dir> defaults to ../nimbalyst-wiki next to this repository.
+// <dir> defaults to ../alran-wiki next to this repository.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -18,14 +18,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_MIRROR = path.resolve(REPO_ROOT, '../nimbalyst-wiki');
+const DEFAULT_MIRROR = path.resolve(REPO_ROOT, '../alran-wiki');
 
 /**
  * What the staged repository is built from. The plugin files change what an
- * install runs; the rest are its docs. The code it runs is @nimbalyst/cli,
+ * install runs; the rest are its docs. The code it runs is @alran/cli,
  * released with /publish-npm, so packages/cli and packages/wiki-web are not watched here.
  */
-export const PLUGIN_WATCH = ['plugins/nimbalyst-wiki', 'plugins/nimbalyst-wiki-team'];
+export const PLUGIN_WATCH = ['plugins/alran-wiki', 'plugins/alran-wiki-team'];
 export const OTHER_WATCH = ['scripts/wiki-repo', 'scripts/stage-wiki-repo.mjs', 'packages/local-wiki/FORMAT.md'];
 
 function run(cmd, args, options = {}) {
@@ -78,7 +78,7 @@ function pluginVersion(readJson) {
 
 export function mirrorStatus(mirrorDir = DEFAULT_MIRROR) {
   if (!existsSync(path.join(mirrorDir, '.git'))) {
-    return { status: 'NO MIRROR CLONE', note: `clone git@github.com:nimbalyst/nimbalyst-wiki.git into ${mirrorDir}`, mirrorDir };
+    return { status: 'NO MIRROR CLONE', note: `clone git@github.com:alran/alran-wiki.git into ${mirrorDir}`, mirrorDir };
   }
   const fetched = run('git', ['-C', mirrorDir, 'fetch', '--quiet', 'origin']) !== null;
   const remoteFile = (rel) => run('git', ['-C', mirrorDir, 'show', `origin/main:${rel}`]);
@@ -90,9 +90,9 @@ export function mirrorStatus(mirrorDir = DEFAULT_MIRROR) {
       return null;
     }
   };
-  const localJson = (rel) => JSON.parse(readFileSync(path.join(REPO_ROOT, 'plugins/nimbalyst-wiki', rel), 'utf8'));
+  const localJson = (rel) => JSON.parse(readFileSync(path.join(REPO_ROOT, 'plugins/alran-wiki', rel), 'utf8'));
   const monorepoMainJson = (rel) => {
-    const text = run('git', ['show', `origin/main:plugins/nimbalyst-wiki/${rel}`], { cwd: REPO_ROOT });
+    const text = run('git', ['show', `origin/main:plugins/alran-wiki/${rel}`], { cwd: REPO_ROOT });
     return text ? JSON.parse(text) : null;
   };
 
@@ -111,7 +111,7 @@ export function mirrorStatus(mirrorDir = DEFAULT_MIRROR) {
     branch: run('git', ['-C', mirrorDir, 'rev-parse', '--abbrev-ref', 'HEAD']),
     unpushed: lines(run('git', ['-C', mirrorDir, 'log', '--oneline', 'origin/main..HEAD'])),
   };
-  // The `nimbalyst` marketplace installs straight from this repository's main,
+  // The `alran` marketplace installs straight from this repository's main,
   // so the monorepo's pushed version is a second published channel.
   const [monorepoMainVersion] = pluginVersion(monorepoMainJson);
 
@@ -147,7 +147,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (args.includes('--json')) {
     console.log(JSON.stringify(r, null, 2));
   } else {
-    console.log(`\nnimbalyst-wiki mirror: ${r.status} (${r.note})  [${r.mirrorDir}]`);
+    console.log(`\nalran-wiki mirror: ${r.status} (${r.note})  [${r.mirrorDir}]`);
     if (r.localVersions) {
       console.log(`  plugin  local ${r.localVersions.join('/')}  mirror ${r.mirrorVersion ?? '-'}  monorepo origin/main ${r.monorepoMainVersion ?? '-'}`);
       if (r.baseline) console.log(`  baseline ${r.baseline.slice(0, 9)} (mirror SOURCE)`);

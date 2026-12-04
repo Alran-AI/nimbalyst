@@ -11,7 +11,7 @@
  * plan, so the decision is testable without mounting a surface.
  */
 
-import type { TrackerViewMode } from '@nimbalyst/collab-client/trackers';
+import type { TrackerViewMode } from '@alran/collab-client/trackers';
 
 /**
  * What every host falls back to. `list` renders from the same rows as any other

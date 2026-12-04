@@ -9,7 +9,7 @@
  * pre-migration sessions).
  *
  * Do not remove without first migrating old sessions away from the SDK raw
- * format. See `nimbalyst-local/plans/codex-app-server-protocol-migration.md`.
+ * format. See `alran-local/plans/codex-app-server-protocol-migration.md`.
  *
  * Handles Codex SDK event formats including todo_list, tool calls, text,
  * errors, usage, and reasoning. Also used for OpenCode since both providers

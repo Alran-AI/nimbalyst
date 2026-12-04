@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PanelHostProps } from '@nimbalyst/extension-sdk';
+import type { PanelHostProps } from '@alran/extension-sdk';
 import type { TraceData, TraceAction, TestNode } from '../types';
 import { parseTrace, revokeTraceUrls } from '../traceParser';
 import { getRunner } from '../testRunner';

@@ -24,7 +24,7 @@ function request(overrides = {}) {
     ],
     tools: [
       {
-        name: "mcp__nimbalyst__update_session_meta",
+        name: "mcp__alran__update_session_meta",
         description: "private dynamic description with research (32)",
         input_schema: {
           type: "object",
@@ -56,7 +56,7 @@ test("summary never persists private request text", () => {
   assert.equal(persisted.includes("private dynamic description"), false);
   assert.equal(persisted.includes("private tag counts"), false);
   assert.equal(persisted.includes("private user prompt"), false);
-  assert.equal(summary.tools[0].server, "nimbalyst");
+  assert.equal(summary.tools[0].server, "alran");
   assert.equal(summary.system[0].cacheControl, "ephemeral");
   assert.equal(summary.system[0].cacheControlTtl, "1h");
   assert.equal(
@@ -163,7 +163,7 @@ test("fingerprints are stable and changed tool fields are localized", () => {
   assert.equal(third.changesFromPrevious.requestChanged, true);
   assert.deepEqual(
     third.changesFromPrevious.changedTools.map((tool) => tool.name),
-    ["mcp__nimbalyst__update_session_meta"]
+    ["mcp__alran__update_session_meta"]
   );
   assert.deepEqual(third.changesFromPrevious.changedTools[0].changedPaths, [
     "$.input_schema.properties.add.description",

@@ -26,7 +26,7 @@ import {
   type DecisionResolvedValue,
   type DecisionVote,
   type FeedbackAnswer,
-} from "@nimbalyst/collab-protocol";
+} from "@alran/collab-protocol";
 
 import {
   parseDecisionFence,

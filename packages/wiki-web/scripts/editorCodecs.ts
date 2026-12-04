@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import * as Y from 'yjs';
 
 /** The move's record in a document it wrote: `baseline`, the sha256 of the page's file text after that write. */
-export const MOVE_RECORD = 'nimbalystWikiMove';
+export const MOVE_RECORD = 'alranWikiMove';
 
 /** The part of an extension's CollabCodec the move uses. */
 export interface MoveCodec {

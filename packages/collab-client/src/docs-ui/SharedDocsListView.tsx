@@ -33,15 +33,15 @@ import {
   useRole,
   useInteractions,
 } from '@floating-ui/react';
-import { windowControlsClearance } from '@nimbalyst/runtime/ui/floating/windowControlsClearance';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { windowControlsClearance } from '@alran/runtime/ui/floating/windowControlsClearance';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import {
   type SharedDocument,
   type SharedFolder,
   getCollabNodeName,
   sharedDocTypeColor,
   resolveMyMemberIds,
-} from '@nimbalyst/collab-client/docs';
+} from '@alran/collab-client/docs';
 import { UserAvatar } from './UserAvatar';
 import { getRelativeTimeString } from './time';
 import { bucketItemCount, bucketQueryLength, stableCategory } from './analytics';

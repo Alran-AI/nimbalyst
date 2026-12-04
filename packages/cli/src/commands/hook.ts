@@ -1,7 +1,7 @@
 /**
- * `nim hook <session-start|stop|session-inputs>`: the nimbalyst-wiki plugin's
+ * `nim hook <session-start|stop|session-inputs>`: the alran-wiki plugin's
  * hooks and its session-inputs server. The plugin starts these, and `nim mcp
- * --plugin-root`, through a pinned `npx @nimbalyst/cli@<version>`, so its
+ * --plugin-root`, through a pinned `npx @alran/cli@<version>`, so its
  * repository holds no generated code. The session-inputs server's source
  * lives in the knowledge extension (src/sessionInputs).
  *
@@ -9,7 +9,7 @@
  * and exits 0.
  */
 import { readFileSync } from 'node:fs';
-import { main as serveSessionInputs } from '@nimbalyst/wiki-plugin/session-inputs';
+import { main as serveSessionInputs } from '@alran/wiki-plugin/session-inputs';
 import { decide } from '../mcp/keeperNudge.js';
 import { sessionStartOutput } from '../mcp/pluginHooks.js';
 import { type ParsedArgs } from '../cli/parse.js';

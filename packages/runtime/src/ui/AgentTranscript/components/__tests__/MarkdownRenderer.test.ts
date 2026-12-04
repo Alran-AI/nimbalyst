@@ -40,7 +40,7 @@ describe('resolveTranscriptFilePathFromHref', () => {
   });
 
   it('returns null for external web links', () => {
-    expect(resolveTranscriptFilePathFromHref('https://nimbalyst.com/docs')).toBeNull();
+    expect(resolveTranscriptFilePathFromHref('https://alran.dev/docs')).toBeNull();
   });
 
   it('returns null for non-absolute local paths', () => {
@@ -146,8 +146,8 @@ describe('transcriptUrlTransform', () => {
   });
 
   it('still allows safe external protocols', () => {
-    expect(transcriptUrlTransform('https://nimbalyst.com/docs')).toBe(
-      'https://nimbalyst.com/docs'
+    expect(transcriptUrlTransform('https://alran.dev/docs')).toBe(
+      'https://alran.dev/docs'
     );
   });
 
@@ -155,24 +155,24 @@ describe('transcriptUrlTransform', () => {
     expect(transcriptUrlTransform('javascript:alert(1)')).toBe('');
   });
 
-  // Tracker reference links (`nimbalyst://NIM-123`) were blanked by the default
+  // Tracker reference links (`alran://NIM-123`) were blanked by the default
   // transform (unknown protocol), so the tracker-chip check in the `a` renderer
   // never saw the href and the link opened a blank window on click.
-  it('preserves nimbalyst:// tracker reference URNs', () => {
-    expect(transcriptUrlTransform('nimbalyst://NIM-1315')).toBe(
-      'nimbalyst://NIM-1315'
+  it('preserves alran:// tracker reference URNs', () => {
+    expect(transcriptUrlTransform('alran://NIM-1315')).toBe(
+      'alran://NIM-1315'
     );
   });
 });
 
 describe('parseTrackerReferenceHref', () => {
   it('accepts tracker issue-key and local-id URNs only', () => {
-    expect(parseTrackerReferenceHref('nimbalyst://NIM-123')).toBe('NIM-123');
-    expect(parseTrackerReferenceHref('nimbalyst://tk_a1b2c3')).toBe('tk_a1b2c3');
+    expect(parseTrackerReferenceHref('alran://NIM-123')).toBe('NIM-123');
+    expect(parseTrackerReferenceHref('alran://tk_a1b2c3')).toBe('tk_a1b2c3');
     expect(
-      parseTrackerReferenceHref('nimbalyst://action/open-project-manager'),
+      parseTrackerReferenceHref('alran://action/open-project-manager'),
     ).toBeNull();
-    expect(parseTrackerReferenceHref('nimbalyst://doc/document-1')).toBeNull();
+    expect(parseTrackerReferenceHref('alran://doc/document-1')).toBeNull();
   });
 });
 
@@ -226,6 +226,6 @@ describe('resolveTranscriptFileTargetFromHref', () => {
   });
 
   it('still returns null for external links', () => {
-    expect(resolveTranscriptFileTargetFromHref('https://nimbalyst.com/docs')).toBeNull();
+    expect(resolveTranscriptFileTargetFromHref('https://alran.dev/docs')).toBeNull();
   });
 });

@@ -6,7 +6,7 @@ index 8c860aca7db6a1ca74788209d100f10ae5f085fa..0df52f0faea10339419a7ccf132c9b38
        }
        return kind;
      }
-+    // Nimbalyst: Performance Track diagnostics must not abort React's commit
++    // Alran: Performance Track diagnostics must not abort React's commit
 +    // loop when a prop contains a sandboxed Window or a throwing getter/proxy.
 +    // Guard enumeration, value inspection AND diffing (including `in` checks).
 +    // Upstream: https://github.com/facebook/react/issues/36430
@@ -60,7 +60,7 @@ index 0df4ce8bc7ab7574e6c18fc0356d85303f4970aa..2b56ed7cf40bbdc5bb3a3045ae07e3b2
        }
        return kind;
      }
-+    // Nimbalyst: Performance Track diagnostics must not abort React's commit
++    // Alran: Performance Track diagnostics must not abort React's commit
 +    // loop when a prop contains a sandboxed Window or a throwing getter/proxy.
 +    // Guard enumeration, value inspection AND diffing (including `in` checks).
 +    // Upstream: https://github.com/facebook/react/issues/36430

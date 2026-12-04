@@ -28,7 +28,7 @@
  *  - **Refresh reconciles removals** — and is a full re-enumeration of the
  *    named sources, not a delta. See {@link ProjectIndex.refresh}.
  */
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 import type { ProjectGraphEdge, ProjectGraphNode } from '../types';
 import {
   CancelledError,

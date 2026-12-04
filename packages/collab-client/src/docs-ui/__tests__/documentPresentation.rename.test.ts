@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CollabDocumentTypeDescriptor } from '@nimbalyst/collab-client/core';
+import type { CollabDocumentTypeDescriptor } from '@alran/collab-client/core';
 import {
   applySharedDocumentRenameSuffix,
   getSharedDocumentRenameParts,
@@ -11,7 +11,7 @@ const mindmapDescriptor: CollabDocumentTypeDescriptor = {
   fileExtensions: ['.mindmap'],
   defaultExtension: '.mindmap',
   icon: 'account_tree',
-  editor: { kind: 'extension', extensionId: 'com.nimbalyst.mindmap' },
+  editor: { kind: 'extension', extensionId: 'com.alran.mindmap' },
   content: { strategy: 'structured-yjs', codecId: 'mindmap-v1' },
   capabilities: {
     localCreate: true,
@@ -29,7 +29,7 @@ describe('shared document rename suffix', () => {
       documentType: 'mindmap',
       metadataVersion: 2,
       fileExtension: '.mindmap',
-      editorId: 'com.nimbalyst.mindmap',
+      editorId: 'com.alran.mindmap',
     }, [mindmapDescriptor]);
 
     expect(parts).toEqual({ baseName: 'Original', suffix: '.mindmap' });

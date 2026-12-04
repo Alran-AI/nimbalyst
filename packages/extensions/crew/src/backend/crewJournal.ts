@@ -1,7 +1,7 @@
 /**
  * The journal is the crew's only history store: shift summaries, flags,
  * schedule changes, handoffs, and the member's own entries all land in
- * `nimbalyst-local/crew/<slug>/journal.md`, and the panel's feed is parsed back
+ * `alran-local/crew/<slug>/journal.md`, and the panel's feed is parsed back
  * out of it. There is no database table behind the feed.
  *
  * Each entry is a readable markdown section with one HTML comment carrying the

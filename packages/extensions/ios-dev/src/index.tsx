@@ -1,4 +1,4 @@
-import type { ExtensionContext, ExtensionAITool, AIToolContext, ToolResult } from '@nimbalyst/extension-sdk';
+import type { ExtensionContext, ExtensionAITool, AIToolContext, ToolResult } from '@alran/extension-sdk';
 
 /**
  * iOS Development Tools Extension

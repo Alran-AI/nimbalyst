@@ -202,8 +202,8 @@ export type {
   TrackerContextMenuProps,
 } from './detail/TrackerContextMenu';
 
-export { getSupportedTrackerOrderingColumns } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerOrdering';
-export { getTrackerTypeLabel, TRACKER_GROUPING_OPTIONS } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerGrouping';
+export { getSupportedTrackerOrderingColumns } from '@alran/runtime/plugins/TrackerPlugin/models/trackerOrdering';
+export { getTrackerTypeLabel, TRACKER_GROUPING_OPTIONS } from '@alran/runtime/plugins/TrackerPlugin/models/trackerGrouping';
 
 // Resolver and context only. The view components are exported from the collab
 // bundle's `./editor` entry, which already carries them for the node renderer;
@@ -240,8 +240,8 @@ export type {
 // The document-header field bar, for hosts that show a tracker item's fields
 // above its body. Exported from here so a browser host shares this build's
 // `globalRegistry` instead of compiling a second copy from runtime source.
-export { StatusBar } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/StatusBar';
-export type { StatusBarProps } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/StatusBar';
+export { StatusBar } from '@alran/runtime/plugins/TrackerPlugin/components/StatusBar';
+export type { StatusBarProps } from '@alran/runtime/plugins/TrackerPlugin/components/StatusBar';
 
 // Ontology inspector types, and the label reading shared by the web console
 // Tracker setup screen, the wiki and its Types pages.
@@ -290,7 +290,7 @@ export {
   isClaimFactStale,
   isQualifiedFieldProperty,
   readClaimRecord,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 export type {
   AsOfPrecision,
   ClaimRecord,
@@ -300,4 +300,4 @@ export type {
   LabelDefinition,
   LabelRegistry,
   LabelRole,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';

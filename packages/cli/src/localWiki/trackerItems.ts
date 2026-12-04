@@ -2,12 +2,12 @@
  * Typed items in the local wiki (typed pages and table rows), shared by
  * `nim mcp`'s tracker tools and `nim tracker` for wiki types.
  */
-import type { LocalTrackerItem, LocalWiki } from '@nimbalyst/local-wiki';
+import type { LocalTrackerItem, LocalWiki } from '@alran/local-wiki';
 import { notFoundError, usageError } from '../cli/exitCodes.js';
 import { TERMINAL_STATUSES } from '../gateway/schema.js';
 import { localPageUri } from './tree.js';
 
-/** Types declared as wiki types: their YAML in .nimbalyst/trackers says `storage: pages|table`. */
+/** Types declared as wiki types: their YAML in .alran/trackers says `storage: pages|table`. */
 export function declaredWikiTypes(wiki: LocalWiki): string[] {
   return wiki.typeDefs().filter((def) => def.wikiType).map((def) => def.typeId).sort();
 }
@@ -153,10 +153,10 @@ export function summarize(item: LocalTrackerItem, full: boolean) {
 export function requireWikiType(wiki: LocalWiki, type: string): void {
   const def = wiki.typeDefs().find((candidate) => candidate.typeId === type);
   if (def?.wikiType) return;
-  const declare = `To keep ${type} items in the wiki, add \`storage: pages\` (or \`storage: table\`) to .nimbalyst/trackers/${type}.yaml.`;
+  const declare = `To keep ${type} items in the wiki, add \`storage: pages\` (or \`storage: table\`) to .alran/trackers/${type}.yaml.`;
   if (def) {
     throw usageError(
-      `"${type}" items live in the Nimbalyst app database, not the local wiki. Create it in the app, ` +
+      `"${type}" items live in the Alran app database, not the local wiki. Create it in the app, ` +
         `or with \`nim tracker create ${type} ...\` without --local. ${declare}`,
     );
   }

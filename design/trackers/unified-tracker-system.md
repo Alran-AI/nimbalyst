@@ -15,10 +15,10 @@ updated: 2026-04-08
 
 ## Problem
 
-Nimbalyst's tracker system has three storage layers that confuse users and fragment their work:
+Alran's tracker system has three storage layers that confuse users and fragment their work:
 
 1. **Inline markers** (`#bug[...]`) -- annotations inside documents, always local
-2. **Frontmatter documents** -- standalone `.md` files with YAML metadata in `nimbalyst-local/plans/`
+2. **Frontmatter documents** -- standalone `.md` files with YAML metadata in `alran-local/plans/`
 3. **Collaborative database** -- encrypted items synced via TrackerRoom
 
 Users don't think in storage layers. They think "I have a bug to track" and shouldn't need to decide where it lives. The result is 250+ plan files in a flat untracked folder with no lifecycle management, no way to distinguish active work from abandoned ideas, and constant anxiety about data loss.
@@ -38,7 +38,7 @@ A user should be able to:
 - Have AI agents read and update tracker items through MCP tools
 - Import items from external systems (Linear, GitHub Issues) and work on them locally
 
-The mental model in one sentence: **"Your tracker items live in Nimbalyst. Share them with your team if you want."**
+The mental model in one sentence: **"Your tracker items live in Alran. Share them with your team if you want."**
 
 ## Design Principles
 
@@ -103,7 +103,7 @@ Inline markers (`#bug``````````[...]`) remain as lightweight annotations in docu
 Existing frontmatter-based plans and decisions get a migration path:
 1. **Automatic indexing** continues to work (existing behavior)
 2. **Import to database** action: converts a frontmatter document into a native tracker item, moving the document's content into the `content` JSONB field
-3. **Bulk migration tool**: "Import all plans from nimbalyst-local/plans/" -- scans the folder, creates native tracker items, optionally archives the files
+3. **Bulk migration tool**: "Import all plans from alran-local/plans/" -- scans the folder, creates native tracker items, optionally archives the files
 
 ### External Import (Linear, GitHub Issues)
 
@@ -379,7 +379,7 @@ When a synced item's content is edited:
 **Goal**: Existing plan files can be imported into the database.
 
 - [x] "Import plan from file" action (single file via IPC)
-- [x] Bulk import: "Import all from nimbalyst-local/plans/" (and other directories)
+- [x] Bulk import: "Import all from alran-local/plans/" (and other directories)
   - Reads frontmatter metadata + markdown content
   - Stores markdown body as content in JSONB column
   - Creates native tracker items with `source: 'frontmatter'`
@@ -396,12 +396,12 @@ When a synced item's content is edited:
 - [x] `tracker_create` MCP tool
 - [x] `tracker_update` MCP tool
 - [x] `tracker_link_session` MCP tool
-- [x] Register tools in internal MCP server (nimbalyst-mcp)
+- [x] Register tools in internal MCP server (alran-mcp)
 - [x] Custom widget for tracker tool results in chat transcript
 
 ### Phase 4: External Import (Linear Integration)
 
-**Goal**: Import issues from Linear and work on them in Nimbalyst.
+**Goal**: Import issues from Linear and work on them in Alran.
 
 - [ ] "Import from Linear" action in tracker UI
 - [ ] Linear issue -> TrackerItem field mapping:
@@ -460,7 +460,7 @@ These are documented in the existing `collaborative-tracker-system.md` design an
 
 | Current | New |
 | --- | --- |
-| 250 plan files in `nimbalyst-local/plans/` | Database rows with embedded Lexical editors |
+| 250 plan files in `alran-local/plans/` | Database rows with embedded Lexical editors |
 | Flat folder with no lifecycle | Kanban/table with status, filters, archive |
 | Untracked, easily lost | PGLite database (backed up via sync when shared) |
 | "Should I git commit this?" | Not a git artifact. Export to git when you want to publish |
@@ -470,7 +470,7 @@ These are documented in the existing `collaborative-tracker-system.md` design an
 ## Decisions
 
 1. **Solo backup: Deferred** -- Not a priority. Focus on the core tracker experience first. Solo backup (personal sync tier, local export, etc.) can come after team sync is proven.
-2. **Linear import: One-way only** -- Pull issues into Nimbalyst, work on them locally. Nimbalyst becomes the source of truth for imported items. No sync-back to Linear. This keeps the import simple and avoids conflict resolution complexity.
+2. **Linear import: One-way only** -- Pull issues into Alran, work on them locally. Alran becomes the source of truth for imported items. No sync-back to Linear. This keeps the import simple and avoids conflict resolution complexity.
 3. **Mobile tracker: Deferred** -- Mobile (iOS) focuses on AI sessions for now. Tracker is a desktop experience until the core database-first model is solid.
 4. **Custom tracker types: Visual UI + YAML escape hatch** -- Ship a visual type builder in settings for simple cases (name fields, pick statuses, set colors). Keep YAML support for power users and AI-generated configurations. Ship common templates (blog post, architecture decision record, sprint goal) that can be customized.
 

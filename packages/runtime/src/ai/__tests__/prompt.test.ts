@@ -8,8 +8,8 @@ describe('buildClaudeCodeSystemPrompt', () => {
     });
 
     expect(prompt).toContain('## Interactive User Input');
-    expect(prompt).toContain('`AskUserQuestion` (server: `nimbalyst`)');
-    expect(prompt).toContain('`PromptForUserInput` (server: `nimbalyst`)');
+    expect(prompt).toContain('`AskUserQuestion` (server: `alran`)');
+    expect(prompt).toContain('`PromptForUserInput` (server: `alran`)');
     expect(prompt).toContain('call an interactive tool instead');
     expect(prompt).toContain('Combine questions into one multi-field prompt');
     expect(prompt).toContain('keep calling `functions.wait`');
@@ -21,23 +21,23 @@ describe('buildClaudeCodeSystemPrompt', () => {
       toolReferenceStyle: 'claude',
     });
 
-    // Core interactive tools now live on the eager `nimbalyst` server (Phase 2).
-    expect(prompt).toContain('`mcp__nimbalyst__AskUserQuestion`');
-    expect(prompt).toContain('`mcp__nimbalyst__PromptForUserInput`');
+    // Core interactive tools now live on the eager `alran` server (Phase 2).
+    expect(prompt).toContain('`mcp__alran__AskUserQuestion`');
+    expect(prompt).toContain('`mcp__alran__PromptForUserInput`');
   });
 
   it('includes tracker-references guidance by default', () => {
     const prompt = buildClaudeCodeSystemPrompt({});
 
     expect(prompt).toContain('## Tracker References');
-    expect(prompt).toContain('nimbalyst://NIM-123');
+    expect(prompt).toContain('alran://NIM-123');
   });
 
   it('omits tracker-references guidance when trackers are disabled', () => {
     const prompt = buildClaudeCodeSystemPrompt({ trackersEnabled: false });
 
     expect(prompt).not.toContain('## Tracker References');
-    expect(prompt).not.toContain('nimbalyst://');
+    expect(prompt).not.toContain('alran://');
     // Unrelated sections stay intact
     expect(prompt).toContain('## File References');
     expect(prompt).toContain('## Git Commits');
@@ -89,7 +89,7 @@ describe('buildClaudeCodeSystemPrompt', () => {
     expect(prompt).toContain('pre-fill defaults');
     expect(prompt).toContain('[relativeName](/absolute/path/to/file.ext)');
     expect(prompt).toContain('%20');
-    expect(prompt).toContain('`mcp__nimbalyst__developer_git_commit_proposal`');
+    expect(prompt).toContain('`mcp__alran__developer_git_commit_proposal`');
     expect(prompt).toContain('Fixes #123');
     expect(prompt).toContain('never invent an issue key');
   });

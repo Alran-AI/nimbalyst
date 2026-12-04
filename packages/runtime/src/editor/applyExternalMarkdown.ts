@@ -57,7 +57,7 @@ import {
  * the user" apart from "the user typed" -- notably Editor.tsx's dirty tracker,
  * which must not flag an external replacement as unsaved local work.
  */
-export const EXTERNAL_CONTENT_UPDATE_TAG = 'nimbalyst-external-content';
+export const EXTERNAL_CONTENT_UPDATE_TAG = 'alran-external-content';
 
 /** Stands in for the gap between two block-level nodes when linearizing. */
 const BLOCK_SEPARATOR = '\n';

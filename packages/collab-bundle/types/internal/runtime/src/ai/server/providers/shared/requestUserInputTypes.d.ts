@@ -6,7 +6,7 @@
  * only prompt presentation/result envelopes; transport, persistence, and
  * correlation remain entirely in the existing local prompt system.
  */
-import type { StructuredInputAnswer, StructuredInputBaseField, StructuredInputConfirmField, StructuredInputEditTextField, StructuredInputField, StructuredInputMultiSelectField, StructuredInputMultiSelectItem, StructuredInputReorderField, StructuredInputReorderItem, StructuredInputSingleSelectField, StructuredInputSingleSelectOption } from '@nimbalyst/collab-protocol';
+import type { StructuredInputAnswer, StructuredInputBaseField, StructuredInputConfirmField, StructuredInputEditTextField, StructuredInputField, StructuredInputMultiSelectField, StructuredInputMultiSelectItem, StructuredInputReorderField, StructuredInputReorderItem, StructuredInputSingleSelectField, StructuredInputSingleSelectOption } from '@alran/collab-protocol';
 export type RequestUserInputBaseField = StructuredInputBaseField;
 export type RequestUserInputMultiSelectItem = StructuredInputMultiSelectItem;
 export type RequestUserInputMultiSelectField = StructuredInputMultiSelectField;

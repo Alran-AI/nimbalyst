@@ -1,7 +1,7 @@
 /**
  * DatamodelLM Editor
  *
- * The main editor component that integrates with Nimbalyst's custom editor system.
+ * The main editor component that integrates with Alran's custom editor system.
  * Uses useEditorLifecycle for load/save/echo detection lifecycle.
  * Content state lives in a Zustand store, not React state.
  */
@@ -19,7 +19,7 @@ import {
   useEditorLifecycle,
   useCollaborativeEditor,
   type EditorHostProps,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 import { DataModelBinding } from '../collab/datamodelBinding';
 import type { RemotePresence } from '../collab/presence';
 import { isDataModelYDocEmpty, seedDataModelYDoc } from '../collab/seed';

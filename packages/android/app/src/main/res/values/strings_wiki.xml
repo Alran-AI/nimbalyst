@@ -5,7 +5,7 @@
     <string name="wiki_loading">Loading wiki…</string>
     <string name="wiki_syncing">Syncing wiki…</string>
     <string name="wiki_empty">Wiki pages will appear here once synced from the desktop app.</string>
-    <string name="wiki_unsupported_version">This wiki was written by a newer version of Nimbalyst. Update the app to read it.</string>
+    <string name="wiki_unsupported_version">This wiki was written by a newer version of Alran. Update the app to read it.</string>
     <string name="wiki_no_matches">No pages match \"%1$s\"</string>
     <string name="wiki_conflict_badge">Conflict</string>
     <string name="wiki_expand">Expand %1$s</string>

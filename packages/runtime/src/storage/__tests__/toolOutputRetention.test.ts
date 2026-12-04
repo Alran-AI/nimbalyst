@@ -314,18 +314,18 @@ describe('codex shapes (D2)', () => {
   });
 });
 
-// P1 -- the single most dangerous rule in this pass. `nimbalyst_tool_result`
-// carries the payload of Nimbalyst's own MCP tools, and for AskUserQuestion
+// P1 -- the single most dangerous rule in this pass. `alran_tool_result`
+// carries the payload of Alran's own MCP tools, and for AskUserQuestion
 // that payload is the USER'S ANSWERS: their own words, ~1 KB (comfortably over
 // the 512-byte threshold), with no server copy anywhere.
 //
 // The row records `tool_use_id` and `result` but NOT the tool name -- the name
-// lives on the separate `nimbalyst_tool_use` row -- so a per-row pure rewrite
+// lives on the separate `alran_tool_use` row -- so a per-row pure rewrite
 // cannot tell an AskUserQuestion answer from a 16 KB database dump. Guessing
 // from size or content would be destroying user data on a heuristic, which
 // .claude/rules/destructive-data-paths.md forbids outright. So the rewriter
 // declines the whole shape until a driver can supply the tool name.
-describe('nimbalyst_tool_result is never tombstoned (P1)', () => {
+describe('alran_tool_result is never tombstoned (P1)', () => {
   it('preserves AskUserQuestion answers verbatim', () => {
     const answers = JSON.stringify({
       answers: {
@@ -334,7 +334,7 @@ describe('nimbalyst_tool_result is never tombstoned (P1)', () => {
       },
     });
     const row = JSON.stringify({
-      type: 'nimbalyst_tool_result',
+      type: 'alran_tool_result',
       tool_use_id: 'toolu_016LgqbUPXPPRn58kvbKenYo',
       result: answers,
     });
@@ -344,7 +344,7 @@ describe('nimbalyst_tool_result is never tombstoned (P1)', () => {
 
   it('declines even a large payload, because the row cannot name its tool', () => {
     const row = JSON.stringify({
-      type: 'nimbalyst_tool_result',
+      type: 'alran_tool_result',
       tool_use_id: 'toolu_02',
       result: BIG_OUTPUT,
     });

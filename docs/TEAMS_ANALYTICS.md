@@ -1,8 +1,8 @@
-# Nimbalyst Teams Analytics Runbook
+# Alran Teams Analytics Runbook
 
-This runbook defines the saved PostHog assets for Nimbalyst Teams. Create them only after a public build has emitted the contract events; until then, use development traffic only to validate schemas and keep production dashboards release-gated.
+This runbook defines the saved PostHog assets for Alran Teams. Create them only after a public build has emitted the contract events; until then, use development traffic only to validate schemas and keep production dashboards release-gated.
 
-All production insights must exclude dev users with `is_dev_user != true`. Default breakdowns are `nimbalyst_version`, platform, `surface`, and the event-specific low-cardinality properties. Do not add identifiers or PostHog Groups for organizations, projects, documents, rooms, or members.
+All production insights must exclude dev users with `is_dev_user != true`. Default breakdowns are `alran_version`, platform, `surface`, and the event-specific low-cardinality properties. Do not add identifiers or PostHog Groups for organizations, projects, documents, rooms, or members.
 
 ## Dashboard 1: Teams acquisition and activation
 

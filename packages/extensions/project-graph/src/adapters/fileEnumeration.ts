@@ -12,7 +12,7 @@
  *    silently produced the wrong command. Every path goes through
  *    {@link shellQuote}.
  */
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 
 /**
  * POSIX single-quote a value for safe use as one shell word. A literal single

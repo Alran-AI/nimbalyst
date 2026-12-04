@@ -68,7 +68,7 @@ export interface TrackerPredicateRegistryPayload {
 }
 /**
  * Reserved `schemaType` carrying the project's LABEL REGISTRY
- * (`.nimbalyst/labels.yaml`: labels, field-stored properties, and claim
+ * (`.alran/labels.yaml`: labels, field-stored properties, and claim
  * property extensions). Same reasoning as `__predicates__` above, and the same
  * old-client tolerance: no top-level `type` + `fields[]`, so a client that
  * predates labels drops the envelope.

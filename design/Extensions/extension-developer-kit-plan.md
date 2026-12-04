@@ -8,7 +8,7 @@ planStatus:
   owner: ghinkle
   stakeholders:
     - extension developers
-    - nimbalyst team
+    - alran team
   tags:
     - extensions
     - developer-experience
@@ -24,7 +24,7 @@ planStatus:
 
 ## Vision
 
-A Nimbalyst extension that enables AI-assisted development of Nimbalyst extensions. The EDK creates a complete development environment where Claude can build, test, debug, and iterate on extensions in real-time - all within the running Nimbalyst application.
+A Alran extension that enables AI-assisted development of Alran extensions. The EDK creates a complete development environment where Claude can build, test, debug, and iterate on extensions in real-time - all within the running Alran application.
 
 The key insight: **extensions can create new ways to visualize and interact with any type of data**. The EDK makes it dramatically easier to build these custom editors, unlocking a universe of specialized tools:
 
@@ -44,19 +44,19 @@ The key insight: **extensions can create new ways to visualize and interact with
 
 ## Goals
 
-1. **Live Development Loop** - Build extensions inside Nimbalyst while they run in Nimbalyst
+1. **Live Development Loop** - Build extensions inside Alran while they run in Alran
 2. **AI-First Workflow** - Claude has direct access to build, test, and debug tools
 3. **Documentation Access** - Extension API docs are always available to the agent
-4. **Safe Sandboxing** - Protect the host Nimbalyst from extension crashes
+4. **Safe Sandboxing** - Protect the host Alran from extension crashes
 5. **Rapid Iteration** - Hot reload, instant feedback, error recovery
 
 ## Architecture Overview
 
-The EDK is intentionally minimal. Extension development is just a normal Nimbalyst project - Claude reads/writes files with standard tools. The EDK only provides what Claude can't do otherwise: process integration for build, install, and hot reload.
+The EDK is intentionally minimal. Extension development is just a normal Alran project - Claude reads/writes files with standard tools. The EDK only provides what Claude can't do otherwise: process integration for build, install, and hot reload.
 
 ```
 +------------------------------------------+
-|         Nimbalyst Windows                |
+|         Alran Windows                |
 |                                          |
 |  +----------------+  +----------------+  |
 |  | Main Project   |  | Extension Dev  |  |
@@ -101,7 +101,7 @@ A protected environment for running extensions under development:
 **Hot Reload:**
 - Watch file changes in extension source
 - Rebuild on save
-- Reload without restarting Nimbalyst
+- Reload without restarting Alran
 - Preserve state across reloads where possible
 
 **Error Handling:**
@@ -122,7 +122,7 @@ extension:build
 
 extension:install
   - path: string (extension project root)
-  Installs the built extension into the running Nimbalyst instance
+  Installs the built extension into the running Alran instance
   Returns: { success: boolean, extensionId: string }
 
 extension:reload
@@ -177,15 +177,15 @@ Pre-built templates to accelerate development:
 
 ### 4. Development Workflow
 
-Extension development uses standard Nimbalyst project capabilities:
+Extension development uses standard Alran project capabilities:
 
 **Three-Window Pattern:**
 1. **Main Project** - Where you're using the extension (e.g., editing CSVs)
 2. **Extension Project** - The extension source code you're developing
-3. **SDK Docs** - Read-only reference project (shipped with Nimbalyst)
+3. **SDK Docs** - Read-only reference project (shipped with Alran)
 
 **The workflow:**
-- Open extension project as a normal Nimbalyst workspace
+- Open extension project as a normal Alran workspace
 - Claude edits files with standard Edit/Write tools
 - Claude uses `extension:build` and `extension:install` MCP tools
 - User tests in their main project window
@@ -199,7 +199,7 @@ Dialog flow:
 1. Choose template (Custom Editor, AI Tool, Minimal)
 2. Pick location for the new project
 3. Enter extension name
-4. Nimbalyst creates project from template
+4. Alran creates project from template
 5. Opens the new project in a new window
 
 No MCP tool needed - this is a one-time setup action.
@@ -215,7 +215,7 @@ Selects: "Custom Editor" template
 Location: ~/projects/csv-editor
 Name: "CSV Editor"
 
-Nimbalyst creates the project and opens it
+Alran creates the project and opens it
 ```
 
 ### Step 2: Define the Data Model
@@ -305,7 +305,7 @@ When errors occur:
 
 ## Documentation Integration
 
-Documentation is a built-in read-only project that ships with Nimbalyst:
+Documentation is a built-in read-only project that ships with Alran:
 
 **SDK Docs Project Contents:**
 ```
@@ -447,7 +447,7 @@ Examples of what developers could create with the EDK:
 ## Implementation Phases
 
 ### Phase 1: SDK Package (DONE)
-- `@nimbalyst/extension-sdk` npm package
+- `@alran/extension-sdk` npm package
 - `createExtensionConfig()` vite helper
 - `REQUIRED_EXTERNALS` constant
 - TypeScript types for extensions
@@ -455,7 +455,7 @@ Examples of what developers could create with the EDK:
 
 ### Phase 2: MCP Tools (DONE)
 - `extension:build` - Run vite build, return output
-- `extension:install` - Install to running Nimbalyst (creates symlink + hot-loads)
+- `extension:install` - Install to running Alran (creates symlink + hot-loads)
 - `extension:reload` - Hot reload (build + reinstall to all windows)
 - `extension:uninstall` - Remove from running instance (unloads + removes symlink)
 
@@ -485,7 +485,7 @@ Examples of what developers could create with the EDK:
 - AI tool template
 
 ### Phase 5: SDK Documentation Project
-- Ship docs as read-only Nimbalyst project
+- Ship docs as read-only Alran project
 - getting-started.md
 - custom-editors.md
 - ai-tools.md
@@ -507,10 +507,10 @@ Examples of what developers could create with the EDK:
 
 ## Dependencies
 
-- `@nimbalyst/extension-sdk` package (Phase 1 - DONE)
+- `@alran/extension-sdk` package (Phase 1 - DONE)
 - Extension system core (already built)
 - Claude Agent SDK / MCP integration
-- Nimbalyst internal MCP server infrastructure
+- Alran internal MCP server infrastructure
 
 ## Risks and Mitigations
 
@@ -533,5 +533,5 @@ Examples of what developers could create with the EDK:
 1. Implement the 4 MCP tools (build, install, reload, uninstall)
 2. Create "New Extension Project" menu item and dialog
 3. Build project templates
-4. Write SDK documentation as a Nimbalyst project
+4. Write SDK documentation as a Alran project
 5. Test end-to-end by building a new extension with the EDK

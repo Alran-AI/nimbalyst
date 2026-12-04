@@ -8,8 +8,8 @@
  * edits then hold navigation like any other open editor.
  */
 import type { ReactNode } from 'react';
-import type { FileEmbedRequest } from '@nimbalyst/collab-bundle/editor';
-import type { LocalPage } from '@nimbalyst/local-wiki';
+import type { FileEmbedRequest } from '@alran/collab-bundle/editor';
+import type { LocalPage } from '@alran/local-wiki';
 import { DraftStoreContext, type DraftStore } from '../app/drafts';
 import { ExtensionPageEditor } from './ExtensionPageEditor';
 import { editorForFile } from './wikiEditors';

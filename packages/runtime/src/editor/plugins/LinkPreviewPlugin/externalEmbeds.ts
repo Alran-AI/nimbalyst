@@ -98,7 +98,7 @@ const PROVIDERS: readonly EmbedProvider[] = [
       // Figma's embed takes the page URL; rebuild it from the parsed parts so
       // nothing but a figma.com https URL is ever passed along.
       const page = `https://www.figma.com${url.pathname}${url.search}`;
-      return `https://www.figma.com/embed?embed_host=nimbalyst&url=${encodeURIComponent(page)}`;
+      return `https://www.figma.com/embed?embed_host=alran&url=${encodeURIComponent(page)}`;
     },
   },
 ];

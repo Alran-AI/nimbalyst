@@ -24,7 +24,7 @@ const FORMATTED: SheetFormatting = {
 
 function fileWith(formatting: Partial<SheetFormatting>): string {
   const meta = { hasHeaders: true, headerRowCount: 1, frozenColumnCount: 0, ...formatting };
-  return `# nimbalyst: ${JSON.stringify(meta)}\nName,Amount,Status\nA,10,Open\nB,3,Done\nC,7,`;
+  return `# alran: ${JSON.stringify(meta)}\nName,Amount,Status\nA,10,Open\nB,3,Done\nC,7,`;
 }
 
 function operationsFor(csv: string) {
@@ -42,7 +42,7 @@ describe('Phase 3 metadata', () => {
   });
 
   it('loads a file written before the fields existed with defaults, and saves it unchanged', async () => {
-    const legacy = '# nimbalyst: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":0,"columnWidths":{"0":90}}\nName,Amount\nA,1';
+    const legacy = '# alran: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":0,"columnWidths":{"0":90}}\nName,Amount\nA,1';
     expect(formattingFromFile(parseCSV(legacy).metadata)).toEqual(EMPTY_FORMATTING);
     expect(formattingFromFile(null)).toEqual(EMPTY_FORMATTING);
     const { ops } = operationsFor(legacy);

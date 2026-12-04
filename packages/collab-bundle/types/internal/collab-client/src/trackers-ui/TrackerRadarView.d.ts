@@ -2,7 +2,7 @@
 import React from "react";
 import type { TrackerIdentity } from "../../../runtime/src/core/DocumentService";
 import type { TrackerRecord } from "../../../runtime/src/core/TrackerRecord";
-import { type RadarLaneEnrichment, type RadarPresence } from "@nimbalyst/tracker-core";
+import { type RadarLaneEnrichment, type RadarPresence } from "@alran/tracker-core";
 export interface TrackerRadarViewProps {
     items: TrackerRecord[];
     currentIdentity?: TrackerIdentity | null;

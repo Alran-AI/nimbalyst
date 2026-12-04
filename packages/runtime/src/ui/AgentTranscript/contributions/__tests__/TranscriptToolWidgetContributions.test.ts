@@ -31,10 +31,10 @@ describe('TranscriptToolWidgetContributions', () => {
     expect(getTranscriptToolWidget('Foo')).toBe(Foo);
   });
 
-  it('strips the mcp__nimbalyst__ prefix before looking up', () => {
+  it('strips the mcp__alran__ prefix before looking up', () => {
     const Foo = widget('Foo');
     setTranscriptToolWidgets('built-in', { Foo });
-    expect(getTranscriptToolWidget('mcp__nimbalyst__Foo')).toBe(Foo);
+    expect(getTranscriptToolWidget('mcp__alran__Foo')).toBe(Foo);
   });
 
   it('strips any mcp__<server>__ prefix before looking up', () => {

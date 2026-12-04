@@ -33,7 +33,7 @@ import type {
   CollaborativeComment,
   CollaborativeCommentsSnapshot,
   CollaborativeCommentThread,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 import {
   canvasNodeIdFromAnchor,

@@ -9,7 +9,7 @@
  */
 
 import type React from 'react';
-import type { FeedbackAskArtifact } from '@nimbalyst/collab-protocol';
+import type { FeedbackAskArtifact } from '@alran/collab-protocol';
 import type { HunkSelection } from '../../../git/unifiedDiffModel';
 
 export type { HunkSelection };

@@ -15,10 +15,10 @@
  * Auth: same room JWT used by DocumentSyncProvider, sent as
  * `Authorization: Bearer {jwt}`.
  */
-import type { DocRevisionCreateResponse, DocRevisionKind, DocRevisionListResponse, DocRevisionMetadata } from '@nimbalyst/collab-protocol';
+import type { DocRevisionCreateResponse, DocRevisionKind, DocRevisionListResponse, DocRevisionMetadata } from '@alran/collab-protocol';
 import type { TeamJwt } from '../auth/jwtScopes';
 export interface CollabHistoryClientConfig {
-    /** Sync server URL, e.g. `wss://sync.nimbalyst.com`. Converted to https://. */
+    /** Sync server URL, e.g. `wss://sync.alran.dev`. Converted to https://. */
     serverUrl: string;
     /** Async accessor for the room JWT (same as DocumentSyncConfig.getJwt). */
     getJwt: () => Promise<TeamJwt>;

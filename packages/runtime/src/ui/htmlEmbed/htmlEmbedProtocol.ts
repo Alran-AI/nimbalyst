@@ -8,7 +8,7 @@ export {
   clampEmbedHeight,
   readHtmlEmbedMessage,
   classifyEmbedHref,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 export type {
   HtmlEmbedTheme,
   HtmlEmbedHostMessage,
@@ -16,4 +16,4 @@ export type {
   HtmlEmbedEnvelope,
   EmbedHrefKind,
   ClassifiedEmbedHref,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';

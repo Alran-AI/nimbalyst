@@ -8,7 +8,7 @@
  */
 
 import React from 'react';
-import type { FeedbackAsk, FeedbackAskArtifact } from '@nimbalyst/collab-protocol';
+import type { FeedbackAsk, FeedbackAskArtifact } from '@alran/collab-protocol';
 import { WidgetOptionList, WidgetOptionRow } from '../shared/InteractiveWidgetChrome';
 import type {
   FeedbackComposeArtifactEntry,

@@ -4,7 +4,7 @@
  * This lives in the runtime, not in a host package, because every host that
  * speaks personal sync has to arrive at bit-identical keys: the Electron main
  * process, the headless Node host, and the native iOS client
- * (`packages/ios/NimbalystNative/Sources/Crypto/CryptoManager.swift`, which
+ * (`packages/ios/AlranNative/Sources/Crypto/CryptoManager.swift`, which
  * reimplements the same parameters in CryptoKit and must be kept in step by
  * hand).
  *
@@ -57,5 +57,5 @@ export async function deriveEncryptionKey(passphrase: string, salt: string): Pro
  * than a failed request. The brand makes that a compile error.
  */
 export function personalSyncEncryptionSalt(personalMemberId: PersonalMemberId): string {
-  return `nimbalyst:${personalMemberId}`;
+  return `alran:${personalMemberId}`;
 }

@@ -13,7 +13,7 @@ import type {
   PageMarkEntry,
   TeamPageMarksQueryMessage,
   TeamPageMarksResponseMessage,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 
 export type TeamPageMarksFilters = Pick<TeamPageMarksQueryMessage, 'kind' | 'email' | 'documentIds' | 'projectId'>;
 

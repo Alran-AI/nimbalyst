@@ -491,7 +491,7 @@ describe('destructive change copy', () => {
     const copy = describeTrackerSchemaDestructiveChange({
       displayNamePlural: 'Bugs',
       sharing: 'team',
-      teamName: 'Nimbalyst',
+      teamName: 'Alran',
       blastRadius: [
         entry(
           { kind: 'field-removed', fieldName: 'severity', field: { name: 'severity', type: 'number' } },
@@ -510,7 +510,7 @@ describe('destructive change copy', () => {
       'retire',
     ]);
     expect(copy.options[0].label).toBe('Rename `severity` → `priority` (keeps values)');
-    expect(copy.title).toBe('Change Bugs for Nimbalyst?');
+    expect(copy.title).toBe('Change Bugs for Alran?');
     expect(copy.blastRadius).toBe('7 items have `severity`.');
   });
 });

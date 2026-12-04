@@ -10,7 +10,7 @@ On macOS, GUI applications launched from Finder or the Dock don't inherit the us
 - Custom installation location
 - Any non-standard path
 
-...the `npx` command may not be found by Nimbalyst even though it works in the terminal.
+...the `npx` command may not be found by Alran even though it works in the terminal.
 
 ## The Fix
 The fix implemented in this update does three things:
@@ -41,7 +41,7 @@ If a user reports this issue, ask them to:
 
 1. Check the main process log file at:
    ```
-   ~/Library/Application Support/@nimbalyst/electron/logs/main.log
+   ~/Library/Application Support/@alran/electron/logs/main.log
    ```
 
 2. Look for entries like:
@@ -129,10 +129,10 @@ If the user still gets "npx not found" after this fix:
    $SHELL -ilc 'echo $PATH'
    ```
 
-5. **Check the Nimbalyst logs** to see what PATH was actually used
+5. **Check the Alran logs** to see what PATH was actually used
 
 6. **If npx is in a custom location**, the user may need to:
-   - Restart Nimbalyst after installing Node.js
+   - Restart Alran after installing Node.js
    - Ensure their shell configuration (`.zshrc`, `.bashrc`) properly exports the PATH
    - Consider installing Node.js via Homebrew for better macOS integration
 

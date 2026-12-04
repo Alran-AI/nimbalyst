@@ -3,7 +3,7 @@
  * `setMeta` command (one undo step even when both are set).
  */
 
-import type { ExtensionAITool } from '@nimbalyst/extension-sdk';
+import type { ExtensionAITool } from '@alran/extension-sdk';
 import type { CellStyle, ColumnFormat } from '../types';
 import { applyStyleToRange } from '../cells/cellStyles';
 import { columnIndexToLetter } from '../utils/csvParser';

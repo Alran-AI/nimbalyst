@@ -14,7 +14,7 @@ import {
   relationsForPair,
   type PageRelationOption,
   type PredicateDefinition,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 
 /** The slice of the tracker registry the relation choice reads. */
 export interface TrackerRelationRegistry {

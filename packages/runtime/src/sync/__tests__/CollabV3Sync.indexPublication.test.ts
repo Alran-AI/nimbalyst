@@ -6,7 +6,7 @@ import { createCollabV3Sync } from '../CollabV3Sync';
 import { clearStableCiphertextCache } from '../stableCiphertext';
 import { decrypt } from '../collabV3Crypto';
 import type { PushChangeOutcome } from '../types';
-import { createProjectConfigSync } from '../../../../electron/src/main/services/sync/projectConfigSync';
+import { createProjectConfigSync } from '../projectConfigSync';
 
 /**
  * The burst regression: `SyncedSessionStore` pushes `{ updatedAt }` to the index

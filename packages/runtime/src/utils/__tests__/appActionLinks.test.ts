@@ -26,11 +26,11 @@ describe('renderer app action links', () => {
     });
 
     expect(
-      dispatchAppActionHref('nimbalyst://action/open-project-manager'),
+      dispatchAppActionHref('alran://action/open-project-manager'),
     ).toBe(true);
     expect(send).toHaveBeenCalledWith(
       APP_ACTION_DISPATCH_CHANNEL,
-      'nimbalyst://action/open-project-manager',
+      'alran://action/open-project-manager',
     );
   });
 
@@ -41,12 +41,12 @@ describe('renderer app action links', () => {
       value: { send },
     });
 
-    expect(dispatchAppActionHref('nimbalyst://action/not-allowed')).toBe(true);
+    expect(dispatchAppActionHref('alran://action/not-allowed')).toBe(true);
     expect(send).toHaveBeenCalledWith(
       APP_ACTION_DISPATCH_CHANNEL,
-      'nimbalyst://action/not-allowed',
+      'alran://action/not-allowed',
     );
-    expect(isAppActionHref('nimbalyst://NIM-123')).toBe(false);
+    expect(isAppActionHref('alran://NIM-123')).toBe(false);
     expect(isAppActionHref('https://example.com')).toBe(false);
   });
 });

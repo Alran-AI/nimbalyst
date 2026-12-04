@@ -12,25 +12,22 @@
     "noEmit": true,
     "types": [],
     "paths": {
-      "@nimbalyst/tracker-engine": ["./packages/tracker-engine/src/index.ts"],
-      "@nimbalyst/tracker-engine/*": ["./packages/tracker-engine/src/*"],
-      "@nimbalyst/tracker-schema": ["./packages/tracker-schema/src/index.ts"],
-      "@nimbalyst/tracker-schema/*": ["./packages/tracker-schema/src/*"],
-      "@nimbalyst/runtime": ["./packages/runtime/src/index.ts"],
-      "@nimbalyst/runtime/*": ["./packages/runtime/src/*"],
-      "@nimbalyst/extension-sdk": ["./packages/extension-sdk/src/index.ts"],
-      "@nimbalyst/extension-sdk/file-tree": ["./packages/extension-sdk/src/fileDirectoryTree.ts"],
-      "@nimbalyst/extension-sdk/*": ["./packages/extension-sdk/src/*"]
+      "@alran/tracker-engine": ["./packages/tracker-engine/src/index.ts"],
+      "@alran/tracker-engine/*": ["./packages/tracker-engine/src/*"],
+      "@alran/tracker-schema": ["./packages/tracker-schema/src/index.ts"],
+      "@alran/tracker-schema/*": ["./packages/tracker-schema/src/*"],
+      "@alran/runtime": ["./packages/runtime/src/index.ts"],
+      "@alran/runtime/*": ["./packages/runtime/src/*"],
+      "@alran/extension-sdk": ["./packages/extension-sdk/src/index.ts"],
+      "@alran/extension-sdk/file-tree": ["./packages/extension-sdk/src/fileDirectoryTree.ts"],
+      "@alran/extension-sdk/*": ["./packages/extension-sdk/src/*"]
     }
   },
   "exclude": [
     "**/node_modules",
     "**/dist",
     "**/e2e/**",
-    "packages/electron/marketing/fixtures",
     "packages/collabv3",
-    "packages/marketplace",
-    "packages/electron/release",
     "packages/extension-sdk-docs/examples",
     "worktrees",
     "test-utils"

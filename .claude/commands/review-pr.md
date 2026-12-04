@@ -24,7 +24,7 @@ This command is for when the user wants to actually RUN the PR against a live ap
 
 3. **Hand off the launch command** — do NOT run `pnpm run dev` yourself (house rule). Give the user:
    ```
-   cd <repo>_worktrees/pr-review/packages/electron && pnpm run dev:user2
+   cd <repo>_worktrees/pr-review && pnpm run test
    ```
    Remind them this runs on port 5274 with an isolated `electron-user2` userData dir, so it does NOT disturb their main dev instance on 5273 and does NOT share (or risk corrupting) its SQLite database. It does NOT kill their main instance the way `crystal-run.sh` would.
 

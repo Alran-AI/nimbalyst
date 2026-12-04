@@ -7,7 +7,7 @@
    Diff Mode Styles (AI Edit Review)
    ======================================== */
 
-/* Diff colors use the Nimbalyst diff variables */
+/* Diff colors use the Alran diff variables */
 .spreadsheet-editor revo-grid .cell-diff-added {
   background-color: var(--nim-diff-add-bg) !important;
   color: var(--nim-success);

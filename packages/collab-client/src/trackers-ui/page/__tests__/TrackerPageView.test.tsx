@@ -6,8 +6,8 @@
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { globalRegistry, type TrackerDataModel } from '@nimbalyst/tracker-schema';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
+import { globalRegistry, type TrackerDataModel } from '@alran/tracker-schema';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
 import { TrackerPageView } from '../TrackerPageView';
 import { PlainPageHeader } from '../PlainPageHeader';
 

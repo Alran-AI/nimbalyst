@@ -1,5 +1,5 @@
 import React from 'react';
-import type { TrackerMutationRejection } from '@nimbalyst/collab-client/trackers';
+import type { TrackerMutationRejection } from '@alran/collab-client/trackers';
 
 const REJECTION_EXPLANATIONS: Record<TrackerMutationRejection['code'], string> = {
   recoveryConflict: 'An older queued edit needs review against the recovered item.',

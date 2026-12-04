@@ -23,7 +23,7 @@ import {
 import { setExtensionContributions } from '../extensionContributionsStore';
 import '../../plugins/TransclusionPlugin/transclusionBlockMenu';
 
-const NAME = '@nimbalyst/editor/transclusion';
+const NAME = '@alran/editor/transclusion';
 const COLLAB_RESCAN_DEBOUNCE_MS = 250;
 
 function $upgradeLinksIn(keys: readonly string[]): void {

@@ -14,7 +14,7 @@ const CHECK_SCRIPT = fileURLToPath(new URL('../check-push-authors.mjs', import.m
 // guard (the denylist has to let real authors through) and lands on GitHub as
 // an unverified commit attributed to a person who never wrote it — which is
 // what happened to PR #973 on 2026-07-24.
-const VALID_AUTHOR = { name: 'Ada Contributor', email: 'ada@nimbalyst.dev' };
+const VALID_AUTHOR = { name: 'Ada Contributor', email: 'ada@alran.dev' };
 
 // Git hooks export GIT_DIR / GIT_INDEX_FILE / GIT_WORK_TREE pointing at the
 // REAL checkout, and those override `cwd`. A pre-push hook running this suite
@@ -76,8 +76,8 @@ test('flags the fixture identities from the 2026-07-22 incident', () => {
     [
       'aaa\x1fTest User\x1ftest@example.com\x1fseed',
       'bbb\x1fTest\x1ftest@test\x1finit',
-      'ccc\x1fNIM-367 Gate Author\x1fnimbalyst@example.com\x1fgate fixture',
-      'ddd\x1fAda Contributor\x1fada@nimbalyst.dev\x1fRelease v0.70.3',
+      'ccc\x1fNIM-367 Gate Author\x1falran@example.com\x1fgate fixture',
+      'ddd\x1fAda Contributor\x1fada@alran.dev\x1fRelease v0.70.3',
     ].join('\n'),
   );
   const offenders = findForbiddenAuthors(commits);
@@ -90,9 +90,9 @@ test('flags the fixture identities from the 2026-07-22 incident', () => {
 test('flags synthetic fixture domains that are not example.com', () => {
   const commits = parseGitLog(
     [
-      'aaa\x1fSome Fixture\x1fsomeone@nimbalyst.test\x1fseed',
-      'bbb\x1fSome Fixture\x1fsomeone@nimbalyst.invalid\x1fseed',
-      'ccc\x1fFixture Bot\x1ffixture-valid@nimbalyst.dev\x1fseed',
+      'aaa\x1fSome Fixture\x1fsomeone@alran.test\x1fseed',
+      'bbb\x1fSome Fixture\x1fsomeone@alran.invalid\x1fseed',
+      'ccc\x1fFixture Bot\x1ffixture-valid@alran.dev\x1fseed',
     ].join('\n'),
   );
   assert.deepEqual(

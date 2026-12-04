@@ -24,7 +24,7 @@ export type UserDecisionRequirement = 'escalated' | 'hook-ask';
 
 /**
  * True when canUseTool runs because a PreToolUse hook returned "ask". The SDK forwards the
- * CLI's `decision_reason_type` as `decisionReasonType`; Nimbalyst's own hooks never ask, so
+ * CLI's `decision_reason_type` as `decisionReasonType`; Alran's own hooks never ask, so
  * 'hook' always means a user-configured hook.
  */
 export function isHookAsk(options: { decisionReasonType?: string } | undefined): boolean {

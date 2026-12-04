@@ -17,7 +17,7 @@ import type {
   BackendTerminalReadOptions,
   BackendTerminalReadResult,
   BackendTerminalsService,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 import {
   RUNS_PANEL_ID,
   RUN_CONFIG_PATH,
@@ -47,7 +47,7 @@ type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
 export interface RunManagerDeps {
   terminals: BackendTerminalsService;
-  /** `.nimbalyst/run.json`. `read` resolves null when the file does not exist. */
+  /** `.alran/run.json`. `read` resolves null when the file does not exist. */
   config: {
     read: () => Promise<string | null>;
     write: (text: string) => Promise<void>;
@@ -165,7 +165,7 @@ export class RunManager {
 
   // ─── Config ──────────────────────────────────────────────────────────────
 
-  /** Read `.nimbalyst/run.json`. Runs whose target was removed from the file are stopped. */
+  /** Read `.alran/run.json`. Runs whose target was removed from the file are stopped. */
   reloadConfig(): Promise<void> {
     if (this.loading) return this.loading;
     const loading = (async () => {
@@ -407,7 +407,7 @@ export class RunManager {
         record.externalPid = pid ?? 0;
         this.changed();
         throw new Error(
-          `Port ${target.port} is already in use${pid ? ` by pid ${pid}` : ''}, by a process Nimbalyst did not start. ` +
+          `Port ${target.port} is already in use${pid ? ` by pid ${pid}` : ''}, by a process Alran did not start. ` +
             `"${target.name}" was not started.`
         );
       }
@@ -578,7 +578,7 @@ export class RunManager {
     const previousStatus = this.view(target).status;
     if (previousStatus === 'external') {
       throw new Error(
-        `"${target.name}" is running outside Nimbalyst${record.externalPid ? ` (pid ${record.externalPid})` : ''}. ` +
+        `"${target.name}" is running outside Alran${record.externalPid ? ` (pid ${record.externalPid})` : ''}. ` +
           'It can only be stopped from the Runs panel, which asks the user to confirm.'
       );
     }
@@ -596,7 +596,7 @@ export class RunManager {
   }
 
   /**
-   * Stop a process started outside Nimbalyst that holds a target's port. The
+   * Stop a process started outside Alran that holds a target's port. The
    * panel confirms first, naming `pid`. That confirmation is for the process
    * that held the port when the row was drawn, so the port is looked up again
    * here, and again before a force-kill: a pid that no longer holds the port
@@ -639,8 +639,8 @@ export class RunManager {
     if (!record.terminal) {
       throw new Error(
         status === 'external'
-          ? `No logs: "${target.name}" was not started by Nimbalyst.`
-          : `No logs: "${target.name}" has not been started since Nimbalyst opened this project.`
+          ? `No logs: "${target.name}" was not started by Alran.`
+          : `No logs: "${target.name}" has not been started since Alran opened this project.`
       );
     }
     try {

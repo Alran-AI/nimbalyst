@@ -1,7 +1,7 @@
 {
-  "name": "@nimbalyst/extension-github-issues-importer",
+  "name": "@alran/extension-github-issues-importer",
   "version": "1.0.0",
-  "description": "Built-in GitHub Issues importer for the Nimbalyst tracker",
+  "description": "Built-in GitHub Issues importer for the Alran tracker",
   "main": "dist/index.js",
   "types": "src/index.ts",
   "type": "module",

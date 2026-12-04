@@ -1,6 +1,6 @@
 import React from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { CollabDocumentTypeDescriptor } from '@nimbalyst/collab-client/core';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { CollabDocumentTypeDescriptor } from '@alran/collab-client/core';
 
 export interface SharedNewDocumentMenuItem {
   descriptor: CollabDocumentTypeDescriptor;

@@ -1,13 +1,13 @@
 import React, { useMemo } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
 import {
   getRecordTitle,
   getRecordPriority,
   getFieldByRole,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
-import { UserAvatar } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/UserAvatar';
-import { groupTrackerItemsByTag } from '@nimbalyst/collab-client/trackers';
+} from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import { UserAvatar } from '@alran/runtime/plugins/TrackerPlugin/components/UserAvatar';
+import { groupTrackerItemsByTag } from '@alran/collab-client/trackers';
 import { TrackerSurfaceMessage } from './primitives/TrackerSurfaceMessage';
 import { TrackerSwatchBadge } from './primitives/TrackerSwatchBadge';
 import { NEUTRAL_SWATCH, PRIORITY_COLORS, TYPE_COLORS } from './board/trackerBoardTokens';

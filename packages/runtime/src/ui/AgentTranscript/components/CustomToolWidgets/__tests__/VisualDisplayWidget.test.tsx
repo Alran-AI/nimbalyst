@@ -67,7 +67,7 @@ describe('VisualDisplayWidget', () => {
       <VisualDisplayWidget
         message={{
           toolCall: {
-            toolName: 'mcp__nimbalyst__display_to_user',
+            toolName: 'mcp__alran__display_to_user',
             arguments: {
               items: [{
                 description: 'Profile screen',

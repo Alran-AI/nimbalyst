@@ -25,7 +25,7 @@ import React from 'react';
 import type {
   FeedbackAskArtifact,
   StructuredInputSingleSelectOption,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 import type { FeedbackArtifactActionResolver } from './FeedbackArtifactSubjects';
 
 /**

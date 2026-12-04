@@ -35,7 +35,7 @@ const nodes: ProjectGraphNode[] = [
   // Strategy
   N('obj-1', 'objective', 'Q3 Adoption', { category: 'strategy', progress: 67, x: 200, y: 140, cluster: 'strategy' }),
   N('init-1', 'initiative', 'Extension System', { category: 'strategy', progress: 52, x: 330, y: 260, cluster: 'strategy' }),
-  N('proj-1', 'project', 'Nimbalyst', { category: 'strategy', x: 480, y: 360, cluster: 'strategy' }),
+  N('proj-1', 'project', 'Alran', { category: 'strategy', x: 480, y: 360, cluster: 'strategy' }),
 
   N('plan-1', 'plan', 'Whole Project Graph', { category: 'strategy', status: 'draft', source: 'file', x: 180, y: 380 }),
   N('arch-1', 'architecture-doc', 'Sync Architecture', { category: 'knowledge', sublabel: '4 ADRs', source: 'file', x: 280, y: 540 }),

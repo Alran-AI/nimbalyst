@@ -5,10 +5,10 @@
  * Links section groups them the same way. Body links come from elsewhere (the
  * server's page links index on the web).
  */
-import { globalRegistry, type FieldDefinition } from '@nimbalyst/tracker-schema';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { getRecordTitle } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
-import { deriveRelationshipEdges } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerRelationships';
+import { globalRegistry, type FieldDefinition } from '@alran/tracker-schema';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { getRecordTitle } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import { deriveRelationshipEdges } from '@alran/runtime/plugins/TrackerPlugin/models/trackerRelationships';
 import type { TrackerPageLink } from './pageLinks';
 import { readStoredFieldValue } from '../../trackers/relationshipFieldStorage';
 

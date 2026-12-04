@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 
-import type { PageMarkEntry } from '@nimbalyst/collab-protocol';
+import type { PageMarkEntry } from '@alran/collab-protocol';
 import { filterPageMarks, mergePageMarks, PageMarksChangeFeed, pageMarkRecordsFromTeamIndex, type PageMarkRecord } from '../pageMarks';
 
 function mark(id: string, kind: PageMarkRecord['kind'], on: string | null, extra: Partial<PageMarkRecord> = {}): PageMarkRecord {

@@ -2,8 +2,8 @@
  * Every extension a browser app can pin at build time, and the names derived
  * from each one.
  *
- * Shared by the web console (nimbalyst-collab) and the local wiki's browser
- * view (`@nimbalyst/wiki-web`), so the two cannot disagree about a slug, an
+ * Shared by the web console (alran-collab) and the local wiki's browser
+ * view (`@alran/wiki-web`), so the two cannot disagree about a slug, an
  * emitted path or a `define` identifier. An app chooses which rows it builds;
  * a row it does not build still gets its `define`s, as `null`, so the shared
  * loader in `pinnedExtensionBundles.ts` compiles in every app.
@@ -26,17 +26,17 @@
  * `checkout` names a sibling git checkout of the stravu-editor repo that holds
  * the package, for extensions that live in their own repo and are not
  * installed from npm. An app that does not depend on the package directly
- * finds it there (or under `NIMBALYST_EXTENSION_CHECKOUTS`); see
+ * finds it there (or under `ALRAN_EXTENSION_CHECKOUTS`); see
  * `resolvePinnedExtensionBundle` in `vite.mjs`.
  */
 export const PINNED_EXTENSIONS = [
-  { package: '@nimbalyst/extension-csv-spreadsheet', slug: 'csv-spreadsheet' },
-  { package: '@nimbalyst/mockuplm', slug: 'mockuplm' },
-  { package: '@nimbalyst/excalidraw-extension', slug: 'excalidraw' },
-  { package: '@nimbalyst/extension-datamodellm', slug: 'datamodellm' },
-  { package: 'com-nimbalyst-mindmap', slug: 'mindmap', checkout: 'nimbalyst-mindmap' },
-  { package: '@nimbalyst/namenym', slug: 'namenym', checkout: 'nimbalyst-namenym' },
-  { package: '@nimbalyst/extension-calc-sheets', slug: 'calc-sheets' },
+  { package: '@alran/extension-csv-spreadsheet', slug: 'csv-spreadsheet' },
+  { package: '@alran/mockuplm', slug: 'mockuplm' },
+  { package: '@alran/excalidraw-extension', slug: 'excalidraw' },
+  { package: '@alran/extension-datamodellm', slug: 'datamodellm' },
+  { package: 'com-alran-mindmap', slug: 'mindmap', checkout: 'alran-mindmap' },
+  { package: '@alran/namenym', slug: 'namenym', checkout: 'alran-namenym' },
+  { package: '@alran/extension-calc-sheets', slug: 'calc-sheets' },
 ];
 
 /**
@@ -58,7 +58,7 @@ export function pinnedExtensionEntryId(slug) {
 
 /** The specifier the lazy loader imports while `vite dev` is serving. */
 export function pinnedExtensionDevUrl(slug) {
-  return `/@nimbalyst-extension/${slug}`;
+  return `/@alran-extension/${slug}`;
 }
 
 /** Where the built bundle is emitted, and therefore its deployed URL. */
@@ -72,7 +72,7 @@ export function pinnedExtensionOutputPath(slug, version) {
  * at the version its provenance recorded.
  */
 export function pinnedExtensionEnvPrefix(slug) {
-  return `NIMBALYST_PINNED_${screamingSlug(slug)}`;
+  return `ALRAN_PINNED_${screamingSlug(slug)}`;
 }
 
 /** The `define` identifier holding this extension's public bundle URL. */

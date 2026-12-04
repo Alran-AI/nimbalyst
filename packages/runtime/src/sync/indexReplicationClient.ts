@@ -23,13 +23,13 @@
 import type {
   IndexEntity,
   IndexPageRequestMessage,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 
 /**
  * The response fields this state machine reads. Generic over the raw change
  * payload so a caller can pass its own encrypted wire type; the protocol's
  * `IndexPageResponseMessage` is assignable to it. Field meanings are fixed by
- * `@nimbalyst/collab-protocol/indexReplication.ts`.
+ * `@alran/collab-protocol/indexReplication.ts`.
  */
 export interface IndexPageResponseLike<R> {
   entries: R[];

@@ -8,8 +8,8 @@
  * bundle would crash the first time its editor rendered.
  *
  * A pin that lives in its own repo (mind map) is found as a sibling checkout of
- * stravu-editor or under NIMBALYST_EXTENSION_CHECKOUTS; see
- * `@nimbalyst/web-editors/vite`. Missing it fails the build.
+ * stravu-editor or under ALRAN_EXTENSION_CHECKOUTS; see
+ * `@alran/web-editors/vite`. Missing it fails the build.
  *
  * Last, the editors' pure document code is bundled for Node into
  * `dist/models/editor-models.mjs`, which `nim mcp` loads to edit mind map and
@@ -22,8 +22,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PINNED_EXTENSIONS, pinnedExtensionEnvPrefix } from '@nimbalyst/web-editors/pinned';
-import { findPinnedExtensionRoot } from '@nimbalyst/web-editors/vite';
+import { PINNED_EXTENSIONS, pinnedExtensionEnvPrefix } from '@alran/web-editors/pinned';
+import { findPinnedExtensionRoot } from '@alran/web-editors/vite';
 import { writeThirdPartyLicenses } from './third-party-licenses.mjs';
 import { WIKI_EDITOR_SLUGS, wikiEditorBuildDir } from './wikiEditorPins.mjs';
 
@@ -42,10 +42,10 @@ const env = { ...process.env };
 const roots = {};
 for (const slug of WIKI_EDITOR_SLUGS) {
   const pin = PINNED_EXTENSIONS.find((candidate) => candidate.slug === slug);
-  if (!pin) throw new Error(`[wiki-web] ${slug} is not a pinned extension in @nimbalyst/web-editors`);
+  if (!pin) throw new Error(`[wiki-web] ${slug} is not a pinned extension in @alran/web-editors`);
   const root = findPinnedExtensionRoot(pin, packageRoot);
   if (!root) {
-    const where = pin.checkout ? ` Clone it beside stravu-editor as ${pin.checkout}/ (or set NIMBALYST_EXTENSION_CHECKOUTS) and install its dependencies.` : ' Run pnpm install.';
+    const where = pin.checkout ? ` Clone it beside stravu-editor as ${pin.checkout}/ (or set ALRAN_EXTENSION_CHECKOUTS) and install its dependencies.` : ' Run pnpm install.';
     console.error(`[wiki-web] Could not find ${pin.package}.${where}`);
     process.exit(1);
   }
@@ -79,13 +79,13 @@ await esbuild({
   // The document room client reads Vite's env for its diagnostics switch; nim is a production build.
   define: { 'import.meta.env.DEV': 'false', 'import.meta.env.VITE_COLLAB_CONNECTION_DIAGNOSTICS': '"off"' },
   alias: {
-    '@nimbalyst/mindmap-model': path.join(roots.mindmap, 'src/model.ts'),
-    '@nimbalyst/excalidraw-elements': path.join(roots.excalidraw, 'src/utils/elementFactory.ts'),
-    '@nimbalyst/excalidraw-layout': path.join(roots.excalidraw, 'src/layout/LayoutEngine.ts'),
-    '@nimbalyst/mindmap-codec': path.join(roots.mindmap, 'src/collab/codec.ts'),
-    '@nimbalyst/canvas-codec': path.join(packageRoot, '../runtime/src/canvas/canvasCollabCodec.ts'),
-    '@nimbalyst/html-page-codec': path.join(packageRoot, '../runtime/src/ui/htmlEmbed/htmlPageCodec.ts'),
-    '@nimbalyst/document-sync': path.join(packageRoot, '../runtime/src/sync/DocumentSync.ts'),
+    '@alran/mindmap-model': path.join(roots.mindmap, 'src/model.ts'),
+    '@alran/excalidraw-elements': path.join(roots.excalidraw, 'src/utils/elementFactory.ts'),
+    '@alran/excalidraw-layout': path.join(roots.excalidraw, 'src/layout/LayoutEngine.ts'),
+    '@alran/mindmap-codec': path.join(roots.mindmap, 'src/collab/codec.ts'),
+    '@alran/canvas-codec': path.join(packageRoot, '../runtime/src/canvas/canvasCollabCodec.ts'),
+    '@alran/html-page-codec': path.join(packageRoot, '../runtime/src/ui/htmlEmbed/htmlPageCodec.ts'),
+    '@alran/document-sync': path.join(packageRoot, '../runtime/src/sync/DocumentSync.ts'),
     // One yjs for every codec. The mind map checkout has its own node_modules,
     // and a Y.Map from a second copy fails inside a Y.Doc from the first.
     yjs: path.join(path.dirname(createRequire(path.join(packageRoot, 'package.json')).resolve('yjs')), 'yjs.mjs'),

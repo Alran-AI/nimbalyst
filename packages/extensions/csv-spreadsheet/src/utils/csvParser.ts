@@ -6,8 +6,8 @@ import Papa from 'papaparse';
 import type { SpreadsheetData, Cell, CSVMetadata, CellStyleRanges, ColumnFormat } from '../types';
 import { formattingForFile, formattingFromFile, type SheetFormatting } from '../sheetMeta/formatting';
 
-/** Comment prefix for nimbalyst metadata */
-const METADATA_PREFIX = '# nimbalyst:';
+/** Comment prefix for alran metadata */
+const METADATA_PREFIX = '# alran:';
 
 /**
  * Parse metadata from CSV content (first line comment)
@@ -123,7 +123,7 @@ export function resolveFileDelimiter(content: string, filePath: string): ',' | '
 export interface CsvFileLayout {
   readonly lineEnding: '\n' | '\r\n';
   readonly trailingNewline: boolean;
-  /** The file carried a `# nimbalyst:` line; saves keep it even at defaults. */
+  /** The file carried a `# alran:` line; saves keep it even at defaults. */
   readonly hasMetadataLine: boolean;
 }
 

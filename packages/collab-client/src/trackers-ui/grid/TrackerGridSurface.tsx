@@ -34,7 +34,7 @@ import type {
   ColumnRegular,
   FocusAfterRenderEvent,
 } from '@revolist/revogrid';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
 import {
   getDefaultColumnConfig,
   getFieldForColumn,
@@ -42,21 +42,21 @@ import {
   resolveColumnsForType,
   type TrackerColumnDef,
   type TypeColumnConfig,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
-import { coerceCellValue } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerCellEditors';
+} from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
+import { coerceCellValue } from '@alran/runtime/plugins/TrackerPlugin/components/trackerCellEditors';
 import {
   clausesForField,
   hasActiveFilters,
   withFieldClauses,
   type TrackerFilterSet,
   type TrackerRelationshipLabelResolver,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+} from '@alran/runtime/plugins/TrackerPlugin/models';
 import {
   buildGridSource,
   ROW_ITEM_ID,
   type SortColumn,
   type SortDirection,
-} from '@nimbalyst/collab-client/trackers';
+} from '@alran/collab-client/trackers';
 import { TrackerSurfaceMessage } from '../primitives/TrackerSurfaceMessage';
 import { useTrackersUITeamMembers } from '../TrackersUIProvider';
 import { buildDerivedGridColumn, buildGridActionsColumn, buildGridColumns } from './trackerGridColumns';

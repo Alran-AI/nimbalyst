@@ -10,7 +10,7 @@ import { PageMarkNode } from '../../plugins/PageMarkPlugin/PageMarkNode';
 import { PAGE_MARK_TRANSFORMER } from '../../plugins/PageMarkPlugin/PageMarkTransformer';
 import { setExtensionContributions } from '../extensionContributionsStore';
 
-const NAME = '@nimbalyst/editor/page-mark';
+const NAME = '@alran/editor/page-mark';
 
 export const PageMarkExtension = defineExtension({
   name: NAME,

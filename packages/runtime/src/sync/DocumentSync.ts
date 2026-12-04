@@ -25,7 +25,7 @@
 
 import * as Y from 'yjs';
 import { DocumentDecisionClient } from './DocumentDecisionClient';
-import type { DocumentDecisionCommand, DocumentDecisionDeliveryState, DocumentDecisionAuthority, DocumentDecisionResult } from '@nimbalyst/collab-protocol';
+import type { DocumentDecisionCommand, DocumentDecisionDeliveryState, DocumentDecisionAuthority, DocumentDecisionResult } from '@alran/collab-protocol';
 import type {
   DocumentSyncConfig,
   DocumentSyncMemberId,
@@ -702,7 +702,7 @@ export class DocumentSyncProvider {
     this.clearAwarenessThrottle();
     return this.sendAwarenessImmediately({
       user: { ...user },
-      nimbalystDeparture: { version: 1 },
+      alranDeparture: { version: 1 },
     });
   }
 
@@ -1338,7 +1338,7 @@ export class DocumentSyncProvider {
       const state: AwarenessState = JSON.parse(
         new TextDecoder().decode(stateBytes)
       );
-      if (state.nimbalystDeparture?.version === 1) {
+      if (state.alranDeparture?.version === 1) {
         this.awarenessStates.delete(msg.fromUserId);
         this.awarenessTimestamps.delete(msg.fromUserId);
       } else {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { PanelHostProps } from "@nimbalyst/extension-sdk";
+import type { PanelHostProps } from "@alran/extension-sdk";
 import type { ProjectGraphNode, ProjectGraphSnapshot } from "../types";
 import { ProjectIndex } from "../indexing/projectIndex";
 import { buildPrototypeModel } from "./model";
@@ -334,7 +334,7 @@ export function PrototypeLab({ host }: PanelHostProps) {
       host.close();
       requestAnimationFrame(() =>
         window.dispatchEvent(
-          new CustomEvent("nimbalyst:navigate-tracker-item", {
+          new CustomEvent("alran:navigate-tracker-item", {
             detail: { itemId: id },
           })
         )

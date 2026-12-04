@@ -21,7 +21,7 @@
  * has no document at all, so the factory requires it.
  */
 
-import type { CollaborationCommentsService } from '@nimbalyst/extension-sdk/types/comments';
+import type { CollaborationCommentsService } from '@alran/extension-sdk/types/comments';
 import type {
   CollaborationContext,
   CollaborationStatus,
@@ -31,8 +31,8 @@ import type {
   EditorMenuItem,
   EditorViewport,
   RevisionSnapshotAdapter,
-} from '@nimbalyst/extension-sdk/types/editor';
-import type { ExtensionStorage } from '@nimbalyst/extension-sdk/types/panel';
+} from '@alran/extension-sdk/types/editor';
+import type { ExtensionStorage } from '@alran/extension-sdk/types/panel';
 import type { Awareness } from 'y-protocols/awareness';
 import type { Doc } from 'yjs';
 

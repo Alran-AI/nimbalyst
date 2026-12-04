@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useReducer } from 'react';
-import { useEditorLifecycle } from '@nimbalyst/extension-sdk';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
+import { useEditorLifecycle } from '@alran/extension-sdk';
+import type { EditorHostProps } from '@alran/extension-sdk';
 
 interface JsonNodeProps {
   keyName: string | null;

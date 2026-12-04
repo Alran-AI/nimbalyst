@@ -6,8 +6,8 @@
 /**
  * Excalidraw Extension Styles
  *
- * Uses CSS variables from Nimbalyst's unified theme system (--nim-*).
- * Variables are inherited from the parent Nimbalyst application.
+ * Uses CSS variables from Alran's unified theme system (--nim-*).
+ * Variables are inherited from the parent Alran application.
  */
 
 .excalidraw-editor {

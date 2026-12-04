@@ -1,5 +1,5 @@
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import type { TrackerColumnDef } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import type { TrackerColumnDef } from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 import { getCellValue, resolveColumnFieldName } from './model';
 
 /** Row key holding the tracker item id; prefixed so it cannot collide with a field name. */

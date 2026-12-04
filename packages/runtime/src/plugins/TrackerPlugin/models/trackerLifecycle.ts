@@ -16,7 +16,7 @@
  * the renderer draws the surfaces, and both agree on the rules stated here.
  */
 
-import type { TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { TrackerDataModel } from '@alran/tracker-schema';
 
 export {
   TRACKER_DEPENDENCY_CYCLE_MESSAGE,
@@ -24,7 +24,7 @@ export {
   TRACKER_LOCAL_ISSUE_KEY_MESSAGE,
   TRACKER_NO_TEAM_ISSUE_KEY_MESSAGE,
   TRACKER_UNASSIGNED_ISSUE_KEY_MESSAGE,
-} from '@nimbalyst/tracker-core';
+} from '@alran/tracker-core';
 
 /** Whether a tracker has been retired. Absent means active. */
 export function isTrackerArchived(model: Pick<TrackerDataModel, 'archived'> | null | undefined): boolean {

@@ -1,5 +1,5 @@
 /**
- * The nimbalyst-wiki plugin's Stop hook (`nim hook stop`). Asks the agent, at
+ * The alran-wiki plugin's Stop hook (`nim hook stop`). Asks the agent, at
  * most once per session, to record what the session established in the team's
  * pages, and only when the transcript shows substantive work: a git commit, at
  * least N file edits, or a plan written. Every other stop passes through
@@ -12,10 +12,10 @@
  * lets the stop through.
  *
  * Env:
- *   NIMBALYST_WIKI_NUDGE_MIN_EDITS   edits that count as substance (default 5)
- *   NIMBALYST_WIKI_NUDGE_STATE_DIR   where once-per-session markers live (default:
- *                                     $XDG_STATE_HOME/nimbalyst-wiki, else
- *                                     ~/.claude/state/nimbalyst-wiki; created 0700)
+ *   ALRAN_WIKI_NUDGE_MIN_EDITS   edits that count as substance (default 5)
+ *   ALRAN_WIKI_NUDGE_STATE_DIR   where once-per-session markers live (default:
+ *                                     $XDG_STATE_HOME/alran-wiki, else
+ *                                     ~/.claude/state/alran-wiki; created 0700)
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -27,7 +27,7 @@ export const DEFAULT_MIN_EDITS = 5;
 /** Pages named in the reason; more are left to the capture skill's `pagesForFiles`. */
 const MAX_NAMED_PAGES = 5;
 // The local wiki's root marker (packages/local-wiki FORMAT.md).
-const LOCAL_WIKI_MARKER = '.nimbalyst-wiki.yaml';
+const LOCAL_WIKI_MARKER = '.alran-wiki.yaml';
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 const GIT_COMMIT = /\bgit\b[^|;&\n]*\bcommit\b/;
 const PLAN_PATH = /(^|[\\/])(plans?|\.claude[\\/]plans)[\\/]|(^|[\\/])[^\\/]*plan[^\\/]*\.md$/i;
@@ -49,7 +49,7 @@ export interface StopDecision {
 }
 
 export function minEdits(env: NodeJS.ProcessEnv = process.env): number {
-  const parsed = Number.parseInt(env.NIMBALYST_WIKI_NUDGE_MIN_EDITS ?? '', 10);
+  const parsed = Number.parseInt(env.ALRAN_WIKI_NUDGE_MIN_EDITS ?? '', 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_MIN_EDITS;
 }
 
@@ -107,9 +107,9 @@ export function substanceReason(signals: TranscriptSignals, threshold: number): 
 // Per-user, not the shared temp dir: another local user could otherwise
 // pre-create or read markers named after this user's session ids.
 function stateDir(env: NodeJS.ProcessEnv): string {
-  if (env.NIMBALYST_WIKI_NUDGE_STATE_DIR) return env.NIMBALYST_WIKI_NUDGE_STATE_DIR;
-  if (env.XDG_STATE_HOME) return path.join(env.XDG_STATE_HOME, 'nimbalyst-wiki');
-  return path.join(env.HOME || homedir(), '.claude', 'state', 'nimbalyst-wiki');
+  if (env.ALRAN_WIKI_NUDGE_STATE_DIR) return env.ALRAN_WIKI_NUDGE_STATE_DIR;
+  if (env.XDG_STATE_HOME) return path.join(env.XDG_STATE_HOME, 'alran-wiki');
+  return path.join(env.HOME || homedir(), '.claude', 'state', 'alran-wiki');
 }
 
 function markerPath(sessionId: string, env: NodeJS.ProcessEnv): { dir: string; file: string } {
@@ -128,7 +128,7 @@ export function hasGitRemote(dir: string): boolean {
 }
 
 /**
- * Whether the project has a local wiki: its `.nimbalyst/local-wiki.json`
+ * Whether the project has a local wiki: its `.alran/local-wiki.json`
  * setting, or the default folder's marker. Any failure counts as no.
  */
 export function hasLocalWiki(dir: string): boolean {
@@ -139,7 +139,7 @@ export function hasLocalWiki(dir: string): boolean {
     } catch {
       // not a git checkout: the directory itself is the project
     }
-    return existsSync(path.join(root, '.nimbalyst', 'local-wiki.json')) || existsSync(path.join(root, 'nimbalyst-local', 'wiki', LOCAL_WIKI_MARKER));
+    return existsSync(path.join(root, '.alran', 'local-wiki.json')) || existsSync(path.join(root, 'alran-local', 'wiki', LOCAL_WIKI_MARKER));
   } catch {
     return false;
   }
@@ -198,7 +198,7 @@ export async function decide(
     reason:
       `This session did substantive work (${why}). ` +
       (covered.length > 0 ? `It changed files covered by these wiki pages: ${covered.join(', ')}. ` : '') +
-      'Before stopping, run the /nimbalyst-wiki:capture skill ' +
+      'Before stopping, run the /alran-wiki:capture skill ' +
       (covered.length > 0 ? 'to update those pages or mark them outdated, and ' : '') +
       'to record any decision made or question answered in the wiki pages it affects. ' +
       'If nothing is worth keeping, reply "nothing to record" and stop. This reminder appears once per session.',

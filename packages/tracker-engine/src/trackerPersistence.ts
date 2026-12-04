@@ -39,7 +39,7 @@ import type {
   TrackerTransactionState,
   TrackerMutationRejectCode,
 } from './trackerProtocol.js';
-import type { TeamMemberId } from '@nimbalyst/collab-protocol';
+import type { TeamMemberId } from '@alran/collab-protocol';
 import { mergeLabelMaps } from './trackerLabels.js';
 
 // ============================================================================

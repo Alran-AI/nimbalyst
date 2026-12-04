@@ -10,7 +10,7 @@
  * and `split-label` are data the web console writes, once the labels they
  * name exist.
  */
-import type { ClaimPropertyExtension, FieldPropertyDefinition, LabelDefinition, LabelRegistry, PredicateDefinition } from '@nimbalyst/tracker-schema';
+import type { ClaimPropertyExtension, FieldPropertyDefinition, LabelDefinition, LabelRegistry, PredicateDefinition } from '@alran/tracker-schema';
 import type { KnowledgeGraph } from './ontologyKnowledge';
 import { propertyRange } from './ontologyLabels';
 import { ontologyRecordTitle, stringList, ontologyFieldValue, type OntologyRecordLike } from './ontologyRecords';

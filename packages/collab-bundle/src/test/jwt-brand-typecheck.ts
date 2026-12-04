@@ -2,7 +2,7 @@ import type {
   PersonalJwt,
   TeamJwt,
   TeamMemberId,
-} from '@nimbalyst/runtime/auth/jwtScopes';
+} from '@alran/runtime/auth/jwtScopes';
 import type { TeamRoomAuth } from '../editor/types';
 
 declare const personalJwt: PersonalJwt;

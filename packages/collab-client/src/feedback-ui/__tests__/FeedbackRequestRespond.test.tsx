@@ -14,8 +14,8 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { asTeamMemberId } from '@nimbalyst/runtime/auth/jwtScopes';
-import type { FeedbackArtifact, FeedbackRequestReadModel } from '@nimbalyst/collab-protocol';
+import { asTeamMemberId } from '@alran/runtime/auth/jwtScopes';
+import type { FeedbackArtifact, FeedbackRequestReadModel } from '@alran/collab-protocol';
 
 import { FeedbackRequestRespond, type FeedbackRespondHost } from '../FeedbackRequestRespond';
 import type {
@@ -37,7 +37,7 @@ function makeRequest(
 ): FeedbackRequestReadModel {
   return {
     id: 'req-1',
-    urn: 'nimbalyst://feedback-request/req-1',
+    urn: 'alran://feedback-request/req-1',
     orgId: 'org-1',
     author: { kind: 'user', userId: 'u-greg', onBehalfOfUserId: 'u-greg' },
     subjects: [],

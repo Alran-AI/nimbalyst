@@ -4,7 +4,7 @@ import {
   normalizeGitOperationEntry,
   type GitOperationLogEvent,
   type GitOperationLogWireEntry,
-} from '@nimbalyst/extension-sdk/git-operation-log';
+} from '@alran/extension-sdk/git-operation-log';
 
 const ipc = (window as unknown as {
   electronAPI: {

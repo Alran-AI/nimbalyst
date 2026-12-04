@@ -1,5 +1,5 @@
-import type { TeamJwt, TeamMemberId } from '@nimbalyst/runtime/auth/jwtScopes';
-import type { ReadReceipt } from '@nimbalyst/runtime/readReceipts/readReceipts';
+import type { TeamJwt, TeamMemberId } from '@alran/runtime/auth/jwtScopes';
+import type { ReadReceipt } from '@alran/runtime/readReceipts/readReceipts';
 
 export type Unsubscribe = () => void;
 

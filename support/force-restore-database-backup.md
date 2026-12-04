@@ -1,10 +1,10 @@
 # Force Restore Database from Backup
 
-When a user's Nimbalyst database is in a bad state, they can manually restore from the most recent verified backup.
+When a user's Alran database is in a bad state, they can manually restore from the most recent verified backup.
 
 ## Step 0: find out which storage engine the install is using
 
-**Do this first.** Nimbalyst runs on one of two storage engines, each with its own database and its own backups. Restoring the wrong engine's backup will not recover anything, and can overwrite a good database with an empty one.
+**Do this first.** Alran runs on one of two storage engines, each with its own database and its own backups. Restoring the wrong engine's backup will not recover anything, and can overwrite a good database with an empty one.
 
 Check the flag file:
 
@@ -22,9 +22,9 @@ Or read the first line the database layer logs at startup, in `<app data>/logs/m
 
 | Platform | Path |
 | --- | --- |
-| macOS | `~/Library/Application Support/@nimbalyst/electron` |
-| Windows | `%APPDATA%\@nimbalyst\electron` |
-| Linux | `~/.config/@nimbalyst/electron` |
+| macOS | `~/Library/Application Support/@alran/electron` |
+| Windows | `%APPDATA%\@alran\electron` |
+| Linux | `~/.config/@alran/electron` |
 
 Then follow the matching section below. If the two engines disagree, or the flag names an engine whose folder does not exist, go to [When the flag file is wrong](#when-the-flag-file-is-wrong).
 
@@ -34,7 +34,7 @@ Both engines keep three rolling backups, created every 4 hours and verified befo
 
 | Engine | Live database | Backups |
 | --- | --- | --- |
-| SQLite | `sqlite-db/nimbalyst.sqlite` | `sqlite-db.backups/nimbalyst.backup-{current,previous,oldest}.sqlite` |
+| SQLite | `sqlite-db/alran.sqlite` | `sqlite-db.backups/alran.backup-{current,previous,oldest}.sqlite` |
 | PGLite | `pglite-db/` | `db-backups/pglite-db.backup-{current,previous,oldest}` |
 
 A PGLite install may also have a `pglite-db.backup-<timestamp>` folder sitting directly in the app data folder. That is a database an older build renamed aside when it failed to open; it is usually the user's real data and is worth checking before anything else.
@@ -42,38 +42,38 @@ A PGLite install may also have a `pglite-db.backup-<timestamp>` folder sitting d
 ## Restoring on SQLite
 
 ```bash
-# 1. Quit Nimbalyst completely (Cmd+Q on macOS)
+# 1. Quit Alran completely (Cmd+Q on macOS)
 
 # 2. Navigate to the app data folder (see the table above)
-cd ~/Library/Application\ Support/@nimbalyst/electron
+cd ~/Library/Application\ Support/@alran/electron
 
 # 3. Move the bad database aside, including its WAL/SHM siblings
-mkdir -p sqlite-db.bad && mv sqlite-db/nimbalyst.sqlite* sqlite-db.bad/
+mkdir -p sqlite-db.bad && mv sqlite-db/alran.sqlite* sqlite-db.bad/
 
 # 4. Copy the most recent backup into place
-cp sqlite-db.backups/nimbalyst.backup-current.sqlite sqlite-db/nimbalyst.sqlite
+cp sqlite-db.backups/alran.backup-current.sqlite sqlite-db/alran.sqlite
 
-# 5. Start Nimbalyst
+# 5. Start Alran
 ```
 
-Use `nimbalyst.backup-previous.sqlite` or `nimbalyst.backup-oldest.sqlite` if the most recent one is also bad.
+Use `alran.backup-previous.sqlite` or `alran.backup-oldest.sqlite` if the most recent one is also bad.
 
 On Windows, the same steps in PowerShell:
 
 ```powershell
-cd "$env:APPDATA\@nimbalyst\electron"
+cd "$env:APPDATA\@alran\electron"
 New-Item -ItemType Directory -Force sqlite-db.bad
-Move-Item sqlite-db\nimbalyst.sqlite* sqlite-db.bad\
-Copy-Item sqlite-db.backups\nimbalyst.backup-current.sqlite sqlite-db\nimbalyst.sqlite
+Move-Item sqlite-db\alran.sqlite* sqlite-db.bad\
+Copy-Item sqlite-db.backups\alran.backup-current.sqlite sqlite-db\alran.sqlite
 ```
 
 ## Restoring on PGLite
 
 ```bash
-# 1. Quit Nimbalyst completely (Cmd+Q on macOS)
+# 1. Quit Alran completely (Cmd+Q on macOS)
 
 # 2. Navigate to the app data folder (see the table above)
-cd ~/Library/Application\ Support/@nimbalyst/electron
+cd ~/Library/Application\ Support/@alran/electron
 
 # 3. Rename the bad database (preserves it just in case)
 mv pglite-db pglite-db.bad
@@ -81,7 +81,7 @@ mv pglite-db pglite-db.bad
 # 4. Copy the most recent backup into place
 cp -r db-backups/pglite-db.backup-current pglite-db
 
-# 5. Start Nimbalyst
+# 5. Start Alran
 ```
 
 Use `pglite-db.backup-previous` or `pglite-db.backup-oldest` if the most recent one is also bad.
@@ -89,7 +89,7 @@ Use `pglite-db.backup-previous` or `pglite-db.backup-oldest` if the most recent 
 On Windows, the same steps in PowerShell:
 
 ```powershell
-cd "$env:APPDATA\@nimbalyst\electron"
+cd "$env:APPDATA\@alran\electron"
 Rename-Item pglite-db pglite-db.bad
 Copy-Item -Recurse db-backups\pglite-db.backup-current pglite-db
 ```
@@ -108,7 +108,7 @@ The fingerprint, from `logs/main.log`:
 
 **Do not restore a PGLite backup in this case.** `db-backups/pglite-db.backup-current` will be a backup of the empty database — around 30 MB — and copying it over anything is pure loss. Check sizes before you act: `du -sh sqlite-db pglite-db db-backups/* 2>/dev/null`.
 
-Nimbalyst 0.74.4 and later detect this at startup and correct the flag automatically, so upgrading is the fix. To repair it by hand on an older build, quit the app and point the flag at the engine that actually holds the data:
+Alran 0.74.4 and later detect this at startup and correct the flag automatically, so upgrading is the fix. To repair it by hand on an older build, quit the app and point the flag at the engine that actually holds the data:
 
 ```json
 { "backend": "sqlite", "setAt": "2026-01-01T00:00:00.000Z", "setBy": "user-migration", "forceMigrationFlag": false }

@@ -1,11 +1,11 @@
 import type { JSX } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { autoUpdate, flip, FloatingPortal, offset, shift, useFloating } from '@floating-ui/react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import type {
   TrackerColumnDef,
   TypeColumnConfig,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+} from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 import {
   clausesForField,
   isClauseComplete,
@@ -17,7 +17,7 @@ import {
   type TrackerFilterSet,
   type TrackerGroupBy,
   type TrackerOrdering,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+} from '@alran/runtime/plugins/TrackerPlugin/models';
 import {
   TRACKER_VIEW_MODE_OPTIONS,
   normalizeTrackerViewMode,

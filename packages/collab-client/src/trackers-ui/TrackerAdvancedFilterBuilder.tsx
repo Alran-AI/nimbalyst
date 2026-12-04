@@ -9,7 +9,7 @@
 
 import type { JSX } from 'react';
 import { useState } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import {
   isClauseComplete,
   opsForFieldType,
@@ -18,7 +18,7 @@ import {
   type TrackerFieldFilter,
   type TrackerFilterOp,
   type TrackerFilterSet,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+} from '@alran/runtime/plugins/TrackerPlugin/models';
 import type { TrackerFilterField } from './trackerFilterFields';
 
 export interface TrackerAdvancedFilterBuilderProps {

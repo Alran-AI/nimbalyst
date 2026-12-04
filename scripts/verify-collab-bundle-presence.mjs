@@ -13,7 +13,7 @@ import { build } from 'vite';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..');
 const collabBundleRoot = path.join(repoRoot, 'packages/collab-bundle');
-const collabV3Root = path.resolve(repoRoot, '../nimbalyst-collab/packages/collabv3');
+const collabV3Root = path.resolve(repoRoot, '../alran-collab/packages/collabv3');
 const wranglerPort = 8794;
 const harnessPort = 4187;
 const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -232,13 +232,13 @@ export function serveHarness(root) {
 }
 
 async function main() {
-  const tempRoot = await mkdtemp(path.join(tmpdir(), 'nimbalyst-collab-presence-'));
+  const tempRoot = await mkdtemp(path.join(tmpdir(), 'alran-collab-presence-'));
   let wrangler = null;
   let harnessServer = null;
   let browser = null;
   try {
     execFileSync('npx', [
-      'wrangler', 'd1', 'migrations', 'apply', 'nimbalyst-collabv3', '--local',
+      'wrangler', 'd1', 'migrations', 'apply', 'alran-collabv3', '--local',
     ], {
       cwd: collabV3Root,
       env: { ...process.env, NO_COLOR: '1' },

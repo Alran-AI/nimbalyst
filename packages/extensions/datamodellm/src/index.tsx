@@ -1,7 +1,7 @@
 /**
  * DatamodelLM Extension
  *
- * A Nimbalyst extension for AI-assisted data modeling with visual
+ * A Alran extension for AI-assisted data modeling with visual
  * entity-relationship diagrams.
  *
  * This extension provides:
@@ -12,7 +12,7 @@
  */
 
 import './styles.css';
-import type { ExtensionContext } from '@nimbalyst/extension-sdk';
+import type { ExtensionContext } from '@alran/extension-sdk';
 import { DatamodelLMEditor } from './components/DatamodelLMEditor';
 import { DataModelCollabContentAdapter } from './collab/DataModelCollabContentAdapter';
 

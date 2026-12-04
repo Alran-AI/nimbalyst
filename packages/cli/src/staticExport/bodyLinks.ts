@@ -5,8 +5,8 @@
  * text, so neither the app nor the prerendered HTML shows a dead link:
  *
  * - a page left out of the export, or one the wiki does not have;
- * - `nimbalyst://` and `collab://` references, which open only in the app,
- *   except a tracker item the export carries (`nimbalyst://USR.64`), which
+ * - `alran://` and `collab://` references, which open only in the app,
+ *   except a tracker item the export carries (`alran://USR.64`), which
  *   links to that item's page;
  * - console links to tracker items and team pages, unless the export keeps
  *   them (`outsideRefs: 'console'`). A console link to an item that is in the
@@ -15,7 +15,7 @@
  * What changed is reported, so the person exporting sees what readers lose.
  */
 import * as path from 'node:path';
-import { findLinks, encodeLinkPath, type LocalPage } from '@nimbalyst/local-wiki';
+import { findLinks, encodeLinkPath, type LocalPage } from '@alran/local-wiki';
 
 export type OutsideRefs = 'text' | 'console';
 
@@ -49,10 +49,10 @@ export interface LinkContext {
   trackerItem?: (ref: string) => { id: string; href: string } | null;
 }
 
-const CONSOLE_HOST = /^https?:\/\/console\.nimbalyst\.com\//i;
-const APP_ONLY = /^(nimbalyst|collab):/i;
+const CONSOLE_HOST = /^https?:\/\/console\.alran\.dev\//i;
+const APP_ONLY = /^(alran|collab):/i;
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
-const TRACKER_URN = /^nimbalyst:\/\/(?!doc\/)([^/?#\s]+)\/?$/i;
+const TRACKER_URN = /^alran:\/\/(?!doc\/)([^/?#\s]+)\/?$/i;
 const IMAGE = /!\[[^\]\n]*\]\(\s*<?([^\s)<>]+)>?(?:\s+"[^"]*")?\s*\)/g;
 
 /** Last path segment of a console URL: `.../page/item/<key>`, `.../app/item/<id>`, `.../document/<id>`. */
@@ -65,8 +65,8 @@ function consoleTarget(href: string): string {
 }
 
 /**
- * The tracker item a link names, as an issue key or id: `nimbalyst://USR.64`,
- * or a console item URL. Null for anything else, including `nimbalyst://doc/`.
+ * The tracker item a link names, as an issue key or id: `alran://USR.64`,
+ * or a console item URL. Null for anything else, including `alran://doc/`.
  */
 export function trackerRef(href: string): string | null {
   const urn = TRACKER_URN.exec(href.trim());

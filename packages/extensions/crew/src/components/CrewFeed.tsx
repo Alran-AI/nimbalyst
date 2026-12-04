@@ -4,7 +4,7 @@
  * pinned above everything else.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { MaterialSymbol } from '@nimbalyst/extension-sdk';
+import { MaterialSymbol } from '@alran/extension-sdk';
 import type { CrewFeedEntry, CrewMemberDefinition, CrewMemberSnapshot } from '../shared/types';
 import { CrewAvatar, CrewEvidenceChips, CrewLevelChip } from './CrewBits';
 import { useCrew } from './CrewContext';

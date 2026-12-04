@@ -12,7 +12,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import * as path from 'node:path';
-import type { PagesImportTokenResult } from '@nimbalyst/collab-protocol';
+import type { PagesImportTokenResult } from '@alran/collab-protocol';
 import type { EditorModels } from '../mcp/editorTools.js';
 import type { ToolCaller } from './teamImport.js';
 

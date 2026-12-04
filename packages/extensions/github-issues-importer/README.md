@@ -1,6 +1,6 @@
 # GitHub Issues Importer Extension
 
-Import GitHub issues into the Nimbalyst tracker as **native tracker items** that link back to their source. Imported items behave like any other tracker item — they sync across your team, can be re-typed, commented on, and linked to sessions — while remembering where they came from so you can re-snapshot them when the upstream issue changes.
+Import GitHub issues into the Alran tracker as **native tracker items** that link back to their source. Imported items behave like any other tracker item — they sync across your team, can be re-typed, commented on, and linked to sessions — while remembering where they came from so you can re-snapshot them when the upstream issue changes.
 
 Authentication and repository access go entirely through your installed [GitHub CLI](https://cli.github.com/) (`gh`). No token is ever read or stored by the extension.
 
@@ -8,11 +8,11 @@ Authentication and repository access go entirely through your installed [GitHub 
 
 1. Open a workspace whose git remote points at a GitHub repository.
 2. From the tracker toolbar's **Import** menu, choose **Import from GitHub Issues** (or use the `tracker_import` AI tool).
-3. On first use, Nimbalyst prompts you to enable the importer's backend module (it runs native code via `gh`). Approve it for the workspace.
+3. On first use, Alran prompts you to enable the importer's backend module (it runs native code via `gh`). Approve it for the workspace.
 4. The importer derives the target repo from your git remotes, lists open issues via `gh`, and you pick which to import.
 5. Each imported issue becomes a native tracker item with its body, labels, status, author, and a source reference back to the GitHub issue.
 
-The import **target (binding)** is derived automatically from the workspace's GitHub git remotes, so the importer is zero-config for any repo opened in Nimbalyst. There is no renderer UI in the extension itself — all behavior lives in the backend module; the host owns the import dialog, source chip, and re-snapshot controls.
+The import **target (binding)** is derived automatically from the workspace's GitHub git remotes, so the importer is zero-config for any repo opened in Alran. There is no renderer UI in the extension itself — all behavior lives in the backend module; the host owns the import dialog, source chip, and re-snapshot controls.
 
 ## Requirements
 
@@ -72,7 +72,7 @@ The importer is zero-config. One optional environment variable overrides the def
 
 | Variable | Default | Effect |
 |----------|---------|--------|
-| `NIMBALYST_GH_PATH` | `gh` | Path to the GitHub CLI binary |
+| `ALRAN_GH_PATH` | `gh` | Path to the GitHub CLI binary |
 
 The backend augments `PATH` with common install locations (`/usr/local/bin`, `/opt/homebrew/bin`, `~/.local/bin`, and the Windows equivalents) because Electron's GUI-launch `PATH` often omits them.
 
@@ -119,4 +119,4 @@ vite.backend.config.ts     # backend module build
 
 ## License
 
-Part of Nimbalyst. Authored by Nimbalyst.
+Part of Alran. Authored by Alran.

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { FieldDefinition } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+import type { FieldDefinition } from '@alran/runtime/plugins/TrackerPlugin/models';
 import { TrackerColumnFilterPopover } from '../grid/TrackerColumnFilterPopover';
 
 const statusField: FieldDefinition = {

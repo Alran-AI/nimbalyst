@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState, useMemo, useRef } from 'react';
-import { parseFileMask, matchesFileMask } from '@nimbalyst/extension-sdk/file-mask';
+import { parseFileMask, matchesFileMask } from '@alran/extension-sdk/file-mask';
 import { DiffPeekPopover } from './DiffPeekPopover';
 import { useDiffCache, type DiffGroup } from '../hooks/useDiffCache';
 import { SessionsForFilePane } from './SessionsForFilePane';
@@ -508,7 +508,7 @@ export function ChangesTab({
     // primary root -- and a repo-relative path resolved against the primary
     // root points at the wrong repo, or at nothing. The session itself belongs
     // to the host workspace; addressing it by the repo path gets it rejected.
-    window.dispatchEvent(new CustomEvent('nimbalyst:commit-with-ai', {
+    window.dispatchEvent(new CustomEvent('alran:commit-with-ai', {
       detail: {
         workspacePath: hostWorkspacePath,
         repoPath: workspacePath,

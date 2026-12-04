@@ -11,8 +11,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   $createTrackerReferenceNode,
   TrackerReferenceNode,
-} from '@nimbalyst/runtime/plugins/TrackerLinkPlugin/TrackerReferenceNode';
-import { setTrackerReferenceNodeRenderer } from '@nimbalyst/runtime/plugins/TrackerLinkPlugin/TrackerReferenceNodeRenderer';
+} from '@alran/runtime/plugins/TrackerLinkPlugin/TrackerReferenceNode';
+import { setTrackerReferenceNodeRenderer } from '@alran/runtime/plugins/TrackerLinkPlugin/TrackerReferenceNodeRenderer';
 
 import { createTrackerReferenceResolver } from '../trackerReferenceResolver';
 import { TrackerReferenceResolverProvider } from '../TrackerReferenceResolverContext';

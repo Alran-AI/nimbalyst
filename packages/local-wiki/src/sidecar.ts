@@ -14,7 +14,7 @@ export const SIDECAR_RESERVED_KEYS = ['id', 'title', 'documentType', 'order'] as
 
 /**
  * File suffix (leading dot, lower case) to document type, for the editor
- * types Nimbalyst ships with a shareable editor. Hosts that know the
+ * types Alran ships with a shareable editor. Hosts that know the
  * installed extensions pass their own table (`OpenWikiOptions.editorTypes`).
  */
 export const DEFAULT_EDITOR_TYPES: Readonly<Record<string, string>> = {

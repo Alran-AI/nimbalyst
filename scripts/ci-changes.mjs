@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { classifyChanges } from './validation-inventory.mjs';
-let selection = { docsOnly: false, sandbox: true };
+let selection = { docsOnly: false };
 try {
   const [base, head] = process.argv.slice(2);
   if (!/^[a-f0-9]{40}$/.test(base ?? '') || !/^[a-f0-9]{40}$/.test(head ?? '')) throw new Error('Missing commit identity');
@@ -16,4 +16,4 @@ try {
   selection = classifyChanges(files);
 } catch { /* Missing history or uncertain classifications run everything. */ }
 console.log(JSON.stringify(selection));
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `docs-only=${selection.docsOnly}\nsandbox=${selection.sandbox}\n`);
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `docs-only=${selection.docsOnly}\n`);

@@ -1,20 +1,20 @@
 # Automations Extension
 
-Schedule recurring AI-powered tasks in Nimbalyst. Automations are markdown files with YAML frontmatter that define a schedule, an AI prompt, and where to write the output. When enabled, the scheduler runs the prompt at the configured time and saves results to the output location.
+Schedule recurring AI-powered tasks in Alran. Automations are markdown files with YAML frontmatter that define a schedule, an AI prompt, and where to write the output. When enabled, the scheduler runs the prompt at the configured time and saves results to the output location.
 
 ## How It Works
 
-1. Create a `.md` file in `nimbalyst-local/automations/` with an `automationStatus` YAML frontmatter block
+1. Create a `.md` file in `alran-local/automations/` with an `automationStatus` YAML frontmatter block
 2. Write the AI prompt in the markdown body below the frontmatter
-3. Open the file in Nimbalyst -- a document header appears with schedule controls, a model selector, and a "Run" button
+3. Open the file in Alran -- a document header appears with schedule controls, a model selector, and a "Run" button
 4. Configure the schedule and enable the automation
 5. The scheduler fires at the configured times, sends the prompt to the selected AI provider, and writes results to the output directory
 
-The extension scans `nimbalyst-local/automations/*.md` on activation and every 30 seconds for changes. It uses `setTimeout` chains (not `setInterval`) for timer precision and updates the frontmatter after each run with status, timestamps, and run count.
+The extension scans `alran-local/automations/*.md` on activation and every 30 seconds for changes. It uses `setTimeout` chains (not `setInterval`) for timer precision and updates the frontmatter after each run with status, timestamps, and run count.
 
 ## Quick Start
 
-Create `nimbalyst-local/automations/my-automation.md`:
+Create `alran-local/automations/my-automation.md`:
 
 ```yaml
 ---
@@ -27,7 +27,7 @@ automationStatus:
     time: "09:00"
   output:
     mode: new-file
-    location: nimbalyst-local/automations/my-automation/
+    location: alran-local/automations/my-automation/
     fileNameTemplate: "{{date}}-output.md"
   runCount: 0
 ---
@@ -105,7 +105,7 @@ Creates a new file for each run. The `fileNameTemplate` supports these variables
 ```yaml
 output:
   mode: new-file
-  location: nimbalyst-local/automations/my-automation/
+  location: alran-local/automations/my-automation/
   fileNameTemplate: "{{date}}-output.md"
 ```
 
@@ -116,7 +116,7 @@ Appends each run's output to a single `output.md` file with date headers.
 ```yaml
 output:
   mode: append
-  location: nimbalyst-local/automations/my-automation/
+  location: alran-local/automations/my-automation/
 ```
 
 ### `replace`
@@ -126,7 +126,7 @@ Overwrites a single `output.md` file on each run.
 ```yaml
 output:
   mode: replace
-  location: nimbalyst-local/automations/my-automation/
+  location: alran-local/automations/my-automation/
 ```
 
 ## Document Header
@@ -190,7 +190,7 @@ src/
 ### Execution Flow
 
 1. `activate()` creates an `AutomationScheduler` and an `OutputWriter`
-2. The scheduler scans `nimbalyst-local/automations/*.md` for files with valid `automationStatus` frontmatter
+2. The scheduler scans `alran-local/automations/*.md` for files with valid `automationStatus` frontmatter
 3. For each enabled automation, it calculates the next run time and sets a `setTimeout`
 4. When a timer fires, the scheduler reads the latest prompt body from the file, calls the `onFire` callback
 5. The callback sends the prompt to the AI provider via `services.ai.sendPrompt()`
@@ -200,10 +200,10 @@ src/
 
 ### Extension Services Used
 
-- **filesystem**: `readFile`, `writeFile`, `fileExists`, `findFiles`, `listProjectPaths` -- the scheduler scans `nimbalyst-local/automations/` in every project open in the window's project rail. A project open in several windows is scheduled by one of them. An automation's relative output location and `history.json` resolve against the project that contains the automation file.
+- **filesystem**: `readFile`, `writeFile`, `fileExists`, `findFiles`, `listProjectPaths` -- the scheduler scans `alran-local/automations/` in every project open in the window's project rail. A project open in several windows is scheduled by one of them. An automation's relative output location and `history.json` resolve against the project that contains the automation file.
 - **ui**: `showInfo`, `showWarning`, `showError` -- toast notifications for run status
 - **ai**: `sendPrompt` -- sends the prompt to the configured AI provider and returns the response. The session runs in the project that contains the automation file.
 
 ## Example: Changelog Digest
 
-See `nimbalyst-local/automations/claude-changelog-digest.md` for a working example that fetches and summarizes changelogs from Claude Code and the Claude Agent SDK daily at 8:00 AM.
+See `alran-local/automations/claude-changelog-digest.md` for a working example that fetches and summarizes changelogs from Claude Code and the Claude Agent SDK daily at 8:00 AM.

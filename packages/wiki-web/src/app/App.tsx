@@ -17,11 +17,11 @@ import {
   useCollabPagesState,
   type CollabDocsSession,
   type CollabSidebarCreateMenu,
-} from '@nimbalyst/collab-bundle/docs-ui';
-import { createTrackerReferenceResolver, TrackersUIProvider } from '@nimbalyst/collab-bundle/trackers-ui';
+} from '@alran/collab-bundle/docs-ui';
+import { createTrackerReferenceResolver, TrackersUIProvider } from '@alran/collab-bundle/trackers-ui';
 import { PageEditorServicesContext, type PageEditorServices } from './pageEditorServices';
-import { setWorkspaceFileLinkOpener } from '@nimbalyst/collab-bundle/editor';
-import { MaterialSymbol } from '@nimbalyst/runtime-source/ui/icons/MaterialSymbol';
+import { setWorkspaceFileLinkOpener } from '@alran/collab-bundle/editor';
+import { MaterialSymbol } from '@alran/runtime-source/ui/icons/MaterialSymbol';
 import { wikiApi, wikiChanges } from '../api/client';
 import { isStaticSite, parseStaticLocation, staticRoutePath } from '../api/staticSite';
 import { LocalCollabHost, routePath } from '../host/LocalCollabHost';
@@ -293,7 +293,7 @@ function Shell({
       // An attachment or other file beside the page opens from the server, as the browser shows it.
       if (target.kind === 'outside' && !/\.md$/i.test(target.path) && !/^[a-z][a-z0-9+.-]*:/i.test(href)) {
         window.open(wikiApi.pageFileUrl(openPageId, href.replace(/[?#].*$/, '')), '_blank', 'noopener');
-      } else if (target.kind === 'outside') onNotice(published ? `${target.path} is not part of this published wiki.` : `${target.path} is not a page in this wiki, so it cannot open here. Open it in your editor or in Nimbalyst.`);
+      } else if (target.kind === 'outside') onNotice(published ? `${target.path} is not part of this published wiki.` : `${target.path} is not a page in this wiki, so it cannot open here. Open it in your editor or in Alran.`);
       else navigate(target);
     });
     return () => setWorkspaceFileLinkOpener(null);

@@ -21,7 +21,7 @@ planStatus:
 
 ## Executive Summary
 
-This document reviews the security implications of the Nimbalyst extension system. Extensions are dynamically loaded JavaScript modules that run in the renderer process with access to the host application's React instance, DOM, and IPC bridge.
+This document reviews the security implications of the Alran extension system. Extensions are dynamically loaded JavaScript modules that run in the renderer process with access to the host application's React instance, DOM, and IPC bridge.
 
 ## Current Architecture
 
@@ -29,7 +29,7 @@ This document reviews the security implications of the Nimbalyst extension syste
 
 ```
 1. Discovery
-   ~/Library/Application Support/@nimbalyst/electron/extensions/
+   ~/Library/Application Support/@alran/electron/extensions/
    └── extension-name/
        ├── manifest.json    (declares capabilities, permissions)
        └── dist/index.js    (bundled extension code)
@@ -46,7 +46,7 @@ This document reviews the security implications of the Nimbalyst extension syste
 3. Execution
    - Extension code runs in renderer process
    - Same JavaScript context as host app
-   - Access to window.__nimbalyst_extensions (React, Zustand, etc.)
+   - Access to window.__alran_extensions (React, Zustand, etc.)
    - Access to window.electronAPI (IPC bridge)
 ```
 
@@ -160,7 +160,7 @@ Extensions currently run with the same privileges as the host application:
 
 **Risk**: Extensions share the host's React instance.
 
-**Current state**: Extensions use `window.__nimbalyst_extensions.react`.
+**Current state**: Extensions use `window.__alran_extensions.react`.
 
 **Concerns**:
 - Extensions could monkey-patch React

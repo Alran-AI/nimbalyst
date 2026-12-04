@@ -4,8 +4,8 @@ import React from 'react';
 import { indexedDB as fakeIndexedDB } from 'fake-indexeddb';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { asTeamJwt, asTeamMemberId } from '@nimbalyst/runtime/auth/jwtScopes';
-import type { TrackerIdentity } from '@nimbalyst/runtime/core/DocumentService';
+import { asTeamJwt, asTeamMemberId } from '@alran/runtime/auth/jwtScopes';
+import type { TrackerIdentity } from '@alran/runtime/core/DocumentService';
 import { createFakeServer } from '../../../../tracker-engine/src/__tests__/fakeTrackerServer';
 import { BrowserTrackerDataSource } from '../../trackers/browser/BrowserTrackerDataSource';
 import {

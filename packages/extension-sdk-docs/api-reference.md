@@ -1,6 +1,6 @@
 # API Reference
 
-This document summarizes the main TypeScript exports from `@nimbalyst/extension-sdk`.
+This document summarizes the main TypeScript exports from `@alran/extension-sdk`.
 
 ## Main Imports
 
@@ -15,13 +15,13 @@ import type {
   ExtensionToolResult,
   PanelHostProps,
   SettingsPanelProps,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
-import { REQUIRED_EXTERNALS, validateExtensionBundle } from '@nimbalyst/extension-sdk';
-import { createExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+import { REQUIRED_EXTERNALS, validateExtensionBundle } from '@alran/extension-sdk';
+import { createExtensionConfig } from '@alran/extension-sdk/vite';
 
 // Collaboration: per-extension Y.Doc content contract
-import type { CollabContentAdapter } from '@nimbalyst/extension-sdk';
+import type { CollabContentAdapter } from '@alran/extension-sdk';
 ```
 
 ## Extension Entry Point
@@ -218,12 +218,12 @@ interface ChatCompletionStreamHandle {
 
 ## Custom Editors
 
-Custom editors receive a single `host` prop. Use the `useEditorLifecycle` hook (from `@nimbalyst/extension-sdk`) to handle all lifecycle concerns.
+Custom editors receive a single `host` prop. Use the `useEditorLifecycle` hook (from `@alran/extension-sdk`) to handle all lifecycle concerns.
 
 ### useEditorLifecycle Hook
 
 ```ts
-import { useEditorLifecycle } from '@nimbalyst/extension-sdk';
+import { useEditorLifecycle } from '@alran/extension-sdk';
 
 function useEditorLifecycle<T = string>(
   host: EditorHost,
@@ -443,8 +443,8 @@ interface PanelHost {
 
 ### `ExtensionDataAccess`
 
-Read-only access to Nimbalyst's local PGLite database. Requires
-`"nimbalyst-database-read"` in `permissions.catalog` on the manifest.
+Read-only access to Alran's local PGLite database. Requires
+`"alran-database-read"` in `permissions.catalog` on the manifest.
 
 ```ts
 interface ExtensionDataAccess {
@@ -456,7 +456,7 @@ interface ExtensionDataAccess {
 ```
 
 Tables and columns are not part of any stable contract -- the surface is
-intended for built-in extensions and will be redesigned when Nimbalyst's
+intended for built-in extensions and will be redesigned when Alran's
 storage layer ports to native SQLite. Pin to the host version you tested
 against.
 
@@ -562,15 +562,15 @@ import type {
   BackendModuleEnablement,
   ExtensionPermissionId,
   PermissionRiskTier,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 type BackendModuleRuntime = 'utility-process' | 'worker-thread';
 type PermissionRiskTier = 'low' | 'elevated' | 'high';
 
 type ExtensionPermissionId =
   | 'workspace-files'
-  | 'nimbalyst-database-read'
-  | 'nimbalyst-database-write'
+  | 'alran-database-read'
+  | 'alran-database-write'
   | 'secrets-read'
   | 'mcp-server-register';
 
@@ -592,7 +592,7 @@ interface BackendModuleContribution {
 Manifest cap (also exported as a constant):
 
 ```ts
-import { MAX_BACKEND_MODULES_PER_EXTENSION } from '@nimbalyst/extension-sdk';
+import { MAX_BACKEND_MODULES_PER_EXTENSION } from '@alran/extension-sdk';
 // 8
 ```
 
@@ -603,7 +603,7 @@ import {
   validateBackendModules,
   assertBackendModulesValid,
   type BackendModuleValidationIssue,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 // Pure check -- returns the list of issues (empty = valid)
 const issues = validateBackendModules(manifest.contributions?.backendModules);
@@ -675,7 +675,7 @@ Use `createExtensionConfig()` to get the correct externalization and output shap
 
 ```ts
 import react from '@vitejs/plugin-react';
-import { createExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+import { createExtensionConfig } from '@alran/extension-sdk/vite';
 
 export default createExtensionConfig({
   entry: './src/index.tsx',
@@ -686,7 +686,7 @@ export default createExtensionConfig({
 ## Validation Helpers
 
 ```ts
-import { validateExtensionBundle } from '@nimbalyst/extension-sdk';
+import { validateExtensionBundle } from '@alran/extension-sdk';
 
 const result = await validateExtensionBundle('/path/to/extension');
 ```
@@ -702,4 +702,4 @@ interface ValidationResult {
 
 ## Required Externals
 
-`REQUIRED_EXTERNALS` exports the package names that must stay external in your build because Nimbalyst provides them at runtime.
+`REQUIRED_EXTERNALS` exports the package names that must stay external in your build because Alran provides them at runtime.

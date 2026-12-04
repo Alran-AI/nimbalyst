@@ -21,7 +21,7 @@ interface Window {
   __mockupAnnotationTimestamp?: number | null;
 }
 
-declare module '@nimbalyst/runtime' {
+declare module '@alran/runtime' {
   export interface DrawingPath {
     color: string;
     width?: number;

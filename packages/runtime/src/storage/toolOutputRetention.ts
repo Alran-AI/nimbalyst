@@ -59,11 +59,11 @@ const TOMBSTONE_MIN_BYTES = 512;
  *
  * Two kinds are deliberately declined:
  *
- * `nimbalystToolResult` -- Nimbalyst's own tool-result envelope. For an
+ * `alranToolResult` -- Alran's own tool-result envelope. For an
  * AskUserQuestion call, its `result` is the USER'S ANSWERS: their own words,
  * around 1 KB (comfortably over the threshold), with no server copy anywhere.
  * The row records `tool_use_id` but NOT the tool name -- that lives on the
- * separate `nimbalyst_tool_use` row -- so a per-row pure rewrite cannot tell an
+ * separate `alran_tool_use` row -- so a per-row pure rewrite cannot tell an
  * answer from a database dump. Discriminating by size or by sniffing the body
  * would be destroying user data on a heuristic, which
  * `.claude/rules/destructive-data-paths.md` forbids. We decline the whole shape
@@ -75,7 +75,7 @@ const TOMBSTONE_MIN_BYTES = 512;
  * time; reclaiming it from history belongs with that pass, not this one.
  */
 function isRetentionEligible(kind: PayloadSlotKind): boolean {
-  return kind !== 'nimbalystToolResult' && kind !== 'claudeThinkingSignature';
+  return kind !== 'alranToolResult' && kind !== 'claudeThinkingSignature';
 }
 
 /**

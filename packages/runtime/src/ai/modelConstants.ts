@@ -474,7 +474,7 @@ export const CLAUDE_CODE_NATIVE_1M_VARIANTS: readonly ClaudeCodeVariant[] = [
  *
  * The row exists because the plain row is NOT always 1M: a Pro account has to
  * opt in (1M costs usage credits there), and any session behind an
- * `ANTHROPIC_BASE_URL` gateway — including Nimbalyst's own CLI observation proxy
+ * `ANTHROPIC_BASE_URL` gateway — including Alran's own CLI observation proxy
  * — loses the plan-based auto-upgrade unless `[1m]` is explicit. Measured on one
  * Max account minutes apart (CLI 2.1.220): direct, bare `opus` reports a 1M
  * window; through the loopback proxy the same `opus` reports 200k and the
@@ -600,7 +600,7 @@ export const DEFAULT_MODELS = {
  * Curated preset list of models for the OpenCode agent.
  *
  * OpenCode itself uses `<providerID>/<modelID>` (e.g. `anthropic/claude-sonnet-4-5`).
- * In Nimbalyst's model registry we wrap that with the `opencode:` prefix so the
+ * In Alran's model registry we wrap that with the `opencode:` prefix so the
  * provider-router knows which agent to dispatch to. The OpenCode protocol layer
  * strips the prefix before forwarding to the SDK.
  *

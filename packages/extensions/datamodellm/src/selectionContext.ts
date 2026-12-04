@@ -1,4 +1,4 @@
-import type { EditorContextItem } from '@nimbalyst/extension-sdk';
+import type { EditorContextItem } from '@alran/extension-sdk';
 import type { Database, Entity, Field, Relationship } from './types';
 
 const TEXT_LIMIT = 240;

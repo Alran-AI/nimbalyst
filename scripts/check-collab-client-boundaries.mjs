@@ -63,11 +63,11 @@ export const COLLAB_CLIENT_FORBIDDEN_DEPENDENCIES = [
     test: (id) => /(^|\/)(?:node_modules\/)?react-dom(?:\/|$)/.test(id),
   },
   {
-    name: '@nimbalyst/extension-sdk',
-    test: (id) => id === '@nimbalyst/extension-sdk'
-      || id.startsWith('@nimbalyst/extension-sdk/')
+    name: '@alran/extension-sdk',
+    test: (id) => id === '@alran/extension-sdk'
+      || id.startsWith('@alran/extension-sdk/')
       || id.includes('/packages/extension-sdk/')
-      || id.includes('/node_modules/@nimbalyst/extension-sdk/'),
+      || id.includes('/node_modules/@alran/extension-sdk/'),
   },
   {
     name: 'Electron',

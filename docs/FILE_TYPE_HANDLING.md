@@ -1,10 +1,10 @@
 # File Type Handling and Custom Editors
 
-This document explains how Nimbalyst handles different file types and how extensions can register custom editors for new file formats.
+This document explains how Alran handles different file types and how extensions can register custom editors for new file formats.
 
 ## Overview
 
-Nimbalyst has a multi-layered approach to file type handling:
+Alran has a multi-layered approach to file type handling:
 
 1. **Default text-based files**: Markdown, plain text, code files open in the Lexical editor
 2. **Built-in custom editors**: Mockup files (.mockup.html), DataModel files (.datamodel.json)
@@ -47,7 +47,7 @@ During app startup, `ExtensionHandlers.initializeExtensionFileTypes()` scans all
 The file exclusion system (`fileFilters.ts`) has two parts:
 
 **1. Excluded Extensions List**
-Binary and non-text file types that Nimbalyst doesn't handle by default:
+Binary and non-text file types that Alran doesn't handle by default:
 - Images: .png, .jpg, .gif, etc.
 - Documents: .pdf, .doc, .xlsx, etc.
 - Archives: .zip, .tar, .gz, etc.

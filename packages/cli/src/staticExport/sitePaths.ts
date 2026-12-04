@@ -4,7 +4,7 @@
  * link reads like the tree. The id is the tiebreaker when two names fold to
  * the same path. Table rows have no file, so they live under `items/<id>`.
  */
-import { STATIC_SITE_DATA_DIR, type LocalPage, type LocalTrackerItem } from '@nimbalyst/local-wiki';
+import { STATIC_SITE_DATA_DIR, type LocalPage, type LocalTrackerItem } from '@alran/local-wiki';
 
 /** Top-level folders the site itself uses; a page that folds to one gets its id appended. */
 const RESERVED_TOP = new Set(['assets', 'extensions', 'html-embed', STATIC_SITE_DATA_DIR, 'search', 'types', 'items', '404.html', 'index.html']);

@@ -8,8 +8,8 @@
  * updates every chip pointing at it with no document edit.
  *
  * Serializes to a portable markdown link via {@link TrackerReferenceTransformer}:
- * a console link (`https://console.nimbalyst.com/.../page/item/NIM-123`) for
- * references created once the host registered one, `nimbalyst://NIM-123` for
+ * a console link (`https://console.alran.dev/.../page/item/NIM-123`) for
+ * references created once the host registered one, `alran://NIM-123` for
  * older ones, which keep the form they were written in.
  *
  * React-free: `./TrackerReferenceNode.tsx` registers the React decorator and
@@ -19,7 +19,7 @@
 import type { DOMConversionMap, DOMExportOutput, EditorConfig, LexicalEditor, LexicalNode, NodeKey, SerializedLexicalNode, Spread } from 'lexical';
 import type { JSX } from 'react';
 import { DecoratorNode } from 'lexical';
-export declare const TRACKER_REFERENCE_URN_SCHEME = "nimbalyst://";
+export declare const TRACKER_REFERENCE_URN_SCHEME = "alran://";
 export type TrackerReferenceView = 'chip' | 'card' | 'statements';
 export declare function normalizeTrackerReferenceView(view: unknown): TrackerReferenceView;
 /** A relation is a predicate id; anything else (empty, non-string) is a plain link. */
@@ -31,7 +31,7 @@ export type SerializedTrackerReferenceNode = Spread<{
     /** Predicate id of the named relation this link states; absent = plain link. */
     relation?: string | null;
     /**
-     * The link as written, when it is not `nimbalyst://<referenceKey>`: a
+     * The link as written, when it is not `alran://<referenceKey>`: a
      * console link. Kept so the body round-trips byte for byte.
      */
     href?: string | null;
@@ -66,7 +66,7 @@ export declare class TrackerReferenceNode extends DecoratorNode<JSX.Element | nu
     getView(): TrackerReferenceView;
     setView(view: TrackerReferenceView): this;
     getRelation(): string | null;
-    /** The link as written, or null for the `nimbalyst://<referenceKey>` form. */
+    /** The link as written, or null for the `alran://<referenceKey>` form. */
     getHref(): string | null;
     /** The link text as written, or null when it was the reference key. */
     getLabel(): string | null;
@@ -74,7 +74,7 @@ export declare class TrackerReferenceNode extends DecoratorNode<JSX.Element | nu
 }
 /**
  * `href` is the link as read from markdown or JSON (null for the
- * `nimbalyst://KEY` form). Leave it undefined for a reference created now: it
+ * `alran://KEY` form). Leave it undefined for a reference created now: it
  * then gets the host's link for the key (see `setTrackerReferenceHrefBuilder`),
  * fixed at creation so every later export, headless ones included, writes the
  * same link. `label` is the link text as read, null when it was the key.

@@ -31,7 +31,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import {
   isClauseComplete,
   OP_LABELS,
@@ -39,7 +39,7 @@ import {
   withFieldClauses,
   type TrackerFieldFilter,
   type TrackerFilterSet,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+} from '@alran/runtime/plugins/TrackerPlugin/models';
 import type { TrackerFilterField } from './trackerFilterFields';
 import {
   buildTokenSuggestions,
@@ -57,7 +57,7 @@ const TrackerFilterOmniboxMenu = lazy(() =>
   }))
 );
 
-export const TRACKER_FOCUS_SEARCH_EVENT = 'nimbalyst:tracker-focus-search';
+export const TRACKER_FOCUS_SEARCH_EVENT = 'alran:tracker-focus-search';
 
 export function dispatchTrackerFocusSearch(): void {
   window.dispatchEvent(new CustomEvent(TRACKER_FOCUS_SEARCH_EVENT));

@@ -64,7 +64,7 @@ describe('#1711 conversation projection', () => {
 
   it.each(['item/started', 'item/completed'])('preserves actionable schemas and identity at %s', async method => {
     const result = await project({
-      id: 'call', type: 'mcpToolCall', server: 'nimbalyst', tool: 'PromptForUserInput',
+      id: 'call', type: 'mcpToolCall', server: 'alran', tool: 'PromptForUserInput',
       status: method === 'item/started' ? 'inProgress' : 'completed',
       arguments: { fields: [{ id: 'draft', type: 'editText', label: 'Review', initialText: 'draft'.repeat(4000) }] },
       result: { content: [{ type: 'text', text: JSON.stringify({ answers: { draft: 'answer'.repeat(4000) } }) }] },

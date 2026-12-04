@@ -53,7 +53,7 @@ Do **not** merge with old `PUBLIC_RELEASE_NOTES.md` content. Always rebuild it f
    ```
    For each SHA, resolve the GitHub handle from the commit itself, not from the PR list:
    ```bash
-   gh api repos/nimbalyst/nimbalyst/commits/<sha> --jq '.author.login'
+   gh api repos/alran/alran/commits/<sha> --jq '.author.login'
    ```
    This is authoritative. Do **not** derive the contributor list from `gh pr list` filtered by merge date — a contribution that landed by cherry-pick shows its PR as `CLOSED`, never `MERGED`, and is invisible to that query. In the v0.75.5 -> v0.76.2 range, PR #955 (@Yogitmeister) was exactly that case, and a merge-date query would have dropped them.
 
@@ -155,7 +155,7 @@ Do **not** merge with old `PUBLIC_RELEASE_NOTES.md` content. Always rebuild it f
 3. **Verify the result**:
    ```bash
    gh release view [VERSION] --json url,isPrerelease,isDraft
-   gh api repos/nimbalyst/nimbalyst/releases/latest --jq '{tag: .tag_name, prerelease: .prerelease, draft: .draft}'
+   gh api repos/alran/alran/releases/latest --jq '{tag: .tag_name, prerelease: .prerelease, draft: .draft}'
    ```
    Confirm:
    - `isPrerelease` is now `false`

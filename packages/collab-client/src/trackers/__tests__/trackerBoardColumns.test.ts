@@ -2,14 +2,14 @@
 /** Pure board column derivation and relationship-safe drop writes. */
 
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
 import {
   loadBuiltinTrackers,
   globalRegistry,
   normalizeRelationshipValue,
   type TrackerRelationshipValue,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import { buildKanbanStatusColumns } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+} from '@alran/runtime/plugins/TrackerPlugin/models';
+import { buildKanbanStatusColumns } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
 import {
   buildTrackerBoardColumns,
   groupItemsIntoBoardColumns,

@@ -28,13 +28,13 @@ import type {
   FeedbackRequestReadModel,
   FeedbackResponse,
   FeedbackResponseValidationError,
-} from '@nimbalyst/collab-protocol';
-import type { TeamMemberId } from '@nimbalyst/runtime/auth/jwtScopes';
+} from '@alran/collab-protocol';
+import type { TeamMemberId } from '@alran/runtime/auth/jwtScopes';
 import {
   getFeedbackTextAnswerMaxLength,
   getFeedbackAsksForRecipient,
   validateFeedbackResponse,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 
 /** The sentinel `RequestUserInput` already puts in `selectedId` for a write-in. */
 export const OTHER_OPTION_ID = '__other__';

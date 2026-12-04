@@ -1,9 +1,9 @@
 {
-  "name": "@nimbalyst/animation",
+  "name": "@alran/animation",
   "version": "1.0.0",
   "private": true,
   "description": "Step-based animation editor for technical explainer diagrams",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.mjs",
   "type": "module",
   "types": "src/index.tsx",

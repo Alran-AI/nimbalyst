@@ -15,7 +15,7 @@ The transcript integration involves building a web bundle (React + TypeScript) a
 
 ```
 packages/ios/
-├── NimbalystNative/Tests/
+├── AlranNative/Tests/
 │   ├── DatabaseManagerTests.swift       # Database layer tests
 │   └── TranscriptWebViewTests.swift     # Web view integration tests
 ├── src/transcript/                      # Transcript web source
@@ -46,15 +46,15 @@ pnpm exec vite build --config vite.config.transcript.ts
 
 **Run Swift tests only:**
 ```bash
-cd NimbalystNative
+cd AlranNative
 swift test --enable-code-coverage
 ```
 
 **Build iOS app only:**
 ```bash
-cd NimbalystApp
+cd AlranApp
 xcodegen generate
-xcodebuild -project NimbalystApp.xcodeproj -scheme NimbalystApp \
+xcodebuild -project AlranApp.xcodeproj -scheme AlranApp \
   -destination 'platform=iOS Simulator,name=iPhone 15' clean build
 ```
 
@@ -62,22 +62,22 @@ xcodebuild -project NimbalystApp.xcodeproj -scheme NimbalystApp \
 
 `swift test --filter DocumentSync` covers ordered transactional batches and runs a local encrypted WebSocket fixture on macOS. The transport test downloads 2,293 files, interrupts after 50, refreshes credentials, and verifies the resumed request contains the partial cache and the fresh token. No real account or production sync state is used.
 
-For the full Files UI test, start `node packages/ios/scripts/document-sync-fixture.cjs --interrupt` from the repository root. It prints an ephemeral port. Pass that port to the test runner using `TEST_RUNNER_NIMBALYST_DOCUMENT_FIXTURE_URL=http://127.0.0.1:<port>` when running `xcodebuild test -only-testing:NimbalystNavigationUITests/NavigationContinuityTests/testFilesDownloadsLargeProjectAndRetriesInterruptedSync` with the scheme and simulator destination below. Stop that fixture process afterward. This one test is skipped when its local server URL is absent; the ordinary navigation tests have no server dependency. The app accepts the fixture only in a debug screenshot launch and uses an in-memory database.
+For the full Files UI test, start `node packages/ios/scripts/document-sync-fixture.cjs --interrupt` from the repository root. It prints an ephemeral port. Pass that port to the test runner using `TEST_RUNNER_ALRAN_DOCUMENT_FIXTURE_URL=http://127.0.0.1:<port>` when running `xcodebuild test -only-testing:AlranNavigationUITests/NavigationContinuityTests/testFilesDownloadsLargeProjectAndRetriesInterruptedSync` with the scheme and simulator destination below. Stop that fixture process afterward. This one test is skipped when its local server URL is absent; the ordinary navigation tests have no server dependency. The app accepts the fixture only in a debug screenshot launch and uses an in-memory database.
 
 The test opens Files, interrupts a download, allows automatic recovery or taps Retry when offered, waits for 2,293 files, and opens a downloaded document in the real editor. Simulator acceptance does not establish physical-device peak memory or production rollout acceptance.
 
 ## Navigation Continuity
 
-`NimbalystNavigationUITests` exercises the production `MainNavigationView` with an in-memory demo account. It opens a project and session, types an unsent draft, rotates through portrait and both landscape orientations, and verifies the selected session, draft, Back navigation, and that wide screens keep the session list visible beside the transcript. The split view uses both columns with at least 700 points of available width, including iPhones whose native horizontal size class stays compact in landscape. Run the rotation test on a regular iPhone Pro, a Pro Max, and an iPad:
+`AlranNavigationUITests` exercises the production `MainNavigationView` with an in-memory demo account. It opens a project and session, types an unsent draft, rotates through portrait and both landscape orientations, and verifies the selected session, draft, Back navigation, and that wide screens keep the session list visible beside the transcript. The split view uses both columns with at least 700 points of available width, including iPhones whose native horizontal size class stays compact in landscape. Run the rotation test on a regular iPhone Pro, a Pro Max, and an iPad:
 
 ```bash
-cd packages/ios/NimbalystApp
+cd packages/ios/AlranApp
 xcodegen generate
-xcodebuild -project NimbalystApp.xcodeproj -scheme NimbalystApp \
+xcodebuild -project AlranApp.xcodeproj -scheme AlranApp \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' \
   -destination 'platform=iOS Simulator,name=iPad Pro 11-inch (M5)' \
-  -only-testing:NimbalystNavigationUITests/NavigationContinuityTests/testSessionDraftAndBackHistorySurviveRotation \
+  -only-testing:AlranNavigationUITests/NavigationContinuityTests/testSessionDraftAndBackHistorySurviveRotation \
   -parallel-testing-enabled NO -collect-test-diagnostics never test
 ```
 
@@ -96,8 +96,8 @@ This is the one path in the app that unit tests cannot finish. Know which half y
 | Layer | Tests |
 |-------|-------|
 | Desktop snapshot + row ranking + coalescing | `packages/electron/src/main/tray/__tests__/fleetActivity.test.ts` |
-| Server decision, APNs payload, per-device recovery, token rotation and retries | `collabv3/test/liveActivity.test.ts`, `liveActivityRecovery.test.ts` (nimbalyst-collab) |
-| Card text, attributes decoding, permission recovery and activity-token ownership | `NimbalystNative/Tests/FleetActivityTests.swift` |
+| Server decision, APNs payload, per-device recovery, token rotation and retries | `collabv3/test/liveActivity.test.ts`, `liveActivityRecovery.test.ts` (alran-collab) |
+| Card text, attributes decoding, permission recovery and activity-token ownership | `AlranNative/Tests/FleetActivityTests.swift` |
 
 Everything up to the APNs request is pure and tested. The APNs round trip and the rendered card are not.
 
@@ -105,13 +105,13 @@ Everything up to the APNs request is pure and tested. The APNs round trip and th
 
 **ActivityKit does not vend push tokens in the simulator.** No push-to-start token means the server has nothing to send to, so the card can never appear there — and because the app deliberately never calls `Activity.request`, there is no local-start path to fall back on either. `xcrun simctl push` does not substitute: it delivers to the app, not to an activity the system has no token for.
 
-Layout work therefore needs either a SwiftUI preview in `NimbalystWidgets` or a real device.
+Layout work therefore needs either a SwiftUI preview in `AlranWidgets` or a real device.
 
 ### Verifying on a device
 
 1. Install a **TestFlight or Release-signed** build over the existing installation. Recovery acceptance must preserve existing registrations; do not delete the app to make the test pass. If testing a switch from a development-signed build, diagnose its token environment separately: the source entitlements alone do not prove the installed signature uses production APNs. Check the shipped app with `codesign -d --entitlements :- YourApp.app`.
 2. Confirm Settings > **Session Fleet Live Activity** is on, and that Live Activities are enabled for the app in iOS Settings.
-3. Watch the token reach the server. The app logs `Sent Live Activity <kind> token registration` (subsystem `com.nimbalyst.app`, category `SyncManager`); the server side is visible in `wrangler tail`.
+3. Watch the token reach the server. The app logs `Sent Live Activity <kind> token registration` (subsystem `com.alran.app`, category `SyncManager`); the server side is visible in `wrangler tail`.
 4. On the Mac, start a session and let it ask for approval. The desktop publishes on transitions plus a 5-minute heartbeat, so a quiet fleet will not produce a card.
 5. Check all four: the Lock Screen card, the Dynamic Island compact and expanded presentations, that tapping a row opens the right session, and that the card **ends** when the fleet goes quiet rather than lingering.
 6. Leave it running past the 12-minute stale window with the Mac asleep — the card should dim, not keep asserting a stale count.
@@ -156,8 +156,8 @@ The CI pipeline has three jobs:
 
 ### Running Tests in Xcode
 
-1. Open `NimbalystApp/NimbalystApp.xcodeproj`
-2. Select the `NimbalystNative` scheme
+1. Open `AlranApp/AlranApp.xcodeproj`
+2. Select the `AlranNative` scheme
 3. Press `Cmd+U` to run tests
 
 ## Debugging Test Failures
@@ -170,13 +170,13 @@ If `testTranscriptBundleExists` fails:
    ```bash
    cd packages/ios
    pnpm exec vite build --config vite.config.transcript.ts
-   mkdir -p NimbalystApp/Resources/transcript-dist
-   cp dist-transcript/transcript.html NimbalystApp/Resources/transcript-dist/
-   cp -R dist-transcript/assets NimbalystApp/Resources/transcript-dist/
+   mkdir -p AlranApp/Resources/transcript-dist
+   cp dist-transcript/transcript.html AlranApp/Resources/transcript-dist/
+   cp -R dist-transcript/assets AlranApp/Resources/transcript-dist/
    ```
 
 2. Regenerate Xcode project:
    ```bash
-   cd NimbalystApp
+   cd AlranApp
    xcodegen generate
    ```

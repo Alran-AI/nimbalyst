@@ -55,7 +55,7 @@ describe('git operation log selectors', () => {
 
     const normalized = normalizeGitOperationEntry(legacy);
 
-    expect(normalized.source).toBe('nimbalyst');
+    expect(normalized.source).toBe('alran');
     expect(normalized.executor).toBe('git');
   });
 

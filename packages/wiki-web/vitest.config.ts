@@ -9,11 +9,11 @@ export default defineConfig({
   resolve: {
     alias: [
       // As in vite.config.ts: runtime source the app imports directly.
-      { find: /^@nimbalyst\/runtime-source\//, replacement: `${path.resolve(here, '../runtime/src')}/` },
+      { find: /^@alran\/runtime-source\//, replacement: `${path.resolve(here, '../runtime/src')}/` },
       // Their `node` exports point at builds; tests read the source.
-      { find: /^@nimbalyst\/local-wiki$/, replacement: path.resolve(here, '../local-wiki/src/index.ts') },
-      { find: /^@nimbalyst\/local-wiki\/browser$/, replacement: path.resolve(here, '../local-wiki/src/browser.ts') },
-      { find: /^@nimbalyst\/collab-protocol$/, replacement: path.resolve(here, '../collab-protocol/src/index.ts') },
+      { find: /^@alran\/local-wiki$/, replacement: path.resolve(here, '../local-wiki/src/index.ts') },
+      { find: /^@alran\/local-wiki\/browser$/, replacement: path.resolve(here, '../local-wiki/src/browser.ts') },
+      { find: /^@alran\/collab-protocol$/, replacement: path.resolve(here, '../collab-protocol/src/index.ts') },
     ],
   },
   test: {

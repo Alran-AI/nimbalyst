@@ -6,7 +6,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import type { PageSearchRequest, PageSearchResponse } from '@nimbalyst/collab-protocol';
+import type { PageSearchRequest, PageSearchResponse } from '@alran/collab-protocol';
 import { PAGES_BODY_PARTIAL_RETRIES, PAGES_BODY_PARTIAL_RETRY_MS, usePagesBodyHits } from '../usePagesBodyHits';
 
 beforeEach(() => vi.useFakeTimers());

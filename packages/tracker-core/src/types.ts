@@ -12,7 +12,7 @@ export interface ExternalSourceRef {
 }
 
 /**
- * How a local tracker item entered Nimbalyst. Replaces the loose
+ * How a local tracker item entered Alran. Replaces the loose
  * `source`/`sourceRef` pair (kept deprecated for one release for back-compat).
  * Absent on legacy items — default to `{ kind: 'native' }` at read time via
  * {@link normalizeTrackerOrigin}.

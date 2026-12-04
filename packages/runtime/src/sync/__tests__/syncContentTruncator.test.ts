@@ -75,7 +75,7 @@ describe('truncateContentForSync', () => {
   it('leaves a display image path-only when the row metadata leaves no room for its bytes', async () => {
     setSyncLocalImageLoader(async () => ({ data: 'i'.repeat(300 * 1024), mimeType: 'image/jpeg' }));
     const row = JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [{
-      type: 'tool_use', id: 'toolu_display', name: 'mcp__nimbalyst__display_to_user',
+      type: 'tool_use', id: 'toolu_display', name: 'mcp__alran__display_to_user',
       input: { items: [{ description: 'shot', image: { path: '/shot.png' } }] },
     }] } });
     const { encrypted, envelope } = await encryptRow(row, { blob: 'm'.repeat(100 * 1024) });

@@ -13,7 +13,7 @@ import { formattingFromFile } from '../src/sheetMeta/formatting';
 import type { SheetMeta } from '../src/commands/sheetState';
 import type { RevoGridElement } from '../src/revogrid-types';
 
-vi.mock('@nimbalyst/extension-sdk', () => ({ copyToClipboard: vi.fn(), readClipboard: vi.fn() }));
+vi.mock('@alran/extension-sdk', () => ({ copyToClipboard: vi.fn(), readClipboard: vi.fn() }));
 
 const ROWS = 100_000;
 const COLS = 20;

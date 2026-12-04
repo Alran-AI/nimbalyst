@@ -27,8 +27,8 @@ import type {
   TrackerItemPayload,
 } from './trackerProtocol.js';
 import { stripLocalOnlyFields } from './trackerProtocol.js';
-import { MAX_TRACKER_ITEM_PAYLOAD_BYTES, parseTrackerItemPayload } from '@nimbalyst/collab-protocol';
-import { capActivityValue } from '@nimbalyst/tracker-core';
+import { MAX_TRACKER_ITEM_PAYLOAD_BYTES, parseTrackerItemPayload } from '@alran/collab-protocol';
+import { capActivityValue } from '@alran/tracker-core';
 
 /** An item that cannot fit the room's per-item limit even with its activity trimmed. */
 export class TrackerPayloadTooLargeError extends Error {

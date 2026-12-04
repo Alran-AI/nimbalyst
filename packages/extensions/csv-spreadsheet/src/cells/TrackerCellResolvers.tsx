@@ -8,7 +8,7 @@
  */
 
 import { useEffect } from 'react';
-import { useResolvedTrackerReference } from '@nimbalyst/extension-sdk';
+import { useResolvedTrackerReference } from '@alran/extension-sdk';
 
 import type { TrackerResolutionStore } from './trackerResolution';
 

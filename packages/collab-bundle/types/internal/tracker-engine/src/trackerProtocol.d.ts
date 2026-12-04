@@ -3,7 +3,7 @@
  *
  * Wire-protocol message shapes (`TrackerClientMessage`, `TrackerServerMessage`,
  * `TrackerItemEnvelope`, `SyncId`, `TrackerRoomConfig`,
- * `TrackerMutationRejectCode`) come from `@nimbalyst/collab-protocol` and are
+ * `TrackerMutationRejectCode`) come from `@alran/collab-protocol` and are
  * shared with the sync server. This file adds the decrypted payload shape
  * (`TrackerItemPayload`), the PGLite cache schema, and the four-state
  * transaction queue that the renderer engine uses.
@@ -11,9 +11,9 @@
  * See `design/Collaboration/tracker-sync-redesign.md` for the decisions
  * captured in this protocol (D2-D9).
  */
-import type { TeamTrackerRoomId, SyncId, TrackerMutationRejectCode } from '@nimbalyst/collab-protocol';
-export type { SyncId, TrackerItemEnvelope, TrackerRoomConfig, TrackerMutationRejectCode, TrackerClientMessage, TrackerServerMessage, TrackerSchemaEnvelope, TrackerNavigationEnvelope, TrackerSavedViewEnvelope, TrackerSyncRequestMessage, TrackerMutationRequestMessage, TrackerMutationBatchRequestMessage, TrackerSetConfigMessage, TrackerPingMessage, TrackerSchemaSyncRequestMessage, TrackerSchemaMutationRequestMessage, TrackerNavigationSyncRequestMessage, TrackerNavigationMutationRequestMessage, TrackerSavedViewSyncRequestMessage, TrackerSavedViewMutationRequestMessage, TrackerPresenceMessage, TrackerSyncResponseMessage, TrackerDeltaMessage, TrackerMutationAckMessage, TrackerMutationBatchAckMessage, TrackerConfigBroadcastMessage, TrackerSchemaSyncResponseMessage, TrackerSchemaDeltaMessage, TrackerSchemaMutationAckMessage, TrackerNavigationSyncResponseMessage, TrackerNavigationDeltaMessage, TrackerNavigationMutationAckMessage, TrackerSavedViewSyncResponseMessage, TrackerSavedViewDeltaMessage, TrackerSavedViewMutationAckMessage, TrackerPresenceRosterMessage, TrackerPresenceDeltaMessage, TrackerPresenceMember, TrackerPongMessage, TrackerRoomMovedMessage, TrackerErrorMessage, } from '@nimbalyst/collab-protocol';
-export { SYNC_ID_INITIAL } from '@nimbalyst/collab-protocol';
+import type { TeamTrackerRoomId, SyncId, TrackerMutationRejectCode } from '@alran/collab-protocol';
+export type { SyncId, TrackerItemEnvelope, TrackerRoomConfig, TrackerMutationRejectCode, TrackerClientMessage, TrackerServerMessage, TrackerSchemaEnvelope, TrackerNavigationEnvelope, TrackerSavedViewEnvelope, TrackerSyncRequestMessage, TrackerMutationRequestMessage, TrackerMutationBatchRequestMessage, TrackerSetConfigMessage, TrackerPingMessage, TrackerSchemaSyncRequestMessage, TrackerSchemaMutationRequestMessage, TrackerNavigationSyncRequestMessage, TrackerNavigationMutationRequestMessage, TrackerSavedViewSyncRequestMessage, TrackerSavedViewMutationRequestMessage, TrackerPresenceMessage, TrackerSyncResponseMessage, TrackerDeltaMessage, TrackerMutationAckMessage, TrackerMutationBatchAckMessage, TrackerConfigBroadcastMessage, TrackerSchemaSyncResponseMessage, TrackerSchemaDeltaMessage, TrackerSchemaMutationAckMessage, TrackerNavigationSyncResponseMessage, TrackerNavigationDeltaMessage, TrackerNavigationMutationAckMessage, TrackerSavedViewSyncResponseMessage, TrackerSavedViewDeltaMessage, TrackerSavedViewMutationAckMessage, TrackerPresenceRosterMessage, TrackerPresenceDeltaMessage, TrackerPresenceMember, TrackerPongMessage, TrackerRoomMovedMessage, TrackerErrorMessage, } from '@alran/collab-protocol';
+export { SYNC_ID_INITIAL } from '@alran/collab-protocol';
 /**
  * The stable, server-minted UUID that names a tracker room. Minted in
  * TeamRoom at team creation, never rotated, never derived from mutable
@@ -139,7 +139,7 @@ export interface TrackerPayloadSystem {
     /** Body document ID, if the body is hosted in a DocumentRoom. */
     documentId?: string;
     /**
-     * Structured origin (how the item entered Nimbalyst; for imports, a pointer
+     * Structured origin (how the item entered Alran; for imports, a pointer
      * back to the upstream source). LWW per `syncId`. Optional — older clients
      * omit it and newer clients tolerate its absence. Imported items sync like
      * any other item; only the importer owner can re-snapshot (auth is local).
@@ -164,7 +164,7 @@ export interface TrackerPayloadSystem {
  * the in-memory `TrackerItem`/`TrackerRecord` shapes share one source
  * of truth (snapshotted email + display name + git fallbacks).
  */
-import type { TrackerActivity, TrackerIdentity, TrackerOrigin } from '@nimbalyst/tracker-core';
+import type { TrackerActivity, TrackerIdentity, TrackerOrigin } from '@alran/tracker-core';
 export type { TrackerIdentity };
 /**
  * Field names that are device-local and MUST be stripped from the payload

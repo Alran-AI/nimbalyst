@@ -3,12 +3,12 @@ description: Release a new version of a marketplace extension
 ---
 **Arguments**: `$ARGUMENTS`
 
-Release a new version of a Nimbalyst marketplace extension. Handles version bumping, building, registry generation, and publishing to the CDN.
+Release a new version of a Alran marketplace extension. Handles version bumping, building, registry generation, and publishing to the CDN.
 
 ## Argument Parsing
 
 `$ARGUMENTS` may contain:
-- **Extension name or path** (optional): Either a folder name in `packages/extensions/` (e.g., `csv-spreadsheet`, `excalidraw`) or an absolute path to an extension outside the monorepo (e.g., `/Users/ghinkle/sources/nimbalyst-mindmap`)
+- **Extension name or path** (optional): Either a folder name in `packages/extensions/` (e.g., `csv-spreadsheet`, `excalidraw`) or an absolute path to an extension outside the monorepo (e.g., `/Users/ghinkle/sources/alran-mindmap`)
 - **Bump type** (optional, default `patch`): `patch`, `minor`, or `major`
 
 **If no extension name/path is given, run [Detect Mode](#detect-mode-no-arguments) first** to find which extensions have changed since their last publish, then release the ones the user picks.
@@ -17,7 +17,7 @@ Examples:
 - `/release-extension` -- scan all extensions, report which need re-publishing, let the user choose
 - `/release-extension csv-spreadsheet` -- patch bump csv-spreadsheet
 - `/release-extension excalidraw minor` -- minor bump excalidraw
-- `/release-extension /Users/ghinkle/sources/nimbalyst-mindmap patch` -- patch bump external mindmap extension
+- `/release-extension /Users/ghinkle/sources/alran-mindmap patch` -- patch bump external mindmap extension
 
 ## Detect Mode (no arguments)
 
@@ -124,7 +124,7 @@ cd packages/marketplace && ./scripts/publish-extensions.sh --env production
 **Verify the shipped bundle, not just the registry entry.** The registry is metadata the generator wrote; it can say 1.0.3 while the archive behind that URL is missing the change you just made. Download what a user would download and look inside it:
 
 ```bash
-curl -sL https://extensions.nimbalyst.com/dl/{extension-id}/{new-version} -o /tmp/verify.nimext
+curl -sL https://extensions.alran.dev/dl/{extension-id}/{new-version} -o /tmp/verify.nimext
 shasum -a 256 /tmp/verify.nimext        # must equal the checksum from step 5
 unzip -p /tmp/verify.nimext manifest.json | node -p "
   const m = JSON.parse(require('fs').readFileSync(0, 'utf8'));

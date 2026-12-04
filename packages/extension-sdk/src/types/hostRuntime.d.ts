@@ -1,4 +1,4 @@
-declare module '@nimbalyst/runtime' {
+declare module '@alran/runtime' {
   export const screenshotService: {
     captureElement(element: HTMLElement): Promise<string>;
     capture(filePath: string): Promise<string>;

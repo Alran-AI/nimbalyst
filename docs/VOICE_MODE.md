@@ -1,6 +1,6 @@
 # Voice Mode
 
-Voice mode provides a hands-free conversational interface to Nimbalyst's AI coding sessions. A voice agent (OpenAI Realtime API) handles speech-to-speech interaction with the user, while the existing coding agent (Claude Code or Codex) performs all technical work. The two agents coordinate through the main process.
+Voice mode provides a hands-free conversational interface to Alran's AI coding sessions. A voice agent (OpenAI Realtime API) handles speech-to-speech interaction with the user, while the existing coding agent (Claude Code or Codex) performs all technical work. The two agents coordinate through the main process.
 
 ## Architecture Overview
 
@@ -41,7 +41,7 @@ Voice mode does **not** replace the coding session. It augments it. The voice ag
 | --- | --- | --- |
 | `packages/electron/src/main/services/voice/VoiceModeService.ts` | Main | IPC handler registration, session lifecycle, callback wiring between RealtimeAPIClient and renderer |
 | `packages/electron/src/main/services/voice/RealtimeAPIClient.ts` | Main | WebSocket connection to OpenAI Realtime API, audio streaming, function call handling, session configuration |
-| `packages/electron/src/main/services/voice/VoiceModeSettingsHandler.ts` | Main | Persists voice settings to `nimbalyst-settings` electron-store, broadcasts changes to all windows |
+| `packages/electron/src/main/services/voice/VoiceModeSettingsHandler.ts` | Main | Persists voice settings to `alran-settings` electron-store, broadcasts changes to all windows |
 | `packages/electron/src/renderer/store/listeners/voiceModeListeners.ts` | Renderer | Centralized IPC listener hub, state atom updates, transcript persistence, session switching, editor context tracking, interactive prompt forwarding |
 | `packages/electron/src/renderer/store/atoms/voiceModeState.ts` | Renderer | Jotai atoms for voice session state, transcript entries, token usage, listen state, callback registrations |
 | `packages/electron/src/renderer/store/atoms/appSettings.ts` | Renderer | `VoiceModeSettings` interface and atoms (`voiceModeSettingsAtom`, `voiceModeEnabledAtom`, etc.) |
@@ -229,8 +229,8 @@ The OpenAI Realtime API session is configured with these function-calling tools:
 | `navigate_to_session` | Switch the UI to a specific AI session |
 | `create_session` | Create a new coding session and switch to it. Repeated creation calls are deduplicated until the next coding prompt, which is pinned to the created session even if the active UI session changes. |
 | `propose_commit` | Trigger the "Commit with AI" feature. Sends `voice-mode:propose-commit` to the renderer, which runs the same logic as the Smart Commit button in `GitOperationsPanel`: pre-fetches files via `git:get-commit-context`, then dispatches an `ai:sendMessage` with the canonical `Use the developer_git_commit_proposal tool to create a commit.` prefix so the `CommitRequestCard` widget appears in the transcript. The resulting `git_commit_proposal_request` interactive prompt flows back to the voice agent through the existing interactive-prompt forwarding for verbal approve/reject. |
-| `get_ui_context` | Read a fresh, concise snapshot of the active Nimbalyst view, selected workspace file, and active coding session. Absolute paths and unrelated renderer state are omitted. |
-| `capture_ui_screenshot` | After explicit user request or confirmation, capture only the visible Nimbalyst application window and inject the bounded in-memory JPEG into the Realtime conversation as image input. |
+| `get_ui_context` | Read a fresh, concise snapshot of the active Alran view, selected workspace file, and active coding session. Absolute paths and unrelated renderer state are omitted. |
+| `capture_ui_screenshot` | After explicit user request or confirmation, capture only the visible Alran application window and inject the bounded in-memory JPEG into the Realtime conversation as image input. |
 
 ## Extension Voice Tools & Context Providers (general core hooks)
 
@@ -256,11 +256,11 @@ Use a context provider for zero-latency grounding the agent should know up front
 
 Extension **backend modules** (utility-process runtimes) can also contribute voice/agent tools, without running their handler in the renderer. A backend module calls `services.registerMcpTools([{ name, description, inputSchema, voiceAgent }])`; the host stores them in a workspace-keyed `backendToolRegistry` (advertised as `<ext-short>.<name>`) and merges them into both the coding-agent MCP surface (`httpServer` ListTools/CallTool) and the voice tool set. A voice (or coding) call to a backend tool is dispatched **main→backend** via `handleBackendTool` → `PrivilegedExtensionHost.request(...)` — no renderer round-trip — so a native engine (e.g. better-sqlite3 + embeddings) answers in-process. Backend modules start/stop with the extension via `extensions/backendModuleLifecycle.ts` (start-on-enable, stop-on-disable, start-on-workspace-open).
 
-### Grounding extension — Nimbalyst Memory (`com.nimbalyst.memory`)
+### Grounding extension — Alran Memory (`com.alran.memory`)
 
-The flagship consumer of the hooks above. Its backend module hosts the host-agnostic `MemoryEngine` (markdown indexer → rebuildable SQLite shadow index → hybrid dense+BM25+RRF retrieval) and registers `search_project_knowledge` / `recall` / `remember` (voice + coding) plus `expand` / `read_doc` / `status` (coding). Embeddings use OpenAI `text-embedding-3-small`, keyed only from the user's configured Nimbalyst OpenAI key (the `getApiKey` broker — never `process.env`). It indexes `design/**`, `docs/**`, `nimbalyst-local/plans/**`, the `CLAUDE.md` tree, and `nimbalyst-local/voice-memory/**`. A renderer-side voice context provider injects a short "you have a project memory — use these tools" note at session start (v1: static note; live top-N facts await a renderer→backend read bridge). This replaces the slow `ask_coding_agent` round-trip for grounded answers with a sub-second in-process lookup. Dev note: as a built-in extension its backend module is auto-granted (no consent UI); user-installed extensions raise a first-use native-code consent prompt instead.
+The flagship consumer of the hooks above. Its backend module hosts the host-agnostic `MemoryEngine` (markdown indexer → rebuildable SQLite shadow index → hybrid dense+BM25+RRF retrieval) and registers `search_project_knowledge` / `recall` / `remember` (voice + coding) plus `expand` / `read_doc` / `status` (coding). Embeddings use OpenAI `text-embedding-3-small`, keyed only from the user's configured Alran OpenAI key (the `getApiKey` broker — never `process.env`). It indexes `design/**`, `docs/**`, `alran-local/plans/**`, the `CLAUDE.md` tree, and `alran-local/voice-memory/**`. A renderer-side voice context provider injects a short "you have a project memory — use these tools" note at session start (v1: static note; live top-N facts await a renderer→backend read bridge). This replaces the slow `ask_coding_agent` round-trip for grounded answers with a sub-second in-process lookup. Dev note: as a built-in extension its backend module is auto-granted (no consent UI); user-installed extensions raise a first-use native-code consent prompt instead.
 
-**Brainstorm-loop tools (Phase 4).** The extension also closes the talk-it-through-on-a-bike-ride loop. Two host-agnostic backend voice tools — `get_latest_plan` (read back the most recently edited plan to summarize aloud) and `read_plan` (a plan by bare name or path) — let the agent summarize a just-written plan verbally; both cap their body for the Realtime budget. One Nimbalyst-specific renderer voice tool — `get_task_status` — answers "is it done yet?" by reading the active voice-linked session's `ai_sessions.status` (`running` / `waiting_for_input` / `idle` / `error`) through a new host API (`extensions:ai-get-task-status` → `ExtensionAIService.getTaskStatus()`), so the agent never blocks on the coding agent to report progress. Kickoff itself reuses the built-in `submit_agent_prompt` tool (the agent phrases `/design` and `/implement`); the extension's voice context provider injects the brainstorm→design→summarize→refine→implement choreography so the core voice prompt never assumes the memory tools exist.
+**Brainstorm-loop tools (Phase 4).** The extension also closes the talk-it-through-on-a-bike-ride loop. Two host-agnostic backend voice tools — `get_latest_plan` (read back the most recently edited plan to summarize aloud) and `read_plan` (a plan by bare name or path) — let the agent summarize a just-written plan verbally; both cap their body for the Realtime budget. One Alran-specific renderer voice tool — `get_task_status` — answers "is it done yet?" by reading the active voice-linked session's `ai_sessions.status` (`running` / `waiting_for_input` / `idle` / `error`) through a new host API (`extensions:ai-get-task-status` → `ExtensionAIService.getTaskStatus()`), so the agent never blocks on the coding agent to report progress. Kickoff itself reuses the built-in `submit_agent_prompt` tool (the agent phrases `/design` and `/implement`); the extension's voice context provider injects the brainstorm→design→summarize→refine→implement choreography so the core voice prompt never assumes the memory tools exist.
 
 ## MCP Tools for Coding Agent
 
@@ -288,14 +288,14 @@ Both ClaudeCodeProvider and OpenAICodexProvider extract `isVoiceMode` and `voice
 
 ## Project Summary
 
-A workspace-specific, voice-friendly project summary lives at `nimbalyst-local/voice-project-summary.md`. When a voice session starts, `VoiceModeService.loadSessionContext` reads this file and appends its contents to the voice agent's session context, giving the voice assistant a quick overview it can reference during conversations.
+A workspace-specific, voice-friendly project summary lives at `alran-local/voice-project-summary.md`. When a voice session starts, `VoiceModeService.loadSessionContext` reads this file and appends its contents to the voice agent's session context, giving the voice assistant a quick overview it can reference during conversations.
 
 Generation happens in the Voice Mode settings panel (`packages/electron/src/renderer/components/Settings/VoiceModePanel.tsx`):
 
 1. The user clicks "Generate Project Summary".
 2. A confirmation dialog explains that an agent session will be launched using the user's default agent (`defaultAgentModelAtom`).
 3. On confirm, the renderer creates a normal AI session titled "Voice mode: project summary" via the `sessions:create` IPC, then sends a single prompt (`buildVoiceProjectSummaryPrompt()` in `voiceModeSummaryPrompt.ts`) via `ai:sendMessage`.
-4. The agent reads whichever project files it considers useful and writes the result to `nimbalyst-local/voice-project-summary.md` using its Write tool.
+4. The agent reads whichever project files it considers useful and writes the result to `alran-local/voice-project-summary.md` using its Write tool.
 5. The window switches to Agent mode and selects the new session so the user can watch it run.
 
 There is no main-process IPC handler for summary generation -- the agent does the work through its existing tooling. If no agent is configured (`defaultAgentModel` is empty), the button is disabled and the panel shows a link into the AI Models settings instead. The previous direct-Anthropic-API implementation was removed because it required a chat API key the user might not have, even though voice mode itself only requires an OpenAI key.
@@ -348,7 +348,7 @@ While voice is active, the currently viewed file is tracked and reported to the 
 The desktop voice agent can inspect the current application state through two built-in, read-only tools:
 
 - `get_ui_context` sends a one-shot `voice-mode:request-ui-context` request to the renderer that owns the active voice session. The centralized voice listener reads the current Jotai atoms and returns the active content view (`files`, `agent`, `tracker`, `collab`, `pr-review`, or `settings`), the active tab's file, and the selected coding session with a coarse `running` / `waiting_for_input` / `idle` status.
-- `capture_ui_screenshot` calls `BrowserWindow.webContents.capturePage()` for that same Nimbalyst window, scales the image to at most 1600×1200, encodes a JPEG capped at 2 MiB, and injects it into the Realtime conversation as `input_image` before returning concise capture metadata. The image stays in memory and is never written to disk.
+- `capture_ui_screenshot` calls `BrowserWindow.webContents.capturePage()` for that same Alran window, scales the image to at most 1600×1200, encodes a JPEG capped at 2 MiB, and injects it into the Realtime conversation as `input_image` before returning concise capture metadata. The image stays in memory and is never written to disk.
 
 The UI-context response is accepted only from the expected `webContents`, must echo the active workspace path, and is normalized before it reaches the model. Files inside the workspace may include a workspace-relative path; external files and URI-backed documents expose only a basename, never an absolute host path.
 
@@ -372,13 +372,13 @@ Playback is interrupted on `voice-mode:interrupt` events (VAD detected user spee
 
 ### Echo Cancellation on iOS (native)
 
-The native iOS voice agent does not rely on browser AEC. `packages/ios/NimbalystNative/Sources/Voice/AudioPipeline.swift` runs a single `kAudioUnitSubType_VoiceProcessingIO` (VPIO) audio unit: microphone capture comes in on bus 1 (48kHz PCM16), and assistant playback is rendered through a render callback on bus 0. Because playback flows through the same unit that captures, VPIO uses the bus 0 output signal as its echo-cancellation reference, so Apple's AEC subtracts the assistant's own voice from the mic — enabling barge-in without the agent interrupting itself.
+The native iOS voice agent does not rely on browser AEC. `packages/ios/AlranNative/Sources/Voice/AudioPipeline.swift` runs a single `kAudioUnitSubType_VoiceProcessingIO` (VPIO) audio unit: microphone capture comes in on bus 1 (48kHz PCM16), and assistant playback is rendered through a render callback on bus 0. Because playback flows through the same unit that captures, VPIO uses the bus 0 output signal as its echo-cancellation reference, so Apple's AEC subtracts the assistant's own voice from the mic — enabling barge-in without the agent interrupting itself.
 
 Because AEC is imperfect on open speakers, both platforms route every VAD `speech_started` through a shared barge-in policy (`voiceBargeInPolicy.ts` / `BargeInPolicy.swift`, NIM-1314). A trigger while agent audio is audibly playing is **echo-suspect**: instead of interrupting immediately, playback continues through a 500ms probation window; if the speech ends inside it (an echo blip) nothing happens, and if it persists (a real barge-in) the interrupt fires with truncation measured at fire time. Triggers while silent interrupt immediately. Server-side, responses are gated (`create_response`/`interrupt_response=false`) while agent audio plays. All decisions are logged with `[barge-in]` tags including a per-session summary (echo-suspect vs genuine vs suppressed counts).
 
 ## Settings
 
-Voice mode settings are stored in `nimbalyst-settings` electron-store (not `ai-settings`) under the `voiceMode` key.
+Voice mode settings are stored in `alran-settings` electron-store (not `ai-settings`) under the `voiceMode` key.
 
 | Setting | Type | Default | Purpose |
 | --- | --- | --- | --- |

@@ -6,6 +6,9 @@ import { hostname, tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { CsvParseError, initWiki, LocalWiki, openWiki, parseCsv, stringifyCsv } from '../index.js';
 
+// These tests make a file or folder unreadable with chmod; root ignores the mode bits, so the failure they need never happens.
+const RUNS_AS_ROOT = process.getuid?.() === 0;
+
 let root: string;
 let wiki: LocalWiki | null = null;
 
@@ -87,7 +90,7 @@ describe('move and rename', () => {
     expect(await wiki!.resolvePageFile('Q', 'Q4 Plan/.assets/spec v2.pdf')).toBe(path.join(root, 'Archive/Q4 Plan/.assets/spec v2.pdf'));
     expect(await wiki!.resolvePageFile('R', 'Archive/Q4 Plan/.assets/spec v2.pdf')).toBe(path.join(root, 'Archive/Q4 Plan/.assets/spec v2.pdf'));
     expect(await wiki!.resolvePageFile('Q', '../../outside.txt')).toBeNull();
-    expect(await wiki!.resolvePageFile('Q', '../.nimbalyst-wiki.yaml')).toBeNull();
+    expect(await wiki!.resolvePageFile('Q', '../.alran-wiki.yaml')).toBeNull();
     expect(await wiki!.resolvePageFile('Q', 'Q4 Plan/.assets/missing.png')).toBeNull();
   });
 });
@@ -249,7 +252,7 @@ describe('names', () => {
     pages = (await wiki!.snapshot()).pages;
     expect(pages.find((p) => p.id === acme)!.title).toBe('ACME');
 
-    // A file renamed outside Nimbalyst takes its new name as its title.
+    // A file renamed outside Alran takes its new name as its title.
     await writeFile(path.join(root, 'Renamed.md'), await read('acme (2).md'));
     await rm(path.join(root, 'acme (2).md'));
     await wiki!.rescan();
@@ -300,7 +303,7 @@ describe('bodies', () => {
       const base = (await wiki!.readBody('X')).version;
       const results = await Promise.all([wiki!.writeBody('X', 'Mine\n', base), other.writeBody('X', 'Theirs\n', base)]);
       expect(results.filter((r) => r.ok)).toHaveLength(1);
-      expect(await exists(path.join(root, '.nimbalyst-wiki.lock'))).toBe(false);
+      expect(await exists(path.join(root, '.alran-wiki.lock'))).toBe(false);
     } finally {
       other.close();
     }
@@ -309,7 +312,7 @@ describe('bodies', () => {
   it('times out on a live write lock and takes over a stale one', async () => {
     await put('Page.md', '---\nid: X\n---\nOne\n');
     await open({ lockTimeoutMs: 100 });
-    const lock = path.join(root, '.nimbalyst-wiki.lock');
+    const lock = path.join(root, '.alran-wiki.lock');
     await writeFile(lock, JSON.stringify({ pid: process.pid, host: hostname(), acquiredAt: Date.now() }));
     await expect(wiki!.writeBody('X', 'Two\n', null)).rejects.toMatchObject({ code: 'exists' });
     expect(await read('Page.md')).toBe('---\nid: X\n---\nOne\n');
@@ -347,7 +350,7 @@ describe('trash', () => {
 });
 
 describe('editor pages', () => {
-  const lsAll = async (rel = '') => (await readdir(path.join(root, rel))).filter((n) => n !== '.nimbalyst-wiki.yaml').sort();
+  const lsAll = async (rel = '') => (await readdir(path.join(root, rel))).filter((n) => n !== '.alran-wiki.yaml').sort();
 
   it('creates a drawing with a sidecar, versions its raw text, and carries the sidecar through rename, move, trash and restore', async () => {
     await put('Home.md', '---\nid: H\n---\n');
@@ -450,7 +453,7 @@ describe('table types', () => {
     const reopened = await openWiki(root, { typesDir });
     expect(await reopened.wikiId()).toBe(id);
     reopened.close();
-    expect(await read('.nimbalyst-wiki.yaml')).toContain('order: 500');
+    expect(await read('.alran-wiki.yaml')).toContain('order: 500');
   });
 
   it('round-trips rows with quotes, newlines, commas and ; through the CSV', async () => {
@@ -543,7 +546,7 @@ describe('table types', () => {
     expect((await wiki!.trackerSnapshot('competitor')).items[0].fields).toEqual({ activity: 'active' });
   });
 
-  it('stops a conversion whose activity log cannot be read, before anything goes to trash', async () => {
+  it.skipIf(RUNS_AS_ROOT)('stops a conversion whose activity log cannot be read, before anything goes to trash', async () => {
     const typesDir = await withPartnerType();
     await put('Partners.csv', 'id,title\nR1,Globex\n');
     await put('Partners.activity.jsonl', '{"at":"x","itemId":"R1","action":"create"}\n');
@@ -559,7 +562,7 @@ describe('table types', () => {
     expect(await readFile(path.join(typesDir, 'partner.yaml'), 'utf8')).toContain('storage: table\n');
   });
 
-  it('resumes a conversion that failed at the type file: one page per id, activity copied once', async () => {
+  it.skipIf(RUNS_AS_ROOT)('resumes a conversion that failed at the type file: one page per id, activity copied once', async () => {
     const typesDir = await withPartnerType();
     await put('Partners.csv', 'id,title,tier\nR1,Acme,gold\nR2,Globex,\n');
     await put('Partners.activity.jsonl', '{"at":"x","itemId":"R1","action":"create"}\n');
@@ -581,7 +584,7 @@ describe('table types', () => {
     expect((await wiki!.trackerSnapshot('partner')).items.map((i) => i.id).sort()).toEqual(['R1', 'R2']);
   });
 
-  it('refuses to resume over a partial page whose fields were edited since, naming the page and fields', async () => {
+  it.skipIf(RUNS_AS_ROOT)('refuses to resume over a partial page whose fields were edited since, naming the page and fields', async () => {
     const typesDir = await withPartnerType();
     await put('Partners.csv', 'id,title,tier\nR1,Acme,gold\nR2,Globex,\n');
     await open({ typesDir });
@@ -600,7 +603,7 @@ describe('table types', () => {
     expect(await readFile(path.join(typesDir, 'partner.yaml'), 'utf8')).toContain('storage: table\n');
   });
 
-  it('refuses to resume over a partial page renamed since, rather than undoing the rename', async () => {
+  it.skipIf(RUNS_AS_ROOT)('refuses to resume over a partial page renamed since, rather than undoing the rename', async () => {
     const typesDir = await withPartnerType();
     await put('Partners.csv', 'id,title,tier\nR1,Acme,gold\n');
     await open({ typesDir });

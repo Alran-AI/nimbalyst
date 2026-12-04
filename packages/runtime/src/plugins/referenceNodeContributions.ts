@@ -1,5 +1,5 @@
 /**
- * The reference-node contributions every host that opens a Nimbalyst document
+ * The reference-node contributions every host that opens a Alran document
  * must publish: the two node classes a shared Y.Doc can contain, plus the
  * markdown transformers that round-trip them.
  *
@@ -39,12 +39,12 @@ import { TrackerReferenceTransformer } from './TrackerLinkPlugin/TrackerReferenc
 export const TRACKER_LINK_SOURCE = 'tracker-link';
 export const DOCUMENT_LINK_SOURCE = 'document-link';
 
-/** Node class + markdown round-trip for `[NIM-123](nimbalyst://NIM-123)`. */
+/** Node class + markdown round-trip for `[NIM-123](alran://NIM-123)`. */
 export function registerTrackerReferenceContributions(): void {
   setExtensionLexicalExtension(
     TRACKER_LINK_SOURCE,
     defineExtension({
-      name: '@nimbalyst/tracker-link',
+      name: '@alran/tracker-link',
       nodes: [TrackerReferenceNode],
     }),
   );
@@ -58,14 +58,14 @@ export function registerDocumentReferenceContributions(): void {
   setExtensionLexicalExtension(
     DOCUMENT_LINK_SOURCE,
     defineExtension({
-      name: '@nimbalyst/document-link',
+      name: '@alran/document-link',
       nodes: [DocumentReferenceNode],
     }),
   );
   setExtensionContributions(DOCUMENT_LINK_SOURCE, {
     markdownTransformers: [
       // Main transformer exports as markdown links; the collab transformer
-      // imports shared-doc references (`nimbalyst://doc/...` / `collab://...`);
+      // imports shared-doc references (`alran://doc/...` / `collab://...`);
       // the legacy transformer imports the old `[[wikilink]]`-style format
       // produced before the CommonMark migration.
       DocumentReferenceTransformer,

@@ -1,6 +1,6 @@
 # Markdown Editor and Transcript Contribution Points
 
-This guide covers the extension APIs that add behavior to Nimbalyst's
+This guide covers the extension APIs that add behavior to Alran's
 built-in markdown editor and AI transcript renderer.
 
 Use these APIs when your extension needs to:
@@ -23,9 +23,9 @@ Use these APIs when your extension needs to:
 
 ## Import Note
 
-The imperative APIs in this guide come from `@nimbalyst/runtime`.
-Nimbalyst provides that module at runtime, so do not add
-`@nimbalyst/runtime` to your extension's `package.json`.
+The imperative APIs in this guide come from `@alran/runtime`.
+Alran provides that module at runtime, so do not add
+`@alran/runtime` to your extension's `package.json`.
 
 ## Preferred Path: Declarative Manifest + Module Exports
 
@@ -105,7 +105,7 @@ Use `setExtensionContributions(source, contribution)` to contribute
 markdown-editor features that are not full `LexicalExtension` objects.
 
 ```ts
-import { setExtensionContributions } from '@nimbalyst/runtime';
+import { setExtensionContributions } from '@alran/runtime';
 
 setExtensionContributions('com.example.mermaid', {
   userCommands: [
@@ -145,7 +145,7 @@ Use `setExtensionLexicalExtension(source, lexicalExtension)` to register a
 full Lexical extension imperatively.
 
 ```ts
-import { setExtensionLexicalExtension } from '@nimbalyst/runtime';
+import { setExtensionLexicalExtension } from '@alran/runtime';
 import { defineExtension } from 'lexical';
 
 export const MermaidLexicalExtension = defineExtension({
@@ -191,7 +191,7 @@ If your custom node needs special diff behavior, register a diff handler
 from `activate()`.
 
 ```ts
-import { diffHandlerRegistry } from '@nimbalyst/runtime';
+import { diffHandlerRegistry } from '@alran/runtime';
 
 class MermaidDiffHandler {
   readonly nodeType = 'mermaid';
@@ -257,7 +257,7 @@ import { useEffect } from 'react';
 import {
   clearTranscriptMarkdownContributions,
   setTranscriptMarkdownContributions,
-} from '@nimbalyst/runtime';
+} from '@alran/runtime';
 
 const SOURCE = 'com.example.mermaid';
 

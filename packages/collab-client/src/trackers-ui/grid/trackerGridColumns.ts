@@ -16,14 +16,14 @@ import {
   getTypeIcon,
   resolveColumnFieldName,
   type TrackerColumnDef,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+} from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 import {
   normalizeRelationshipValue,
   resolveRelationshipLabel,
   type TrackerRelationshipLabelResolver,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import { compareCellValues } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerRowData';
-import { resolveCellEditor } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerCellEditors';
+} from '@alran/runtime/plugins/TrackerPlugin/models';
+import { compareCellValues } from '@alran/runtime/plugins/TrackerPlugin/components/trackerRowData';
+import { resolveCellEditor } from '@alran/runtime/plugins/TrackerPlugin/components/trackerCellEditors';
 import {
   createRowAwareTrackerCellEditor,
   createTrackerCellEditor,
@@ -34,7 +34,7 @@ import {
   ROW_ACTIONS,
   ROW_ITEM_ID,
   ROW_ITEM_TYPE,
-} from '@nimbalyst/collab-client/trackers';
+} from '@alran/collab-client/trackers';
 
 export { buildGridSource, ROW_ACTIONS, ROW_ITEM_ID, ROW_ITEM_TYPE };
 
@@ -63,7 +63,7 @@ function badgeNode(createElement: HyperFunc<VNode>, text: string, color: string)
  * The renderer reads this rather than re-splitting `formatValue`'s joined
  * string: a title that itself contains ', ' -- "Tampa, FL client meeting" --
  * came back as two chips, so a field holding one link looked like it held two
- * (nimbalyst#1424). Returns null for columns that are not chip-rendered.
+ * (alran#1424). Returns null for columns that are not chip-rendered.
  */
 function formatValueParts(
   col: TrackerColumnDef,
@@ -100,7 +100,7 @@ export function formatValue(
     case 'date':
       // formatTrackerDateCell, not `new Date`: a calendar-day string is local
       // midnight, not UTC midnight, and reads by day rather than by elapsed
-      // time (nimbalyst#1135, #1156).
+      // time (alran#1135, #1156).
       return formatTrackerDateCell(value).display;
     case 'tags':
       return (formatValueParts(col, value, resolveLabel) ?? []).join(', ');

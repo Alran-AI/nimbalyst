@@ -160,7 +160,7 @@ describe('ClaudeCodeRawParser', () => {
     it('does not complete an interactive prompt on the MCP auto-background acknowledgement', async () => {
       const parser = new ClaudeCodeRawParser();
       const ack =
-        'MCP tool "nimbalyst - AskUserQuestion (MCP)" is still running after 120s. '
+        'MCP tool "alran - AskUserQuestion (MCP)" is still running after 120s. '
         + 'It was moved to the background as task bq7x2k and keeps running; you\'ll receive a '
         + 'notification with the result when it completes. You can keep working in the meantime. '
         + 'To stop it, use TaskStop with task_id "bq7x2k". Note: it does not survive exiting this session.';
@@ -179,7 +179,7 @@ describe('ClaudeCodeRawParser', () => {
         hasToolCall: (id) => id === 'ask-1',
         findByProviderToolCallId: async () => ({
           id: 'evt-1',
-          payload: { toolName: 'mcp__nimbalyst__AskUserQuestion' },
+          payload: { toolName: 'mcp__alran__AskUserQuestion' },
         }) as any,
       });
       const descriptors = await parser.parseMessage(msg, context);
@@ -190,7 +190,7 @@ describe('ClaudeCodeRawParser', () => {
     it('still completes a non-interactive tool on the MCP auto-background acknowledgement', async () => {
       const parser = new ClaudeCodeRawParser();
       const ack =
-        'MCP tool "nimbalyst - tracker_list (MCP)" is still running after 120s. '
+        'MCP tool "alran - tracker_list (MCP)" is still running after 120s. '
         + 'It was moved to the background as task bq7x2k and keeps running.';
       const msg = makeRawMessage({
         direction: 'input',
@@ -207,7 +207,7 @@ describe('ClaudeCodeRawParser', () => {
         hasToolCall: (id) => id === 'tracker-1',
         findByProviderToolCallId: async () => ({
           id: 'evt-2',
-          payload: { toolName: 'mcp__nimbalyst-trackers__tracker_list' },
+          payload: { toolName: 'mcp__alran-trackers__tracker_list' },
         }) as any,
       });
       const descriptors = await parser.parseMessage(msg, context);
@@ -338,7 +338,7 @@ describe('ClaudeCodeRawParser', () => {
 
     it('emits an attachment staging warning for a denied Read result', async () => {
       const parser = new ClaudeCodeRawParser();
-      const stagedPath = '/tmp/nimbalyst-attachment-report.txt';
+      const stagedPath = '/tmp/alran-attachment-report.txt';
       stagedAttachmentRegistry.resetForTests();
       stagedAttachmentRegistry.register(SESSION_ID, {
         path: stagedPath,
@@ -397,7 +397,7 @@ describe('ClaudeCodeRawParser', () => {
             content: [{
               type: 'tool_use',
               id: 'mcp-1',
-              name: 'mcp__nimbalyst-mcp__excalidraw_add_rectangle',
+              name: 'mcp__alran-mcp__excalidraw_add_rectangle',
               input: { label: 'Box' },
             }],
           },
@@ -409,8 +409,8 @@ describe('ClaudeCodeRawParser', () => {
       expect(descriptors).toHaveLength(1);
       expect(descriptors[0]).toMatchObject({
         type: 'tool_call_started',
-        toolName: 'mcp__nimbalyst-mcp__excalidraw_add_rectangle',
-        mcpServer: 'nimbalyst-mcp',
+        toolName: 'mcp__alran-mcp__excalidraw_add_rectangle',
+        mcpServer: 'alran-mcp',
         mcpTool: 'excalidraw_add_rectangle',
       });
     });
@@ -600,7 +600,7 @@ describe('ClaudeCodeRawParser', () => {
             subtype: 'success',
             is_error: false,
             num_turns: 0,
-            result: 'Unknown command: /nimbalyst-planning:launch-new-session',
+            result: 'Unknown command: /alran-planning:launch-new-session',
           }),
         }),
         makeContext(),
@@ -609,7 +609,7 @@ describe('ClaudeCodeRawParser', () => {
       expect(descriptors).toHaveLength(1);
       expect(descriptors[0]).toMatchObject({
         type: 'assistant_message',
-        text: 'Unknown command: /nimbalyst-planning:launch-new-session',
+        text: 'Unknown command: /alran-planning:launch-new-session',
       });
     });
 
@@ -641,7 +641,7 @@ describe('ClaudeCodeRawParser', () => {
             subtype: 'success',
             is_error: false,
             num_turns: 0,
-            result: 'Unknown command: /nimbalyst-planning:launch-new-session',
+            result: 'Unknown command: /alran-planning:launch-new-session',
           }),
         }),
         makeContext(),
@@ -650,7 +650,7 @@ describe('ClaudeCodeRawParser', () => {
       expect(descriptors).toHaveLength(1);
       expect(descriptors[0]).toMatchObject({
         type: 'assistant_message',
-        text: 'Unknown command: /nimbalyst-planning:launch-new-session',
+        text: 'Unknown command: /alran-planning:launch-new-session',
       });
     });
 
@@ -678,11 +678,11 @@ describe('ClaudeCodeRawParser', () => {
       expect(descriptors).toHaveLength(0);
     });
 
-    it('parses nimbalyst_tool_use', async () => {
+    it('parses alran_tool_use', async () => {
       const parser = new ClaudeCodeRawParser();
       const msg = makeRawMessage({
         content: JSON.stringify({
-          type: 'nimbalyst_tool_use',
+          type: 'alran_tool_use',
           id: 'ask-1',
           name: 'AskUserQuestion',
           input: { questions: [{ question: 'What?' }] },
@@ -699,11 +699,11 @@ describe('ClaudeCodeRawParser', () => {
       });
     });
 
-    it('deduplicates nimbalyst_tool_use via DB fallback when in-memory map misses', async () => {
+    it('deduplicates alran_tool_use via DB fallback when in-memory map misses', async () => {
       const parser = new ClaudeCodeRawParser();
       const msg = makeRawMessage({
         content: JSON.stringify({
-          type: 'nimbalyst_tool_use',
+          type: 'alran_tool_use',
           id: 'ask-1',
           name: 'AskUserQuestion',
           input: { questions: [{ question: 'What?' }] },
@@ -721,11 +721,11 @@ describe('ClaudeCodeRawParser', () => {
       expect(descriptors).toHaveLength(0); // Deduped via DB lookup
     });
 
-    it('parses nimbalyst_tool_result', async () => {
+    it('parses alran_tool_result', async () => {
       const parser = new ClaudeCodeRawParser();
       const msg = makeRawMessage({
         content: JSON.stringify({
-          type: 'nimbalyst_tool_result',
+          type: 'alran_tool_result',
           tool_use_id: 'ask-1',
           result: '{"answers": {"q1": "yes"}}',
         }),
@@ -848,7 +848,7 @@ describe('ClaudeCodeRawParser', () => {
 
     // Regression: when the commit proposal widget posts back its result, the
     // response row lives in ai_agent_messages as { type: 'git_commit_proposal_response' }
-    // with source='nimbalyst'. Without parser support the canonical tool_call
+    // with source='alran'. Without parser support the canonical tool_call
     // event for developer_git_commit_proposal stays at status='running' /
     // result=undefined, and the widget renders as "pending" forever even after
     // a successful commit. See session cb82f2eb-941c-4fb5-b552-adbae567df61.
@@ -856,7 +856,7 @@ describe('ClaudeCodeRawParser', () => {
       it('emits tool_call_completed with structured result for a committed response', async () => {
         const parser = new ClaudeCodeRawParser();
         const msg = makeRawMessage({
-          source: 'nimbalyst',
+          source: 'alran',
           content: JSON.stringify({
             type: 'git_commit_proposal_response',
             proposalId: 'toolu_proposal_1',
@@ -890,7 +890,7 @@ describe('ClaudeCodeRawParser', () => {
       it('emits tool_call_completed with status=error for an error response', async () => {
         const parser = new ClaudeCodeRawParser();
         const msg = makeRawMessage({
-          source: 'nimbalyst',
+          source: 'alran',
           content: JSON.stringify({
             type: 'git_commit_proposal_response',
             proposalId: 'toolu_proposal_2',
@@ -920,7 +920,7 @@ describe('ClaudeCodeRawParser', () => {
         // outcome must win so the widget keeps showing the commit hash.
         const parser = new ClaudeCodeRawParser();
         const msg = makeRawMessage({
-          source: 'nimbalyst',
+          source: 'alran',
           content: JSON.stringify({
             type: 'git_commit_proposal_response',
             proposalId: 'toolu_proposal_3',
@@ -956,7 +956,7 @@ describe('ClaudeCodeRawParser', () => {
     // (session 723ddabd: the answer was routed to a different, live card) the
     // answered card came back as open on every remount.
     describe('question response rows', () => {
-      const askUse = (id: number, toolUseId: string, toolName = 'mcp__nimbalyst__PromptForUserInput') =>
+      const askUse = (id: number, toolUseId: string, toolName = 'mcp__alran__PromptForUserInput') =>
         makeRawMessage({
           id,
           content: JSON.stringify({
@@ -978,7 +978,7 @@ describe('ClaudeCodeRawParser', () => {
       const formResponse = (id: number, promptId: string, extra: Record<string, unknown> = {}) =>
         makeRawMessage({
           id,
-          source: 'nimbalyst',
+          source: 'alran',
           content: JSON.stringify({
             type: 'request_user_input_response',
             promptId,
@@ -992,7 +992,7 @@ describe('ClaudeCodeRawParser', () => {
       const toolResultRow = (id: number, toolUseId: string, result: string) =>
         makeRawMessage({
           id,
-          content: JSON.stringify({ type: 'nimbalyst_tool_result', tool_use_id: toolUseId, result }),
+          content: JSON.stringify({ type: 'alran_tool_result', tool_use_id: toolUseId, result }),
         });
       const cards = (messages: Awaited<ReturnType<typeof projectRawMessagesToViewMessages>>) =>
         messages.filter((m) => m.type === 'tool_call');
@@ -1014,8 +1014,8 @@ describe('ClaudeCodeRawParser', () => {
 
       it('closes an AskUserQuestion card from its response row, cancelled included', async () => {
         const view = await projectRawMessagesToViewMessages([
-          askUse(1, 'toolu_q1', 'mcp__nimbalyst__AskUserQuestion'),
-          askUse(2, 'toolu_q2', 'mcp__nimbalyst__AskUserQuestion'),
+          askUse(1, 'toolu_q1', 'mcp__alran__AskUserQuestion'),
+          askUse(2, 'toolu_q2', 'mcp__alran__AskUserQuestion'),
           makeRawMessage({
             id: 3,
             content: JSON.stringify({ type: 'ask_user_question_response', questionId: 'toolu_q1', answers: { 'Q?': 'A' }, cancelled: false }),
@@ -1056,7 +1056,7 @@ describe('ClaudeCodeRawParser', () => {
         const parser = new ClaudeCodeRawParser();
         const context = makeContext({
           findByProviderToolCallId: async (id) => id === 'toolu_done'
-            ? ({ id: 7, payload: { toolName: 'mcp__nimbalyst__PromptForUserInput', status: 'completed', result: '{"answers":{}}' } } as any)
+            ? ({ id: 7, payload: { toolName: 'mcp__alran__PromptForUserInput', status: 'completed', result: '{"answers":{}}' } } as any)
             : null,
         });
 
@@ -1067,10 +1067,10 @@ describe('ClaudeCodeRawParser', () => {
         // #1341: the projector blanks this ack, so the card renders open; the
         // answer must still close it rather than lose to the ack.
         const parser = new ClaudeCodeRawParser();
-        const ack = 'MCP tool "nimbalyst - PromptForUserInput (MCP)" is still running after 120s. It was moved to the background as task t1 and keeps running.';
+        const ack = 'MCP tool "alran - PromptForUserInput (MCP)" is still running after 120s. It was moved to the background as task t1 and keeps running.';
         const context = makeContext({
           findByProviderToolCallId: async () =>
-            ({ id: 7, payload: { toolName: 'mcp__nimbalyst__PromptForUserInput', status: 'completed', result: ack } } as any),
+            ({ id: 7, payload: { toolName: 'mcp__alran__PromptForUserInput', status: 'completed', result: ack } } as any),
         });
 
         const [completed] = await parser.parseMessage(formResponse(1, 'toolu_bg', { answers: {}, cancelled: true, reason: 'superseded' }), context);

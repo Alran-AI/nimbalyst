@@ -7,7 +7,7 @@
  * own dependencies already inlined (Excalidraw's library in the drawing
  * editor, for one), so for each editor this walks its production dependencies
  * from its own package root and adds any package Vite did not list. First-party
- * `@nimbalyst/*` packages and the editors themselves are MIT and named once.
+ * `@alran/*` packages and the editors themselves are MIT and named once.
  */
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -37,7 +37,7 @@ function walk(roots) {
     if (seen.has(dir)) continue;
     seen.add(dir);
     const manifest = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8'));
-    if (!self && !manifest.name.startsWith('@nimbalyst/') && !found.has(manifest.name)) {
+    if (!self && !manifest.name.startsWith('@alran/') && !found.has(manifest.name)) {
       found.set(manifest.name, { version: manifest.version, license: typeof manifest.license === 'string' ? manifest.license : manifest.license?.type ?? 'see text', text: licenseText(dir) });
     }
     for (const dep of Object.keys(manifest.dependencies ?? {})) {
@@ -61,7 +61,7 @@ export function writeThirdPartyLicenses({ distDir, editorRoots }) {
   const sections = [
     '# Third-party licenses',
     '',
-    'The Nimbalyst wiki browser view (@nimbalyst/wiki-web) is MIT licensed. It includes these Nimbalyst editors, also first-party:',
+    'The Alran wiki browser view (@alran/wiki-web) is MIT licensed. It includes these Alran editors, also first-party:',
     '',
     ...editors.map((editor) => `- ${editor.name} (${editor.slug}): ${editor.license}`),
     '',

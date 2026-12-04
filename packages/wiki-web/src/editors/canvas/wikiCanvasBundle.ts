@@ -3,7 +3,7 @@
  * no `host.collaboration` the editor uses its local-file mode over the file
  * host, and its cards come from `WikiCanvasCard`.
  */
-import { CanvasEditor, setCanvasCallbacks } from '@nimbalyst/collab-bundle/canvas';
+import { CanvasEditor, setCanvasCallbacks } from '@alran/collab-bundle/canvas';
 import { WikiCanvasCard } from './WikiCanvasCard';
 
 setCanvasCallbacks({ renderCard: WikiCanvasCard });

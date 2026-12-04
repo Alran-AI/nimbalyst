@@ -73,7 +73,7 @@ pnpm install
 pnpm run build
 ```
 
-2. The extension will be automatically loaded by Nimbalyst.
+2. The extension will be automatically loaded by Alran.
 
 ## Development
 

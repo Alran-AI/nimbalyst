@@ -19,7 +19,7 @@ function makeMessage(overrides: Record<string, unknown> = {}) {
       description: null,
       arguments: { query: 'voice mode shortcut' },
       targetFilePath: null,
-      mcpServer: 'nimbalyst-memory',
+      mcpServer: 'alran-memory',
       mcpTool: 'recall',
       result: undefined,
       providerToolCallId: 'call-1',
@@ -174,7 +174,7 @@ describe('MemoryToolWidget', () => {
 
   it('renders the query and the returned source list for a chunk-based search result', () => {
     renderWidget({
-      toolName: 'mcp__nimbalyst-memory__memory_search_project_knowledge',
+      toolName: 'mcp__alran-memory__memory_search_project_knowledge',
       arguments: { query: 'realtime voice grounding' },
       result: JSON.stringify({
         chunks: [

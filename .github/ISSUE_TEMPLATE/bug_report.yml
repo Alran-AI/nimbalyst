@@ -1,5 +1,5 @@
 name: Bug report
-description: Something isn't working in Nimbalyst
+description: Something isn't working in Alran
 title: "[Bug]: "
 type: Bug
 labels: ["status:needs-triage"]
@@ -8,7 +8,7 @@ body:
     attributes:
       value: |
         Thanks for reporting a bug. Please fill in the details below so we can reproduce and fix it.
-        For usage questions, please use [Discussions → Q&A](https://github.com/Nimbalyst/nimbalyst/discussions/categories/q-a) instead.
+        For usage questions, please use [Discussions → Q&A](https://github.com/Alran/alran/discussions/categories/q-a) instead.
   - type: textarea
     id: problem
     attributes:
@@ -33,7 +33,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Nimbalyst version
+      label: Alran version
       placeholder: e.g. 0.58.3
   - type: dropdown
     id: os

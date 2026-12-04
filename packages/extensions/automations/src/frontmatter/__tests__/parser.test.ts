@@ -7,7 +7,7 @@ import {
   extractPromptBody,
 } from '../parser';
 
-// Regression coverage for nimbalyst#68: the FRONTMATTER_REGEX in this parser
+// Regression coverage for alran#68: the FRONTMATTER_REGEX in this parser
 // used to require bare LF line endings. Windows users with
 // `git config core.autocrlf=true` checkout files with CRLF, so every helper
 // here returned null/unchanged content and the automations extension treated

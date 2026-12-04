@@ -31,7 +31,6 @@ import {
   type TrackerRelationshipLabelResolver,
 } from '../models';
 import { resolveDisplayIssueKey } from '../models/localIssueKey';
-import {usePostHog} from "posthog-js/react";
 import {
   resolveColumnsForType,
   getDefaultColumnConfig,
@@ -186,7 +185,7 @@ function getTypeDescription(type: TrackerItemType): { title: string; description
     },
     'automation': {
       title: 'Automations',
-      description: 'Automations are scheduled AI-powered tasks. Create a markdown file in nimbalyst-local/automations/ with a schedule and prompt.',
+      description: 'Automations are scheduled AI-powered tasks. Create a markdown file in alran-local/automations/ with a schedule and prompt.',
       hints: [
         'Use /automation in agent chat to create one',
         'Open an automation file to configure its schedule',
@@ -352,7 +351,7 @@ function formatObjectForStringField(value: Record<string, any>): string {
  * `trackerStatus`, and legacy per-type keys (`planStatus`, `decisionStatus`, etc.)
  * remain supported as a fallback. Without keeping this logic aligned, the Tracker
  * view silently drops documents that the rest of the system still classifies as
- * full-document tracker items. See nimbalyst#67 and nimbalyst#481.
+ * full-document tracker items. See alran#67 and alran#481.
  */
 export function resolveTrackerFrontmatter(frontmatter: Record<string, any> | undefined, trackerType: string): Record<string, any> | null {
   if (!frontmatter) return null;
@@ -655,7 +654,7 @@ export function renderCell(
         case 'date': {
           // formatTrackerDateCell, not `new Date`: a calendar-day string is
           // local midnight, not UTC midnight, and reads by day rather than by
-          // elapsed time (nimbalyst#1135, #1156).
+          // elapsed time (alran#1135, #1156).
           const { display, title } = formatTrackerDateCell(value);
           if (!display) return null;
           return <span className="text-[var(--nim-text-faint)] text-xs" title={title || undefined}>{display}</span>;
@@ -844,7 +843,6 @@ export function TrackerTable({
     setShowFilterMenu(false);
     onClearFilters?.();
   }, [onClearFilters, setSearchTerm]);
-  const posthog = usePostHog();
 
   // Close filter menu on outside click
   useEffect(() => {
@@ -979,7 +977,6 @@ export function TrackerTable({
   const handleColumnClick = (column: SortColumn) => {
     const newDirection = currentSortBy === column && currentSortDirection === 'desc' ? 'asc' : 'desc';
     if (currentSortBy !== column) {
-      posthog.capture('tracker_table_sort', { column });
     }
     setCurrentSortBy(column);
     setCurrentSortDirection(newDirection);

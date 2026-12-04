@@ -23,8 +23,8 @@ describe("tracker-core host parity", () => {
       data: JSON.stringify({
         title: "Classify me",
         severity: "high",
-        linkedPullRequests: [{ remote: "nimbalyst/nimbalyst", number: 42 }],
-        linkedIssues: [{ remote: "nimbalyst/nimbalyst", number: 41 }],
+        linkedPullRequests: [{ remote: "alran/alran", number: 42 }],
+        linkedIssues: [{ remote: "alran/alran", number: 41 }],
         triagedAt: "2026-08-31T13:00:00.000Z",
         triagedBy: { email: "reviewer@example.com", displayName: "Reviewer" },
         derivedSignals: [{ kind: "external-signal" }],
@@ -41,8 +41,8 @@ describe("tracker-core host parity", () => {
 
     expect(record.fields).toEqual({ title: "Classify me", severity: "high" });
     expect(record.system).toMatchObject({
-      linkedPullRequests: [{ remote: "nimbalyst/nimbalyst", number: 42 }],
-      linkedIssues: [{ remote: "nimbalyst/nimbalyst", number: 41 }],
+      linkedPullRequests: [{ remote: "alran/alran", number: 42 }],
+      linkedIssues: [{ remote: "alran/alran", number: 41 }],
       triagedAt: "2026-08-31T13:00:00.000Z",
       triagedBy: { email: "reviewer@example.com", displayName: "Reviewer" },
       comments: [{

@@ -3,7 +3,7 @@ name: review-multiple-contributions
 description: Spawn parallel /review-contribution sessions for a batch of PRs, throttled to N at a time, with a final summary table
 ---
 
-Dispatch one Nimbalyst session per PR to run `/review-contribution` against that PR. Throttle so only `N` sessions run at once. When every review is done, emit one summary table covering all PRs.
+Dispatch one Alran session per PR to run `/review-contribution` against that PR. Throttle so only `N` sessions run at once. When every review is done, emit one summary table covering all PRs.
 
 This command does **not** review any PR itself. It is pure dispatch + aggregation. The actual reviewing happens inside each spawned session via the `/review-contribution` slash command, which has its own no-touch-the-working-directory rules.
 
@@ -60,7 +60,7 @@ Run all `gh pr view` calls in a single message as parallel `Bash` tool calls. Ca
 
 ### 2. Spawn the first batch
 
-Launch up to `concurrency` sessions immediately. For each PR, call `mcp__nimbalyst-meta-agent__spawn_session` with:
+Launch up to `concurrency` sessions immediately. For each PR, call `mcp__alran-meta-agent__spawn_session` with:
 
 - **`prompt`** -- the literal string below, with no preamble, no instructions, no "please run", no "use the /review-contribution command":
 
@@ -89,7 +89,7 @@ Track three buckets in your reasoning (you do not need a scratchpad file -- your
 
 On each wake-up from a completion notification:
 
-1. Call `mcp__nimbalyst-meta-agent__list_spawned_sessions` to refresh status for every session you have spawned.
+1. Call `mcp__alran-meta-agent__list_spawned_sessions` to refresh status for every session you have spawned.
 2. Move any newly-terminal sessions from **in-flight** to **done**.
 3. While `in-flight.length < concurrency` AND `queued.length > 0`, spawn the next PR from **queued** (same parameters as step 2). You can spawn multiple in parallel if more than one slot just opened.
 4. If `queued.length === 0` AND `in-flight.length === 0`, proceed to step 4 (Summary).
@@ -99,7 +99,7 @@ If your context has drifted and you cannot reconstruct the buckets, you can rebu
 
 ### 4. Summary
 
-Once every review is complete, fetch `mcp__nimbalyst-meta-agent__get_session_result` for each spawned session and emit a single table:
+Once every review is complete, fetch `mcp__alran-meta-agent__get_session_result` for each spawned session and emit a single table:
 
 | PR | Title | Verdict | Blockers | Session |
 | --- | --- | --- | --- | --- |

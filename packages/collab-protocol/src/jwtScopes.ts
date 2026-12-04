@@ -1,7 +1,7 @@
 /**
  * The two-JWT model — compiler-enforced.
  *
- * Nimbalyst auth uses Stytch B2B, where a user has a DIFFERENT member id per
+ * Alran auth uses Stytch B2B, where a user has a DIFFERENT member id per
  * org. There are two completely different JWT scopes, and they must never be
  * interchanged:
  *
@@ -58,7 +58,7 @@ export const asPersonalMemberId = (id: string): PersonalMemberId => id as Person
 export const asTeamMemberId = (id: string): TeamMemberId => id as TeamMemberId;
 
 /**
- * Org scope (NIM-2232) lives in `@nimbalyst/collab-protocol` because the sync
+ * Org scope (NIM-2232) lives in `@alran/collab-protocol` because the sync
  * server enforces it and the client must speak the same type. Re-exported here
  * so every scope brand is reachable from one module.
  *

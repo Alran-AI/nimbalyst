@@ -4,7 +4,7 @@
  * lazily when a label field is edited.
  */
 
-import { globalRegistry, type LabelRegistry } from '@nimbalyst/tracker-schema';
+import { globalRegistry, type LabelRegistry } from '@alran/tracker-schema';
 
 /** Normalize a stored `label-ref` value to label ids. */
 export function labelRefIds(value: unknown): string[] {

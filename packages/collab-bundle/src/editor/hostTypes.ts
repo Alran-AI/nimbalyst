@@ -28,6 +28,6 @@ export type {
   EditorMenuItem,
   RevisionSnapshotAdapter,
   StandardAwarenessState,
-} from '@nimbalyst/extension-sdk/types/editor';
+} from '@alran/extension-sdk/types/editor';
 
-export type { ExtensionStorage } from '@nimbalyst/extension-sdk/types/panel';
+export type { ExtensionStorage } from '@alran/extension-sdk/types/panel';

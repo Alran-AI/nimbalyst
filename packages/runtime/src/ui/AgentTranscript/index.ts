@@ -12,4 +12,4 @@ export {
   getWorkspaceRelativeFilePath,
   normalizeFilePath,
   type FileDirectoryNode,
-} from '@nimbalyst/extension-sdk/file-tree';
+} from '@alran/extension-sdk/file-tree';

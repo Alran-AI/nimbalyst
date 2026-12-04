@@ -9,7 +9,7 @@
 #   - op (1Password CLI) installed and signed in:  op signin
 #   - JDK 17 (brew install openjdk@17)
 #   - Android SDK (defaults to ~/Library/Android/sdk)
-#   - The "Nimbalyst Android Signing" item populated in the Nimbalyst vault
+#   - The "Alran Android Signing" item populated in the Alran vault
 #     (keystore-password / key-alias / key-password fields + upload-keystore file)
 #
 # Usage:
@@ -22,7 +22,7 @@ GRADLE_TASK="${1:-bundleRelease}"
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ANDROID_DIR="$REPO_ROOT/packages/android"
 
-OP_ITEM="op://Nimbalyst/Nimbalyst Android Signing"
+OP_ITEM="op://Alran/Alran Android Signing"
 
 # --- 1Password availability -------------------------------------------------
 command -v op >/dev/null 2>&1 || { echo "Error: 1Password CLI (op) not found. brew install 1password-cli"; exit 1; }
@@ -52,22 +52,22 @@ export ANDROID_SDK_ROOT="$ANDROID_HOME"
 # --- Fetch the keystore into a temp dir, wiped on exit ----------------------
 # Use a temp DIR (not a temp file with an appended suffix) so nothing is
 # orphaned: the whole dir is removed on exit.
-KEYSTORE_DIR="$(mktemp -d -t nimbalyst-android-signing)"
+KEYSTORE_DIR="$(mktemp -d -t alran-android-signing)"
 KEYSTORE_TMP="$KEYSTORE_DIR/upload.jks"
 cleanup() { rm -rf "$KEYSTORE_DIR"; }
 trap cleanup EXIT INT TERM
 op read --force --out-file "$KEYSTORE_TMP" "$OP_ITEM/upload-keystore" >/dev/null
 
 # --- Inject signing secrets into the environment for Gradle only ------------
-export NIMBALYST_ANDROID_KEYSTORE="$KEYSTORE_TMP"
-NIMBALYST_ANDROID_KEYSTORE_PASSWORD="$(op read "$OP_ITEM/keystore-password")"
-NIMBALYST_ANDROID_KEY_ALIAS="$(op read "$OP_ITEM/key-alias")"
-NIMBALYST_ANDROID_KEY_PASSWORD="$(op read "$OP_ITEM/key-password")"
-export NIMBALYST_ANDROID_KEYSTORE_PASSWORD NIMBALYST_ANDROID_KEY_ALIAS NIMBALYST_ANDROID_KEY_PASSWORD
+export ALRAN_ANDROID_KEYSTORE="$KEYSTORE_TMP"
+ALRAN_ANDROID_KEYSTORE_PASSWORD="$(op read "$OP_ITEM/keystore-password")"
+ALRAN_ANDROID_KEY_ALIAS="$(op read "$OP_ITEM/key-alias")"
+ALRAN_ANDROID_KEY_PASSWORD="$(op read "$OP_ITEM/key-password")"
+export ALRAN_ANDROID_KEYSTORE_PASSWORD ALRAN_ANDROID_KEY_ALIAS ALRAN_ANDROID_KEY_PASSWORD
 
-if [ "$NIMBALYST_ANDROID_KEYSTORE_PASSWORD" = "REPLACE_ME" ] || [ "$NIMBALYST_ANDROID_KEY_PASSWORD" = "REPLACE_ME" ]; then
+if [ "$ALRAN_ANDROID_KEYSTORE_PASSWORD" = "REPLACE_ME" ] || [ "$ALRAN_ANDROID_KEY_PASSWORD" = "REPLACE_ME" ]; then
   echo "Error: signing secrets in 1Password still hold placeholder 'REPLACE_ME'."
-  echo "Fill keystore-password / key-alias / key-password on the 'Nimbalyst Android Signing' item, then rerun."
+  echo "Fill keystore-password / key-alias / key-password on the 'Alran Android Signing' item, then rerun."
   exit 1
 fi
 

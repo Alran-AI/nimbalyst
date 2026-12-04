@@ -21,7 +21,7 @@ describe('actionsFor', () => {
       stopNeedsConfirmation: true,
       restartEnabled: false,
       logsEnabled: false,
-      logsHint: 'No logs: not started by Nimbalyst',
+      logsHint: 'No logs: not started by Alran',
     });
     // The port is bound but the owner could not be named: nothing to signal.
     expect(actionsFor({ status: 'external', hasLogs: false, externalPid: 0 }).primaryEnabled).toBe(false);

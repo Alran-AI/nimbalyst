@@ -11,7 +11,7 @@
  */
 
 import React from 'react';
-import type { FeedbackRequestVisibility } from '@nimbalyst/collab-protocol';
+import type { FeedbackRequestVisibility } from '@alran/collab-protocol';
 import { FeedbackComposeMenu, FeedbackComposeMenuItem } from './FeedbackComposeMenu';
 import type { FeedbackComposeQuorumMode } from './feedbackComposeDraft';
 

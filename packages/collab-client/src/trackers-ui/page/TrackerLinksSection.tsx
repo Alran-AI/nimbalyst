@@ -5,8 +5,8 @@
  * the sentence that made each link. Hidden when the page has no links.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { collabOpenOptions, type CollabOpenOptions } from '@nimbalyst/collab-client/core';
-import { globalRegistry } from '@nimbalyst/tracker-schema';
+import { collabOpenOptions, type CollabOpenOptions } from '@alran/collab-client/core';
+import { globalRegistry } from '@alran/tracker-schema';
 import { groupTrackerPageLinks, type LinkedPage, type PageLinksSource, type TrackerPageLink } from './pageLinks';
 
 export interface TrackerLinksSectionProps {

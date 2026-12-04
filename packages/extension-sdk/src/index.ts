@@ -1,7 +1,7 @@
 /**
- * Nimbalyst Extension SDK
+ * Alran Extension SDK
  *
- * This package provides utilities for building Nimbalyst extensions:
+ * This package provides utilities for building Alran extensions:
  * - Vite configuration helpers
  * - TypeScript types
  * - Build validation
@@ -10,7 +10,7 @@
  * ```ts
  * // vite.config.ts
  * import react from '@vitejs/plugin-react';
- * import { createExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+ * import { createExtensionConfig } from '@alran/extension-sdk/vite';
  *
  * export default createExtensionConfig({
  *   entry: './src/index.tsx',
@@ -76,7 +76,7 @@ export {
 export { MaterialSymbol } from './MaterialSymbol.js';
 
 // Re-export host-owned tracker reference UI. Extensions persist only reference
-// keys while Nimbalyst owns live resolution, previews, selection, and opening.
+// keys while Alran owns live resolution, previews, selection, and opening.
 export {
   TrackerReferenceChip,
   TrackerReferencePicker,
@@ -127,14 +127,14 @@ export {
 } from './manifestValidation.js';
 
 // Re-export agent-provider host surface (matches the
-// `@nimbalyst/extension-sdk/agents` subpath import documented in
+// `@alran/extension-sdk/agents` subpath import documented in
 // the Phase 4 SDK design).
 //
 // The protocol `ToolResult` is re-exported as `ProtocolToolResult`
 // on the root barrel to avoid colliding with the deprecated
 // extension-tool `ToolResult` from `./types/extension.ts`. The two
 // shapes are unrelated; consumers importing from the subpath
-// (`@nimbalyst/extension-sdk/agents`) get the canonical
+// (`@alran/extension-sdk/agents`) get the canonical
 // `ToolResult` name unchanged.
 export type {
   AgentProtocol,
@@ -152,4 +152,4 @@ export type {
 } from './agents/index.js';
 
 // Host-owned native screenshots for every built-in and extension editor.
-export { screenshotService } from '@nimbalyst/runtime';
+export { screenshotService } from '@alran/runtime';

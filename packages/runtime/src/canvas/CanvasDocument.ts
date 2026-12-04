@@ -2,16 +2,16 @@
  * Project Canvas document model.
  *
  * The on-disk format is a JSON Canvas 1.0 superset: every field the spec
- * defines keeps its spec meaning, Nimbalyst-specific data lives under the
- * `x-nimbalyst` namespace, and unknown keys from any level are preserved
- * verbatim so a file written by another tool survives a Nimbalyst round-trip.
+ * defines keeps its spec meaning, Alran-specific data lives under the
+ * `x-alran` namespace, and unknown keys from any level are preserved
+ * verbatim so a file written by another tool survives a Alran round-trip.
  *
  * Serialization is *canonical*, not input-preserving: equal documents always
  * produce byte-equal output, which is what makes diffs readable and makes the
  * collab codec's export comparable to a direct serialize. Reproducing the
  * author's original JSON key insertion order is explicitly a non-goal.
  */
-export const NIMBALYST_CANVAS_NAMESPACE = 'x-nimbalyst' as const;
+export const ALRAN_CANVAS_NAMESPACE = 'x-alran' as const;
 
 // Compatibility re-export. Rank algebra is deliberately isolated from the
 // persisted document model; existing callers may keep importing it here.
@@ -43,7 +43,7 @@ export type CanvasNativeKind =
   | (string & {});
 
 export interface CanvasDocumentTarget {
-  uri: `nimbalyst://doc/${string}/${string}`;
+  uri: `alran://doc/${string}/${string}`;
   /** Omitted for the document head; set to pin the card to one revision. */
   revisionId?: string;
   [key: string]: unknown;
@@ -94,7 +94,7 @@ export interface CanvasMeta {
   [key: string]: unknown;
 }
 
-export interface CanvasNodeNimbalystExtension {
+export interface CanvasNodeAlranExtension {
   reference?: CanvasNodeReference;
   label?: string;
   locked?: boolean;
@@ -102,7 +102,7 @@ export interface CanvasNodeNimbalystExtension {
   [key: string]: unknown;
 }
 
-export interface CanvasEdgeNimbalystExtension {
+export interface CanvasEdgeAlranExtension {
   kind?: CanvasEdgeKind;
   flow?: {
     fromElementSelector?: string;
@@ -112,7 +112,7 @@ export interface CanvasEdgeNimbalystExtension {
   [key: string]: unknown;
 }
 
-export interface CanvasDocumentNimbalystExtension {
+export interface CanvasDocumentAlranExtension {
   version?: number;
   meta?: CanvasMeta;
   [key: string]: unknown;
@@ -126,7 +126,7 @@ interface CanvasNodeBase {
   width: number;
   height: number;
   color?: CanvasColor;
-  [NIMBALYST_CANVAS_NAMESPACE]?: CanvasNodeNimbalystExtension;
+  [ALRAN_CANVAS_NAMESPACE]?: CanvasNodeAlranExtension;
   [key: string]: unknown;
 }
 
@@ -187,12 +187,12 @@ export interface CanvasEdge {
   toEnd?: CanvasEnd;
   color?: CanvasColor;
   label?: string;
-  [NIMBALYST_CANVAS_NAMESPACE]?: CanvasEdgeNimbalystExtension;
+  [ALRAN_CANVAS_NAMESPACE]?: CanvasEdgeAlranExtension;
   [key: string]: unknown;
 }
 
 /**
- * JSON Canvas 1.0 makes both arrays optional. Documents created by Nimbalyst
+ * JSON Canvas 1.0 makes both arrays optional. Documents created by Alran
  * always write both, while the optional shape lets plain-spec files round-trip
  * without acquiring fields they did not contain.
  *
@@ -202,7 +202,7 @@ export interface CanvasEdge {
 export interface CanvasDocument {
   nodes?: CanvasAnyNode[];
   edges?: CanvasEdge[];
-  [NIMBALYST_CANVAS_NAMESPACE]?: CanvasDocumentNimbalystExtension;
+  [ALRAN_CANVAS_NAMESPACE]?: CanvasDocumentAlranExtension;
   [key: string]: unknown;
 }
 
@@ -249,7 +249,7 @@ export function createEmptyCanvasDocument(
   return {
     nodes: [],
     edges: [],
-    [NIMBALYST_CANVAS_NAMESPACE]: {
+    [ALRAN_CANVAS_NAMESPACE]: {
       version: 1,
       meta: { ...meta },
     },
@@ -297,7 +297,7 @@ const CANVAS_GEOMETRY_KEYS = ['x', 'y', 'width', 'height'] as const;
 
 /**
  * Known keys come first in the order below (JSON Canvas spec fields in spec
- * order, then `x-nimbalyst`); everything else is sorted alphabetically. Values
+ * order, then `x-alran`); everything else is sorted alphabetically. Values
  * without an entry here are sorted alphabetically at every depth, which is
  * what makes the output a pure function of the document's content.
  */
@@ -355,9 +355,9 @@ const NODE_SHAPE: CanvasKeyShape = {
     'label',
     'background',
     'backgroundStyle',
-    NIMBALYST_CANVAS_NAMESPACE,
+    ALRAN_CANVAS_NAMESPACE,
   ],
-  children: { [NIMBALYST_CANVAS_NAMESPACE]: NODE_EXTENSION_SHAPE },
+  children: { [ALRAN_CANVAS_NAMESPACE]: NODE_EXTENSION_SHAPE },
 };
 const EDGE_SHAPE: CanvasKeyShape = {
   order: [
@@ -370,16 +370,16 @@ const EDGE_SHAPE: CanvasKeyShape = {
     'toEnd',
     'color',
     'label',
-    NIMBALYST_CANVAS_NAMESPACE,
+    ALRAN_CANVAS_NAMESPACE,
   ],
-  children: { [NIMBALYST_CANVAS_NAMESPACE]: EDGE_EXTENSION_SHAPE },
+  children: { [ALRAN_CANVAS_NAMESPACE]: EDGE_EXTENSION_SHAPE },
 };
 const DOCUMENT_SHAPE: CanvasKeyShape = {
-  order: ['nodes', 'edges', NIMBALYST_CANVAS_NAMESPACE],
+  order: ['nodes', 'edges', ALRAN_CANVAS_NAMESPACE],
   children: {
     nodes: { order: [], item: NODE_SHAPE },
     edges: { order: [], item: EDGE_SHAPE },
-    [NIMBALYST_CANVAS_NAMESPACE]: DOCUMENT_EXTENSION_SHAPE,
+    [ALRAN_CANVAS_NAMESPACE]: DOCUMENT_EXTENSION_SHAPE,
   },
 };
 
@@ -439,9 +439,9 @@ function assertCanvasDocument(value: unknown): asserts value is CanvasDocument {
     }
   }
 
-  const extension = value[NIMBALYST_CANVAS_NAMESPACE];
+  const extension = value[ALRAN_CANVAS_NAMESPACE];
   if (extension !== undefined && !isRecord(extension)) {
-    throw new TypeError(`${NIMBALYST_CANVAS_NAMESPACE} must be an object`);
+    throw new TypeError(`${ALRAN_CANVAS_NAMESPACE} must be an object`);
   }
 }
 

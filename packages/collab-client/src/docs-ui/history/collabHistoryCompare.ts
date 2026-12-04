@@ -6,7 +6,7 @@
  * markdown pages) for a diff viewer.
  */
 
-import type { DocRevisionMetadata } from '@nimbalyst/collab-protocol';
+import type { DocRevisionMetadata } from '@alran/collab-protocol';
 
 /**
  * `previous`: the selected revision against the one saved before it.

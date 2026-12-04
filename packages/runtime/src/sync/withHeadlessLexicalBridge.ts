@@ -45,7 +45,7 @@ const NOOP_PROVIDER: Provider = {
 } as unknown as Provider;
 
 /** Origin for bridge traffic, so an update is never echoed back to its source. */
-const BRIDGE_ORIGIN = Symbol('nimbalyst:headless-lexical-bridge');
+const BRIDGE_ORIGIN = Symbol('alran:headless-lexical-bridge');
 
 export interface HeadlessLexicalBridgeOptions {
   /** Editor node classes. See the node-set note in the module header. */

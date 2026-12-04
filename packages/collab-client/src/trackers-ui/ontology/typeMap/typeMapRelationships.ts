@@ -19,7 +19,7 @@ import {
   type ClaimRecord,
   type LabelRegistry,
   type PredicateDefinition,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 import { propertyRange, type LabelIndex } from '../ontologyLabels';
 import { isEmptyFieldValue, ontologyFieldValue, ontologyRecordTitle, refTargets, type OntologyRecordLike } from '../ontologyRecords';
 

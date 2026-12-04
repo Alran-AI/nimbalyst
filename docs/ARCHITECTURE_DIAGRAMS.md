@@ -10,7 +10,7 @@ Whenever an architectural change or decision is made — whether proposed by the
 
 ## How to create the diagram
 
-1. Create an `.excalidraw` file in `nimbalyst-local/architecture/` (e.g., `nimbalyst-local/architecture/transcript-refactor.excalidraw`).
+1. Create an `.excalidraw` file in `alran-local/architecture/` (e.g., `alran-local/architecture/transcript-refactor.excalidraw`).
 2. Use the Excalidraw MCP tools to build a clear diagram showing the relevant components, their relationships, and data flow. Include:
    - Named boxes for each component, service, or module involved
    - Arrows showing data flow, IPC channels, or dependency direction

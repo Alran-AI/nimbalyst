@@ -20,7 +20,7 @@ import {
   sidecarTarget,
 } from './sidecar.js';
 
-export const MARKER_FILE = '.nimbalyst-wiki.yaml';
+export const MARKER_FILE = '.alran-wiki.yaml';
 export const TRASH_DIR = '.trash';
 export const TRASH_MANIFEST = '.trash.json';
 export const ACTIVITY_SUFFIX = '.activity.jsonl';

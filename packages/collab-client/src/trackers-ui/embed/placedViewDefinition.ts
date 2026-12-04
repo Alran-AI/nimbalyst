@@ -16,17 +16,17 @@
  * dropping a clause would silently answer a different question.
  */
 
-import { decodeViewAttrValue, type PlacedViewScope } from '@nimbalyst/runtime/core/placedViewUrl';
-import type { QuadrantPin } from '@nimbalyst/runtime/core/quadrantModel';
-import type { TrackerFieldFilter } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+import { decodeViewAttrValue, type PlacedViewScope } from '@alran/runtime/core/placedViewUrl';
+import type { QuadrantPin } from '@alran/runtime/core/quadrantModel';
+import type { TrackerFieldFilter } from '@alran/runtime/plugins/TrackerPlugin/models';
 import {
   createDefaultViewDefinition,
   STATUS_CHANGED_FROM_FILTER_FIELD,
   STATUS_CHANGED_TO_FILTER_FIELD,
   type SavedView,
-} from '@nimbalyst/collab-client/trackers';
-import { READINESS_FILTER_FIELD } from '@nimbalyst/tracker-schema';
-import { getDefaultColumnConfig } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+} from '@alran/collab-client/trackers';
+import { READINESS_FILTER_FIELD } from '@alran/tracker-schema';
+import { getDefaultColumnConfig } from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 import type { TrackerFilterField } from '../trackerFilterFields';
 
 export interface PlacedQuadrant {

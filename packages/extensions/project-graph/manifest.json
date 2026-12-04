@@ -1,9 +1,9 @@
 {
-  "id": "com.nimbalyst.project-graph",
+  "id": "com.alran.project-graph",
   "name": "Project Graph",
   "version": "0.1.0",
   "description": "Whole-project graph spanning strategy, plans, modules, trackers, AI sessions, commits, and files in one navigable surface",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "styles": "dist/index.css",
   "apiVersion": "1.0.0",
@@ -25,7 +25,7 @@
   },
   "permissions": {
     "filesystem": true,
-    "catalog": ["nimbalyst-database-read"]
+    "catalog": ["alran-database-read"]
   },
   "contributions": {
     "panels": [

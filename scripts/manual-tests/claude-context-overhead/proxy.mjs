@@ -11,14 +11,14 @@ import { randomBytes, randomUUID } from "node:crypto";
 import {
   createRequestSummarizer,
   fingerprintRequestFamily,
-  NIMBALYST_APPEND_SYSTEM_PROMPT_MARKER,
+  ALRAN_APPEND_SYSTEM_PROMPT_MARKER,
   summarizeSseResponse,
 } from "./request-summary.mjs";
 
 const port = Number(process.argv[2] || 8377);
 const logPath =
   process.env.CLAUDE_CONTEXT_PROXY_LOG ??
-  "/tmp/nimbalyst-claude-context-proxy.jsonl";
+  "/tmp/alran-claude-context-proxy.jsonl";
 const upstream = "api.anthropic.com";
 const fingerprintKey = randomBytes(32);
 const fingerprintRunId = randomUUID();
@@ -35,7 +35,7 @@ function getRequestSummarizer(streamKey) {
         runId: fingerprintRunId,
         // Harness-only instrumentation: split the merged CLI preset from the
         // provider append text in memory. Persist only lengths and HMACs.
-        appendSystemPromptMarker: NIMBALYST_APPEND_SYSTEM_PROMPT_MARKER,
+        appendSystemPromptMarker: ALRAN_APPEND_SYSTEM_PROMPT_MARKER,
       })
     );
   }
@@ -54,7 +54,7 @@ http
       const body = Buffer.concat(chunks);
       if (
         request.method === "POST" &&
-        request.url === "/__nimbalyst_context_profile"
+        request.url === "/__alran_context_profile"
       ) {
         try {
           const registration = JSON.parse(body.toString("utf8"));

@@ -228,7 +228,7 @@ describe('boolean, link, and tracker cells', () => {
 
   it.each([
     ['NIM-123', 'NIM-123'],
-    ['nimbalyst://NIM-123', 'NIM-123'],
+    ['alran://NIM-123', 'NIM-123'],
     ['nim-7', 'NIM-7'],
   ])('%s resolves to tracker key %s', (value, key) => {
     expect(parseTrackerCell(value)).toBe(key);

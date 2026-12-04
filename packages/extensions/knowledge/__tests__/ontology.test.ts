@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import * as path from 'path';
-import { parsePredicateRegistryYAML, relationsForPair } from '@nimbalyst/tracker-schema';
+import { parsePredicateRegistryYAML, relationsForPair } from '@alran/tracker-schema';
 
 // The skill's example relations are what agents copy into a project's predicate
 // registry with `tracker_define_type`. They must parse with the runtime parser,

@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Have a vague idea or "wouldn't it be cool if..."? Start in [Discussions → Ideas](https://github.com/Nimbalyst/nimbalyst/discussions/categories/ideas) instead.
+        Have a vague idea or "wouldn't it be cool if..."? Start in [Discussions → Ideas](https://github.com/Alran/alran/discussions/categories/ideas) instead.
         This template is for concrete feature requests with a clear problem and proposed solution.
   - type: textarea
     id: request
@@ -19,7 +19,7 @@ body:
         What pain, friction, or missing capability does this solve?
 
         Proposed solution:
-        What should Nimbalyst do instead?
+        What should Alran do instead?
 
         Alternatives considered:
         What other approaches did you think about?

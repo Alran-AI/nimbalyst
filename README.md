@@ -1,14 +1,14 @@
 <div align="center">
 
-<h1>Nimbalyst: Open-source visual workspace for building with Codex, Claude Code, OpenCode, and other coding agents. </h1><p><strong> Work on everything in one place: sessions, worktrees, tasks, docs, diagrams, mockups, commits, and code.</br> Visually editable. Deeply linked. </br>Free and MIT licensed. Desktop app for macOS, Windows, and Linux, with an iOS companion app.</p>
+<h1>Alran: Open-source visual workspace for building with Codex, Claude Code, OpenCode, and other coding agents. </h1><p><strong> Work on everything in one place: sessions, worktrees, tasks, docs, diagrams, mockups, commits, and code.</br> Visually editable. Deeply linked. </br>Free and MIT licensed. Desktop app for macOS, Windows, and Linux, with an iOS companion app.</p>
 
-![Version](https://img.shields.io/github/v/release/nimbalyst/nimbalyst)
+![Version](https://img.shields.io/github/v/release/alran/alran)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)
 
 <p>
-<a href="https://nimbalyst.com">Website</a> ·
+<a href="https://alran.dev">Website</a> ·
 <a href="#download">Download</a> ·
-<a href="https://docs.nimbalyst.com/">Documentation</a> ·
+<a href="https://docs.alran.dev/">Documentation</a> ·
 <a href="https://discord.gg/FgD9S2MCYB">Discord</a>
 </p>
 
@@ -40,7 +40,7 @@ https://github.com/user-attachments/assets/bfd89552-61f4-4db1-8301-cc2495423b89
 - Data Models
 - Code with Monaco
 
-![Nimbalyst files and editors](./.github/assets/nimbalyst-hero-files-dev-dark.png)
+![Alran files and editors](./.github/assets/alran-hero-files-dev-dark.png)
 
 **Session Management:** Manage coding agents' work across parallel sessions in a UI
 - Link sessions to files and files to sessions
@@ -49,7 +49,7 @@ https://github.com/user-attachments/assets/bfd89552-61f4-4db1-8301-cc2495423b89
 - Search and resume sessions
 - Manage in a Kanban board
 
-![Nimbalyst session kanban](./.github/assets/sessions-kanban-dark.webp)
+![Alran session kanban](./.github/assets/sessions-kanban-dark.webp)
 
 **Task Tracking:** Keep track of your plans, bugs, features, todos etc.
 - Have the agent edit tasks, add them, move them, and execute them
@@ -63,7 +63,7 @@ https://github.com/user-attachments/assets/bfd89552-61f4-4db1-8301-cc2495423b89
 - Use the embedded ghostty terminal
 - Leverage worktrees
 
-![Nimbalyst developer view](./.github/assets/developers-dark.webp)
+![Alran developer view](./.github/assets/developers-dark.webp)
 
 **Mobile App**
 - Session dashboard: see which agents need you and which are still working
@@ -76,7 +76,7 @@ https://github.com/user-attachments/assets/bfd89552-61f4-4db1-8301-cc2495423b89
 - Pluggable editors for any file type. Every editor (including built-ins) goes through the same `EditorHost` contract, so custom editors are first-class.
 - Current extensions include an Astro website editor, visual git log, mindmap, slides, and a 3D object editor.
 
-![Nimbalyst extension marketplace](./.github/assets/extension-marketplace-dark.png)
+![Alran extension marketplace](./.github/assets/extension-marketplace-dark.png)
 
 **Supported Coding Agents**
 - Codex
@@ -90,13 +90,13 @@ Download the latest version for your platform:
 
 | Platform | Download | Requirements |
 | --- | --- | --- |
-| macOS Apple Silicon | [Download .dmg](https://github.com/Nimbalyst/nimbalyst/releases/latest/download/Nimbalyst-macOS-arm64.dmg) | macOS Apple Silicon 13+ |
-| macOS Intel | [Download .dmg](https://github.com/Nimbalyst/nimbalyst/releases/latest/download/Nimbalyst-macOS-x64.dmg) | macOS Intel 13+ |
-| Windows | [Download .exe](https://github.com/Nimbalyst/nimbalyst/releases/latest/download/Nimbalyst-Windows.exe) | Windows 10+ |
-| Linux (Debian, Ubuntu) | [Download .deb](https://github.com/Nimbalyst/nimbalyst/releases/latest/download/Nimbalyst-Linux.deb) | Debian, Ubuntu, or a derivative |
-| Linux (other) | [Download AppImage](https://github.com/Nimbalyst/nimbalyst/releases/latest/download/Nimbalyst-Linux.AppImage) | Linux — on Ubuntu 24.04+ see [Linux installation](docs/LINUX_INSTALL.md) |
+| macOS Apple Silicon | [Download .dmg](https://github.com/Alran/alran/releases/latest/download/Alran-macOS-arm64.dmg) | macOS Apple Silicon 13+ |
+| macOS Intel | [Download .dmg](https://github.com/Alran/alran/releases/latest/download/Alran-macOS-x64.dmg) | macOS Intel 13+ |
+| Windows | [Download .exe](https://github.com/Alran/alran/releases/latest/download/Alran-Windows.exe) | Windows 10+ |
+| Linux (Debian, Ubuntu) | [Download .deb](https://github.com/Alran/alran/releases/latest/download/Alran-Linux.deb) | Debian, Ubuntu, or a derivative |
+| Linux (other) | [Download AppImage](https://github.com/Alran/alran/releases/latest/download/Alran-Linux.AppImage) | Linux — on Ubuntu 24.04+ see [Linux installation](docs/LINUX_INSTALL.md) |
 
-On macOS 12 Monterey, install [Nimbalyst 0.84.2](https://github.com/Nimbalyst/nimbalyst/releases/tag/v0.84.2), the last release that supports it. Later releases require macOS 13 or newer, and the updater on a macOS 12 Mac does not offer them.
+On macOS 12 Monterey, install [Alran 0.84.2](https://github.com/Alran/alran/releases/tag/v0.84.2), the last release that supports it. Later releases require macOS 13 or newer, and the updater on a macOS 12 Mac does not offer them.
 
 ## Getting Started
 
@@ -109,13 +109,13 @@ On macOS 12 Monterey, install [Nimbalyst 0.84.2](https://github.com/Nimbalyst/ni
 
 ## Auto-Updates
 
-Nimbalyst automatically checks for updates and notifies you when a new version is available. You can also manually check via Help → Check for Updates.
+Alran automatically checks for updates and notifies you when a new version is available. You can also manually check via Help → Check for Updates.
 
 By default, fresh installs are on the **stable** release channel and only receive promoted releases. If you want early-access builds, switch to the **alpha** channel under **Settings → Advanced → Release Channel**. Alpha builds are rougher and may break; revert to stable any time.
 
 ## Telemetry
 
-Nimbalyst sends **anonymous usage analytics** to PostHog so we can understand how the app is used and prioritize improvements. We never collect:
+Alran sends **anonymous usage analytics** to PostHog so we can understand how the app is used and prioritize improvements. We never collect:
 
 - Usernames, emails, or IP addresses (no PII)
 - File contents or file paths (categorized buckets only)
@@ -128,7 +128,7 @@ For the complete list of every event we send and its properties, see [POSTHOG_EV
 
 ## Building from Source
 
-Nimbalyst is a TypeScript / Electron monorepo using pnpm workspaces. It needs Node 24 (see `.nvmrc`); pnpm is pinned by the `packageManager` field and provided by corepack.
+Alran is a TypeScript / Electron monorepo using pnpm workspaces. It needs Node 24 (see `.nvmrc`); pnpm is pinned by the `packageManager` field and provided by corepack.
 
 ```bash
 # One-time: enable corepack (ships with Node 24)
@@ -155,33 +155,33 @@ Major workspaces:
 - `packages/extension-sdk` — Extension development kit
 - `packages/extensions` — Built-in extensions
 
-The collaboration sync server (talked to at `wss://sync.nimbalyst.com`) is a separate project.
+The collaboration sync server (talked to at `wss://sync.alran.dev`) is a separate project.
 
 For deeper architecture and contributor guidance, see [CLAUDE.md](./CLAUDE.md) and the docs under [`docs/`](./docs). For contribution rules and the DCO sign-off requirement, see [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Community
 
-- [Documentation](https://docs.nimbalyst.com/) — watch videos and read the docs
+- [Documentation](https://docs.alran.dev/) — watch videos and read the docs
 - [Discord](https://discord.gg/FgD9S2MCYB) — join the discussion
-- [Website](https://nimbalyst.com) — learn more about Nimbalyst
+- [Website](https://alran.dev) — learn more about Alran
 
 ## License
 
 - This repository is licensed under the **MIT License** — see [LICENSE](./LICENSE).
-- The collaboration sync server (the Cloudflare Worker that powers `wss://sync.nimbalyst.com`) is a separate project. Clients in this repo talk to it over the wire protocol defined in [`packages/collab-protocol/`](./packages/collab-protocol/).
+- The collaboration sync server (the Cloudflare Worker that powers `wss://sync.alran.dev`) is a separate project. Clients in this repo talk to it over the wire protocol defined in [`packages/collab-protocol/`](./packages/collab-protocol/).
 - For licensing context and contact information, see [LICENSING.md](./LICENSING.md).
 
 ## Contributing
 
-- 💡 **Have a vague idea or question?** → [Join the discussion](https://github.com/Nimbalyst/nimbalyst/discussions)
+- 💡 **Have a vague idea or question?** → [Join the discussion](https://github.com/Alran/alran/discussions)
 - 🐛 **Found a bug?** → Report it in-app with **Send Feedback** (left rail or Help menu). Your agent helps draft the report, and you approve everything before it goes to GitHub.
-- 🗺️ **Curious what we're building?** → [See the roadmap](https://github.com/orgs/Nimbalyst/projects/4/views/1)
-- 🤝 **Want to help with roadmap work?** → [Community view](https://github.com/orgs/Nimbalyst/projects/4/views/2)
+- 🗺️ **Curious what we're building?** → [See the roadmap](https://github.com/orgs/Alran/projects/4/views/1)
+- 🤝 **Want to help with roadmap work?** → [Community view](https://github.com/orgs/Alran/projects/4/views/2)
 - ✨ **Have a concrete feature request?** → Send it in-app with **Send Feedback** (left rail or Help menu) and your agent will help draft it.
-- 🌱 **Looking for a smaller place to start?** → [Good first issues](https://github.com/orgs/Nimbalyst/projects/4/views/4)
+- 🌱 **Looking for a smaller place to start?** → [Good first issues](https://github.com/orgs/Alran/projects/4/views/4)
 
 We rank features and bugs by 👍 reactions. Don't comment "+1" — react with 👍 instead.
-[Sort issues by reactions →](https://github.com/Nimbalyst/nimbalyst/issues?q=is%3Aissue+is%3Aopen+sort%3Areactions-%2B1-desc)
+[Sort issues by reactions →](https://github.com/Alran/alran/issues?q=is%3Aissue+is%3Aopen+sort%3Areactions-%2B1-desc)
 
 ## Acknowledgments
 

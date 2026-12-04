@@ -12,8 +12,8 @@
  * the agent tool boundary rather than merely discouraged in a prompt.
  */
 
-import { getRoleField, globalRegistry } from '@nimbalyst/tracker-schema';
-import { REVIEW_IN_REVIEW, REVIEW_LANE_STATUSES } from '@nimbalyst/tracker-core';
+import { getRoleField, globalRegistry } from '@alran/tracker-schema';
+import { REVIEW_IN_REVIEW, REVIEW_LANE_STATUSES } from '@alran/tracker-core';
 
 export {
   REVIEW_APPROVED,
@@ -23,7 +23,7 @@ export {
   humanOnlyStatusMessage,
   isHumanOnlyStatus,
   isReviewLaneStatus,
-} from '@nimbalyst/tracker-core';
+} from '@alran/tracker-core';
 
 /** Which review-lane statuses a type actually offers, in lane order. */
 export function reviewLaneFor(type: string): string[] {

@@ -23,8 +23,8 @@ import {
   type ExtensionEditorComponent as PublicExtensionEditorComponent,
   type ExtensionEditorHandle as PublicExtensionEditorHandle,
   type ExtensionEditorMountOptions as PublicExtensionEditorMountOptions,
-} from '@nimbalyst/collab-bundle/editor';
-import type { EditorHost as SdkEditorHost } from '@nimbalyst/extension-sdk/types/editor';
+} from '@alran/collab-bundle/editor';
+import type { EditorHost as SdkEditorHost } from '@alran/extension-sdk/types/editor';
 
 import {
   browserDocumentPath,

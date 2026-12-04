@@ -5,7 +5,7 @@
  * and the domain zones the types are grouped into (`typeMap/typeMapZones.ts`).
  * Structure labels (areas, home) stay off the map, as navigation.
  */
-import type { LabelRole, PredicateDefinition } from '@nimbalyst/tracker-schema';
+import type { LabelRole, PredicateDefinition } from '@alran/tracker-schema';
 import { labelName, type LabelIndex } from './ontologyLabels';
 import { ONTOLOGY_PROPOSAL_TYPE, openProposalsByCheck } from './ontologyProposals';
 import type { OntologyRecordLike } from './ontologyRecords';

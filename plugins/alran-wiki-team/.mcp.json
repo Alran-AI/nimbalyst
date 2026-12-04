@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "alran-team": {
+      "type": "http",
+      "url": "https://sync.alran.dev/mcp"
+    }
+  }
+}

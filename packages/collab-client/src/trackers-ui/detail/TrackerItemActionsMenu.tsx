@@ -13,7 +13,7 @@
  */
 
 import React, { lazy, Suspense, useState } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import type { TrackerItemAction } from './TrackerActionList';
 
 const loadTrackerItemActionsPopover = () =>

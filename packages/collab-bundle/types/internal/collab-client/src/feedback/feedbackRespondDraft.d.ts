@@ -21,7 +21,7 @@
  * a hidden request sees their asks fresh and re-answering replaces the stored
  * response, which is the protocol's own behaviour.
  */
-import type { FeedbackAnswer, FeedbackAsk, FeedbackRequestReadModel, FeedbackResponse, FeedbackResponseValidationError } from '@nimbalyst/collab-protocol';
+import type { FeedbackAnswer, FeedbackAsk, FeedbackRequestReadModel, FeedbackResponse, FeedbackResponseValidationError } from '@alran/collab-protocol';
 import type { TeamMemberId } from '../../../runtime/src/auth/jwtScopes';
 /** The sentinel `RequestUserInput` already puts in `selectedId` for a write-in. */
 export declare const OTHER_OPTION_ID = "__other__";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { PanelHostProps } from "@nimbalyst/extension-sdk";
+import type { PanelHostProps } from "@alran/extension-sdk";
 import { ProjectGraphPanel } from "../components/ProjectGraphPanel";
 import { PrototypeLab } from "./PrototypeLab";
 import "./prototype-shell.css";

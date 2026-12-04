@@ -250,7 +250,7 @@ describe('session links to file-backed records', () => {
         metadata: {
           linkedTrackerItemIds: [
             'bug_1777929869752_gzvvz1',
-            'file:nimbalyst-local/plans/multi-desktop-session-sync.md',
+            'file:alran-local/plans/multi-desktop-session-sync.md',
             `file:${WS}/docs/E2E_TESTING.md`,
           ],
         },
@@ -264,7 +264,7 @@ describe('session links to file-backed records', () => {
     // and absolute.
     expect(edges.map(e => e.sourceId)).toEqual([
       'tracker:bug_1777929869752_gzvvz1',
-      'plan:nimbalyst-local/plans/multi-desktop-session-sync.md',
+      'plan:alran-local/plans/multi-desktop-session-sync.md',
       'doc:docs/E2E_TESTING.md',
     ]);
     expect(edges.every(e => !e.sourceId.startsWith('tracker:file:'))).toBe(true);
@@ -294,8 +294,8 @@ describe('session links to file-backed records', () => {
         id: 's1',
         metadata: {
           linkedTrackerItemIds: [
-            'file:nimbalyst-local/plans/a.md',
-            `file:${WS}/nimbalyst-local/plans/a.md`,
+            'file:alran-local/plans/a.md',
+            `file:${WS}/alran-local/plans/a.md`,
           ],
         },
       }) as never,
@@ -304,7 +304,7 @@ describe('session links to file-backed records', () => {
 
     // The same plan written two ways is one relationship, not two.
     expect(edges).toHaveLength(1);
-    expect(edges[0]!.sourceId).toBe('plan:nimbalyst-local/plans/a.md');
+    expect(edges[0]!.sourceId).toBe('plan:alran-local/plans/a.md');
   });
 
   it('states the reference kind in the basis and dedupes a repeated pair', () => {
@@ -313,8 +313,8 @@ describe('session links to file-backed records', () => {
         id: 's1',
         metadata: {
           linkedTrackerItemIds: [
-            'file:nimbalyst-local/plans/a.md',
-            'file:nimbalyst-local/plans/a.md',
+            'file:alran-local/plans/a.md',
+            'file:alran-local/plans/a.md',
           ],
         },
       }) as never,

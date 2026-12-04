@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import type { AIToolContext } from '@nimbalyst/extension-sdk';
+import type { AIToolContext } from '@alran/extension-sdk';
 import { aiTools } from '../../aiTools';
 import { createSpreadsheetEditorAPI } from '../../editorAPI';
 import { createGridOperations, FormulaViewState } from '../../utils/gridOperations';
@@ -8,10 +8,10 @@ import { createFakeGrid, createMetaStore } from '../../commands/__tests__/fakeGr
 import { parseA1Range, parseColumnLetter } from '../a1';
 import { renderValueCell, URL_CELL_ATTRIBUTE, type HyperFunc } from '../../cells/cellRendering';
 
-vi.mock('@nimbalyst/extension-sdk', () => ({ copyToClipboard: vi.fn(async () => undefined), readClipboard: vi.fn(async () => '') }));
+vi.mock('@alran/extension-sdk', () => ({ copyToClipboard: vi.fn(async () => undefined), readClipboard: vi.fn(async () => '') }));
 
 const CSV = [
-  '# nimbalyst: {"hasHeaders":true,"headerRowCount":1}',
+  '# alran: {"hasHeaders":true,"headerRowCount":1}',
   'Name,Qty,Price,Total',
   'Pears,3,2,=B2*C2',
   'Apples,10,1,=B3*C3',
@@ -149,7 +149,7 @@ describe('spreadsheet agent tools', () => {
 
   it('describes the sheet and truncates large reads to the cell limit', async () => {
     const rows = Array.from({ length: 3000 }, (_, i) => `${i},${i * 2},x,2026-01-0${(i % 9) + 1}`);
-    const { call } = setup(['# nimbalyst: {"hasHeaders":true,"headerRowCount":1}', 'Id,Double,Tag,When', ...rows].join('\n'));
+    const { call } = setup(['# alran: {"hasHeaders":true,"headerRowCount":1}', 'Id,Double,Tag,When', ...rows].join('\n'));
     const described = await call('csv-spreadsheet.describe_sheet');
     expect(described.data).toMatchObject({ usedRange: 'A1:D3001', headerRowCount: 1, dataRowCount: 3000, columnCount: 4 });
     expect(described.data.columns.map((c: { name: string; detectedType: string }) => [c.name, c.detectedType]))

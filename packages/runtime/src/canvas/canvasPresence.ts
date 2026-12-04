@@ -14,7 +14,7 @@
  *
  * **The agent is a participant, not a mode.** Its actor shape mirrors
  * `CollaborativeAgentCommentActor` from the comment protocol -- `sessionId`,
- * `sessionName`, `onBehalfOfUserId` -- because an agent in Nimbalyst is a
+ * `sessionName`, `onBehalfOfUserId` -- because an agent in Alran is a
  * session that belongs to a person, not an anonymous guest reaching in over a
  * socket. Slice 5 anchors comment threads with the same actor, and the two must
  * agree or one board shows two different notions of "the agent".

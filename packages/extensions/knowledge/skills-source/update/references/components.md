@@ -4,7 +4,7 @@ A page body is markdown, and these blocks render as components inside it. Write 
 
 ## Where each one works
 
-Readers open a page in the Nimbalyst desktop app, the team web console, or, for a local wiki of files, its browser view. "Shown" means it renders but does nothing when clicked outside the desktop app.
+Readers open a page in the Alran desktop app, the team web console, or, for a local wiki of files, its browser view. "Shown" means it renders but does nothing when clicked outside the desktop app.
 
 | Component | Desktop | Team web | Local browser |
 | --- | --- | --- | --- |
@@ -204,7 +204,7 @@ Release is <span style="color: #f03e3e">**blocked** on review</span>.
 <span style="color: #228be6; background-color: #adb5bd4d">both</span>
 ```
 
-Use the palette values below. Nimbalyst draws them with theme colors so they read in light and dark themes.
+Use the palette values below. Alran draws them with theme colors so they read in light and dark themes.
 
 | Name | `color` | `background-color` |
 | --- | --- | --- |
@@ -248,11 +248,11 @@ A view is a table of one type, placed on purpose. It is a link on its own line t
 - `mode=chart` needs `by=` (a single select, person, yes/no or date field). Optional `sum=` (a number field; without it, items are counted) and `chart=bar|line|area|pie`.
 
 ```markdown
-[Competitors](https://console.nimbalyst.com/org/<orgId>/project/<projectId>/view/type/competitor "cols=title,devFirst,realtime sort=realtime:desc")
+[Competitors](https://console.alran.dev/org/<orgId>/project/<projectId>/view/type/competitor "cols=title,devFirst,realtime sort=realtime:desc")
 
-[Landscape](https://console.nimbalyst.com/org/<orgId>/project/<projectId>/view/type/competitor "mode=2x2 x=devFirst y=realtime xl=Developer-first yl=Realtime pin=UserCurrent@0.85,0.9")
+[Landscape](https://console.alran.dev/org/<orgId>/project/<projectId>/view/type/competitor "mode=2x2 x=devFirst y=realtime xl=Developer-first yl=Realtime pin=UserCurrent@0.85,0.9")
 
-[Revenue by tier](https://console.nimbalyst.com/org/<orgId>/project/<projectId>/view/type/customer "mode=chart by=tier sum=arr chart=pie")
+[Revenue by tier](https://console.alran.dev/org/<orgId>/project/<projectId>/view/type/customer "mode=chart by=tier sum=arr chart=pie")
 ```
 
 A list of marks across pages uses the `openMarksViewLink` from `listPages` (`.../view/marks?kind=open`, or `kind=decided`).

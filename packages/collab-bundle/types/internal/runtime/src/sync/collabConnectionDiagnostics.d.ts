@@ -2,7 +2,7 @@
  * Development-only lifecycle diagnostics for collaborative document connections.
  *
  * Enable in a running development renderer with:
- *   globalThis.__NIMBALYST_COLLAB_CONNECTION_DIAGNOSTICS__ = true
+ *   globalThis.__ALRAN_COLLAB_CONNECTION_DIAGNOSTICS__ = true
  *
  * Every call site is guarded by the build-time constant below, so production
  * builds erase both the event payload construction and this module.

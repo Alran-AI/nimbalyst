@@ -1,5 +1,5 @@
 /**
- * Types for `@nimbalyst/runtime/editor/commenting/quoteMatch`, the editor's
+ * Types for `@alran/runtime/editor/commenting/quoteMatch`, the editor's
  * Lexical-free comment quote matcher (packages/runtime/src/editor/commenting/quoteMatch.ts),
  * used by `nim wiki comments` and the publish report so a thread's anchor
  * state matches what reviewers see in the editor.

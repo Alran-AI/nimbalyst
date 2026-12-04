@@ -17,9 +17,9 @@ afterEach(() => {
 describe('appendSyncClientParams', () => {
   it('appends platform and version after an existing token query', () => {
     setSyncClientInfo({ platform: 'desktop', version: '1.4.2' });
-    const url = appendSyncClientParams('wss://sync.nimbalyst.com/sync/room?token=jwt');
+    const url = appendSyncClientParams('wss://sync.alran.dev/sync/room?token=jwt');
     expect(url).toBe(
-      'wss://sync.nimbalyst.com/sync/room?token=jwt&platform=desktop&version=1.4.2'
+      'wss://sync.alran.dev/sync/room?token=jwt&platform=desktop&version=1.4.2'
     );
   });
 
@@ -50,11 +50,11 @@ describe('redactSyncUrl', () => {
   // is a live credential for days, and main.log is a file we ask users to read.
   const JWT = 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJtZW1iZXItbGl2ZSJ9.c2lnbmF0dXJl';
   const REAL_URL =
-    `wss://sync.nimbalyst.com/sync/org:o1:user:u1:session:s1?token=${JWT}&platform=desktop&version=0.76.0`;
+    `wss://sync.alran.dev/sync/org:o1:user:u1:session:s1?token=${JWT}&platform=desktop&version=0.76.0`;
 
   it('strips the token while preserving the rest of the URL', () => {
     expect(redactSyncUrl(REAL_URL)).toBe(
-      'wss://sync.nimbalyst.com/sync/org:o1:user:u1:session:s1?token=<redacted>&platform=desktop&version=0.76.0'
+      'wss://sync.alran.dev/sync/org:o1:user:u1:session:s1?token=<redacted>&platform=desktop&version=0.76.0'
     );
   });
 

@@ -11,9 +11,9 @@
  */
 
 import React, { lazy, Suspense, useState } from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { resolvePlanStatusDriftPresentation } from '@nimbalyst/collab-client/trackers';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { resolvePlanStatusDriftPresentation } from '@alran/collab-client/trackers';
 import './TrackerBoardCard.css';
 
 const loadTrackerCardStalenessPopover = () =>

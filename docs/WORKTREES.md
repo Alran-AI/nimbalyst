@@ -1,10 +1,10 @@
 # Git Worktree Integration
 
-Nimbalyst supports creating git worktrees for isolated AI coding sessions. This allows Claude Code to work in a separate branch without affecting the main workspace, enabling safe experimentation and parallel development workflows.
+Alran supports creating git worktrees for isolated AI coding sessions. This allows Claude Code to work in a separate branch without affecting the main workspace, enabling safe experimentation and parallel development workflows.
 
 ## Overview
 
-Git worktrees allow you to have multiple working directories from a single git repository, each checked out to a different branch. Nimbalyst leverages this to create isolated environments for AI-assisted coding sessions.
+Git worktrees allow you to have multiple working directories from a single git repository, each checked out to a different branch. Alran leverages this to create isolated environments for AI-assisted coding sessions.
 
 ## Key Concepts
 
@@ -26,7 +26,7 @@ This is implemented using a foreign key relationship:
 
 ### worktrees Table
 
-Stores metadata about git worktrees created from Nimbalyst.
+Stores metadata about git worktrees created from Alran.
 
 ```sql
 CREATE TABLE worktrees (

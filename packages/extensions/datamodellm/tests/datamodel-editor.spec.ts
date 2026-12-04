@@ -1,9 +1,9 @@
 /**
  * DataModelLM Extension - Live Integration Tests
  *
- * Run against a live Nimbalyst instance via CDP.
+ * Run against a live Alran instance via CDP.
  *
- * Prerequisites: Nimbalyst running in dev mode (CDP on port 9222)
+ * Prerequisites: Alran running in dev mode (CDP on port 9222)
  *
  * Run:
  *   npm run test:extensions -- datamodel
@@ -36,7 +36,7 @@ const test = base.extend<{ page: import('playwright').Page }>({
       }
       if (target) break;
     }
-    if (!target) throw new Error(`No Nimbalyst window found whose workspace contains ${TEST_DIR}`);
+    if (!target) throw new Error(`No Alran window found whose workspace contains ${TEST_DIR}`);
     await use(target);
     browser.close();
   },
@@ -60,7 +60,7 @@ test.describe('DataModelLM Extension', () => {
     await page.waitForSelector('.datamodel-editor', { timeout: 5000 });
 
     // Extension container
-    const ext = page.locator('[data-extension-id="com.nimbalyst.datamodellm"]');
+    const ext = page.locator('[data-extension-id="com.alran.datamodellm"]');
     await expect(ext).toBeVisible();
     expect(await ext.getAttribute('data-file-path')).toContain('demo.prisma');
 

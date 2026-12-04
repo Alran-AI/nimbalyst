@@ -86,8 +86,8 @@ Current requirements:
 
 - Make the file type shareable in [packages/electron/src/renderer/hooks/useFileActions.ts](../electron/src/renderer/hooks/useFileActions.ts).
 - Map the file extension to a viewer type in [packages/electron/src/main/ipc/ShareHandlers.ts](../electron/src/main/ipc/ShareHandlers.ts).
-- Add the viewer type to the collab worker allowlist and viewer registry in `nimbalyst-collab/packages/collabv3/src/share.ts`.
-- Add the extension bundle to `nimbalyst-collab/packages/collabv3/scripts/deploy-viewer-assets.sh`.
+- Add the viewer type to the collab worker allowlist and viewer registry in `alran-collab/packages/collabv3/src/share.ts`.
+- Add the extension bundle to `alran-collab/packages/collabv3/scripts/deploy-viewer-assets.sh`.
 - Ensure the rendered component works in a plain browser `createReadOnlyHost` environment with no Electron APIs.
 
 Important constraints:
@@ -133,7 +133,7 @@ If the extension is not public yet:
 
 ## Website Metadata
 
-If the extension is public, update the website content in the parallel `nimbalyst-website` repo:
+If the extension is public, update the website content in the parallel `alran-website` repo:
 
 - add or update the extension page in `src/content/extensions/`
 - keep `extensionId` aligned with the real manifest ID

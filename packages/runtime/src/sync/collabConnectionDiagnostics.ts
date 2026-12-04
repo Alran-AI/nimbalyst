@@ -2,7 +2,7 @@
  * Development-only lifecycle diagnostics for collaborative document connections.
  *
  * Enable in a running development renderer with:
- *   globalThis.__NIMBALYST_COLLAB_CONNECTION_DIAGNOSTICS__ = true
+ *   globalThis.__ALRAN_COLLAB_CONNECTION_DIAGNOSTICS__ = true
  *
  * Every call site is guarded by the build-time constant below, so production
  * builds erase both the event payload construction and this module.
@@ -43,8 +43,8 @@ export const COLLAB_CONNECTION_DIAGNOSTICS_COMPILED = import.meta.env.DEV
 function isEnabled(): boolean {
   return COLLAB_CONNECTION_DIAGNOSTICS_COMPILED
     && (globalThis as typeof globalThis & {
-      __NIMBALYST_COLLAB_CONNECTION_DIAGNOSTICS__?: boolean;
-    }).__NIMBALYST_COLLAB_CONNECTION_DIAGNOSTICS__ === true;
+      __ALRAN_COLLAB_CONNECTION_DIAGNOSTICS__?: boolean;
+    }).__ALRAN_COLLAB_CONNECTION_DIAGNOSTICS__ === true;
 }
 
 function prefixFor(layer: DiagnosticLayer): string {

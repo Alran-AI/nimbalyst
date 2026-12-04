@@ -68,7 +68,7 @@ describe('form result parsing', () => {
     ['an interrupt', '[Request interrupted by user for tool use]'],
     ['the SDK interrupt rejection', "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed."],
     ['an MCP timeout', 'MCP error -32001: Request timed out'],
-    ['a backgrounded call', 'MCP tool "nimbalyst - PromptForUserInput (MCP)" is still running after 120s. It was moved to the background as task t1 and keeps running.'],
+    ['a backgrounded call', 'MCP tool "alran - PromptForUserInput (MCP)" is still running after 120s. It was moved to the background as task t1 and keeps running.'],
   ])('keeps the form answerable after %s', (_label, text) => {
     expect(parseRequestUserInputResult(text)).toBeNull();
     expect(parseRequestUserInputResult([{ type: 'text', text }])).toBeNull();

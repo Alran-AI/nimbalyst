@@ -2,7 +2,7 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
-import type { CollabDocsSession } from '@nimbalyst/collab-client/docs';
+import type { CollabDocsSession } from '@alran/collab-client/docs';
 import { CollabDocsUIProvider, useCollabDocsUI } from '../CollabDocsUIProvider';
 
 describe('CollabDocsUIProvider', () => {

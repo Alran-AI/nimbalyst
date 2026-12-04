@@ -1,6 +1,6 @@
 # Identity, Auth, Encryption, and Rooms
 
-Where the design actually is, derived from the code in both repos as of 2026-07-27. Every substantive claim cites `file:line`. Paths starting with `packages/collabv3/` are in the **nimbalyst-collab** repo; everything else is **stravu-editor**. Both working trees have substantial uncommitted work; this doc reads the working trees, not HEAD.
+Where the design actually is, derived from the code in both repos as of 2026-07-27. Every substantive claim cites `file:line`. Paths starting with `packages/collabv3/` are in the **alran-collab** repo; everything else is **stravu-editor**. Both working trees have substantial uncommitted work; this doc reads the working trees, not HEAD.
 
 **Revised after the client-managed-custody removal.** Legacy client-managed (`legacy-e2e`) team encryption has been deleted from both repos. Team content is server-managed only, and a team that never migrated is now **refused**, not degraded. The NIM-2212 personal-index inbox fanout and its D1 identity directory went with it. Sections 3, 5, and 6 were rewritten; sections 7 and 8 re-verified. Personal/mobile sync is untouched and remains zero-knowledge.
 
@@ -22,7 +22,7 @@ Three places where `SYNC_JWT_MODEL.md` is now **out of date** — trust this doc
 
 Auth is Stytch B2B. A JWT's `sub` is a **member id**, and the org comes from the reserved `https://stytch.com/organization` claim; the server extracts both and rejects a token with no org claim (`packages/collabv3/src/auth.ts:200-216`). Stytch issues a different `member_id` per org, so a bare user id is meaningless without knowing its org.
 
-Org type is not a Stytch primitive. Nimbalyst tags it in `trusted_metadata.nimbalyst_org_type`, and treats **the existence of a TeamRoom DO as the definitive signal** for `team`, backfilling the tag when they disagree; absence of a TeamRoom is *not* treated as definitive proof of `personal` (`packages/collabv3/src/personalOrg.ts:60-104`). Personal-org selection prefers an active-member personal org (`personalOrg.ts:106-116`).
+Org type is not a Stytch primitive. Alran tags it in `trusted_metadata.alran_org_type`, and treats **the existence of a TeamRoom DO as the definitive signal** for `team`, backfilling the tag when they disagree; absence of a TeamRoom is *not* treated as definitive proof of `personal` (`packages/collabv3/src/personalOrg.ts:60-104`). Personal-org selection prefers an active-member personal org (`personalOrg.ts:106-116`).
 
 ### Where the two member ids are stored
 
@@ -50,7 +50,7 @@ Everything public goes through `parseAuth` → `validateJWT` (JWKS signature, is
 
 The content gate (`canAccessContentRoom`) asks the org's TeamRoom for the authoritative role + project grant and **fails closed** on any error (`packages/collabv3/src/teamRoomHelpers.ts:157-179`). It runs **only at WebSocket connect** (`index.ts:516-523`).
 
-After the worker authenticates, it stamps `x-nimbalyst-worker-auth` (shared secret) + `x-nimbalyst-auth: <userId>:<orgId>` and forwards to the DO (`index.ts:658`). DOs read identity only from those headers; the old URL-param channel is gone (`packages/collabv3/src/workerAuth.ts:83-99`).
+After the worker authenticates, it stamps `x-alran-worker-auth` (shared secret) + `x-alran-auth: <userId>:<orgId>` and forwards to the DO (`index.ts:658`). DOs read identity only from those headers; the old URL-param channel is gone (`packages/collabv3/src/workerAuth.ts:83-99`).
 
 ### Credentials that are not Stytch JWTs
 
@@ -92,7 +92,7 @@ The `personal_identities` D1 table is left in place as inert storage; dropping i
 Both writers now go through `proveVerifiedPersonalOrg` (`packages/collabv3/src/personalOrgScope.ts`), which is the only place that mints the `VerifiedPersonalOrgId` brand. Two server-derived signals, neither client-assertable:
 
 1. **TeamRoom presence disqualifies.** `createTeam` initializes the TeamRoom before adding any member, so every team org in this system has one. Presence is definitive evidence of a team org and wins even over a Stytch tag that says otherwise — this is exactly the production corruption signature.
-2. **Stytch `trusted_metadata.nimbalyst_org_type === 'personal'`** is the only positive proof accepted. That tag is written by this worker using the project secret.
+2. **Stytch `trusted_metadata.alran_org_type === 'personal'`** is the only positive proof accepted. That tag is written by this worker using the project secret.
 
 Anything else — untagged org, failed lookup, missing id — resolves to null. **Unproven means write nothing.** Team creation and org switching still succeed; only the identity claim is dropped, and a warning names the org. Note the asymmetry with `resolveDiscoveredOrgType`, which may fall back to "assume personal" for read-side org listing: a wrong guess there is cosmetic, whereas a wrong guess in an identity column is what NIM-2232 is.
 
@@ -107,7 +107,7 @@ The storage side matches. Both `add-member` and `bind-account` COALESCE the two 
 
 ### Was the NIM-2212 routing fallback ever sound? No.
 
-Commit `8fa19d7` (unpushed, in nimbalyst-collab) contains the version of `resolveRecipientPersonalMemberId` that fell back from `member_roles.personal_user_id` to `member_roles.personal_org_id` → the D1 directory. Assessed on its own terms, that fallback should not have existed:
+Commit `8fa19d7` (unpushed, in alran-collab) contains the version of `resolveRecipientPersonalMemberId` that fell back from `member_roles.personal_user_id` to `member_roles.personal_org_id` → the D1 directory. Assessed on its own terms, that fallback should not have existed:
 
 - It **trusts `personal_org_id`**, the field NIM-2232 shows was written from unproven org ids. A corrupt value there is a TEAM org id.
 - The D1 directory is keyed by personal org id, so a team org id normally misses and the delivery is skipped — safe. But a poisoned row **is** reachable: `recordPersonalIdentity` fired whenever `parsed.type === 'index' && auth.orgId === parsed.orgId`, and a client whose personal identity had degraded to team values (the documented `SyncManager` fallback at `SyncManager.ts:389-402` does exactly that) would satisfy both halves and write `personal_identities[teamOrg] = teamMemberId`.

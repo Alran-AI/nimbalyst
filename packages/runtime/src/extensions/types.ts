@@ -1,7 +1,7 @@
 /**
  * Extension System Types
  *
- * Shared extension contracts come from @nimbalyst/extension-sdk.
+ * Shared extension contracts come from @alran/extension-sdk.
  * Runtime keeps only the loaded-instance shapes that are internal to the host.
  */
 
@@ -15,7 +15,7 @@ import type {
   PanelGutterButtonProps,
   PanelHostProps,
   SettingsPanelProps,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 export type {
   ExtensionManifest,
@@ -76,7 +76,7 @@ export type {
   ChatCompletionStreamOptions,
   ChatCompletionStreamHandle,
   ResponseFormat,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 /**
  * A loaded extension instance.

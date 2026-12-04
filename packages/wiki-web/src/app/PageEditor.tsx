@@ -28,7 +28,7 @@ import {
   mountCollabEditor,
   type CollabEditorHandle,
   type TrackerReferenceResolver,
-} from '@nimbalyst/collab-bundle/editor';
+} from '@alran/collab-bundle/editor';
 import { wikiApi, wikiChanges } from '../api/client';
 import { isStaticSite } from '../api/staticSite';
 import { DraftStoreContext, type Conflict, type PageDraft, type SaveOutcome } from './drafts';

@@ -1,6 +1,6 @@
 # Walkthrough Guide System
 
-This document explains how to create and maintain walkthrough guides and help content in Nimbalyst. The system provides contextual tooltips and multi-step guides to help users discover features.
+This document explains how to create and maintain walkthrough guides and help content in Alran. The system provides contextual tooltips and multi-step guides to help users discover features.
 
 ## Current Walkthrough Inventory
 

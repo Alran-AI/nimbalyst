@@ -4,7 +4,7 @@
  * These tools let Claude interact with JSON data programmatically.
  */
 
-import type { AIToolContext, ExtensionAITool, ExtensionToolResult } from '@nimbalyst/extension-sdk';
+import type { AIToolContext, ExtensionAITool, ExtensionToolResult } from '@alran/extension-sdk';
 
 async function loadActiveJson(context: AIToolContext): Promise<{
   filePath: string;

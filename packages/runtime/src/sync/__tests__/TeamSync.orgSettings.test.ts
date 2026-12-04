@@ -5,7 +5,7 @@ import { TeamSyncProvider } from '../TeamSync';
 import type {
   FeedbackRequestIndexEntry,
   OrgSettings,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 import type { TeamSyncConfig } from '../teamSyncTypes';
 
 function createProvider(
@@ -106,7 +106,7 @@ describe('TeamSyncProvider organization settings', () => {
     (provider as any).send = (message: { type: string }) => sent.push(message);
     const indexEntry: FeedbackRequestIndexEntry = {
       requestId: 'request-1',
-      urn: 'nimbalyst://feedback-request/request-1',
+      urn: 'alran://feedback-request/request-1',
       orgId: 'org-1',
       title: 'Review the plan',
       author: { kind: 'user', onBehalfOfUserId: 'user-1' },

@@ -12,7 +12,7 @@ Plans are structured markdown documents with YAML frontmatter that track feature
 
 ## File Location and Naming
 
-**Location**: `nimbalyst-local/plans/[descriptive-name].md`
+**Location**: `alran-local/plans/[descriptive-name].md`
 
 **Naming conventions**:
 - Use kebab-case: `user-authentication-system.md`, `marketing-campaign-q4.md`
@@ -67,7 +67,7 @@ When the user types `/design [description]`:
 3. Generate unique `planId` from description (kebab-case)
 4. Choose appropriate `planType` based on description
 5. Set `created` to today's date, `updated` to current timestamp
-6. Create file in `nimbalyst-local/plans/` with proper frontmatter
+6. Create file in `alran-local/plans/` with proper frontmatter
 7. Include relevant sections based on plan type
 8. Put an `## Implementation checklist` right under the intro: one `- [ ]` per phase, sub-items for concrete deliverables. `/implement` ticks these as work lands.
 
@@ -116,7 +116,7 @@ With optional size:
 [Description](path/to/mockup.mockup.html "width=800 height=600")
 ```
 
-Place the link on its own paragraph so Nimbalyst upgrades it to an embedded component. The same syntax works for other registered custom editors, for example `[Architecture](../architecture/system.excalidraw "width=1000 height=650")`. Never use the legacy `![Description](screenshot.png){mockup:...}` image-attribute syntax.
+Place the link on its own paragraph so Alran upgrades it to an embedded component. The same syntax works for other registered custom editors, for example `[Architecture](../architecture/system.excalidraw "width=1000 height=650")`. Never use the legacy `![Description](screenshot.png){mockup:...}` image-attribute syntax.
 
 ## Best Practices
 

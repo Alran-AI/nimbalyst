@@ -24,7 +24,7 @@ A developer needs:
 - **Environment** - OS, app version if relevant
 - **Workarounds** - does anything make it go away temporarily
 
-## Understanding Nimbalyst Architecture
+## Understanding Alran Architecture
 
 Before asking questions, familiarize yourself with these key areas:
 

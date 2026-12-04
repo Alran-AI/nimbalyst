@@ -1,5 +1,5 @@
 /**
- * Types for `@nimbalyst/runtime/core/textColorSyntax`, the app's colored-text
+ * Types for `@alran/runtime/core/textColorSyntax`, the app's colored-text
  * parser (packages/runtime/src/core/textColorSyntax.ts), used by the static
  * export to draw colored text without JavaScript.
  *

@@ -1,6 +1,6 @@
 /**
  * A late-bound `decorate()` for decorator nodes whose class must also load
- * where React cannot: the collab worker, the CLI, headless Nimbalyst.
+ * where React cannot: the collab worker, the CLI, headless Alran.
  *
  * Each such node keeps ONE class -- type, serialized shape, markdown import and
  * export -- in a React-free `*Core.ts` module, and its `decorate()` asks a slot

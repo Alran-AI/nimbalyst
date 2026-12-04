@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { navigateToTrackerReference } from '@nimbalyst/extension-sdk';
+import { navigateToTrackerReference } from '@alran/extension-sdk';
 import { TRACKER_CELL_ATTRIBUTE, URL_CELL_ATTRIBUTE } from '../cells/cellRendering';
 import type { EditorCore } from './editorCore';
 

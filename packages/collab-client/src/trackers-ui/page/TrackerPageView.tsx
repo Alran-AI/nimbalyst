@@ -11,14 +11,14 @@
  */
 
 import React, { useMemo } from 'react';
-import type { CollabOpenOptions } from '@nimbalyst/collab-client/core';
-import type { FieldDefinition } from '@nimbalyst/tracker-schema';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { globalRegistry } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import { getRecordTitle } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
-import { TrackerTypeRow } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/TrackerTypeRow';
-import type { TrackerFieldPills } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/TrackerFieldPills';
+import type { CollabOpenOptions } from '@alran/collab-client/core';
+import type { FieldDefinition } from '@alran/tracker-schema';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { globalRegistry } from '@alran/runtime/plugins/TrackerPlugin/models';
+import { getRecordTitle } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import { TrackerTypeRow } from '@alran/runtime/plugins/TrackerPlugin/components/TrackerTypeRow';
+import type { TrackerFieldPills } from '@alran/runtime/plugins/TrackerPlugin/components/TrackerFieldPills';
 import { NEUTRAL_SWATCH, TYPE_COLORS } from '../board/trackerBoardTokens';
 import type { PageLinksSource } from './pageLinks';
 import type { TrackerPageCrumb } from './trackerPageCrumb';

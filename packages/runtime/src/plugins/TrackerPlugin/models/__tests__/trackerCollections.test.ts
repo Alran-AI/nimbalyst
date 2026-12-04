@@ -18,8 +18,8 @@ import {
   COLLECTION_MEMBER_KEY,
   COLLECTION_INVERSE_KEY,
 } from '../trackerCollections';
-import { isTerminalStatus } from '@nimbalyst/tracker-schema';
-import type { FieldDefinition } from '@nimbalyst/tracker-schema';
+import { isTerminalStatus } from '@alran/tracker-schema';
+import type { FieldDefinition } from '@alran/tracker-schema';
 
 beforeAll(() => {
   loadBuiltinTrackers();

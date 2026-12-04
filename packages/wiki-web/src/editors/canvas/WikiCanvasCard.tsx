@@ -10,8 +10,8 @@
  * sets once.
  */
 import { useSyncExternalStore } from 'react';
-import type { CanvasCardRenderProps } from '@nimbalyst/collab-bundle/canvas';
-import type { LocalPage } from '@nimbalyst/local-wiki';
+import type { CanvasCardRenderProps } from '@alran/collab-bundle/canvas';
+import type { LocalPage } from '@alran/local-wiki';
 import { PageEditor } from '../../app/PageEditor';
 import { ExtensionPageEditor } from '../ExtensionPageEditor';
 import { editorForFile } from '../wikiEditors';
@@ -61,7 +61,7 @@ function CardNotice({ label, target, reason }: { label: string; target: string; 
 export function WikiCanvasCard({ reference, label }: CanvasCardRenderProps) {
   useWikiCanvasRevision();
   if (reference.kind !== 'file') {
-    return <CardNotice label={label} target={reference.uri} reason="A shared team document; open the board in Nimbalyst to see it." />;
+    return <CardNotice label={label} target={reference.uri} reason="A shared team document; open the board in Alran to see it." />;
   }
   const page = context ? canvasCardPage(reference.path, context.pages(), context) : null;
   if (!page || !page.path) {

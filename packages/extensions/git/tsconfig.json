@@ -18,9 +18,9 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@nimbalyst/extension-sdk/file-tree": ["../../extension-sdk/src/fileDirectoryTree.ts"],
-      "@nimbalyst/extension-sdk/file-mask": ["../../extension-sdk/src/fileMask.ts"],
-      "@nimbalyst/extension-sdk/git-operation-log": ["../../extension-sdk/src/gitOperationLog.ts"]
+      "@alran/extension-sdk/file-tree": ["../../extension-sdk/src/fileDirectoryTree.ts"],
+      "@alran/extension-sdk/file-mask": ["../../extension-sdk/src/fileMask.ts"],
+      "@alran/extension-sdk/git-operation-log": ["../../extension-sdk/src/gitOperationLog.ts"]
     }
   },
   "include": ["src"]

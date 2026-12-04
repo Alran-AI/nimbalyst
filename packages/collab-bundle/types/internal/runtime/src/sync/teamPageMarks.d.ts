@@ -8,7 +8,7 @@
  * up) reaches every `onTeamPageMarksChanged` listener, whichever team it came
  * from: a marks source asks its active team again.
  */
-import type { PageMarkEntry, TeamPageMarksQueryMessage, TeamPageMarksResponseMessage } from '@nimbalyst/collab-protocol';
+import type { PageMarkEntry, TeamPageMarksQueryMessage, TeamPageMarksResponseMessage } from '@alran/collab-protocol';
 export type TeamPageMarksFilters = Pick<TeamPageMarksQueryMessage, 'kind' | 'email' | 'documentIds' | 'projectId'>;
 export interface TeamPageMarksResult {
     marks: PageMarkEntry[];

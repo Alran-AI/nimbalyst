@@ -1,6 +1,6 @@
-# Nimbalyst Extension SDK Documentation
+# Alran Extension SDK Documentation
 
-Welcome to the Nimbalyst Extension SDK. This documentation will help you build extensions that add new capabilities to Nimbalyst.
+Welcome to the Alran Extension SDK. This documentation will help you build extensions that add new capabilities to Alran.
 
 ## What Can Extensions Do?
 
@@ -39,7 +39,7 @@ Working example projects you can copy and modify:
 
 ## Recommended In-App Flow
 
-The intended workflow is to create and iterate on extensions from inside Nimbalyst:
+The intended workflow is to create and iterate on extensions from inside Alran:
 
 1. Enable Extension Dev Tools in Settings > Advanced
 2. Use `File > New Extension Project` or `Developer > New Extension Project`
@@ -50,7 +50,7 @@ The intended workflow is to create and iterate on extensions from inside Nimbaly
 
 ## Development Workflow
 
-1. **Create** - Use `/new-extension` inside Nimbalyst or copy an example
+1. **Create** - Use `/new-extension` inside Alran or copy an example
 2. **Develop** - Edit files in your extension project
 3. **Build** - Claude uses `extension_build` to compile
 4. **Install** - Claude uses `extension_install` to load it
@@ -59,7 +59,7 @@ The intended workflow is to create and iterate on extensions from inside Nimbaly
 
 ## Prerequisites
 
-- Nimbalyst with Extension Dev Tools enabled (Settings > Advanced)
+- Alran with Extension Dev Tools enabled (Settings > Advanced)
 - Node.js 18+ installed
 - Basic knowledge of React and TypeScript
 

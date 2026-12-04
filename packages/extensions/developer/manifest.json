@@ -1,9 +1,9 @@
 {
-  "id": "com.nimbalyst.developer",
+  "id": "com.alran.developer",
   "name": "Developer Tools",
   "version": "1.0.3",
   "description": "Advanced git operations and developer workflows",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "apiVersion": "1.0.0",
   "permissions": {
@@ -18,7 +18,7 @@
     "claudePlugin": {
       "path": "claude-plugin",
       "displayName": "Developer Tools",
-      "description": "Git commit workflows using Nimbalyst's interactive commit widget",
+      "description": "Git commit workflows using Alran's interactive commit widget",
       "enabledByDefault": true
     }
   }

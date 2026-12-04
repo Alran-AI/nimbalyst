@@ -8,10 +8,10 @@
  * A link is `[label](<target> "rel=<predicate> ...")`, where the target is a
  * console link to a typed page (`.../page/item/<KEY>`, older
  * `.../trackers/item/<KEY>`) or a page (`.../document/<id>`), or an older
- * `nimbalyst://KEY`. A console link names its team project and an issue key
+ * `alran://KEY`. A console link names its team project and an issue key
  * is unique only within one, so a link counts as a relation only between pages
  * of the same project: the server answers a query for one project and leaves
- * out links whose target is in another. A `nimbalyst://KEY` link means the
+ * out links whose target is in another. A `alran://KEY` link means the
  * source page's own project. Links to Personal pages (`/app/...`) are not team
  * links and are not indexed.
  *
@@ -94,7 +94,7 @@ export interface TeamPageLinksChangedMessage {
 /** A link found in a body: where it points, in which scope, and the sentence around it. */
 export interface FoundPageLink {
   target: PageLinkTarget;
-  /** `'home'`: the source page's own project (`nimbalyst://KEY`). */
+  /** `'home'`: the source page's own project (`alran://KEY`). */
   scope: ConsoleTeamScope | 'home';
   rel: string | null;
   sentence: string;
@@ -111,11 +111,11 @@ const KEY_PATTERN = `(?!(?:${RESERVED_LINK_HOSTS.join('|')})(?=[)\\s]|$))[^)\\s/
 /** Candidate console links to a typed page or a page; `parseConsoleLink` decides. */
 const CONSOLE_PATTERN = `${CONSOLE_LINK_ORIGIN.replace(/\./g, '\\.')}/org/[^/\\s()"?#]+/project/[^/\\s()"?#]+/(?:(?:page|trackers)/item|document)/[^/\\s()"?#]+(?:[?#][^\\s()"]*)?`;
 /**
- * `[label](<console link or nimbalyst://KEY>)` with an optional `"k=v k=v"`
+ * `[label](<console link or alran://KEY>)` with an optional `"k=v k=v"`
  * title. The lookbehind skips a backslash-escaped `\[`, which renders as text.
  */
-const LINK_RE = new RegExp(`(?<!\\\\)\\[([^\\]]*)\\]\\((?:nimbalyst://(${KEY_PATTERN})|(${CONSOLE_PATTERN}))(?:\\s+"([^"]*)")?\\)`, 'g');
-const LINK_HINT_RE = /nimbalyst:\/\/|console\.nimbalyst\.com\//;
+const LINK_RE = new RegExp(`(?<!\\\\)\\[([^\\]]*)\\]\\((?:alran://(${KEY_PATTERN})|(${CONSOLE_PATTERN}))(?:\\s+"([^"]*)")?\\)`, 'g');
+const LINK_HINT_RE = new RegExp(`alran://|${CONSOLE_LINK_ORIGIN.replace(/^https:\/\//, '').replace(/\./g, '\\.')}/`);
 /** Inline code spans: a run of backticks closed by a run of the same length. */
 const INLINE_CODE_RE = /(`+)[\s\S]*?\1/g;
 /** Fence opener/closer: up to 3 spaces of indent, then 3+ backticks or tildes. */

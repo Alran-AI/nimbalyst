@@ -4,8 +4,8 @@
  * sidebar. Type collections hold only their own items, so they are shown (the
  * structure has to match) but cannot be picked.
  */
-import type { CollabDocumentTypeDescriptor } from '@nimbalyst/collab-client/core';
-import { pageDisplayName, type CollabTreeNode, type SharedParentKind } from '@nimbalyst/collab-client/docs';
+import type { CollabDocumentTypeDescriptor } from '@alran/collab-client/core';
+import { pageDisplayName, type CollabTreeNode, type SharedParentKind } from '@alran/collab-client/docs';
 import { resolveSharedDocumentTypePresentation } from './documentPresentation';
 
 export interface CollabTreeDestination {

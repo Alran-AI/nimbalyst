@@ -1,5 +1,5 @@
 /**
- * Phase 3 formatting and layout metadata: the fields the `# nimbalyst:` line
+ * Phase 3 formatting and layout metadata: the fields the `# alran:` line
  * carries beyond headers, frozen columns, column formats, widths and styles.
  *
  * This module is the one definition of those fields. The file reader

@@ -38,7 +38,7 @@ describe('page update line', () => {
   it('shows one line per shared-page edit that opens the page', () => {
     const host = installHost();
     const { container } = renderTool({
-      toolName: 'mcp__nimbalyst-situational__applyCollabDocEdit',
+      toolName: 'mcp__alran-situational__applyCollabDocEdit',
       status: 'completed',
       arguments: {
         filePath: 'collab://org:o1:doc:d1',
@@ -75,7 +75,7 @@ describe('page update line', () => {
       changes: { description: { from: 'old', to: 'new body' } },
     };
     const { container } = renderTool({
-      toolName: 'mcp__nimbalyst-trackers__tracker_update',
+      toolName: 'mcp__alran-trackers__tracker_update',
       status: 'completed',
       arguments: { id: 'item-7', description: 'new body' },
       result: JSON.stringify({ structured, summary: 'Updated' }),

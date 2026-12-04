@@ -45,7 +45,7 @@ function escapeRegExp(text: string): string {
 /**
  * The page title for a file: the frontmatter `title` when the file name is
  * still derived from it (exactly, or with a clash suffix), else the file name.
- * A file renamed outside Nimbalyst therefore takes its new name as its title.
+ * A file renamed outside Alran therefore takes its new name as its title.
  */
 export function titleForStem(stem: string, frontmatterTitle: string | null): string {
   if (!frontmatterTitle) return stem;

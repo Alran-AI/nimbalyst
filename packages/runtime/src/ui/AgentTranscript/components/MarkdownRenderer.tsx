@@ -474,11 +474,11 @@ const WINDOWS_DRIVE_PATH_RE = /^\/?([A-Za-z]:[\\/].*)$/;
  * react-markdown's `defaultUrlTransform` treats a Windows drive letter (`D:`)
  * as a URL scheme. Since `d:` isn't an allowed protocol it blanks the href to
  * `''`, which made Windows file links render as `<a href="">` and open a blank
- * window on click (GitHub #744). It likewise blanks our `nimbalyst://` tracker
- * reference URNs, which made `[NIM-123](nimbalyst://NIM-123)` links fall through
+ * window on click (GitHub #744). It likewise blanks our `alran://` tracker
+ * reference URNs, which made `[NIM-123](alran://NIM-123)` links fall through
  * to a blank `<a>` (the tracker-chip check in the `a` renderer never saw the
  * href) and open an empty window on click. Preserve Windows absolute paths and
- * internal nimbalyst links verbatim, and delegate everything else to the
+ * internal alran links verbatim, and delegate everything else to the
  * default so `javascript:`/`data:` links stay sanitized.
  */
 export function transcriptUrlTransform(url: string): string {
@@ -493,7 +493,7 @@ export function transcriptUrlTransform(url: string): string {
 }
 
 /**
- * Returns the tracker reference key for a `nimbalyst://<key>` href, or null.
+ * Returns the tracker reference key for a `alran://<key>` href, or null.
  */
 export function parseTrackerReferenceHref(href?: string): string | null {
   if (!href) return null;
@@ -665,7 +665,7 @@ export const MarkdownRenderer = React.memo(function MarkdownRenderer({
   // Pre-escape currency-pattern dollar signs so `remark-math` does not
   // collapse `$7M ... $40M`-style text as inline LaTeX in the transcript.
   // Mirrors the pandoc rules from the Lexical-editor fix in commit baf60b4e9.
-  // See nimbalyst/nimbalyst#462.
+  // See alran/alran#462.
   const processedContent = useMemo(() => escapeCurrencyDollars(content), [content]);
 
   // Built once per instance. A new override function per render is a new
@@ -888,7 +888,7 @@ export const MarkdownRenderer = React.memo(function MarkdownRenderer({
     // Links
     a: ({ href, children, node, style, ...props }: any) => {
       const appActionLink = isAppActionHref(href);
-      // Tracker reference links (`nimbalyst://NIM-123`) render as a live
+      // Tracker reference links (`alran://NIM-123`) render as a live
       // status chip instead of an anchor.
       const trackerKey = parseTrackerReferenceHref(href);
       if (trackerKey) {

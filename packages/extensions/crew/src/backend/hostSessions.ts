@@ -3,7 +3,7 @@
  * `ai-sessions`) and the tool call context (`ctx.call`).
  *
  * Type-only import from the SDK source: the published `dist` types trail the
- * source while the API is new. Switch to `@nimbalyst/extension-sdk` once the
+ * source while the API is new. Switch to `@alran/extension-sdk` once the
  * SDK build includes `backendSessions`. Nothing here exists at runtime.
  */
 export type {

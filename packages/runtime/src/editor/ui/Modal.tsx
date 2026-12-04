@@ -103,17 +103,17 @@ export default function Modal({
   title: string;
 }): JSX.Element {
   const getPortalContainer = useCallback(() => {
-    // Try to find the nearest .nimbalyst-editor container
+    // Try to find the nearest .alran-editor container
     const activeElement = document.activeElement;
     if (activeElement) {
-      const editorContainer = activeElement.closest('.nimbalyst-editor');
+      const editorContainer = activeElement.closest('.alran-editor');
       if (editorContainer) {
         return editorContainer;
       }
     }
 
-    // Fallback: look for any .nimbalyst-editor container in the document
-    const editorContainer = document.querySelector('.nimbalyst-editor');
+    // Fallback: look for any .alran-editor container in the document
+    const editorContainer = document.querySelector('.alran-editor');
     if (editorContainer) {
       return editorContainer;
     }

@@ -5,7 +5,7 @@
  * the URL state that carries the filters.
  */
 import { describe, expect, it } from 'vitest';
-import { PAGE_SEARCH_MAX_TYPE_IDS, type PageSearchHit } from '@nimbalyst/collab-protocol';
+import { PAGE_SEARCH_MAX_TYPE_IDS, type PageSearchHit } from '@alran/collab-protocol';
 import {
   PLAIN_PAGE_TYPE,
   buildPagesFilterFields,

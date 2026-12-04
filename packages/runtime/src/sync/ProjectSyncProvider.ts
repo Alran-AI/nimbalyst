@@ -15,7 +15,7 @@
  *   - Queues outgoing messages when offline, replays on reconnect
  */
 
-// Wire protocol types come from `@nimbalyst/collab-protocol`, which is the
+// Wire protocol types come from `@alran/collab-protocol`, which is the
 // single source of truth shared with the sync server.
 import type {
   ProjectSyncRequestMessage,
@@ -32,7 +32,7 @@ import type {
   FileDeleteBroadcastMessage,
   FileContentPushAckMessage,
   ProjectSyncFileRejection,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 import { appendSyncClientParams } from './syncClientInfo';
 import { UnconfirmedPushes, type PushedFileRef } from './projectSyncPushConfirmations';
 import { planProjectSyncPushBatches, projectSyncPushEntryBytes, type ProjectSyncPushFile } from './projectSyncPushBatches';

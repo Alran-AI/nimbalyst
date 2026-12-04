@@ -6,8 +6,8 @@
  * place on every page, and the page's ⋯ menu.
  */
 import React from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import { globalRegistry } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import { globalRegistry } from '@alran/runtime/plugins/TrackerPlugin/models';
 import { EditorBreadcrumb, EditorHeaderBar, HeaderIconButton, type BreadcrumbCrumb } from '../../ui-primitives/EditorHeaderBar';
 import { FloatingPortal, useFloatingMenu } from '../../ui-primitives/useFloatingMenu';
 import type { PageTreeAncestor } from '../embed/pageTreeAncestors';

@@ -15,16 +15,16 @@
  */
 
 import React from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import type { TrackerIdentity } from '@nimbalyst/runtime/core/DocumentService';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import type { TrackerIdentity } from '@alran/runtime/core/DocumentService';
 import {
   getFieldByRole,
   getRecordExternalKey,
   getRecordPriority,
   getRecordTitle,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
-import { UserAvatar } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/UserAvatar';
+} from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import { UserAvatar } from '@alran/runtime/plugins/TrackerPlugin/components/UserAvatar';
 import { TrackerSwatchBadge } from '../primitives/TrackerSwatchBadge';
 import { NEUTRAL_SWATCH, PRIORITY_COLORS, TYPE_COLORS } from './trackerBoardTokens';
 import { TrackerCardStalenessChip } from './TrackerCardStalenessChip';

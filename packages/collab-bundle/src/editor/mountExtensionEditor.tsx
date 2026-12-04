@@ -14,7 +14,7 @@
 import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 
-import { createExtensionAwarenessBridge } from '@nimbalyst/runtime/sync/extensionAwarenessBridge';
+import { createExtensionAwarenessBridge } from '@alran/runtime/sync/extensionAwarenessBridge';
 import type {
   CollaborationStatus,
   EditorContext,
@@ -23,7 +23,7 @@ import type {
   EditorMenuItem,
   EditorViewport,
   RevisionSnapshotAdapter,
-} from '@nimbalyst/extension-sdk/types/editor';
+} from '@alran/extension-sdk/types/editor';
 import type { Doc } from 'yjs';
 
 import {

@@ -7,7 +7,7 @@ import { buildEditorFromExtensions } from '@lexical/extension';
 import { $getRoot, type Klass, type LexicalEditor, type LexicalNode } from 'lexical';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { buildNimbalystRootExtension } from '../../../extensions/NimbalystEditorExtensions';
+import { buildAlranRootExtension } from '../../../extensions/AlranEditorExtensions';
 import '../../../extensions/registerBuiltinExtensions';
 import { getEditorTransformers } from '../../../markdown';
 import { $convertFromEnhancedMarkdownString } from '../../../markdown/EnhancedMarkdownImport';
@@ -36,7 +36,7 @@ const MALFORMED = [
 ].join('\n');
 
 function liveEditor(): LexicalEditor {
-  return buildEditorFromExtensions(buildNimbalystRootExtension({ editable: true }));
+  return buildEditorFromExtensions(buildAlranRootExtension({ editable: true }));
 }
 
 describe('a tab panel without a summary', () => {

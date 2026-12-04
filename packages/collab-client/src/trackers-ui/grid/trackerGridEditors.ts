@@ -18,12 +18,12 @@ import type {
   HyperFunc,
   VNode,
 } from '@revolist/revogrid';
-import type { CellEditorDescriptor } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerCellEditors';
-import type { TeamMemberOption } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/TrackerFieldEditor';
+import type { CellEditorDescriptor } from '@alran/runtime/plugins/TrackerPlugin/components/trackerCellEditors';
+import type { TeamMemberOption } from '@alran/runtime/plugins/TrackerPlugin/components/TrackerFieldEditor';
 import {
   teamMemberChoices,
   type TrackerFieldChoice,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/components/TrackerFieldChoiceList';
+} from '@alran/runtime/plugins/TrackerPlugin/components/TrackerFieldChoiceList';
 import { mountTrackerGridChoicePopover } from './TrackerGridChoicePopover';
 
 /** A tracker item the relationship editor can target. */

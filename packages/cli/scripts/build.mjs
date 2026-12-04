@@ -2,9 +2,9 @@
  * Build `nim` as a self-contained bundle.
  *
  * The CLI is published to npm as ONE artifact. Everything it needs from this
- * monorepo -- `@nimbalyst/tracker-core` (the tracker record/lifecycle/key/release
- * semantics the app and the CLI must agree on), `@nimbalyst/local-wiki` (the
- * local wiki file format) and the page tool contract from `@nimbalyst/collab-protocol` --
+ * monorepo -- `@alran/tracker-core` (the tracker record/lifecycle/key/release
+ * semantics the app and the CLI must agree on), `@alran/local-wiki` (the
+ * local wiki file format) and the page tool contract from `@alran/collab-protocol` --
  * is inlined into `dist` at build time. Nothing in this repo that is not
  * published to npm may appear in the tarball's `dependencies`, and inlining is
  * what guarantees that: a published `nim` carries the exact tracker semantics
@@ -72,15 +72,15 @@ await build({
   define: { __NIM_VERSION__: JSON.stringify(version) },
   // The app's mark parser is pure but not a package of its own; see src/types/pageMarkSyntax.d.ts.
   alias: {
-    '@nimbalyst/runtime/core/pageMarkSyntax': path.join(packageDir, '../runtime/src/core/pageMarkSyntax.ts'),
+    '@alran/runtime/core/pageMarkSyntax': path.join(packageDir, '../runtime/src/core/pageMarkSyntax.ts'),
     // `nim hook session-inputs` runs the knowledge extension's server; see src/types/wikiPlugin.d.ts.
-    '@nimbalyst/wiki-plugin/session-inputs': path.join(packageDir, '../extensions/knowledge/src/sessionInputs/server.ts'),
+    '@alran/wiki-plugin/session-inputs': path.join(packageDir, '../extensions/knowledge/src/sessionInputs/server.ts'),
     // The session-inputs server's citation format, as the plugin bundle resolves it.
-    '@nimbalyst/runtime/core/citationSyntax': path.join(packageDir, '../runtime/src/core/citationSyntax.ts'),
+    '@alran/runtime/core/citationSyntax': path.join(packageDir, '../runtime/src/core/citationSyntax.ts'),
     // The static export's colored-text parser; see src/types/textColorSyntax.d.ts.
-    '@nimbalyst/runtime/core/textColorSyntax': path.join(packageDir, '../runtime/src/core/textColorSyntax.ts'),
+    '@alran/runtime/core/textColorSyntax': path.join(packageDir, '../runtime/src/core/textColorSyntax.ts'),
     // The editor's comment quote matcher, for anchor states in `nim wiki comments`; see src/types/quoteMatch.d.ts.
-    '@nimbalyst/runtime/editor/commenting/quoteMatch': path.join(packageDir, '../runtime/src/editor/commenting/quoteMatch.ts'),
+    '@alran/runtime/editor/commenting/quoteMatch': path.join(packageDir, '../runtime/src/editor/commenting/quoteMatch.ts'),
   },
   // Each entry is bundled independently rather than sharing chunks: the two bin
   // entries differ only in whether they declare the bundled SQLite channel

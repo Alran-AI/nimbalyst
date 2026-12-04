@@ -1,5 +1,5 @@
 {
-  "id": "com.nimbalyst.rtl-support",
+  "id": "com.alran.rtl-support",
   "name": "RTL Support",
   "version": "0.2.0",
   "description": "Automatic Right-to-Left (RTL) text direction detection for agent transcripts, prompts, and markdown content. Resolves issue #237.",

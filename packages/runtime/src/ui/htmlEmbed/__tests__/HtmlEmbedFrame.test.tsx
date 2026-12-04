@@ -59,10 +59,10 @@ describe('HtmlEmbedFrame', () => {
     const { send, onNavigate } = setup();
     send(envelope({ type: 'navigate', href: 'javascript:parent.alert(1)', newTab: false }));
     send(envelope({ type: 'navigate', href: 'data:text/html,x' }));
-    send(envelope({ type: 'navigate', href: 'nimbalyst://NIM-123', newTab: true }));
+    send(envelope({ type: 'navigate', href: 'alran://NIM-123', newTab: true }));
     send(envelope({ type: 'navigate', href: 'Modules/Sync.md' }));
     expect(onNavigate.mock.calls).toEqual([
-      ['nimbalyst://NIM-123', { newTab: true, kind: 'nimbalyst' }],
+      ['alran://NIM-123', { newTab: true, kind: 'alran' }],
       ['Modules/Sync.md', { newTab: false, kind: 'relative' }],
     ]);
   });

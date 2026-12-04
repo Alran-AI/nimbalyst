@@ -28,7 +28,7 @@ describe('personal-sync write gate', () => {
     gate.markVerified();
     expect(gate.snapshot().state).toBe('blocked');
     expect(gate.snapshot().detail).toHaveLength(300);
-    expect(describePersonalSyncWriteGate(gate.snapshot())).toMatch(/^Update Nimbalyst/);
+    expect(describePersonalSyncWriteGate(gate.snapshot())).toMatch(/^Update Alran/);
     expect(describePersonalSyncWriteGate({ state: 'verified', reason: null, detail: null })).toBeNull();
   });
 });

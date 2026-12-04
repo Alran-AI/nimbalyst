@@ -3,11 +3,11 @@
  *
  * There are two, and they load the binding from different places:
  *
- * - **npm** (`npm i -g @nimbalyst/cli`): better-sqlite3 is an optional
+ * - **npm** (`npm i -g @alran/cli`): better-sqlite3 is an optional
  *   dependency and `npm install` usually puts a loadable copy next to us. When
  *   it could not, only the commands that open the database fail, with a message
  *   saying so (see `assertInstalled`).
- * - **bundled**: `nim` ships inside the Nimbalyst app and has no node_modules
+ * - **bundled**: `nim` ships inside the Alran app and has no node_modules
  *   of its own. It loads the copy the app already carries at
  *   `<Resources>/node_modules/better-sqlite3`, which is per-target (afterPack
  *   prunes the other seven prebuilds) and already covered by the app's code
@@ -108,7 +108,7 @@ function assertNodeApiFloor(): void {
   const napi = Number(process.versions.napi);
   if (Number.isFinite(napi) && napi >= REQUIRED_NAPI) return;
   throw new Error(
-    `this Node is too old to load Nimbalyst's SQLite binding.\n` +
+    `this Node is too old to load Alran's SQLite binding.\n` +
       `  running:  Node ${process.versions.node} (Node-API ${process.versions.napi ?? 'unknown'})\n` +
       `  required: Node 22 or newer (Node-API ${REQUIRED_NAPI})\n` +
       `Older versions do not fail cleanly here, they crash the process. Upgrade Node and retry.`,
@@ -153,18 +153,18 @@ function loadBundled(resourcesDir: string, nativeBinding: string | undefined): S
   const packageDir = nodePath.join(resourcesDir, 'node_modules', 'better-sqlite3');
   if (!existsSync(packageDir)) {
     throw new Error(
-      `the SQLite binding that ships with the Nimbalyst app is missing.\n` +
+      `the SQLite binding that ships with the Alran app is missing.\n` +
         `  looked for:    ${packageDir}\n` +
         `  app resources: ${resourcesDir}\n` +
-        `This copy of nim only loads the binding inside the app. Reinstall Nimbalyst, ` +
-        `or install the standalone CLI with \`npm i -g @nimbalyst/cli\`.`,
+        `This copy of nim only loads the binding inside the app. Reinstall Alran, ` +
+        `or install the standalone CLI with \`npm i -g @alran/cli\`.`,
     );
   }
   return loadFrom(
     packageDir,
     nativeBinding,
     (cause) =>
-      `could not load the SQLite binding that ships with the Nimbalyst app.\n` +
+      `could not load the SQLite binding that ships with the Alran app.\n` +
       `  package:           ${packageDir}\n` +
       `  expected prebuild: prebuilds/${hostPrebuildName()}\n` +
       `  prebuilds present: ${describePrebuilds(packageDir)}\n` +
@@ -187,10 +187,10 @@ function assertInstalled(): void {
   } catch (err) {
     if ((err as NodeJS.ErrnoException)?.code !== 'MODULE_NOT_FOUND') throw err;
     throw new Error(
-      `better-sqlite3 is not installed, and this command reads the Nimbalyst database directly.\n` +
+      `better-sqlite3 is not installed, and this command reads the Alran database directly.\n` +
         `  resolved from: ${nodePath.dirname(fileURLToPath(import.meta.url))}\n` +
-        `It is an optional dependency of @nimbalyst/cli and its install was skipped or failed on this machine.\n` +
-        `Start the Nimbalyst app so nim can use it instead, or reinstall with \`npm i -g @nimbalyst/cli --include=optional\`.`,
+        `It is an optional dependency of @alran/cli and its install was skipped or failed on this machine.\n` +
+        `Start the Alran app so nim can use it instead, or reinstall with \`npm i -g @alran/cli --include=optional\`.`,
     );
   }
 }
@@ -204,7 +204,7 @@ function loadFromNodeModules(nativeBinding: string | undefined): SqliteCtor {
       `could not load better-sqlite3.\n` +
       `  resolved from: ${nodePath.dirname(fileURLToPath(import.meta.url))}\n` +
       `  cause:         ${cause}\n` +
-      `Reinstall the CLI with \`npm i -g @nimbalyst/cli\`.`,
+      `Reinstall the CLI with \`npm i -g @alran/cli\`.`,
   );
 }
 
@@ -223,18 +223,18 @@ export function loadSqliteCtor(): SqliteCtor {
  * Explicit native-binding override, honored in both channels.
  *
  * vitest's globalSetup uses this to point at an isolated prebuild without
- * disturbing the workspace installation. The name is Nimbalyst-specific, so a
+ * disturbing the workspace installation. The name is Alran-specific, so a
  * value in the environment is a deliberate choice rather than something
  * inherited by accident -- but it is still validated here, because handing a
  * path that does not exist to the loader produces an opaque dlopen error, and
  * handing it one built for the wrong Node-API produces no error at all.
  */
 export function nativeBindingOverride(): string | undefined {
-  const value = process.env.NIMBALYST_BETTER_SQLITE3_NATIVE;
+  const value = process.env.ALRAN_BETTER_SQLITE3_NATIVE;
   if (!value) return undefined;
   if (!existsSync(value)) {
     throw new Error(
-      `NIMBALYST_BETTER_SQLITE3_NATIVE points at a file that does not exist.\n` +
+      `ALRAN_BETTER_SQLITE3_NATIVE points at a file that does not exist.\n` +
         `  value: ${value}\n` +
         `Unset it, or point it at a better-sqlite3 .node binding.`,
     );

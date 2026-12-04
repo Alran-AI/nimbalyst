@@ -8,10 +8,10 @@ import { defineNamedRangeCommand, normalizeRangeTarget, rangeNameError, renameNa
 import { scanFormulaTokens } from '../../formula/referenceScanner';
 import { referenceHighlights } from '../../formula/pointMode';
 
-vi.mock('@nimbalyst/extension-sdk', () => ({ copyToClipboard: vi.fn(async () => undefined), readClipboard: vi.fn(async () => '') }));
+vi.mock('@alran/extension-sdk', () => ({ copyToClipboard: vi.fn(async () => undefined), readClipboard: vi.fn(async () => '') }));
 
 const CSV = [
-  '# nimbalyst: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":0,"namedRanges":{"Sales":"B2:B4","Rate":"D1"}}',
+  '# alran: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":0,"namedRanges":{"Sales":"B2:B4","Rate":"D1"}}',
   'Item,Amount,,0.5',
   'a,10,=SUM(sales)*Rate',
   'b,20,',

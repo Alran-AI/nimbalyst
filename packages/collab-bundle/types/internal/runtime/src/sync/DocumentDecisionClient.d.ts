@@ -1,4 +1,4 @@
-import type { DocDecisionStateMessage, DocumentDecisionCommand, DocumentDecisionDeliveryState, DocumentDecisionAuthority, DocumentDecisionResult, DocClientMessage } from "@nimbalyst/collab-protocol";
+import type { DocDecisionStateMessage, DocumentDecisionCommand, DocumentDecisionDeliveryState, DocumentDecisionAuthority, DocumentDecisionResult, DocClientMessage } from "@alran/collab-protocol";
 /** Correlated, viewer-scoped projections; mutation acknowledgements are never replayed. */
 export declare class DocumentDecisionClient {
     private readonly send;

@@ -1,5 +1,5 @@
 /**
- * Tells a user that a newer Nimbalyst Wiki or `nim` is published. Neither agent
+ * Tells a user that a newer Alran Wiki or `nim` is published. Neither agent
  * updates third-party plugins on its own (Claude Code leaves auto-update off
  * for our marketplaces; Codex has none), Codex runs no plugin hooks, and npm
  * never updates a global install, so the check lives in the processes people
@@ -19,27 +19,27 @@ import path from 'node:path';
 
 export type PluginAgent = 'claude' | 'codex';
 
-export const UPDATE_CHECK_OPT_OUT = 'NIMBALYST_WIKI_NO_UPDATE_CHECK';
+export const UPDATE_CHECK_OPT_OUT = 'ALRAN_WIKI_NO_UPDATE_CHECK';
 const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const RETRY_AFTER_FAILURE_MS = 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 5000;
-export const PLUGIN_NAME = 'nimbalyst-wiki';
-export const CLI_PACKAGE = '@nimbalyst/cli';
+export const PLUGIN_NAME = 'alran-wiki';
+export const CLI_PACKAGE = '@alran/cli';
 export const NPM_LATEST_URL = `https://registry.npmjs.org/${CLI_PACKAGE}/latest`;
 
 /**
  * Where each marketplace publishes the manifest its installs update from. Both
- * marketplaces install from the generated nimbalyst/nimbalyst-wiki repository,
+ * marketplaces install from the generated alran/alran-wiki repository,
  * so both read its manifests: the monorepo's copy can be bumped before the
  * mirror is staged, which would announce a version no one can install yet.
  */
 const MIRROR_MANIFESTS: Record<PluginAgent, string> = {
-  claude: 'https://raw.githubusercontent.com/nimbalyst/nimbalyst-wiki/main/.claude-plugin/plugin.json',
-  codex: 'https://raw.githubusercontent.com/nimbalyst/nimbalyst-wiki/main/.codex-plugin/plugin.json',
+  claude: 'https://raw.githubusercontent.com/alran/alran-wiki/main/.claude-plugin/plugin.json',
+  codex: 'https://raw.githubusercontent.com/alran/alran-wiki/main/.codex-plugin/plugin.json',
 };
 export const MANIFEST_URLS: Record<string, Record<PluginAgent, string>> = {
-  nimbalyst: MIRROR_MANIFESTS,
-  'nimbalyst-wiki': MIRROR_MANIFESTS,
+  alran: MIRROR_MANIFESTS,
+  'alran-wiki': MIRROR_MANIFESTS,
 };
 
 export interface PluginInstall {
@@ -48,7 +48,7 @@ export interface PluginInstall {
   marketplace: string;
   version: string;
   url: string;
-  /** The installed plugin directory, `.../plugins/cache/<marketplace>/nimbalyst-wiki/<version>`. */
+  /** The installed plugin directory, `.../plugins/cache/<marketplace>/alran-wiki/<version>`. */
   root?: string;
 }
 
@@ -59,7 +59,7 @@ export interface NpmInstall {
   manager: PackageManager;
   /** False for `nim` installed as a project dependency rather than with `-g`. */
   global: boolean;
-  /** The installed `@nimbalyst/cli` directory. */
+  /** The installed `@alran/cli` directory. */
   packageDir: string;
   version: string;
   url: string;
@@ -102,14 +102,14 @@ export type UnmanagedReason = 'npx' | 'checkout' | 'app' | 'unknown';
  * there is none. Global npm puts packages in `<prefix>/lib/node_modules` (or
  * `%APPDATA%\npm\node_modules` on Windows); global pnpm in a `global` directory
  * whose store is `node_modules/.pnpm`. npx runs are skipped because npx fetches
- * the latest version itself, and the copy inside the Nimbalyst app is updated
+ * the latest version itself, and the copy inside the Alran app is updated
  * with the app.
  */
 export function detectNpmInstall(entryFile: string, version: string): NpmInstall | { kind: 'unmanaged'; reason: UnmanagedReason } {
   const parts = path.resolve(entryFile).split(path.sep);
   let at = -1;
   for (let i = parts.length - 3; i >= 0; i--) {
-    if (parts[i] === 'node_modules' && parts[i + 1] === '@nimbalyst' && parts[i + 2] === 'cli') {
+    if (parts[i] === 'node_modules' && parts[i + 1] === '@alran' && parts[i + 2] === 'cli') {
       at = i;
       break;
     }
@@ -159,10 +159,10 @@ export function updateNotice(install: UpdateSource, latest: string): string {
     install.agent === 'codex'
       ? `run \`codex plugin marketplace upgrade ${install.marketplace}\``
       : `run \`claude plugin marketplace update ${install.marketplace}\` and then \`claude plugin update ${PLUGIN_NAME}@${install.marketplace}\``;
-  return `Nimbalyst Wiki ${latest} is available (installed: ${install.version}). To update, ${steps}, then start a new session. ${AGENT_NOTE}`;
+  return `Alran Wiki ${latest} is available (installed: ${install.version}). To update, ${steps}, then start a new session. ${AGENT_NOTE}`;
 }
 
-export const defaultUpdateCacheFile = () => path.join(os.homedir(), '.nimbalyst-wiki', 'update-check.json');
+export const defaultUpdateCacheFile = () => path.join(os.homedir(), '.alran-wiki', 'update-check.json');
 
 export interface CacheEntry {
   checkedAt: number;
@@ -280,7 +280,7 @@ export function startUpdateCheck(options: UpdateCheckOptions): UpdateCheck {
   if (isCheckDue(cached, now())) {
     settled = refreshCachedLatest(install.url, { cacheFile, now, fetchImpl: options.fetchImpl }).then((result) => {
       latest = result.latest;
-      if (result.error) log(`nimbalyst-local: update check against ${install.url} failed: ${result.error}`);
+      if (result.error) log(`alran-local: update check against ${install.url} failed: ${result.error}`);
     });
   }
 

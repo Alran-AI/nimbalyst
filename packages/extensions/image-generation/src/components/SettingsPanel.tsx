@@ -6,7 +6,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import type { SettingsPanelProps } from '@nimbalyst/runtime';
+import type { SettingsPanelProps } from '@alran/runtime';
 import { AVAILABLE_MODELS, DEFAULT_MODEL, type GeminiImageModel } from '../types';
 
 // Storage keys (must match ImageProjectEditor)
@@ -220,7 +220,7 @@ export function ImageGenerationSettings({ storage, theme }: SettingsPanelProps) 
         </h4>
         <p className="m-0 text-[13px] text-nim-muted leading-normal">
           This extension uses Google's Gemini and Imagen models to generate images from text prompts.
-          Create architecture diagrams, UI wireframes, illustrations, and more directly in Nimbalyst.
+          Create architecture diagrams, UI wireframes, illustrations, and more directly in Alran.
         </p>
       </div>
     </div>

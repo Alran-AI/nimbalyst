@@ -167,10 +167,10 @@ export const COLLAB_BUNDLE_FORBIDDEN_DEPENDENCIES = [
   },
   {
     name: 'extension SDK leakage',
-    test: (id) => id === '@nimbalyst/extension-sdk'
-      || id.startsWith('@nimbalyst/extension-sdk/')
+    test: (id) => id === '@alran/extension-sdk'
+      || id.startsWith('@alran/extension-sdk/')
       || id.includes('/packages/extension-sdk/')
-      || id.includes('/node_modules/@nimbalyst/extension-sdk/'),
+      || id.includes('/node_modules/@alran/extension-sdk/'),
   },
 ];
 
@@ -248,7 +248,7 @@ const embeddedLaneCategories = [
     name: 'runtime store',
     root(id) {
       return id.match(/^(.*\/packages\/runtime)(?:\/src\/store(?:\/|$))/)?.[1]
-        ?? id.match(/^(.*\/node_modules\/@nimbalyst\/runtime)(?:\/(?:dist\/)?store(?:\/|$))/)?.[1]
+        ?? id.match(/^(.*\/node_modules\/@alran\/runtime)(?:\/(?:dist\/)?store(?:\/|$))/)?.[1]
         ?? null;
     },
   },
@@ -502,14 +502,14 @@ function checkSingletonPeerContract() {
 function checkPublicJwtTypeBoundary() {
   // This checks the public editor facade's re-export path and rejects brands
   // declared directly in that facade. The internal runtime jwtScopes declaration
-  // now re-exports from @nimbalyst/collab-protocol; types/ no longer owns the
+  // now re-exports from @alran/collab-protocol; types/ no longer owns the
   // unique-symbol declarations. This check does not follow that re-export or
   // verify that consumers resolve one canonical protocol brand identity. Passing
   // it is not proof that the transitive JWT declarations are self-contained.
   const publicTypesPath = path.join(packageRoot, 'types/editor.d.ts');
   const publicTypes = fs.readFileSync(publicTypesPath, 'utf8');
   const bundledRuntimeBrandPath = './internal/runtime/src/auth/jwtScopes';
-  if (publicTypes.includes('@nimbalyst/runtime/auth/jwtScopes')) {
+  if (publicTypes.includes('@alran/runtime/auth/jwtScopes')) {
     throw new Error(
       'public editor types leak the workspace runtime JWT subpath; the bundled declaration '
       + 'must re-export the package-internal runtime brand.',
@@ -528,7 +528,7 @@ function checkPublicJwtTypeBoundary() {
 
 /**
  * Comments are stripped before scanning: these declaration files document the
- * public API, and documenting the recommended `@nimbalyst/runtime` import means
+ * public API, and documenting the recommended `@alran/runtime` import means
  * writing that import in an example. A raw source scan reads the example as a
  * real one and fails on a tree that has no leak at all, which is worse than
  * useless — it makes the check unpassable, so every push has to skip the hook
@@ -540,7 +540,7 @@ function checkPublicJwtTypeBoundary() {
  * naive; a `/*` inside a string literal would confuse it, and none exists.
  */
 export function stripComments(source) {
-  // Replace with a space rather than nothing: `from/**/'@nimbalyst/runtime'`
+  // Replace with a space rather than nothing: `from/**/'@alran/runtime'`
   // must not be spliced into a token that no longer matches.
   return source
     .replace(/\/\*[\s\S]*?\*\//g, ' ')
@@ -550,7 +550,7 @@ export function stripComments(source) {
 export function findPublicTypeLeaks(declarationFiles, readFile) {
   return declarationFiles.flatMap((fileName) => Array.from(
     stripComments(readFile(fileName)).matchAll(
-      /(?:from\s+|import\s*\()(['"])(@nimbalyst\/(?:collab-client|runtime|extension-sdk)(?:\/[^'"]*)?)\1/g,
+      /(?:from\s+|import\s*\()(['"])(@alran\/(?:collab-client|runtime|extension-sdk)(?:\/[^'"]*)?)\1/g,
     ),
     (match) => `${fileName}: ${match[2]}`,
   ));

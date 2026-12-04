@@ -1,6 +1,6 @@
 # Animation
 
-Animated explainer diagrams for Nimbalyst, authored as `.anim.json` files.
+Animated explainer diagrams for Alran, authored as `.anim.json` files.
 
 An animation is a named scene plus an ordered list of steps. Each step assigns *states* to the scene's parts -- a node becomes `active`, an edge starts `flowing`, a label lights up -- and CSS transitions interpolate between them. There are no keyframes, easing curves, or property tracks to manage.
 

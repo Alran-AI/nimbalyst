@@ -10,7 +10,7 @@ import readline from 'node:readline';
 assert.equal(process.platform, 'win32', 'Run this fixture on native Windows.');
 const binary = process.argv[2];
 assert.ok(binary, 'Supply the packaged Codex executable path.');
-const root = await mkdtemp(path.join(os.tmpdir(), 'nimbalyst-codex-1544-'));
+const root = await mkdtemp(path.join(os.tmpdir(), 'alran-codex-1544-'));
 const physical = path.join(root, 'physical');
 const repo = path.join(physical, 'repo');
 const worktree = path.join(physical, 'worktree');
@@ -48,7 +48,7 @@ function request(method, params) {
 }
 try {
   console.log(execFileSync(binary, ['--version'], { encoding: 'utf8' }).trim());
-  await request('initialize', { clientInfo: { name: 'nimbalyst-windows-fixture', version: '1' } });
+  await request('initialize', { clientInfo: { name: 'alran-windows-fixture', version: '1' } });
   child.stdin.write('{"method":"initialized"}\n');
   const thread = await request('thread/start', { cwd: worktree, sandbox: 'workspace-write', approvalPolicy: 'never', ephemeral: true });
   console.log(JSON.stringify({ requested: 'workspace-write', effective: thread.sandbox, cwd: worktree }));

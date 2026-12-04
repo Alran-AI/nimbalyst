@@ -47,9 +47,6 @@ function makeBaselineMatcher(baseline) {
 
 export const DEFAULT_TARGETS = [
   'packages/runtime/src/sync',
-  'packages/electron/src/main/services',
-  'packages/electron/src/main/ipc',
-  'packages/electron/src/shared/feedbackRequestIndex.ts',
   'packages/collab-client/src/core',
   'packages/collab-client/src/feedback',
   'packages/collab-bundle/src/editor',

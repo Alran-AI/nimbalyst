@@ -116,7 +116,7 @@ const PROJECT_ID_FIXED_IV = new Uint8Array([
 async function main() {
   // Use a fixed passphrase and salt for reproducible test vectors
   const passphrase = 'dGVzdC1lbmNyeXB0aW9uLWtleS1zZWVkLWZvci10ZXN0cw=='; // base64-encoded seed
-  const salt = 'nimbalyst:user-test-12345';
+  const salt = 'alran:user-test-12345';
 
   const key = await deriveEncryptionKey(passphrase, salt);
 
@@ -139,7 +139,7 @@ async function main() {
 
   // --- Test case 1: Simple short text ---
   {
-    const plaintext = 'Hello, Nimbalyst!';
+    const plaintext = 'Hello, Alran!';
     const fixedIv = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     const { encrypted, iv } = await encrypt(plaintext, key, fixedIv);
     // Verify roundtrip

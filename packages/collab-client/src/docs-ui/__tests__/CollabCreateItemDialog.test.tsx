@@ -3,9 +3,9 @@ import React, { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { CollabCreateItemDialog } from '../CollabCreateItemDialog';
-import type { CollabTreeNode, CollabTreeTypeNode, SharedDocument, SharedFolder } from '@nimbalyst/collab-client/docs';
+import type { CollabTreeNode, CollabTreeTypeNode, SharedDocument, SharedFolder } from '@alran/collab-client/docs';
 
-vi.mock('@nimbalyst/runtime/ui/icons/MaterialSymbol', () => ({
+vi.mock('@alran/runtime/ui/icons/MaterialSymbol', () => ({
   MaterialSymbol: ({ icon }: { icon: string }) => <span data-icon={icon} />,
 }));
 
@@ -136,7 +136,7 @@ describe('CollabCreateItemDialog', () => {
           fileExtensions: ['.mockup.html'],
           defaultExtension: '.mockup.html',
           icon: 'palette',
-          editor: { kind: 'extension', extensionId: 'com.nimbalyst.mockuplm' },
+          editor: { kind: 'extension', extensionId: 'com.alran.mockuplm' },
           content: { strategy: 'text', codecId: 'mockup.html' },
           creation: { defaultContent: '<main />', source: 'newFileMenu' },
           capabilities: {

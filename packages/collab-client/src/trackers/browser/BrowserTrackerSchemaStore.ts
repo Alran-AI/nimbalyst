@@ -35,36 +35,36 @@
  * the type arrives.
  */
 
-import { isPermanentTrackerRejection, type SyncId, type TrackerMutationRejectCode } from '@nimbalyst/tracker-engine';
+import { isPermanentTrackerRejection, type SyncId, type TrackerMutationRejectCode } from '@alran/tracker-engine';
 import type {
   TrackerNavigationSyncHooks,
   TrackerSchemaSyncHooks,
-} from '@nimbalyst/tracker-engine';
+} from '@alran/tracker-engine';
 import {
   compareTrackerNavigationEntries,
   isTrackerNavigationEntry,
   type TrackerNavigationEntry,
-} from '@nimbalyst/runtime/sync/trackerNavigation';
+} from '@alran/runtime/sync/trackerNavigation';
 import {
   emptyLabelRegistry,
   globalRegistry,
   type LabelRegistry,
   type PredicateDefinition,
   type TrackerDataModel,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 import {
   isDerivedTrackerTypeDeclaration,
   resolveTrackerTypeInheritance,
   type TrackerTypeDeclaration,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 import {
   decodeTrackerSchemaPayload,
   encodeTrackerSchemaModelPayload,
   TRACKER_LABEL_REGISTRY_SCHEMA_TYPE,
   TRACKER_PREDICATE_REGISTRY_SCHEMA_TYPE,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models/schemaSyncPayload';
-import { resolveTrackerSchemaPatch } from '@nimbalyst/tracker-schema';
-import { normalizeTrackerSharingModel } from '@nimbalyst/tracker-schema';
+} from '@alran/runtime/plugins/TrackerPlugin/models/schemaSyncPayload';
+import { resolveTrackerSchemaPatch } from '@alran/tracker-schema';
+import { normalizeTrackerSharingModel } from '@alran/tracker-schema';
 
 export interface BrowserTrackerSchemaStoreOptions {
   /**

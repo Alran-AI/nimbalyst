@@ -25,7 +25,7 @@ function getCollabAssetAnchor(target: Node): HTMLAnchorElement | null {
 }
 
 export const CollabAssetLinkExtension = defineExtension({
-  name: '@nimbalyst/editor/collab-asset-link',
+  name: '@alran/editor/collab-asset-link',
   register: (editor) => {
     const handle = (event: MouseEvent, allowButton: (button: number) => boolean) => {
       if (event.defaultPrevented || !allowButton(event.button)) return;

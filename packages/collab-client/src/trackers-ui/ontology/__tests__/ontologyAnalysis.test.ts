@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { expect, test } from 'vitest';
-import type { FieldDefinition, PredicateDefinition, TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { FieldDefinition, PredicateDefinition, TrackerDataModel } from '@alran/tracker-schema';
 import { analyzeOntology } from '../ontologyAnalysis';
 import { factStaleAt, type MarketNode } from '../ontologyKnowledge';
 import { computeContentHealth } from '../ontologyContentHealth';
 import yaml from 'js-yaml';
 import coreLabelsYaml from './fixtures/core-labels.yaml?raw';
 import marketLabelsYaml from './fixtures/market-labels.yaml?raw';
-import type { LabelDefinition, LabelRegistry } from '@nimbalyst/tracker-schema';
+import type { LabelDefinition, LabelRegistry } from '@alran/tracker-schema';
 import { buildDomainModel } from '../ontologyDomain';
 import { proposalRequestFor } from '../ontologyProposals';
 import { domainFixture, knowledgeFixture, NOW, rec, claim } from './ontologyFixture';
@@ -125,8 +125,8 @@ test('a month or year fact goes stale 90 days after the end of its period; conte
   expect(health.map((item) => [item.id, item.count, item.itemIds])).toEqual([
     // Anysphere revenue (day, Mar 2026) is stale; its headcount (month, Jun 2026) is not; Zed's pricing is undated.
     ['stale-facts', 3, ['Anysphere', 'Cursor', 'Zed']],
-    ['unmet-expects:product:in-market', 2, ['Nimbalyst', 'Notion']],
-    ['unmet-expects:product:made-by', 3, ['Nimbalyst', 'Notion', 'Zed']],
+    ['unmet-expects:product:in-market', 2, ['Alran', 'Notion']],
+    ['unmet-expects:product:made-by', 3, ['Alran', 'Notion', 'Zed']],
     // The live competitor item repeats Notion; the archived one does not count.
     ['duplicates', 1, ['Notion', 'NIM-1374']],
   ]);
@@ -149,9 +149,9 @@ const DOMAIN_TYPES: TrackerDataModel[] = [
 
 test('the domain model reads categories and roles, not types: a competitor is whatever competes with us', () => {
   const view = buildDomainModel({ types: DOMAIN_TYPES, predicates: null, records: domainFixture(), now: NOW });
-  expect(view.us?.id).toBe('Nimbalyst');
+  expect(view.us?.id).toBe('Alran');
   expect(view.summary.map((part) => part.text).join('')).toBe(
-    'Your team tracks 2 competitors across 3 markets and the 1 company behind them; what Nimbalyst can do, as 1 capability on 2 technologies and 2 product areas; who uses it, as 3 customers and 2 people; and the work: 3 open bugs, 4 decisions.',
+    'Your team tracks 2 competitors across 3 markets and the 1 company behind them; what Alran can do, as 1 capability on 2 technologies and 2 product areas; who uses it, as 3 customers and 2 people; and the work: 3 open bugs, 4 decisions.',
   );
   expect(view.groups.map((group) => [group.id, group.categoryIds])).toEqual([
     ['market', ['competitors', 'markets', 'organizations']],

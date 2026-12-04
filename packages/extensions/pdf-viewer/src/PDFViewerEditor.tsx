@@ -11,8 +11,8 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
-import { useEditorLifecycle } from '@nimbalyst/extension-sdk';
+import type { EditorHostProps } from '@alran/extension-sdk';
+import { useEditorLifecycle } from '@alran/extension-sdk';
 import { usePDFDocument } from './hooks/usePDFDocument';
 import { PDFScrollView } from './components/PDFScrollView';
 import { Toolbar } from './components/Toolbar';

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { LocalPage } from '@nimbalyst/local-wiki';
+import type { LocalPage } from '@alran/local-wiki';
 import { resolveWikiLink } from '../links';
 import { pageLinkOptions } from '../pageLinks';
 

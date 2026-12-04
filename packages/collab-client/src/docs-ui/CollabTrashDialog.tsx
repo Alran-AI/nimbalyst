@@ -9,9 +9,9 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAtomValue } from 'jotai';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import { isPersonalCollabScope } from '@nimbalyst/collab-client/core';
-import { pageDisplayName, type SharedDocument } from '@nimbalyst/collab-client/docs';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import { isPersonalCollabScope } from '@alran/collab-client/core';
+import { pageDisplayName, type SharedDocument } from '@alran/collab-client/docs';
 import { listTrashEntries, restoredParentGone, pagesTrashedWith } from '../docs/collabTrash';
 import { useCollabDocsUI } from './CollabDocsUIProvider';
 import { resolveSharedDocumentTypePresentation } from './documentPresentation';

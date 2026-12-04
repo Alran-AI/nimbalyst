@@ -9,15 +9,15 @@
  * they can be unit-tested without React or IPC.
  */
 
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import type { TrackerIdentity } from '@nimbalyst/runtime/core/DocumentService';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import type { TrackerIdentity } from '@alran/runtime/core/DocumentService';
 import {
   applyFilterSet,
   type TrackerFilterEvaluationContext,
   type TrackerFilterSet,
   type TrackerFieldFilter,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerFilters';
-import { getCellValue } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+} from '@alran/runtime/plugins/TrackerPlugin/models/trackerFilters';
+import { getCellValue } from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 import {
   getFieldByRole,
   getRecordPriority,
@@ -25,14 +25,14 @@ import {
   isMyRecord,
   isSameIdentity,
   resolveRoleFieldName,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+} from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
 import {
   READINESS_FILTER_FIELD,
   STATUS_CATEGORY_FILTER_FIELD,
   isTerminalStatus,
   statusCategoryOfItem,
-} from '@nimbalyst/tracker-schema';
-import type { Readiness } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerReadiness';
+} from '@alran/tracker-schema';
+import type { Readiness } from '@alran/runtime/plugins/TrackerPlugin/models/trackerReadiness';
 import {
   MANUAL_TRACKER_ORDERING,
   groupTrackerRecordsByAxis,

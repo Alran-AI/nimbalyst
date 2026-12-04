@@ -18,7 +18,7 @@ import {
   type TrackerDataModel,
   type TrackerDataModelRegistry,
   type TrackerSharing,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 
 export interface TrackerValidationIssue {
   field: string;

@@ -4,7 +4,7 @@ Organization owners and admins can recover supported legacy team content from **
 
 ## Before starting
 
-Keep every device's local data and backups. Update participating clients, sign in to the affected team as an owner or admin, and keep a second authenticated Nimbalyst installation available for independent verification. A single-admin organization can use the same administrator account on both installations. The server requires verification from a different signed-in session than the one that started recovery; it checks the session, not the device, so signing out and back in on the same installation also counts as a different session.
+Keep every device's local data and backups. Update participating clients, sign in to the affected team as an owner or admin, and keep a second authenticated Alran installation available for independent verification. A single-admin organization can use the same administrator account on both installations. The server requires verification from a different signed-in session than the one that started recovery; it checks the session, not the device, so signing out and back in on the same installation also counts as a different session.
 
 Inspection reads the exact selected organization, raw custody marker, key availability, project registry, and current server inventory. A failed key probe, malformed response, or unavailable service is not evidence of legacy encryption. Repair or retry those failures before proceeding. Normal clients never fall back to retired client encryption.
 

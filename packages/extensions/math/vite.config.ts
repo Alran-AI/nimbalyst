@@ -28,8 +28,8 @@ export default defineConfig({
         'react/jsx-dev-runtime',
         'lexical',
         /^@lexical\//,
-        /^@nimbalyst\/runtime/,
-        '@nimbalyst/editor-context',
+        /^@alran\/runtime/,
+        '@alran/editor-context',
       ],
       output: {
         globals: {

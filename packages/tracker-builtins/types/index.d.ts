@@ -1,5 +1,5 @@
 /**
- * Public types for `@nimbalyst/tracker-builtins`. Hand-written and loose on
+ * Public types for `@alran/tracker-builtins`. Hand-written and loose on
  * purpose: the collab worker handles schemas as decrypted JSON records, not as
  * the runtime's `TrackerDataModel`. `src/index.ts` asserts the implementation
  * matches these signatures.

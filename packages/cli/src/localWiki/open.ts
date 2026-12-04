@@ -1,5 +1,5 @@
 /**
- * Open the project's local wiki through `@nimbalyst/local-wiki`, the one
+ * Open the project's local wiki through `@alran/local-wiki`, the one
  * implementation of the file format (see that package's FORMAT.md). Nothing in
  * `nim` reads or writes wiki files any other way.
  */
@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { initWiki, LocalWikiError, MARKER_FILE, openWiki, type LocalWiki } from '@nimbalyst/local-wiki';
+import { initWiki, LocalWikiError, MARKER_FILE, openWiki, type LocalWiki } from '@alran/local-wiki';
 import { CliError, ExitCode } from '../cli/exitCodes.js';
 import { ensureLocalOnlyIgnored, resolveWikiLocation, writeLocationSetting, type WikiLocation } from './locate.js';
 
@@ -33,7 +33,7 @@ function actor(): string {
 }
 
 export function typesDir(projectRoot: string): string {
-  return path.join(projectRoot, '.nimbalyst', 'trackers');
+  return path.join(projectRoot, '.alran', 'trackers');
 }
 
 export function hasLocalWiki(startDir: string, location?: string): boolean {
@@ -75,7 +75,7 @@ export async function openLocalWiki(
  * with the project's dashboard, so keep that line in step with
  * skills-source/setup/SKILL.md. It links nothing: no other page exists yet.
  */
-const HOME_BODY = `This is the project's local wiki, a folder of markdown pages that Nimbalyst, \`nim\` and agents read and edit.
+const HOME_BODY = `This is the project's local wiki, a folder of markdown pages that Alran, \`nim\` and agents read and edit.
 
 > [!TIP] Make this the project's home
 > Ask your agent to set up the wiki. After a few questions about the project, it turns this page into a dashboard and writes the pages behind it.

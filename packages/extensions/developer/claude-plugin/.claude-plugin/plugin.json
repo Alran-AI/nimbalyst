@@ -1,10 +1,10 @@
 {
   "name": "developer",
   "version": "1.0.0",
-  "description": "Developer tools integration for Nimbalyst, including git commit workflows",
+  "description": "Developer tools integration for Alran, including git commit workflows",
   "author": {
-    "name": "Nimbalyst",
-    "url": "https://nimbalyst.com"
+    "name": "Alran",
+    "url": "https://alran.dev"
   },
   "keywords": ["git", "commit", "developer", "workflow"]
 }

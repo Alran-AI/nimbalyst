@@ -24,10 +24,10 @@
 import { useCallback, useMemo } from 'react';
 
 import {
-  NIMBALYST_CANVAS_NAMESPACE,
+  ALRAN_CANVAS_NAMESPACE,
   type CanvasAnyNode,
   type CanvasDocument,
-  type CanvasNodeNimbalystExtension,
+  type CanvasNodeAlranExtension,
 } from './CanvasDocument';
 import {
   alignNodes,
@@ -138,7 +138,7 @@ export interface CanvasCommandDeps {
 }
 
 function extensionOf(node: CanvasAnyNode) {
-  return node[NIMBALYST_CANVAS_NAMESPACE] ?? {};
+  return node[ALRAN_CANVAS_NAMESPACE] ?? {};
 }
 
 function isLocked(node: CanvasAnyNode): boolean {
@@ -173,7 +173,7 @@ function withGeometryPatches(
 }
 
 /**
- * Write one `x-nimbalyst` field across a set of nodes, in one document.
+ * Write one `x-alran` field across a set of nodes, in one document.
  *
  * Two typed entry points rather than one generic `(field, value)` pair: a
  * union-keyed write loses the pairing between the field and what it may hold,
@@ -185,14 +185,14 @@ function withExtensionPatch(
   document: CanvasDocument,
   ids: readonly string[],
   patch: (
-    extension: CanvasNodeNimbalystExtension
-  ) => CanvasNodeNimbalystExtension
+    extension: CanvasNodeAlranExtension
+  ) => CanvasNodeAlranExtension
 ): CanvasDocument {
   return ids.reduce((next, id) => {
     const node = (next.nodes ?? []).find((candidate) => candidate.id === id);
     if (!node) return next;
     return updateCanvasNode(next, id, {
-      [NIMBALYST_CANVAS_NAMESPACE]: patch({ ...extensionOf(node) }),
+      [ALRAN_CANVAS_NAMESPACE]: patch({ ...extensionOf(node) }),
     });
   }, document);
 }
@@ -333,7 +333,7 @@ function withFrameContents(
  * *would* have meant.
  */
 const PROBE_NODE = {
-  id: 'nimbalyst:canvas-probe',
+  id: 'alran:canvas-probe',
   type: 'text',
   x: 0,
   y: 0,
@@ -666,7 +666,7 @@ export function useCanvasCommands(deps: CanvasCommandDeps): {
               id: copyId,
               x: node.x + DUPLICATE_OFFSET,
               y: node.y + DUPLICATE_OFFSET,
-              [NIMBALYST_CANVAS_NAMESPACE]: extension,
+              [ALRAN_CANVAS_NAMESPACE]: extension,
             } as CanvasAnyNode);
           }
           commit(next);

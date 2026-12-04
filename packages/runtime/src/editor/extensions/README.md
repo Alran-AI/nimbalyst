@@ -1,6 +1,6 @@
-# Nimbalyst editor extensions
+# Alran editor extensions
 
-This directory is the source of truth for how the Nimbalyst editor is
+This directory is the source of truth for how the Alran editor is
 composed. The editor is built with `LexicalExtensionComposer` from
 `@lexical/react`; every plugin participating in the editor is a
 `LexicalExtension` listed in the root extension's `dependencies` array.
@@ -9,10 +9,10 @@ composed. The editor is built with `LexicalExtensionComposer` from
 
 | File | What it owns |
 | --- | --- |
-| `NimbalystEditorExtensions.ts` | Builds the root extension. Lists every built-in dependency the editor depends on. Adding a plugin means appending a new entry here. |
+| `AlranEditorExtensions.ts` | Builds the root extension. Lists every built-in dependency the editor depends on. Adding a plugin means appending a new entry here. |
 | `registerBuiltinExtensions.ts` | Side-effect module that imports every built-in extension so its module-level `setExtensionContributions(...)` call runs. Imported by `editor/index.ts` so callers who only touch markdown utilities still see the full transformer set. |
 | `extensionContributionsStore.ts` | Per-source registry of `userCommands`, `markdownTransformers`, and dynamic component-picker option providers. Replaces the legacy `pluginRegistry` for the parts that aren't covered by `LexicalExtension.nodes` / `register` / `dependencies`. |
-| `extensionLexicalExtensionsStore.ts` | Per-source registry of `LexicalExtension` instances contributed by the renderer extension bridge or by app-level plugins (tracker, mockup, document-link). `NimbalystEditor` reads the merged snapshot and rebuilds the editor when the snapshot reference changes. |
+| `extensionLexicalExtensionsStore.ts` | Per-source registry of `LexicalExtension` instances contributed by the renderer extension bridge or by app-level plugins (tracker, mockup, document-link). `AlranEditor` reads the merged snapshot and rebuilds the editor when the snapshot reference changes. |
 | `extensionEditorComponentsStore.ts` | Per-source registry of React components that need to mount inside `LexicalExtensionComposer` (typeahead menus, dialog hosts, document-path-aware effect components). `Editor.tsx` iterates the store inside the rich-text branch. |
 | `builtin/` | One file per built-in Lexical extension: image, page break, collapsible, layout, kanban board, mermaid, diff, table markdown, emoji markdown, plus the headless support extensions (`AutoLink`, `AssetGc`, `CollabAssetLink`, `DragDropPaste`, `MarkdownPaste`, `MarkdownCopy`, `TabFocus`). |
 
@@ -29,7 +29,7 @@ A typical built-in extension does three things:
    module-load time:
 
    ```ts
-   setExtensionContributions('@nimbalyst/editor/page-break', {
+   setExtensionContributions('@alran/editor/page-break', {
      markdownTransformers: [PAGE_BREAK_TRANSFORMER],
    });
    ```
@@ -37,9 +37,9 @@ A typical built-in extension does three things:
 The slash picker and the import/export pipeline read from the
 contributions store, so the only place that needs to know about a new
 plugin is the one file under `builtin/` plus a line in
-`NimbalystEditorExtensions.ts`'s `dependencies` array.
+`AlranEditorExtensions.ts`'s `dependencies` array.
 
-## How a Nimbalyst extension contributes a Lexical plugin
+## How a Alran extension contributes a Lexical plugin
 
 Extensions loaded by the on-disk extension system declare
 `contributions.lexicalExtensions: string[]` in their manifest and export

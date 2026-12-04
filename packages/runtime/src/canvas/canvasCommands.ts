@@ -70,7 +70,7 @@ const always = () => true;
 const hasUnlocked = (ctx: CanvasCommandContext, minimum: number): boolean => {
   let count = 0;
   for (const node of ctx.selection) {
-    if (node["x-nimbalyst"]?.locked !== true && ++count >= minimum) return true;
+    if (node["x-alran"]?.locked !== true && ++count >= minimum) return true;
   }
   return false;
 };
@@ -109,7 +109,7 @@ export const CANVAS_COMMANDS: readonly CanvasCommand[] = [
     "Ungroup",
     (ctx) =>
       !ctx.readOnly &&
-      ctx.selection.some((node) => !!node["x-nimbalyst"]?.group),
+      ctx.selection.some((node) => !!node["x-alran"]?.group),
     "Mod+Shift+G"
   ),
   command("lock", "Lock", mutable(), "Mod+Shift+L"),
@@ -118,7 +118,7 @@ export const CANVAS_COMMANDS: readonly CanvasCommand[] = [
     "Unlock",
     (ctx) =>
       !ctx.readOnly &&
-      ctx.selection.some((node) => node["x-nimbalyst"]?.locked === true),
+      ctx.selection.some((node) => node["x-alran"]?.locked === true),
     "Mod+Shift+L"
   ),
   ...(["left", "center-x", "right", "top", "center-y", "bottom"] as const).map(

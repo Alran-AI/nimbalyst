@@ -6,7 +6,7 @@
  * MCP tools — assumes the declared types hold. Normalizing once here is what
  * makes that assumption true, instead of each call site guarding separately.
  *
- * See nimbalyst#1374: a scalar `days: mon` passed a `length === 0` check as a
+ * See alran#1374: a scalar `days: mon` passed a `length === 0` check as a
  * 3-character string and then threw on `.map`, which killed the scheduler and
  * stopped the automation from running for weeks.
  */

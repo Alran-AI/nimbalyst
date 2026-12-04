@@ -8,7 +8,7 @@
  *   const [value, setValue] = useAtom(someAtom);
  *
  * Usage outside React (services, IPC handlers):
- *   import { store } from '@nimbalyst/runtime/store';
+ *   import { store } from '@alran/runtime/store';
  *   store.get(someAtom);
  *   store.set(someAtom, value);
  *   store.sub(someAtom, () => { ... });

@@ -114,7 +114,7 @@ function getIndentColumns(whitespace: string): number {
  * Nesting is decided against the enclosing list item, not a document-wide
  * indent size: an item is a child when it is indented at least two columns past
  * its parent's marker. CommonMark requires the child to reach the parent's
- * content column (3 under `1. `, 4 under `10. `), but Nimbalyst used to save
+ * content column (3 under `1. `, 4 under `10. `), but Alran used to save
  * ordered children at two spaces, so those files still import as nested (#1937).
  *
  * @param markdown The markdown string to normalize

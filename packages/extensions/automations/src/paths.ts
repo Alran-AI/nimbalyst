@@ -1,11 +1,11 @@
 /**
- * Automation files live at `<project>/nimbalyst-local/automations/<id>.md`.
+ * Automation files live at `<project>/alran-local/automations/<id>.md`.
  * A window can have several projects open, so every relative path an
  * automation names (output location, history) belongs to the project that
  * holds its file, not to the window's first project (#1299).
  */
 
-const AUTOMATIONS_DIR = /[\\/]nimbalyst-local[\\/]automations[\\/]/g;
+const AUTOMATIONS_DIR = /[\\/]alran-local[\\/]automations[\\/]/g;
 
 function isAbsolute(path: string): boolean {
   return path.startsWith('/') || /^[a-zA-Z]:/.test(path);

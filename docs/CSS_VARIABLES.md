@@ -1,10 +1,10 @@
 # CSS Variables Guide
 
-This document is the canonical reference for the `--nim-*` CSS variable system used across all Nimbalyst packages and extensions.
+This document is the canonical reference for the `--nim-*` CSS variable system used across all Alran packages and extensions.
 
 ## Core Principles
 
-1. **Single Source of Truth**: All theme tokens are defined in `packages/runtime/src/editor/themes/NimbalystTheme.css` and consumed by every other package.
+1. **Single Source of Truth**: All theme tokens are defined in `packages/runtime/src/editor/themes/AlranTheme.css` and consumed by every other package.
 2. **Semantic Naming**: Variables describe purpose, not presentation (e.g., `--nim-bg-secondary`, not `--gray-200`).
 3. **Theme Support**: All variables are redefined per built-in theme (`light`, `dark`, `crystal-dark`) and any custom themes contributed by extensions.
 4. **No Hardcoded Colors**: Never hardcode colors — always use a variable or its Tailwind class equivalent.
@@ -94,7 +94,7 @@ Prefer Tailwind classes in JSX. Use `var(--nim-*)` only in CSS files or when an 
 
 ## Theme Definitions
 
-Built-in themes are defined in `packages/runtime/src/editor/themes/NimbalystTheme.css`. Extensions can register additional themes via `contributions.themes` in their manifest — see [EXTENSION_THEMING.md](./EXTENSION_THEMING.md).
+Built-in themes are defined in `packages/runtime/src/editor/themes/AlranTheme.css`. Extensions can register additional themes via `contributions.themes` in their manifest — see [EXTENSION_THEMING.md](./EXTENSION_THEMING.md).
 
 ## Related Documentation
 

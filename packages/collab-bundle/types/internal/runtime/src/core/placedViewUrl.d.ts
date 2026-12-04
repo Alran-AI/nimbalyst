@@ -2,12 +2,12 @@
  * A view placed in a page: a link alone on its line whose URL names what to
  * show and whose title holds how to show it.
  *
- *   [Competitors](https://console.nimbalyst.com/org/<o>/project/<p>/view/type/competitor "cols=title,realtime sort=realtime:desc")
- *   [Decided](https://console.nimbalyst.com/app/view/marks?kind=decided)
+ *   [Competitors](https://console.alran.dev/org/<o>/project/<p>/view/type/competitor "cols=title,realtime sort=realtime:desc")
+ *   [Decided](https://console.alran.dev/app/view/marks?kind=decided)
  *
  * The URL is a console link (Decision 23) for the page's own scope: a team
  * page names its team project, a Personal page is `local`. Pages written
- * before that carry `nimbalyst://view/...`, which still reads.
+ * before that carry `alran://view/...`, which still reads.
  *
  * The definition lives in the page, not in a saved-view record, so a page
  * carries its views when it is copied or shared. The link upgrades into an
@@ -24,7 +24,7 @@
  *
  * Pure (console links come from collab-protocol): it is on the editor's eager path.
  */
-import { type ConsoleLinkScope } from '@nimbalyst/collab-protocol';
+import { type ConsoleLinkScope } from '@alran/collab-protocol';
 export type PlacedViewMarksKind = 'decided' | 'open' | 'all';
 export type PlacedViewScope = ConsoleLinkScope;
 /** `scope` is set when the link is a console link: the team project it names, or `local`. */

@@ -1,5 +1,5 @@
 import type { CollabCommandResult, CollabDataChange, CollabDataSnapshot, CollabDataSource, Unsubscribe } from '../core/index';
-import type { PageSearchRequest, PageSearchResponse } from '@nimbalyst/collab-protocol';
+import type { PageSearchRequest, PageSearchResponse } from '@alran/collab-protocol';
 import type { SharedDocument, SharedFolder, SharedItemPlacement, SharedParentKind, SharedTypePlacement } from './types';
 export type { SharedItemPlacement, SharedParentKind, SharedTypePlacement } from './types';
 export type CollabDocsCommand = {
@@ -166,7 +166,7 @@ export interface CollabDocsDataSource extends Omit<CollabDataSource<SharedDocume
     snapshot(): Promise<CollabDocsSnapshot>;
     subscribe(cb: (change: CollabDocsDataChange) => void): Unsubscribe;
     /**
-     * Pages whose bodies match `request` (see `@nimbalyst/collab-protocol`
+     * Pages whose bodies match `request` (see `@alran/collab-protocol`
      * `pageSearch.ts`). Null when this section cannot answer now (offline, not
      * connected yet). Absent on a source with no body search.
      */

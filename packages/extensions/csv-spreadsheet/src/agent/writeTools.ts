@@ -4,7 +4,7 @@
  * written.
  */
 
-import type { ExtensionAITool } from '@nimbalyst/extension-sdk';
+import type { ExtensionAITool } from '@alran/extension-sdk';
 import { buildSort } from '../commands/builders';
 import { contentRowCount, isFormulaText, type CellWrite } from '../commands/sheetState';
 import { columnIndexToLetter } from '../utils/csvParser';

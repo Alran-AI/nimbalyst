@@ -16,7 +16,6 @@ import * as path from 'path';
 import { renderList, renderRecord } from '../../cli/output.js';
 import { DirectGateway } from '../DirectGateway.js';
 import { getCurrentIdentity } from '../trackerWrite.js';
-import { appendActivity as appendAppActivity } from '../../../../electron/src/main/services/tracker/trackerActivity';
 
 const WORKSPACE = '/tmp/fixture-write-workspace';
 
@@ -120,7 +119,7 @@ function bodyCache(id: string): any[] {
 
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nim-cli-write-'));
-  dbPath = path.join(dir, 'nimbalyst.sqlite');
+  dbPath = path.join(dir, 'alran.sqlite');
   const db = openDatabase(dbPath);
   db.exec(SCHEMA);
   db.prepare('INSERT INTO _migrations (version, name, applied_at) VALUES (?,?,?)').run(11, 'fixture', 'now');
@@ -132,62 +131,6 @@ afterEach(() => {
 });
 
 describe('DirectGateway offline writes', () => {
-  it('produces the same stored row bytes as the app update path', async () => {
-    const identity = getCurrentIdentity(WORKSPACE);
-    const stored = {
-      title: 'Existing item',
-      priority: 'medium',
-      customFields: {
-        activity: [{
-          id: 'activity-existing',
-          authorIdentity: identity,
-          action: 'updated',
-          field: 'priority',
-          oldValue: 'low',
-          newValue: 'medium',
-          timestamp: 1,
-        }],
-      },
-    };
-    seed({ id: 'byte-parity', issueKey: 'NIM-1', type: 'bug', data: stored });
-
-    const expectedAppData: Record<string, any> = structuredClone(stored);
-    expectedAppData.lastModifiedBy = identity;
-    expectedAppData.priority = 'high';
-    vi.spyOn(Date, 'now').mockReturnValue(1_788_200_000_000);
-    appendAppActivity(expectedAppData, identity, 'updated', {
-      field: 'priority',
-      oldValue: 'medium',
-      newValue: 'high',
-    });
-
-    const gateway = new DirectGateway(dbPath);
-    await gateway.updateTracker(WORKSPACE, 'NIM-1', { priority: 'high' });
-    gateway.close();
-
-    expect(rawRow('byte-parity').data).toBe(JSON.stringify(expectedAppData));
-  });
-
-  it('caps a long description edit in the activity trail exactly like the app writer', async () => {
-    const identity = getCurrentIdentity(WORKSPACE);
-    const before = 'a'.repeat(30_000);
-    const after = 'b'.repeat(30_000);
-    seed({ id: 'long-parity', issueKey: 'NIM-1', type: 'bug', data: { title: 'Plan', description: before } });
-
-    vi.spyOn(Date, 'now').mockReturnValue(1_788_200_000_000);
-    vi.spyOn(Math, 'random').mockReturnValue(0.5);
-    const expected: Record<string, any> = {};
-    appendAppActivity(expected, identity, 'updated', { field: 'description', oldValue: before, newValue: after });
-
-    const gateway = new DirectGateway(dbPath);
-    await gateway.updateTracker(WORKSPACE, 'NIM-1', { description: after });
-    gateway.close();
-
-    const stored = JSON.parse(rawRow('long-parity').data);
-    expect(JSON.stringify(stored.activity)).toBe(JSON.stringify(expected.activity));
-    expect(stored.activity[0].newValue.length).toBeLessThan(1_000);
-  });
-
   it('creates a solo-workspace item without a key or number and explains the unassigned key', async () => {
     const gw = new DirectGateway(dbPath);
     const rec = await gw.createTracker(WORKSPACE, {
@@ -488,14 +431,14 @@ describe('DirectGateway offline writes', () => {
     // default sqlite path resolves, and publish a live endpoint descriptor with
     // an alive pid. A no-arg DirectGateway then targets the default DB and the
     // live-guard must refuse every write.
-    const prevUserData = process.env.NIMBALYST_USER_DATA_DIR;
+    const prevUserData = process.env.ALRAN_USER_DATA_DIR;
     const prevNimDb = process.env.NIM_DB;
     try {
       delete process.env.NIM_DB;
-      process.env.NIMBALYST_USER_DATA_DIR = dir;
+      process.env.ALRAN_USER_DATA_DIR = dir;
       const dbDir = path.join(dir, 'sqlite-db');
       fs.mkdirSync(dbDir, { recursive: true });
-      const defaultDbPath = path.join(dbDir, 'nimbalyst.sqlite');
+      const defaultDbPath = path.join(dbDir, 'alran.sqlite');
       const db = openDatabase(defaultDbPath);
       db.exec(SCHEMA);
       db.prepare('INSERT INTO _migrations (version, name, applied_at) VALUES (?,?,?)').run(11, 'fixture', 'now');
@@ -510,8 +453,8 @@ describe('DirectGateway offline writes', () => {
       await expect(gw.commentTracker(WORKSPACE, 'NIM-1', 'x')).rejects.toMatchObject({ code: 5 });
       gw.close();
     } finally {
-      if (prevUserData === undefined) delete process.env.NIMBALYST_USER_DATA_DIR;
-      else process.env.NIMBALYST_USER_DATA_DIR = prevUserData;
+      if (prevUserData === undefined) delete process.env.ALRAN_USER_DATA_DIR;
+      else process.env.ALRAN_USER_DATA_DIR = prevUserData;
       if (prevNimDb !== undefined) process.env.NIM_DB = prevNimDb;
     }
   });

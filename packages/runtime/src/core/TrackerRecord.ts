@@ -3,13 +3,13 @@ import {
   trackerItemToRecord as trackerItemToCoreRecord,
   trackerRecordToItem as trackerCoreRecordToItem,
   type TrackerRecord,
-} from "@nimbalyst/tracker-core";
+} from "@alran/tracker-core";
 
 export {
   dbRowToRecord,
   fromDbBoolean,
   recordToDbParams,
-} from "@nimbalyst/tracker-core";
+} from "@alran/tracker-core";
 
 export type {
   LinkedCommit,
@@ -18,7 +18,7 @@ export type {
   TrackerDerivedSignal,
   TrackerRecord,
   TrackerRecordSystem,
-} from "@nimbalyst/tracker-core";
+} from "@alran/tracker-core";
 
 /** Runtime compatibility adapter for the legacy DocumentService item shape. */
 export function trackerItemToRecord(item: TrackerItem): TrackerRecord {

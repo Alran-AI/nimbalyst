@@ -39,10 +39,6 @@ vi.mock('../../utils/unwrapShellCommand', () => ({
   unwrapShellCommand: (cmd: string) => cmd,
 }));
 
-// Mock posthog-js/react
-vi.mock('posthog-js/react', () => ({
-  usePostHog: () => ({ capture: vi.fn() }),
-}));
 
 // ============================================================================
 // Type Helpers (mirrors internal types from widgets for test clarity)
@@ -133,10 +129,10 @@ describe('MessageSegment', () => {
     expect(screen.getByText('Hello world')).toBeDefined();
   });
 
-  it('strips NIMBALYST_SYSTEM_MESSAGE from user messages', () => {
+  it('strips ALRAN_SYSTEM_MESSAGE from user messages', () => {
     const message = makeMessage({
       type: 'user_message',
-      text: 'User text\n<NIMBALYST_SYSTEM_MESSAGE>hidden</NIMBALYST_SYSTEM_MESSAGE>',
+      text: 'User text\n<ALRAN_SYSTEM_MESSAGE>hidden</ALRAN_SYSTEM_MESSAGE>',
     });
     render(
       <MessageSegment
@@ -205,11 +201,11 @@ describe('MessageSegment', () => {
     const listener = (e: Event) => {
       events.push((e as CustomEvent<{ anchor?: string }>).detail);
     };
-    window.addEventListener('nimbalyst:open-codex-auth-settings', listener);
+    window.addEventListener('alran:open-codex-auth-settings', listener);
     try {
       fireEvent.click(signInBtn!);
     } finally {
-      window.removeEventListener('nimbalyst:open-codex-auth-settings', listener);
+      window.removeEventListener('alran:open-codex-auth-settings', listener);
     }
     expect(events).toEqual([{ anchor: 'codex-auth-section' }]);
   });
@@ -585,16 +581,16 @@ describe('EditToolResultCard', () => {
 
   it('does not append embedded secondary files when the primary edited file is markdown', () => {
     const message = makeToolMessage('Edit', {
-      file_path: '/workspace/nimbalyst-local/plans/formula-sheet-editor.md',
+      file_path: '/workspace/alran-local/plans/formula-sheet-editor.md',
     });
     const edits = [
       {
-        filePath: '/workspace/nimbalyst-local/plans/formula-sheet-editor.md',
+        filePath: '/workspace/alran-local/plans/formula-sheet-editor.md',
         old_string: 'old',
         new_string: 'new',
       },
       {
-        filePath: '/workspace/nimbalyst-local/plans/formula-sheet-editor.excalidraw',
+        filePath: '/workspace/alran-local/plans/formula-sheet-editor.excalidraw',
         content: '{"type":"excalidraw"}',
       },
     ];
@@ -2171,14 +2167,14 @@ describe('ToolCallChanges', () => {
       <ToolCallChanges
         diffs={[
           {
-            filePath: '/workspace/nimbalyst-local/plans/formula-sheet-editor.md',
+            filePath: '/workspace/alran-local/plans/formula-sheet-editor.md',
             operation: 'edit',
             diffs: [{ oldString: 'old', newString: 'new' }],
             linesAdded: 1,
             linesRemoved: 1,
           },
           {
-            filePath: '/workspace/nimbalyst-local/plans/formula-sheet-editor.excalidraw',
+            filePath: '/workspace/alran-local/plans/formula-sheet-editor.excalidraw',
             operation: 'create',
             diffs: [],
             content: '{"type":"excalidraw"}',
@@ -2285,7 +2281,7 @@ describe('UpdateSessionMetaWidget', () => {
       after: { name: 'My session', tags: ['committed', 'feature'], phase: 'implementing' },
     };
     const message = makeToolMessage(
-      'mcp__nimbalyst-session-naming__update_session_meta',
+      'mcp__alran-session-naming__update_session_meta',
       { add: ['committed'], remove: ['uncommitted'] },
       JSON.stringify(result)
     );
@@ -2421,7 +2417,7 @@ describe('UpdateSessionMetaWidget', () => {
       after: { name: 'Bug fix', tags: ['bug-fix'], phase: 'implementing' },
     };
     const message = makeToolMessage(
-      'mcp__nimbalyst-session-naming__update_session_meta',
+      'mcp__alran-session-naming__update_session_meta',
       { name: 'Bug fix', add: ['bug-fix'], phase: 'implementing' },
       result // Pass the object directly, not JSON.stringify
     );
@@ -2509,7 +2505,7 @@ describe('EditorScreenshotWidget', () => {
       },
     ];
     const message = makeToolMessage(
-      'mcp__nimbalyst-mcp__capture_editor_screenshot',
+      'mcp__alran-mcp__capture_editor_screenshot',
       { file_path: '/tmp/feedback-intake-dialog.mockup.html' },
       mcpContent,
     );
@@ -2545,7 +2541,7 @@ describe('VisualDisplayWidget', () => {
     // handed to the lightbox as a URL; readFile can reach it.
     const readFile = vi.fn(async () => ({ success: true, content: pixel }));
     const message = makeToolMessage(
-      'mcp__nimbalyst__display_to_user',
+      'mcp__alran__display_to_user',
       { items: [
         { description: 'Mockup A', image: { path: '/tmp/arch-mock/a.png' } },
         { description: 'Mockup B', image: { path: '/tmp/arch-mock/b.png' } },
@@ -2575,7 +2571,7 @@ describe('VisualDisplayWidget', () => {
       ? Promise.resolve({ success: true, content: pixel })
       : new Promise<{ success: boolean; content?: string }>(() => {})));
     const message = makeToolMessage(
-      'mcp__nimbalyst__display_to_user',
+      'mcp__alran__display_to_user',
       { items: [{ description: 'Remount shot', image: { path: '/tmp/remount-height/shot.png' } }] },
       'ok',
     );

@@ -33,7 +33,7 @@
  * export const CUSTOM_TOOL_WIDGETS: CustomToolWidgetRegistry = {
  *   'my_tool_name': MyToolWidget,
  *   // MCP tools are often prefixed - register both variants
- *   'mcp__nimbalyst__my_tool_name': MyToolWidget,
+ *   'mcp__alran__my_tool_name': MyToolWidget,
  * };
  * ```
  */
@@ -143,7 +143,7 @@ import {
  *
  * Keys are tool names (as they appear in message.toolCall.toolName).
  * MCP tools may have prefixed names (e.g.,
- * `mcp__nimbalyst-mcp__capture_editor_screenshot`); register both the bare
+ * `mcp__alran-mcp__capture_editor_screenshot`); register both the bare
  * name and the prefixed variants when the legacy session log might contain
  * either.
  */
@@ -222,7 +222,7 @@ const BUILT_IN_TOOL_WIDGETS: CustomToolWidgetRegistry = {
   // An agent edit to a page: one "Updated <page>" line that opens the page.
   'applyCollabDocEdit': PageUpdateWidget,
 
-  // nimbalyst-memory MCP tools - recall/search show the query + returned
+  // alran-memory MCP tools - recall/search show the query + returned
   // source documents (title + snippet) instead of a raw JSON blob. Both the
   // bare engine tool names and the `memory_`-prefixed variants used by the
   // packaged extension are registered since either may appear in a session.
@@ -252,7 +252,7 @@ const BUILT_IN_TOOL_WIDGETS: CustomToolWidgetRegistry = {
 // Identifier used when the host registers built-in widgets to the runtime
 // registry. Kept stable so this module can replace or clear its own slot
 // during dev reload without disturbing extension-contributed widgets.
-const BUILT_IN_TRANSCRIPT_WIDGET_SOURCE = 'nimbalyst:transcript-core';
+const BUILT_IN_TRANSCRIPT_WIDGET_SOURCE = 'alran:transcript-core';
 
 // Register built-ins once per module load. Extensions live alongside on the
 // same registry and resolve through `getCustomToolWidget` below.
@@ -271,7 +271,7 @@ export const CUSTOM_TOOL_WIDGETS: CustomToolWidgetRegistry = BUILT_IN_TOOL_WIDGE
  * Resolution order:
  *  1. Anything contributed via `setTranscriptToolWidgets` (including
  *     built-ins and extension contributions) using exact match.
- *  2. Same lookup with the `mcp__nimbalyst__` prefix stripped.
+ *  2. Same lookup with the `mcp__alran__` prefix stripped.
  *  3. Same lookup with any `mcp__<server>__` prefix stripped.
  *  4. Shell-wrapper fallback: if the tool name looks like a raw `bash -c`
  *     / `powershell -Command` invocation persisted from a historical

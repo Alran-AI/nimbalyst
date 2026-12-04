@@ -25,7 +25,7 @@ test('classifies every forbidden headless dependency', () => {
 
   assert.deepEqual(
     violations.map(({ name }) => name),
-    ['react-dom', '@nimbalyst/extension-sdk', 'Electron', 'node:*', 'fs'],
+    ['react-dom', '@alran/extension-sdk', 'Electron', 'node:*', 'fs'],
   );
 });
 

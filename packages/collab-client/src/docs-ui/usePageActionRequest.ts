@@ -5,7 +5,7 @@
  * same from both.
  */
 import { useEffect } from 'react';
-import type { CollabTreeDocumentNode, CollabTreeItemNode, CollabTreeNode, CollabTreeTypeNode } from '@nimbalyst/collab-client/docs';
+import type { CollabTreeDocumentNode, CollabTreeItemNode, CollabTreeNode, CollabTreeTypeNode } from '@alran/collab-client/docs';
 
 export type CollabPageAction = 'newPageInside' | 'rename' | 'moveTo' | 'trash' | 'removeFromTree' | 'backUnderType';
 

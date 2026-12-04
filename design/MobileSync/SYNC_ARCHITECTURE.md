@@ -1,4 +1,4 @@
-# Nimbalyst Sync Architecture
+# Alran Sync Architecture
 
 This document describes how the sync system enables real-time collaboration between the desktop (Electron) and mobile (Capacitor) apps.
 
@@ -152,7 +152,7 @@ const keyMaterial = await crypto.subtle.importKey(
 const aesKey = await crypto.subtle.deriveKey(
   {
     name: 'PBKDF2',
-    salt: encoder.encode(`nimbalyst:${userId}`),  // User-specific salt
+    salt: encoder.encode(`alran:${userId}`),  // User-specific salt
     iterations: 100000,                            // High iteration count
     hash: 'SHA-256'
   },
@@ -167,7 +167,7 @@ const aesKey = await crypto.subtle.deriveKey(
 | Parameter | Value | Purpose |
 | --- | --- | --- |
 | Algorithm | PBKDF2 | Industry-standard key derivation |
-| Salt | `nimbalyst:{userId}` | Prevents rainbow table attacks, unique per user |
+| Salt | `alran:{userId}` | Prevents rainbow table attacks, unique per user |
 | Iterations | 100,000 | Slows brute-force attacks |
 | Hash | SHA-256 | Secure hash function |
 | Output | 256-bit AES-GCM key | Used for all message encryption |
@@ -472,7 +472,7 @@ User authentication is handled via [Stytch Consumer](https://stytch.com/docs/gui
         │                   └────────┬────────┘
         │                            │
         │◄───────────────────────────┘
-        │     nimbalyst://auth/callback
+        │     alran://auth/callback
         ▼
 ┌─────────────────┐
 │  Session Token  │
@@ -486,15 +486,15 @@ User authentication is handled via [Stytch Consumer](https://stytch.com/docs/gui
 
 | Method | Flow |
 | --- | --- |
-| Google OAuth | Browser -> collabv3/auth/login/google -> Stytch -> collabv3/auth/callback -> nimbalyst:// deep link |
-| Magic Link | collabv3/api/auth/magic-link (sends email) -> user clicks link -> collabv3/auth/callback -> nimbalyst:// deep link |
+| Google OAuth | Browser -> collabv3/auth/login/google -> Stytch -> collabv3/auth/callback -> alran:// deep link |
+| Magic Link | collabv3/api/auth/magic-link (sends email) -> user clicks link -> collabv3/auth/callback -> alran:// deep link |
 
 ### Server Endpoints (CollabV3)
 
 | Endpoint | Method | Purpose |
 | --- | --- | --- |
 | `/auth/login/google` | GET | Initiates Google OAuth flow, redirects to Stytch |
-| `/auth/callback` | GET | Validates OAuth/magic link tokens, redirects to `nimbalyst://auth/callback` |
+| `/auth/callback` | GET | Validates OAuth/magic link tokens, redirects to `alran://auth/callback` |
 | `/api/auth/magic-link` | POST | Sends magic link email (requires secret key) |
 
 ### Deep Link Format
@@ -502,7 +502,7 @@ User authentication is handled via [Stytch Consumer](https://stytch.com/docs/gui
 After successful authentication, the server redirects to:
 
 ```
-nimbalyst://auth/callback?session_token=...&session_jwt=...&user_id=...&email=...&expires_at=...
+alran://auth/callback?session_token=...&session_jwt=...&user_id=...&email=...&expires_at=...
 ```
 
 The Electron app handles this via the `open-url` event and stores the session token securely.

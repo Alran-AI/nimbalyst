@@ -2,7 +2,7 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { CollabDocumentTypeDescriptor } from '@nimbalyst/collab-client/core';
+import type { CollabDocumentTypeDescriptor } from '@alran/collab-client/core';
 import {
   buildSharedNewDocumentMenuItems,
   CollabNewDocumentMenu,
@@ -23,7 +23,7 @@ function descriptor(
     icon: documentType === 'markdown' ? 'description' : 'extension',
     editor: documentType === 'markdown'
       ? { kind: 'lexical' }
-      : { kind: 'extension', extensionId: `com.nimbalyst.${documentType}` },
+      : { kind: 'extension', extensionId: `com.alran.${documentType}` },
     content: { strategy: documentType === 'markdown' ? 'lexical' : 'structured-yjs', codecId: documentType },
     creation: { defaultContent: `new ${documentType}`, source: documentType === 'markdown' ? 'builtin' : 'newFileMenu' },
     capabilities: {

@@ -82,8 +82,8 @@ export interface ExternalSourceRef {
      */
     upstreamBodyChanged?: boolean;
 }
-import type { TrackerIdentity, TrackerOrigin } from '@nimbalyst/tracker-core';
-export type { TrackerActivity, TrackerIdentity, TrackerOrigin } from '@nimbalyst/tracker-core';
+import type { TrackerIdentity, TrackerOrigin } from '@alran/tracker-core';
+export type { TrackerActivity, TrackerIdentity, TrackerOrigin } from '@alran/tracker-core';
 /**
  * Tracker item entry in the database cache
  */
@@ -125,7 +125,7 @@ export interface TrackerItem {
     /** When the item was archived */
     archivedAt?: string;
     /**
-     * Structured origin record: how the item entered Nimbalyst and, for imports,
+     * Structured origin record: how the item entered Alran and, for imports,
      * a pointer back to the upstream source. Absent on legacy items — default to
      * `{ kind: 'native' }` at read time via {@link normalizeTrackerOrigin}.
      */

@@ -8,7 +8,7 @@
 import { useState, useEffect, useRef } from 'react';
 
 // Get PDF.js from the host
-const pdfjsLib = (window as any).__nimbalyst_extensions['pdfjs-dist'];
+const pdfjsLib = (window as any).__alran_extensions['pdfjs-dist'];
 
 export interface PDFDocumentProxy {
   numPages: number;

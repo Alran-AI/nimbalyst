@@ -339,7 +339,7 @@ export class OpenCodeRawParser implements IRawMessageParser {
   ): CanonicalEventDescriptor[] {
     const rawToolName = typeof part.tool === 'string' ? part.tool : 'unknown';
     // OpenCode names MCP tools as `<server>_<tool>` (single underscore),
-    // but every other provider in Nimbalyst -- and our widget registry --
+    // but every other provider in Alran -- and our widget registry --
     // uses Claude/Codex's canonical `mcp__<server>__<tool>` format.
     // Normalize here so a single canonical name flows through the rest of
     // the system: tool widgets match, persistence is consistent, and the
@@ -627,12 +627,12 @@ function numericField(record: Record<string, unknown> | undefined, key: string):
 // server names and tool names can contain underscores, so a generic split
 // would mis-segment ambiguous cases.
 const KNOWN_MCP_SERVER_PREFIXES = [
-  'nimbalyst-mcp',
-  'nimbalyst-session-naming',
-  'nimbalyst-extension-dev',
-  'nimbalyst-session-context',
-  'nimbalyst-meta-agent',
-  'nimbalyst-extension-dev-kit',
+  'alran-mcp',
+  'alran-session-naming',
+  'alran-extension-dev',
+  'alran-session-context',
+  'alran-meta-agent',
+  'alran-extension-dev-kit',
 ];
 
 // Converts OpenCode's `<server>_<tool>` MCP tool name format to the

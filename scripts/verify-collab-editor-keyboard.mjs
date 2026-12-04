@@ -203,7 +203,7 @@ async function runTrial(page, { position, range }) {
 }
 
 async function main() {
-  const tempRoot = await mkdtemp(path.join(tmpdir(), 'nimbalyst-caret-'));
+  const tempRoot = await mkdtemp(path.join(tmpdir(), 'alran-caret-'));
   let harnessServer = null;
   let browser = null;
   try {

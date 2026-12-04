@@ -21,10 +21,10 @@ import {
   type CanvasCardReference as PublicCanvasCardReference,
   type CanvasCardRenderProps as PublicCanvasCardRenderProps,
   type CanvasCollabCodec as PublicCanvasCollabCodec,
-} from '@nimbalyst/collab-bundle/canvas';
-import type { ExtensionEditorComponent } from '@nimbalyst/collab-bundle/editor';
+} from '@alran/collab-bundle/canvas';
+import type { ExtensionEditorComponent } from '@alran/collab-bundle/editor';
 
-import { CanvasEditor } from '@nimbalyst/runtime/canvas/CanvasEditor';
+import { CanvasEditor } from '@alran/runtime/canvas/CanvasEditor';
 import {
   canvasCollabCodec,
   getCanvasCallbacks,
@@ -32,7 +32,7 @@ import {
   type CanvasCallbacks,
   type CanvasCardReference,
   type CanvasCardRenderProps,
-} from '@nimbalyst/runtime/canvas';
+} from '@alran/runtime/canvas';
 
 const editorForward: typeof PublicCanvasEditor = CanvasEditor;
 const editorBack: typeof CanvasEditor = PublicCanvasEditor;

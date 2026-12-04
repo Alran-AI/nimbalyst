@@ -2,12 +2,12 @@
 // Pre-push gate over every outgoing commit. A commit made with --no-verify
 // skips pre-commit, so this re-applies the same policy to the range about to
 // leave the machine:
-//   - no commit may touch nimbalyst-local/ or any agent-mistakes.md
+//   - no commit may touch alran-local/ or any agent-mistakes.md
 //   - no commit may change more than LARGE_COMMIT_FILE_LIMIT files, on clones
-//     that opted in with `git config nimbalyst.commitSizeLimit true` (a merge is
+//     that opted in with `git config alran.devmitSizeLimit true` (a merge is
 //     measured against its first parent, which is what GitHub shows)
 //   - no commit may have more than two parents
-// NIMBALYST_LARGE_COMMIT=1 lifts the file-count limit for one deliberate push.
+// ALRAN_LARGE_COMMIT=1 lifts the file-count limit for one deliberate push.
 //
 // Only the given range is inspected (the hook passes merge-base..HEAD), so the
 // cost is one rev-list plus one diff-tree per outgoing commit.

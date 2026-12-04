@@ -12,7 +12,7 @@ Automations are markdown files with YAML frontmatter that define a schedule, out
 
 ## File Location and Naming
 
-**Location**: `nimbalyst-local/automations/[descriptive-name].md`
+**Location**: `alran-local/automations/[descriptive-name].md`
 
 **Naming conventions**:
 - Use kebab-case: `standup-summary.md`, `weekly-report.md`
@@ -32,7 +32,7 @@ automationStatus:
     time: "09:00"
   output:
     mode: new-file
-    location: nimbalyst-local/automations/[id]/
+    location: alran-local/automations/[id]/
     fileNameTemplate: "{{date}}-output.md"
   runCount: 0
 ---
@@ -89,7 +89,7 @@ When the user types `/automation [description]`:
 3. Choose an appropriate schedule type based on the description
 4. Choose an appropriate output mode
 5. Write a detailed AI prompt in the markdown body that will produce the desired output
-6. Create the file in `nimbalyst-local/automations/` with proper frontmatter
+6. Create the file in `alran-local/automations/` with proper frontmatter
 7. Set `enabled: false` so the user can review before activating
 8. Tell the user to open the file and use the document header controls to adjust the schedule and enable it
 
@@ -115,7 +115,7 @@ automationStatus:
     time: "09:25"
   output:
     mode: new-file
-    location: nimbalyst-local/automations/standup-summary/
+    location: alran-local/automations/standup-summary/
     fileNameTemplate: "{{date}}-standup.md"
   runCount: 0
 ---

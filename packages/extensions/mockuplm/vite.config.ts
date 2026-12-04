@@ -40,8 +40,8 @@ export default defineConfig({
         'react/jsx-dev-runtime',
         'lexical',
         /^@lexical\//,
-        /^@nimbalyst\/runtime/,
-        '@nimbalyst/editor-context',
+        /^@alran\/runtime/,
+        '@alran/editor-context',
         // yJS must resolve to the host's copy at runtime -- `instanceof Y.Doc`
         // checks fail if the extension bundles its own (same constraint as
         // React). The host's runtime exposes both modules via the import map.

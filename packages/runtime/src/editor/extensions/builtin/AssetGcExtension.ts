@@ -39,7 +39,7 @@ function diff(previous: Set<string>, current: Set<string>): string[] {
 }
 
 export const AssetGcExtension = defineExtension({
-  name: '@nimbalyst/editor/asset-gc',
+  name: '@alran/editor/asset-gc',
   config: { onAssetReferencesRemoved: undefined } satisfies AssetGcConfig as AssetGcConfig,
   register: (editor, config) => {
     if (!config.onAssetReferencesRemoved) {

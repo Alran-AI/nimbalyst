@@ -13,7 +13,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { useAtomValue } from 'jotai';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import {
   type SharedDocument,
   type SharedFolder,
@@ -23,7 +23,7 @@ import {
   getSharedDocumentDisplayPath,
   joinCollabPath,
   pageDisplayName,
-} from '@nimbalyst/collab-client/docs';
+} from '@alran/collab-client/docs';
 import { useCollabDocsUI } from './CollabDocsUIProvider';
 import { applySharedDocumentRenameSuffix, getSharedDocumentRenameParts } from './documentPresentation';
 import { InputModal } from './primitives/InputModal';

@@ -1,5 +1,5 @@
 /**
- * Core types for Nimbalyst extensions.
+ * Core types for Alran extensions.
  */
 
 import type { ComponentType } from 'react';
@@ -71,7 +71,7 @@ export interface AiAgentProviderModel {
  * Manifest contribution for an AI agent provider.
  *
  * An `AiAgentProviderContribution` makes an extension's coding-agent
- * implementation available as a selectable provider in Nimbalyst's
+ * implementation available as a selectable provider in Alran's
  * agentic coding session UI. The contribution is metadata only -- it
  * describes the provider's identity, capabilities, and supported
  * models -- while the protocol implementation lives in a backend
@@ -221,13 +221,13 @@ export interface ExtensionManifest {
   /** Path to CSS file (relative to manifest) */
   styles?: string;
 
-  /** Minimum Nimbalyst API version required */
+  /** Minimum Alran API version required */
   apiVersion?: string;
 
   /** Permissions the extension requires */
   permissions?: ExtensionPermissions;
 
-  /** What the extension contributes to Nimbalyst */
+  /** What the extension contributes to Alran */
   contributions?: ExtensionContributions;
 
   /**
@@ -328,7 +328,7 @@ export interface MarketplaceScreenshot {
   /**
    * Relative path to a sample file to open for the screenshot.
    * Used by the automated screenshot pipeline (internal extensions).
-   * The pipeline opens this file in Nimbalyst and captures the editor.
+   * The pipeline opens this file in Alran and captures the editor.
    */
   fileToOpen?: string;
 
@@ -353,7 +353,7 @@ export interface ExtensionPermissions {
    * Catalog-based capability ids. Use this for capabilities defined in the
    * host's permission catalog (see ExtensionPermissionId). Required for any
    * panel/renderer extension that wants to call host APIs gated on a catalog
-   * permission (e.g. `host.data.query` requires `nimbalyst-database-read`).
+   * permission (e.g. `host.data.query` requires `alran-database-read`).
    *
    * Backend modules declare their own permissions on the module contribution;
    * this top-level array covers the panel/renderer surface.
@@ -690,7 +690,7 @@ export interface CustomEditorContribution {
    * for collaborative open: it stands up a `DocumentSyncProvider`,
    * populates `host.collaboration` on the EditorHost, and the editor
    * component is expected to call `useCollaborativeEditor` from
-   * `@nimbalyst/extension-sdk` to wire its binding.
+   * `@alran/extension-sdk` to wire its binding.
    *
    * `awarenessFields` is advisory metadata used for docs / debugging --
    * it does not gate runtime behaviour. List the extra awareness keys
@@ -761,7 +761,7 @@ export interface CommandContribution {
  *
  * @example
  * ```json
- * { "key": "ctrl+shift+g", "command": "com.nimbalyst.git.git-log.toggle" }
+ * { "key": "ctrl+shift+g", "command": "com.alran.git.git-log.toggle" }
  * ```
  *
  * Key format: modifier+key (all lowercase, modifiers: ctrl, shift, alt, cmd)
@@ -776,7 +776,7 @@ export interface KeybindingContribution {
   /** Key combination (e.g., "ctrl+shift+g") */
   key: string;
 
-  /** Full command ID to execute (e.g., "com.nimbalyst.git.git-log.toggle") */
+  /** Full command ID to execute (e.g., "com.alran.git.git-log.toggle") */
   command: string;
 }
 

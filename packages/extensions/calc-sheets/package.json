@@ -1,7 +1,7 @@
 {
-  "name": "@nimbalyst/extension-calc-sheets",
+  "name": "@alran/extension-calc-sheets",
   "version": "1.0.0",
-  "description": "Calc Sheets extension for Nimbalyst",
+  "description": "Calc Sheets extension for Alran",
   "main": "dist/index.js",
   "type": "module",
   "exports": {
@@ -18,7 +18,7 @@
     "mathjs": "^15.2.0"
   },
   "devDependencies": {
-    "@nimbalyst/extension-sdk": "workspace:*",
+    "@alran/extension-sdk": "workspace:*",
     "@types/js-yaml": "^4.0.9",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",

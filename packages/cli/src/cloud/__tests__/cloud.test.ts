@@ -102,7 +102,7 @@ afterEach(() => {
 });
 
 describe('nim login', () => {
-  it('runs the Nimbalyst device flow: pending, slow_down, then tokens, and whoami shows the email', async () => {
+  it('runs the Alran device flow: pending, slow_down, then tokens, and whoami shows the email', async () => {
     let polls = 0;
     handlers.push((c) =>
       c.url === 'https://sync.test/oauth/device/code'
@@ -333,7 +333,7 @@ describe('nim wiki', () => {
     status = { state: 'unbound', teams: [{ orgId: 'o2', orgName: 'Side', role: 'member' }] };
     stdout = '';
     expect(await main(['wiki', 'status', '--workspace', dir])).toBe(0);
-    expect(stdout).toContain('Ask a team admin to connect this repo in Nimbalyst');
+    expect(stdout).toContain('Ask a team admin to connect this repo in Alran');
     expect(stdout).not.toContain('nim wiki bind');
 
     status = { state: 'bound', project: { orgId: 'o1', orgName: 'Acme', projectId: 'p1', projectName: 'Widgets', role: 'member', url: 'https://console.test/org/acme/project/p1/wiki' } };
@@ -366,7 +366,7 @@ describe('nim wiki', () => {
   it('pin only accepts a project the repo actually resolves to, and the pin is then sent as project', async () => {
     writeCredentials('access-1');
     const dir = gitRepo('git@github.com:acme/widgets.git');
-    const pinFile = path.join(dir, '.nimbalyst', 'wiki.json');
+    const pinFile = path.join(dir, '.alran', 'wiki.json');
     let status: unknown = {
       state: 'ambiguous',
       projects: [
@@ -417,7 +417,7 @@ describe('nim wiki', () => {
     const dir = gitRepo('git@github.com:acme/widgets.git');
     handlers.push((c) =>
       c.url === 'https://sync.test/mcp'
-        ? { json: { jsonrpc: '2.0', id: 1, result: { isError: true, content: [{ type: 'text', text: JSON.stringify({ code: 'pin_mismatch', message: 'The pin in .nimbalyst/wiki.json names a project this repository is not connected to' }) }] } } }
+        ? { json: { jsonrpc: '2.0', id: 1, result: { isError: true, content: [{ type: 'text', text: JSON.stringify({ code: 'pin_mismatch', message: 'The pin in .alran/wiki.json names a project this repository is not connected to' }) }] } } }
         : undefined,
     );
     expect(await main(['wiki', 'items', '--workspace', dir])).toBe(2);
@@ -445,7 +445,7 @@ describe('nim wiki', () => {
       ['pages_create_project', { orgId: 'o1', name: 'Docs', repo: 'git@github.com:acme/widgets.git' }],
     ]);
     // Binding never writes a pin: the remote is what resolves the project.
-    expect(fs.existsSync(path.join(dir, '.nimbalyst', 'wiki.json'))).toBe(false);
+    expect(fs.existsSync(path.join(dir, '.alran', 'wiki.json'))).toBe(false);
 
     expect(await main(['wiki', 'bind', '--org', 'o1', '--workspace', dir])).toBe(2);
     expect(await main(['wiki', 'create-project', '--name', 'Docs', '--workspace', dir])).toBe(2);
@@ -454,8 +454,8 @@ describe('nim wiki', () => {
   it('never reads the current directory\'s wiki.json when --repo or --org/--project is given', async () => {
     writeCredentials('access-1');
     const dir = gitRepo('git@github.com:acme/widgets.git');
-    fs.mkdirSync(path.join(dir, '.nimbalyst'));
-    fs.writeFileSync(path.join(dir, '.nimbalyst', 'wiki.json'), JSON.stringify({ orgId: 'o-here', projectId: 'p-here' }));
+    fs.mkdirSync(path.join(dir, '.alran'));
+    fs.writeFileSync(path.join(dir, '.alran', 'wiki.json'), JSON.stringify({ orgId: 'o-here', projectId: 'p-here' }));
     handlers.push((c) => (c.url === 'https://sync.test/mcp' ? toolResult({ items: [] }) : undefined));
 
     expect(await main(['wiki', 'items', '--repo', 'git@github.com:acme/other.git', '--workspace', dir, '-q'])).toBe(0);

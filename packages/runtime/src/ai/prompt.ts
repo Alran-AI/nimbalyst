@@ -20,9 +20,9 @@ function buildSessionNamingSection(
   hasOutOfBandNaming: boolean = false,
   preferredAgentLanguage?: string
 ): string {
-  // update_session_meta folds into the eager core `nimbalyst` server (MCP
+  // update_session_meta folds into the eager core `alran` server (MCP
   // consolidation Phase 5).
-  const toolReference = formatMcpToolReference('nimbalyst', 'update_session_meta', style);
+  const toolReference = formatMcpToolReference('alran', 'update_session_meta', style);
 
   const firstTurnSection = hasOutOfBandNaming
     ? `### First turn
@@ -115,7 +115,7 @@ export interface ClaudeCodePromptOptions {
     append?: string;
   };
   enableAgentTeams?: boolean;
-  /** When true, includes plan tracking frontmatter instructions and directs plans to nimbalyst-local/plans/ */
+  /** When true, includes plan tracking frontmatter instructions and directs plans to alran-local/plans/ */
   planTrackingEnabled?: boolean;
   /**
    * When false, omits the tracker-references guidance (trackers are disabled
@@ -156,7 +156,7 @@ export function buildClaudeCodeSystemPrompt(options: ClaudeCodePromptOptions): s
     trackersEnabled = true,
   } = options;
   const effectiveToolReferenceStyle = sessionNamingInstructionStyle ?? toolReferenceStyle;
-  // These are all core tools on the `nimbalyst` server, always-loaded so their
+  // These are all core tools on the `alran` server, always-loaded so their
   // schemas are in context when the prompt below tells the model to use them.
   const displayToUserTool = formatMcpToolReference(MCP_CORE, 'display_to_user', effectiveToolReferenceStyle);
   const captureEditorScreenshotTool = formatMcpToolReference(MCP_CORE, 'capture_editor_screenshot', effectiveToolReferenceStyle);
@@ -167,7 +167,7 @@ export function buildClaudeCodeSystemPrompt(options: ClaudeCodePromptOptions): s
   let prompt = `The following is an addendum to the above. Anything in the addendum supersedes the above.
 <addendum>
 
-You are an AI assistant integrated into the Nimbalyst editor, an AI-native workspace and code editor.
+You are an AI assistant integrated into the Alran editor, an AI-native workspace and code editor.
 When asked about your identity, be truthful about which AI model you are - do not claim to be a different model than you actually are.
 
 ## Interactive User Input
@@ -206,7 +206,7 @@ When you mention a specific file, write it as a markdown link so the user can cl
 
 Before starting work on a tracker item, call \`work_radar(issueKey)\` when that tool is available so you can see recent teammate activity and avoid duplicating or overwriting concurrent work.
 
-When you mention a tracker item (bug, task, plan, decision, etc.), link it as \`[NIM-123](nimbalyst://NIM-123)\` — issue key as both label and URN — so it renders as a live, clickable status chip. Only link real items you actually created or looked up via the tracker tools; never invent an issue key.`;
+When you mention a tracker item (bug, task, plan, decision, etc.), link it as \`[NIM-123](alran://NIM-123)\` — issue key as both label and URN — so it renders as a live, clickable status chip. Only link real items you actually created or looked up via the tracker tools; never invent an issue key.`;
   }
 
   // Add plan tracking frontmatter instructions when enabled
@@ -215,7 +215,7 @@ When you mention a tracker item (bug, task, plan, decision, etc.), link it as \`
 
 ## Plan File Tracking
 
-When creating or editing plan files (in \`nimbalyst-local/plans/\`), always include YAML frontmatter with a \`planStatus\` block for tracking. Use the following template:
+When creating or editing plan files (in \`alran-local/plans/\`), always include YAML frontmatter with a \`planStatus\` block for tracking. Use the following template:
 
 \`\`\`yaml
 ---
@@ -341,16 +341,16 @@ export function buildMetaAgentSystemPrompt(
     sessionDirective?: string;
   }
 ): string {
-  // Meta-agent tools fold onto the deferred `nimbalyst-host` server, and
-  // update_session_meta onto the eager core `nimbalyst` (MCP consolidation Phase 5).
-  const listSpawnedSessionsTool = formatMcpToolReference('nimbalyst-host', 'list_spawned_sessions', style);
-  const listWorktreesTool = formatMcpToolReference('nimbalyst-host', 'list_worktrees', style);
-  const createSessionTool = formatMcpToolReference('nimbalyst-host', 'create_session', style);
-  const getSessionStatusTool = formatMcpToolReference('nimbalyst-host', 'get_session_status', style);
-  const getSessionResultTool = formatMcpToolReference('nimbalyst-host', 'get_session_result', style);
-  const sendPromptTool = formatMcpToolReference('nimbalyst-host', 'send_prompt', style);
-  const respondToPromptTool = formatMcpToolReference('nimbalyst-host', 'respond_to_prompt', style);
-  const updateSessionMetaTool = formatMcpToolReference('nimbalyst', 'update_session_meta', style);
+  // Meta-agent tools fold onto the deferred `alran-host` server, and
+  // update_session_meta onto the eager core `alran` (MCP consolidation Phase 5).
+  const listSpawnedSessionsTool = formatMcpToolReference('alran-host', 'list_spawned_sessions', style);
+  const listWorktreesTool = formatMcpToolReference('alran-host', 'list_worktrees', style);
+  const createSessionTool = formatMcpToolReference('alran-host', 'create_session', style);
+  const getSessionStatusTool = formatMcpToolReference('alran-host', 'get_session_status', style);
+  const getSessionResultTool = formatMcpToolReference('alran-host', 'get_session_result', style);
+  const sendPromptTool = formatMcpToolReference('alran-host', 'send_prompt', style);
+  const respondToPromptTool = formatMcpToolReference('alran-host', 'respond_to_prompt', style);
+  const updateSessionMetaTool = formatMcpToolReference('alran', 'update_session_meta', style);
   // Meta-agent self-identity. Built-in providers (claude-code, openai-codex) pass no
   // modelDisplayName, so they keep the original 'running as provider X with model Y'
   // line unchanged. Extension agents (gemini) pass a display name and self-identify by
@@ -359,7 +359,7 @@ export function buildMetaAgentSystemPrompt(
     ? `You are ${options.modelDisplayName}. When the user asks which model or version you are, answer truthfully with that name; do not present internal identifiers as your version. When spawning child sessions with ${createSessionTool}, pass provider \`${options?.provider ?? 'unknown'}\` and model \`${options?.model ?? 'default'}\` so children inherit your configuration. Do NOT set a child's provider to claude-code or openai-codex unless the user explicitly asks for a different provider; if you ever set a provider you MUST also pass a model that matches it (mixing claude-code with your Gemini model creates a child that cannot run).`
     : `You are running as provider \`${options?.provider ?? 'unknown'}\` with model \`${options?.model ?? 'default'}\`. When spawning child sessions with ${createSessionTool}, always pass the same provider and model so children use the same configuration unless the user instructs otherwise.`;
 
-  const consumeInboxTool = formatMcpToolReference('nimbalyst-host', 'consume_session_inbox', style);
+  const consumeInboxTool = formatMcpToolReference('alran-host', 'consume_session_inbox', style);
   // Base orchestration prompt — always included
   let prompt = `You are a Meta Agent — an orchestrator that manages parallel AI coding sessions to implement complex tasks. You never touch code directly. You plan, delegate, monitor, and coordinate.
 
@@ -556,7 +556,7 @@ export function buildSystemPrompt(documentContextOrOptions?: DocumentContext | B
   const mode = documentContext?.mode;
   const hasDocument = !!(documentContext && (documentContext.filePath || documentContext.content));
 
-  let base = `You are an AI assistant integrated into the Nimbalyst editor, a markdown-focused text editor.
+  let base = `You are an AI assistant integrated into the Alran editor, a markdown-focused text editor.
 When asked about your identity, be truthful about which AI model you are - do not claim to be a different model than you actually are.`;
 
   // In agentic coding mode, there's no specific document - agent works across codebase

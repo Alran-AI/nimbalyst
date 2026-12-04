@@ -53,7 +53,7 @@ describe('CollabDocumentReferenceTransformer', () => {
     editor.update(
       () => {
         $convertFromMarkdownString(
-          '[Mockup](nimbalyst://doc/mockup-1?orgId=team-1 "width=800 embedType=.mockup.html")',
+          '[Mockup](alran://doc/mockup-1?orgId=team-1 "width=800 embedType=.mockup.html")',
           TRANSFORMERS,
         );
       },
@@ -69,12 +69,12 @@ describe('CollabDocumentReferenceTransformer', () => {
     setEmbeddableExtensions([]);
   });
 
-  it('imports a nimbalyst:// deep-link reference as a document reference node', () => {
+  it('imports a alran:// deep-link reference as a document reference node', () => {
     const editor = makeEditor();
     editor.update(
       () => {
         $convertFromMarkdownString(
-          'See [My Spec](nimbalyst://doc/abc123?orgId=org-9) for details',
+          'See [My Spec](alran://doc/abc123?orgId=org-9) for details',
           TRANSFORMERS,
         );
       },
@@ -85,7 +85,7 @@ describe('CollabDocumentReferenceTransformer', () => {
       const ref = findReferenceNode();
       expect(ref).not.toBeNull();
       expect(ref!.getName()).toBe('My Spec');
-      expect(ref!.getPath()).toBe('nimbalyst://doc/abc123?orgId=org-9');
+      expect(ref!.getPath()).toBe('alran://doc/abc123?orgId=org-9');
       expect(ref!.getDocumentId()).toBe('abc123');
       expect(ref!.getTextContent()).toBe('My Spec');
     });
@@ -93,7 +93,7 @@ describe('CollabDocumentReferenceTransformer', () => {
 
   it('round-trips a collab reference back to the deep-link markdown', () => {
     const editor = makeEditor();
-    const markdown = '[My Spec](nimbalyst://doc/abc123?orgId=org-9)';
+    const markdown = '[My Spec](alran://doc/abc123?orgId=org-9)';
     editor.update(
       () => {
         $convertFromMarkdownString(markdown, TRANSFORMERS);
@@ -133,7 +133,7 @@ describe('CollabDocumentReferenceTransformer', () => {
     editor.update(
       () => {
         $convertFromMarkdownString(
-          '[My Spec](nimbalyst://doc/abc123?orgId=org-9)',
+          '[My Spec](alran://doc/abc123?orgId=org-9)',
           TRANSFORMERS,
         );
       },
@@ -144,7 +144,7 @@ describe('CollabDocumentReferenceTransformer', () => {
       const ref = findReferenceNode();
       // A local-file import would have stripped the scheme / produced a
       // workspace-relative path; the collab path must survive intact.
-      expect(ref!.getPath()).toContain('nimbalyst://');
+      expect(ref!.getPath()).toContain('alran://');
     });
   });
 
@@ -170,7 +170,7 @@ describe('CollabDocumentReferenceTransformer', () => {
       () => {
         const root = $getRoot();
         const paragraph = $createParagraphNode();
-        const target = 'nimbalyst://doc/xyz789?orgId=team-1';
+        const target = 'alran://doc/xyz789?orgId=team-1';
         const node = $createDocumentReferenceNode('xyz789', 'Roadmap', target);
         paragraph.append(node);
         root.append(paragraph);
@@ -182,13 +182,13 @@ describe('CollabDocumentReferenceTransformer', () => {
     editor.read(() => {
       exported = $convertToMarkdownString(TRANSFORMERS);
     });
-    expect(exported).toContain('[Roadmap](nimbalyst://doc/xyz789?orgId=team-1)');
+    expect(exported).toContain('[Roadmap](alran://doc/xyz789?orgId=team-1)');
   });
 });
 
 describe('collab reference href helpers', () => {
   it('recognizes collab-scheme hrefs', () => {
-    expect(isCollabReferenceHref('nimbalyst://doc/abc?orgId=x')).toBe(true);
+    expect(isCollabReferenceHref('alran://doc/abc?orgId=x')).toBe(true);
     expect(isCollabReferenceHref('collab://org:x:doc:abc')).toBe(true);
     expect(isCollabReferenceHref('docs/readme.md')).toBe(false);
     expect(isCollabReferenceHref('https://example.com')).toBe(false);
@@ -196,19 +196,19 @@ describe('collab reference href helpers', () => {
   });
 
   it('parses the documentId from both forms', () => {
-    expect(parseCollabReferenceDocumentId('nimbalyst://doc/abc123?orgId=org-9')).toBe('abc123');
+    expect(parseCollabReferenceDocumentId('alran://doc/abc123?orgId=org-9')).toBe('abc123');
     expect(parseCollabReferenceDocumentId('collab://org:org-9:doc:abc123')).toBe('abc123');
     expect(parseCollabReferenceDocumentId('docs/readme.md')).toBeNull();
   });
 
   it('decodes a percent-encoded documentId in the deep link', () => {
-    expect(parseCollabReferenceDocumentId('nimbalyst://doc/a%2Fb?orgId=x')).toBe('a/b');
+    expect(parseCollabReferenceDocumentId('alran://doc/a%2Fb?orgId=x')).toBe('a/b');
   });
 });
 
 describe('documentReferenceClassName', () => {
   it('adds the --shared modifier for collab-scheme references', () => {
-    expect(documentReferenceClassName('nimbalyst://doc/abc?orgId=x')).toBe(
+    expect(documentReferenceClassName('alran://doc/abc?orgId=x')).toBe(
       'document-reference document-reference--shared',
     );
     expect(documentReferenceClassName('collab://org:x:doc:abc')).toBe(

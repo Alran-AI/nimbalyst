@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { useAtomValue } from 'jotai';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { useCollabDocsUI } from './CollabDocsUIProvider';
 
 export interface DocUnreadDotProps {

@@ -1,9 +1,9 @@
 /**
  * `nim update [--check] [--dry-run] [--only cli|claude|codex]`: bring every
- * Nimbalyst Wiki install on this machine up to the published version.
+ * Alran Wiki install on this machine up to the published version.
  *
  * - the `nim` this command runs from, through npm or pnpm (the browser app is
- *   a pinned dependency of `@nimbalyst/cli`, so it comes along);
+ *   a pinned dependency of `@alran/cli`, so it comes along);
  * - the Claude Code plugin, through `claude plugin marketplace update` and
  *   `claude plugin update`, which work even where the Claude desktop app sets
  *   DISABLE_AUTOUPDATER (that only stops automatic updates);
@@ -95,7 +95,7 @@ async function cliTarget(deps: UpdateDeps, fetches: Map<string, Promise<string>>
   const { version: latest, error } = await latestFrom(NPM_LATEST_URL, deps.fetchImpl, fetches);
   const label = `nim (${install.manager}${install.global ? ' global' : ''})`;
   if (!install.global) {
-    const note = `nim is a dependency of the project at ${install.packageDir.replace(/[\\/]node_modules[\\/]@nimbalyst[\\/]cli$/, '')}; update it there with that project's package manager`;
+    const note = `nim is a dependency of the project at ${install.packageDir.replace(/[\\/]node_modules[\\/]@alran[\\/]cli$/, '')}; update it there with that project's package manager`;
     return { ...base, label, latest, note: error ?? note, steps: [], manual: latest ? [`${install.manager} ${install.manager === 'pnpm' ? 'add' : 'install'} ${CLI_PACKAGE}@${latest}`] : [], verify: () => installedNpmVersion(install) };
   }
   const steps = latest ? npmSteps(install, latest) : [];
@@ -167,7 +167,7 @@ export async function runUpdate(args: ParsedArgs, deps: UpdateDeps): Promise<num
   if (wanted('cli')) targets.push(await cliTarget(deps, fetches));
   if (wanted('claude')) targets.push(...(await pluginTargets('claude', findClaudePlugins(machine), deps, fetches, () => findClaudePlugins(machine))));
   if (wanted('codex')) targets.push(...(await pluginTargets('codex', findCodexPlugins(machine), deps, fetches, () => findCodexPlugins(machine))));
-  if (wanted('claude') && wanted('codex') && !targets.some((t) => t.id !== 'cli')) out('No Nimbalyst Wiki plugin is installed for Claude Code or Codex.\n');
+  if (wanted('claude') && wanted('codex') && !targets.some((t) => t.id !== 'cli')) out('No Alran Wiki plugin is installed for Claude Code or Codex.\n');
 
   const outdated = targets.filter((t) => t.latest && isNewerVersion(t.latest, t.installed));
   for (const target of targets) {

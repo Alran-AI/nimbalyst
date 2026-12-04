@@ -1,5 +1,5 @@
 /**
- * End-to-end test of the contract a third-party Nimbalyst extension uses
+ * End-to-end test of the contract a third-party Alran extension uses
  * to ship a Lexical plugin. A fixture extension publishes:
  *
  * 1. A `LexicalExtension` that registers a custom decorator node and a
@@ -131,7 +131,7 @@ function unpublishFixture(): void {
   clearExtensionContributions(SOURCE);
 }
 
-describe('Nimbalyst extension contract (end-to-end)', () => {
+describe('Alran extension contract (end-to-end)', () => {
   beforeEach(() => {
     // Make sure no leftover state from other test files biases assertions.
     setExtensionLexicalExtensions([]);
@@ -156,7 +156,7 @@ describe('Nimbalyst extension contract (end-to-end)', () => {
     expect(getEditorTransformers()).toContain(BADGE_TRANSFORMER);
 
     // 3. Node class is registered on an editor built from the extension
-    //    graph. Walks the path NimbalystEditor uses: a root extension that
+    //    graph. Walks the path AlranEditor uses: a root extension that
     //    pulls dependencies in from the lexical-extensions store.
     const editor = buildEditorFromExtensions(
       defineExtension({

@@ -9,7 +9,7 @@
 import React from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { TrackerDataModel } from '@alran/tracker-schema';
 import type { TrackerDataCommand } from '../../../trackers/dataSource';
 import { OntologyInspector } from '../OntologyInspector';
 import { domainFixture, NOW, rec } from './ontologyFixture';

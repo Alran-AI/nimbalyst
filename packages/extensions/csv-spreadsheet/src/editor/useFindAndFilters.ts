@@ -5,7 +5,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import type { EditorHost } from '@nimbalyst/extension-sdk';
+import type { EditorHost } from '@alran/extension-sdk';
 import type { FilterScalar } from '../types';
 import { useSpreadsheetFind, type FindContext } from '../hooks/useSpreadsheetFind';
 import { useColumnFilters } from '../hooks/useColumnFilters';

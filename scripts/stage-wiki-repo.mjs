@@ -1,25 +1,25 @@
 #!/usr/bin/env node
-// Assembles the public nimbalyst/nimbalyst-wiki repository from this one. That
+// Assembles the public alran/alran-wiki repository from this one. That
 // repository is publish output: the plugin and its team add-on, laid out so
-// `/plugin marketplace add nimbalyst/nimbalyst-wiki` (Claude Code), `codex
-// plugin marketplace add nimbalyst/nimbalyst-wiki` and the Anthropic plugin
+// `/plugin marketplace add alran/alran-wiki` (Claude Code), `codex
+// plugin marketplace add alran/alran-wiki` and the Anthropic plugin
 // directory install it without cloning the monorepo. It holds no code: the
-// plugin runs `@nimbalyst/cli` from npm, pinned to its version, which also
+// plugin runs `@alran/cli` from npm, pinned to its version, which also
 // brings the browser app. The source stays here; changes land here and are
 // staged out.
 //
 // Layout of the staged repository (the plugin is its root):
 //
 //   .claude-plugin/plugin.json, marketplace.json   Claude Code and Codex
-//   .codex-plugin/, .codex-mcp.json, .mcp.json      from plugins/nimbalyst-wiki
-//   skills/, hooks/                                 from plugins/nimbalyst-wiki
-//   nimbalyst-wiki-team/                            the team server add-on, from plugins/nimbalyst-wiki-team
+//   .codex-plugin/, .codex-mcp.json, .mcp.json      from plugins/alran-wiki
+//   skills/, hooks/                                 from plugins/alran-wiki
+//   alran-wiki-team/                            the team server add-on, from plugins/alran-wiki-team
 //   README.md, LICENSE, FORMAT.md, CONTRIBUTING.md
 //
 //   node scripts/stage-wiki-repo.mjs <dir>                      stage into <dir>
-//   node scripts/stage-wiki-repo.mjs <dir> --skip-npm-check     stage before npx can install @nimbalyst/cli@<version> (testing only)
+//   node scripts/stage-wiki-repo.mjs <dir> --skip-npm-check     stage before npx can install @alran/cli@<version> (testing only)
 //
-// <dir> is usually a clone of nimbalyst/nimbalyst-wiki. Everything in it but
+// <dir> is usually a clone of alran/alran-wiki. Everything in it but
 // .git is replaced. Committing, tagging and pushing that clone is a separate,
 // manual step.
 
@@ -69,7 +69,7 @@ const SYSTEM_FILES = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini']);
 
 /**
  * The plugin directory's file limits (claude.com/docs/plugins/pre-submission-checklist)
- * checked against a staged repository, whose root is the nimbalyst-wiki plugin
+ * checked against a staged repository, whose root is the alran-wiki plugin
  * folder. `blocking` stops validation or submission; `held` lets a version
  * through to an Anthropic reviewer before it goes live. The 50 MiB limit on the
  * repository as GitHub archives it is not checked here.
@@ -144,12 +144,12 @@ export function stage(outDir, { npmCheck = true } = {}) {
   writeFileSync(path.join(outDir, 'README.md'), readme);
 
   const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
-  const dirty = execFileSync('git', ['status', '--porcelain', '--', 'plugins/nimbalyst-wiki', 'plugins/nimbalyst-wiki-team', 'scripts/wiki-repo'], {
+  const dirty = execFileSync('git', ['status', '--porcelain', '--', 'plugins/alran-wiki', 'plugins/alran-wiki-team', 'scripts/wiki-repo'], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
   }).trim();
   const version = JSON.parse(readFileSync(path.join(PLUGIN_DIR, '.claude-plugin/plugin.json'), 'utf8')).version;
-  writeFileSync(path.join(outDir, 'SOURCE'), `Staged from https://github.com/nimbalyst/nimbalyst at ${commit}${dirty ? ' (with uncommitted changes)' : ''}\n`);
+  writeFileSync(path.join(outDir, 'SOURCE'), `Staged from https://github.com/Alran-AI/nimbalyst at ${commit}${dirty ? ' (with uncommitted changes)' : ''}\n`);
 
   const { blocking, held } = directoryLimitFindings(outDir);
   if (blocking.length > 0) fail(`The staged repository would fail plugin directory validation; do not commit it:\n  ${blocking.join('\n  ')}`);
@@ -163,5 +163,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const outDir = path.resolve(outArg);
   if (outDir === REPO_ROOT || REPO_ROOT.startsWith(outDir + path.sep)) fail(`refusing to stage into ${outDir}: it holds this repository`);
   const result = stage(outDir, { npmCheck: !process.argv.includes('--skip-npm-check') });
-  console.log(`Staged nimbalyst-wiki ${result.version} into ${outDir}${result.dirty ? ' (source has uncommitted changes)' : ''}.`);
+  console.log(`Staged alran-wiki ${result.version} into ${outDir}${result.dirty ? ' (source has uncommitted changes)' : ''}.`);
 }

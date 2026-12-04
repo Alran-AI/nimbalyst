@@ -29,7 +29,7 @@ describe('HostEnvironment', () => {
     let packaged = false;
     const host: HostEnvironment = {
       isPackaged: () => packaged,
-      getAppPath: () => '/Applications/Nimbalyst.app/Contents/Resources/app.asar',
+      getAppPath: () => '/Applications/Alran.app/Contents/Resources/app.asar',
     };
     setHostEnvironment(host);
 
@@ -84,34 +84,5 @@ describe('HostEnvironment', () => {
         configurable: true,
       });
     }
-  });
-});
-
-describe('claudeCodeEnvironment against an injected host', () => {
-  it('takes the packaged branch and derives the unpacked sibling from the injected app path', async () => {
-    const fixture = mkdtempSync(path.join(tmpdir(), 'nimbalyst-host-environment-'));
-    try {
-      setHostEnvironment({
-        isPackaged: () => true,
-        getAppPath: () => path.join(fixture, 'app.asar'),
-      });
-      const binaryPath = path.join(
-        fixture, 'app.asar.unpacked', 'node_modules',
-        `@anthropic-ai/claude-agent-sdk-${process.platform}-${process.arch}`,
-        process.platform === 'win32' ? 'claude.exe' : 'claude',
-      );
-      mkdirSync(path.dirname(binaryPath), { recursive: true });
-      writeFileSync(binaryPath, 'test binary');
-
-      const { resolveNativeBinaryPath } = await import('../../electron/claudeCodeEnvironment');
-      expect(resolveNativeBinaryPath()).toBe(binaryPath);
-    } finally {
-      rmSync(fixture, { recursive: true, force: true });
-    }
-  });
-
-  it('reports no orphaned self-update files when the host is not packaged', async () => {
-    const { findOrphanedClaudeUpdateFiles } = await import('../../electron/claudeCodeEnvironment');
-    expect(findOrphanedClaudeUpdateFiles()).toEqual([]);
   });
 });

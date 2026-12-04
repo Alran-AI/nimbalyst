@@ -2,8 +2,8 @@ import type {
   FeedbackRequestNudgeReceipt,
   FeedbackRequestSyncState,
   FeedbackRequestTarget,
-} from '@nimbalyst/runtime/sync/FeedbackRequestSync';
-import type { TeamMemberId } from '@nimbalyst/runtime/auth/jwtScopes';
+} from '@alran/runtime/sync/FeedbackRequestSync';
+import type { TeamMemberId } from '@alran/runtime/auth/jwtScopes';
 
 export interface FeedbackRequestServiceTarget extends FeedbackRequestTarget {
   workspacePath: string;

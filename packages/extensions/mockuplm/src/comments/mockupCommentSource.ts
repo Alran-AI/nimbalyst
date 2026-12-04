@@ -32,7 +32,7 @@
 import type {
   CollaborationCommentsService,
   CollaborativeCommentThread,
-} from "@nimbalyst/extension-sdk";
+} from "@alran/extension-sdk";
 import type { MockupPin } from "../collab/seed";
 import { mockupPinAnchor, mockupPinIdFromAnchor } from "./mockupPinAnchor";
 import type { MockupPinStore } from "./mockupPinStore";

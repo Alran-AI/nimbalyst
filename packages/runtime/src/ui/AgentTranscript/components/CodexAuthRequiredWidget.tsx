@@ -6,7 +6,7 @@ import React, { useCallback } from 'react';
  * Detail carries the data-testid of the element to scroll to once the panel
  * mounts.
  */
-export const OPEN_CODEX_AUTH_SETTINGS_EVENT = 'nimbalyst:open-codex-auth-settings';
+export const OPEN_CODEX_AUTH_SETTINGS_EVENT = 'alran:open-codex-auth-settings';
 
 export interface OpenCodexAuthSettingsEventDetail {
   anchor: string;

@@ -1,15 +1,15 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import { Provider as JotaiProvider, atom, useAtomValue, type Atom } from 'jotai';
-import { getSharedDocumentDisplayName } from '@nimbalyst/collab-client/docs';
-import type { CollabHost, CollabScope } from '@nimbalyst/collab-client/core';
+import { getSharedDocumentDisplayName } from '@alran/collab-client/docs';
+import type { CollabHost, CollabScope } from '@alran/collab-client/core';
 import type {
   CollabDocsSession,
   SharedDocument,
   SharedFolder,
-} from '@nimbalyst/collab-client/docs';
-import { store } from '@nimbalyst/runtime/store';
+} from '@alran/collab-client/docs';
+import { store } from '@alran/runtime/store';
 
-export type { CollabTreeFilter, CollabDocsUIStatus, PendingCollabFolder } from '@nimbalyst/collab-client/docs';
+export type { CollabTreeFilter, CollabDocsUIStatus, PendingCollabFolder } from '@alran/collab-client/docs';
 
 export interface CollabLocalOriginActions {
   available: boolean;

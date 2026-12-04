@@ -1,4 +1,4 @@
-import type { ExtensionContext } from '@nimbalyst/extension-sdk';
+import type { ExtensionContext } from '@alran/extension-sdk';
 import { CalcSheetEditor } from './CalcSheetEditor';
 import { CalcSheetShareViewer } from './CalcSheetShareViewer';
 import { CalcSheetCollabContentAdapter } from './collab/CalcSheetCollabContentAdapter';

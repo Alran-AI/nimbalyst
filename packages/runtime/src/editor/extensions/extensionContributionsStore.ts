@@ -1,12 +1,12 @@
 /**
- * In-process registry of Nimbalyst-side editor contributions that aren't
+ * In-process registry of Alran-side editor contributions that aren't
  * expressible through `LexicalExtension` alone -- specifically the
  * component-picker surface (`userCommands`, `getDynamicOptions`) and the
  * live list of markdown transformers consumed by import/export.
  *
  * Built-in extensions (Mermaid, Images, Kanban, etc.) publish into this
  * store at module-load time when their extension files are imported by
- * `NimbalystEditorExtensions.ts`. Extension-loader contributions land here
+ * `AlranEditorExtensions.ts`. Extension-loader contributions land here
  * via the renderer's extension bridge.
  *
  * Replaces the legacy `PluginRegistry` for the parts that aren't already

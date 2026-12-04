@@ -7,7 +7,7 @@
  * exactly two jobs beyond feeding that function.
  *
  * **It refuses intersection batches observed while the surface has no box.**
- * Nimbalyst keeps every mode component mounted and hides the inactive ones with
+ * Alran keeps every mode component mounted and hides the inactive ones with
  * `display: none`, so in Agent mode this whole subtree measures 0x0 and
  * `IntersectionObserver` delivers a confident `isIntersecting: false` for every
  * card. Folding that in would demote the entire board and unmount thirty

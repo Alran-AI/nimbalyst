@@ -2,7 +2,7 @@
  * The `@` page-link picker for hosts whose pages are files linked by relative
  * path (the local wiki browser view). It inserts an ordinary markdown link,
  * `[Title](rel/path.md "id=...")`, so the file reads correctly outside
- * Nimbalyst; it never writes a `nimbalyst://doc/` reference.
+ * Alran; it never writes a `alran://doc/` reference.
  *
  * Desktop pages use the runtime DocumentLinkPlugin over its document service;
  * this host has neither, so it takes the page list from the mount option
@@ -14,10 +14,10 @@ import { $createLinkNode, $isLinkNode } from '@lexical/link';
 import { $createTextNode, $getNodeByKey, $getSelection, $isRangeSelection, type LexicalEditor, type TextNode } from 'lexical';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 
-import { registerExtensionEditorComponent } from '@nimbalyst/runtime/editor/extensions/extensionEditorComponentsStore';
-import { TypeaheadMenuPlugin } from '@nimbalyst/runtime/editor/plugins/TypeaheadPlugin/TypeaheadMenuPlugin';
-import type { TypeaheadMenuOption } from '@nimbalyst/runtime/editor/plugins/TypeaheadPlugin/TypeaheadMenu';
-import { fuzzyFilterDocuments } from '@nimbalyst/runtime/utils/fuzzyMatch';
+import { registerExtensionEditorComponent } from '@alran/runtime/editor/extensions/extensionEditorComponentsStore';
+import { TypeaheadMenuPlugin } from '@alran/runtime/editor/plugins/TypeaheadPlugin/TypeaheadMenuPlugin';
+import type { TypeaheadMenuOption } from '@alran/runtime/editor/plugins/TypeaheadPlugin/TypeaheadMenu';
+import { fuzzyFilterDocuments } from '@alran/runtime/utils/fuzzyMatch';
 
 import type { PageLinkOption, PageLinkSource } from './types';
 

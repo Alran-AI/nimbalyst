@@ -1,6 +1,6 @@
 # Jotai State Architecture
 
-This document outlines Nimbalyst's patterns for using Jotai atoms, with a focus on avoiding common pitfalls like state divergence and race conditions.
+This document outlines Alran's patterns for using Jotai atoms, with a focus on avoiding common pitfalls like state divergence and race conditions.
 
 ## Core Principle: Single Source of Truth
 
@@ -8,13 +8,13 @@ This document outlines Nimbalyst's patterns for using Jotai atoms, with a focus 
 
 ## State & Persistence Overview
 
-Nimbalyst has two persistent storage backends, each with different characteristics:
+Alran has two persistent storage backends, each with different characteristics:
 
 | Storage | Location | Use Case | Access Pattern |
 |---------|----------|----------|----------------|
-| **PGLite Database** | `~/Library/Application Support/@nimbalyst/electron/pglite-db` | Session data, messages, file edits | IPC → Repository → DB |
-| **Workspace State (JSON)** | `.nimbalyst/workspace-state.json` in each project | UI layout, panel sizes, editor tabs | IPC → electron-store |
-| **App Settings (JSON)** | `~/Library/Application Support/@nimbalyst/electron/config.json` | Global settings, API keys | IPC → electron-store |
+| **PGLite Database** | `~/Library/Application Support/@alran/electron/pglite-db` | Session data, messages, file edits | IPC → Repository → DB |
+| **Workspace State (JSON)** | `.alran/workspace-state.json` in each project | UI layout, panel sizes, editor tabs | IPC → electron-store |
+| **App Settings (JSON)** | `~/Library/Application Support/@alran/electron/config.json` | Global settings, API keys | IPC → electron-store |
 
 ### The Full Data Flow
 

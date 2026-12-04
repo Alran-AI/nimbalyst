@@ -1,14 +1,14 @@
 /**
- * Nimbalyst Theme Type Definitions
+ * Alran Theme Type Definitions
  *
- * These types define the structure of themes in Nimbalyst.
+ * These types define the structure of themes in Alran.
  * Extensions can use these types to contribute custom themes.
  */
 
-import type { MonacoThemeContribution } from '@nimbalyst/extension-sdk';
+import type { MonacoThemeContribution } from '@alran/extension-sdk';
 
-export type { MonacoThemeContribution, MonacoTokenRule, MonacoBaseTheme } from '@nimbalyst/extension-sdk';
-export { MONACO_BASE_THEMES } from '@nimbalyst/extension-sdk';
+export type { MonacoThemeContribution, MonacoTokenRule, MonacoBaseTheme } from '@alran/extension-sdk';
+export { MONACO_BASE_THEMES } from '@alran/extension-sdk';
 
 /**
  * Built-in theme identifiers.

@@ -7,7 +7,7 @@
  * is known before any head is read, so coverage can state "N of M" honestly
  * from the first page.
  */
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 import type { ProjectGraphNode } from '../../types';
 import type { IndexPage, IndexSource, SourcePrepareResult } from '../types';
 import { enumerateFiles, readFileHeads } from '../../adapters/fileEnumeration';
@@ -200,16 +200,16 @@ function deriveTitleFromPath(path: string): string {
 
 /**
  * Directories that are gitignored, so nothing under them is shared with anyone.
- * `nimbalyst-local/` is ignored at `.gitignore:168`.
+ * `alran-local/` is ignored at `.gitignore:168`.
  */
-const LOCAL_ONLY_ROOTS = ['nimbalyst-local'] as const;
+const LOCAL_ONLY_ROOTS = ['alran-local'] as const;
 
 /**
  * Visibility for a file, decided by WHERE IT LIVES rather than by which source
  * found it.
  *
  * A per-source constant cannot be right: the docs source spans both `docs/`
- * (tracked, shared with everyone who clones) and `nimbalyst-local/architecture`
+ * (tracked, shared with everyone who clones) and `alran-local/architecture`
  * (gitignored, on this machine only). Reporting the latter as
  * workspace-shared overstates who can see it.
  */
@@ -222,7 +222,7 @@ export function visibilityForPath(path: string): ProjectGraphNode['visibility'] 
 // Concrete sources
 // ---------------------------------------------------------------------------
 
-export function createPlansSource(roots: readonly string[] = ['nimbalyst-local/plans']): IndexSource {
+export function createPlansSource(roots: readonly string[] = ['alran-local/plans']): IndexSource {
   return createFileSource({
     id: 'plans',
     label: 'Plan documents',
@@ -258,7 +258,7 @@ export function createPlansSource(roots: readonly string[] = ['nimbalyst-local/p
 }
 
 export function createDocsSource(
-  roots: readonly string[] = ['docs', 'design', 'nimbalyst-local/architecture'],
+  roots: readonly string[] = ['docs', 'design', 'alran-local/architecture'],
 ): IndexSource {
   return createFileSource({
     id: 'docs',
@@ -281,7 +281,7 @@ export function createDocsSource(
         category: 'knowledge',
         source: 'file',
         // Per PATH, not per source: this source spans both tracked roots and
-        // the gitignored `nimbalyst-local/architecture`.
+        // the gitignored `alran-local/architecture`.
         visibility: visibilityForPath(path),
         createdAt,
         fields: { path },
@@ -295,7 +295,7 @@ export function createDocsSource(
  *
  * `FactsStore` keeps facts as markdown files with `category`, `scope`,
  * `priority` and `created` frontmatter under the engine's facts directory
- * (`nimbalyst-local/voice-memory` as the memory extension configures it). Those
+ * (`alran-local/voice-memory` as the memory extension configures it). Those
  * four fields plus the fact text are the entirety of what a fact records.
  *
  * In particular a fact records NO citations and NO links to the sessions,
@@ -303,7 +303,7 @@ export function createDocsSource(
  * coverage says so — inventing a "derived from" relationship would be
  * fabricating exactly the provenance the redesign exists to protect.
  */
-export function createMemorySource(roots: readonly string[] = ['nimbalyst-local/voice-memory']): IndexSource {
+export function createMemorySource(roots: readonly string[] = ['alran-local/voice-memory']): IndexSource {
   return createFileSource({
     id: 'memory',
     label: 'Memory facts',

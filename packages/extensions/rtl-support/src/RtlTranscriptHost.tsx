@@ -1,5 +1,5 @@
 /**
- * RtlTranscriptHost — a host component mounted by Nimbalyst that registers
+ * RtlTranscriptHost — a host component mounted by Alran that registers
  * transcript markdown contributions.
  *
  * Two-pronged strategy:
@@ -12,12 +12,12 @@ import { useEffect } from 'react';
 import {
   setTranscriptMarkdownContributions,
   clearTranscriptMarkdownContributions,
-} from '@nimbalyst/runtime';
+} from '@alran/runtime';
 import { rehypeRtlDetect } from './rehypeRtlDetect';
 import { loadSettings, type RtlSettings } from './settings';
 import { debug } from './debug';
 
-const SOURCE = 'com.nimbalyst.rtl-support';
+const SOURCE = 'com.alran.rtl-support';
 
 function buildPluginOptions(settings: RtlSettings) {
   return {

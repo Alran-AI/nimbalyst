@@ -7,7 +7,7 @@
  * identifies such a value and which one labels it.
  */
 
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
 import type { TrackerFilterField } from './trackerFilterFields';
 
 /** Field types whose options are derived from the rows rather than the schema. */

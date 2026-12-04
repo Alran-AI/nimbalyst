@@ -5,7 +5,7 @@ description: Execute a plan document while keeping progress synchronized.
 /implement [plan-file-path]
 ```
 
-Implement a plan and keep its checklist current as you go. A bare filename means `nimbalyst-local/plans/<name>`.
+Implement a plan and keep its checklist current as you go. A bare filename means `alran-local/plans/<name>`.
 
 ## Steps
 

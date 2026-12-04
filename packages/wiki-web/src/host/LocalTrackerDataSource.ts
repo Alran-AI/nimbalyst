@@ -16,8 +16,8 @@ import {
   type TrackerDataSource,
   type TrackerItem,
   type TrackerSyncState,
-} from '@nimbalyst/collab-bundle/trackers-ui';
-import type { LocalTrackerItem } from '@nimbalyst/local-wiki';
+} from '@alran/collab-bundle/trackers-ui';
+import type { LocalTrackerItem } from '@alran/local-wiki';
 import { wikiApi, wikiChanges, type WikiTypeInfo } from '../api/client';
 import { toStoredUpdates, toTrackerItem, type ItemLookup } from './trackerItems';
 

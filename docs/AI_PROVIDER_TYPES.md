@@ -1,6 +1,6 @@
 # AI Provider Types
 
-Nimbalyst currently supports two provider categories:
+Alran currently supports two provider categories:
 
 - **Agent providers**: long-running coding agents with MCP, direct file/tool access, multi-file workflows, and resumable provider sessions.
 - **Chat providers**: direct model/API integrations that work by attaching document context to prompts instead of giving the model a live tool surface.
@@ -30,7 +30,7 @@ These providers currently register through `packages/runtime/src/ai/server/Provi
 - **Id format:** `claude-code:custom/<model>` (and `claude-code-cli:custom/<model>`). `<model>` keeps its case and is sent to the SDK `model` option or `claude --model` verbatim: no pinning, no `-1m`/`[1m]` handling. The `custom/` namespace means a router model named `opus` never collides with the built-in. Unknown non-custom ids still throw.
 - **Discovery:** main injects `ClaudeSettingsManager.getModelPicker` via `setClaudeModelPickerSource`. It reads user, project, and local settings; the highest-precedence file that defines `modelPicker` wins wholesale. `replaceBuiltInOptions: true` hides built-ins only when at least one custom option exists. `ModelRegistry` does not cache Claude catalogs, so settings edits appear on the next fetch; scope is per workspace.
 - **Capabilities:** `behavesAs` (a full Anthropic id) maps to a built-in variant for context window, effort, and thinking-toggle support (`behavesAsVariantForModelId`). Without it: 200k seed, no effort control, thinking left at the SDK default. The renderer registers options from the fetched catalog (`registerClaudeCustomModelsFromCatalog`) so labels and capability checks work there too.
-- **CLI routing:** the observation proxy sits on the CLI's `ANTHROPIC_BASE_URL`. Its upstream is the explicit Nimbalyst setting, else a loopback `ANTHROPIC_BASE_URL` from Claude settings `env`, else Anthropic (`claudeCliObservation/proxyUpstream.ts`). Non-loopback URLs are never followed: the traffic carries the subscription OAuth token.
+- **CLI routing:** the observation proxy sits on the CLI's `ANTHROPIC_BASE_URL`. Its upstream is the explicit Alran setting, else a loopback `ANTHROPIC_BASE_URL` from Claude settings `env`, else Anthropic (`claudeCliObservation/proxyUpstream.ts`). Non-loopback URLs are never followed: the traffic carries the subscription OAuth token.
 - **Known gaps:** iOS `ModelLabel.swift` shows a heuristic label for custom ids; the default model stays `claude-code:opus` even when built-ins are hidden.
 
 User-facing setup: [support/custom-claude-models.md](../support/custom-claude-models.md).

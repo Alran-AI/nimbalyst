@@ -5,7 +5,7 @@ import type {
   DocumentDecisionAuthority,
   DocumentDecisionResult,
   DocClientMessage,
-} from "@nimbalyst/collab-protocol";
+} from "@alran/collab-protocol";
 
 class StaleDecisionReadError extends Error {
   constructor() {

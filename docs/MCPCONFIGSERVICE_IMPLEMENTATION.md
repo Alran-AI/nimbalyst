@@ -70,7 +70,7 @@ const mcpServers = await this.mcpConfigService.getMcpServersConfig({
  * MCP Server Configuration Service
  *
  * Handles loading, merging, and processing MCP server configurations from:
- * - Built-in Nimbalyst servers (nimbalyst-mcp, session naming, extension dev)
+ * - Built-in Alran servers (alran-mcp, session naming, extension dev)
  * - User MCP config (~/.claude/claude.json)
  * - Workspace MCP config (.mcp.json)
  *
@@ -87,7 +87,7 @@ import fs from 'fs';
  * Dependencies injected from the provider/electron main process
  */
 export interface McpConfigServiceDeps {
-  /** Port for the shared nimbalyst-mcp server (if running) */
+  /** Port for the shared alran-mcp server (if running) */
   mcpServerPort: number | null;
 
   /** Port for the session naming server (if running) */
@@ -146,7 +146,7 @@ export class McpConfigService {
    * Get merged MCP server configuration from all sources
    *
    * Priority order (later sources override earlier):
-   * 1. Built-in Nimbalyst servers
+   * 1. Built-in Alran servers
    * 2. User config (~/.claude/claude.json)
    * 3. Workspace config (.mcp.json)
    *
@@ -157,23 +157,23 @@ export class McpConfigService {
     const { sessionId, workspacePath } = options;
     const mcpServers: Record<string, any> = {};
 
-    // 1. Add built-in Nimbalyst MCP servers (if running)
+    // 1. Add built-in Alran MCP servers (if running)
     if (this.deps.mcpServerPort) {
-      mcpServers['nimbalyst-mcp'] = {
+      mcpServers['alran-mcp'] = {
         type: 'sse',
         url: `http://127.0.0.1:${this.deps.mcpServerPort}/sse`,
       };
     }
 
     if (this.deps.sessionNamingServerPort) {
-      mcpServers['nimbalyst-session-naming'] = {
+      mcpServers['alran-session-naming'] = {
         type: 'sse',
         url: `http://127.0.0.1:${this.deps.sessionNamingServerPort}/sse`,
       };
     }
 
     if (this.deps.extensionDevServerPort) {
-      mcpServers['nimbalyst-extension-dev'] = {
+      mcpServers['alran-extension-dev'] = {
         type: 'sse',
         url: `http://127.0.0.1:${this.deps.extensionDevServerPort}/sse`,
       };
@@ -559,9 +559,9 @@ describe('McpConfigService', () => {
       });
 
       const config = await service.getMcpServersConfig();
-      expect(config['nimbalyst-mcp']).toBeDefined();
-      expect(config['nimbalyst-session-naming']).toBeDefined();
-      expect(config['nimbalyst-extension-dev']).toBeUndefined();
+      expect(config['alran-mcp']).toBeDefined();
+      expect(config['alran-session-naming']).toBeDefined();
+      expect(config['alran-extension-dev']).toBeUndefined();
     });
 
     it('should merge user config over built-in', async () => {
@@ -580,7 +580,7 @@ describe('McpConfigService', () => {
       });
 
       const config = await service.getMcpServersConfig();
-      expect(config['nimbalyst-mcp']).toBeDefined();
+      expect(config['alran-mcp']).toBeDefined();
       expect(config['custom-server']).toBeDefined();
     });
   });

@@ -1,14 +1,14 @@
-import type { CollabCommand, CollabCommandResult, Unsubscribe } from '@nimbalyst/collab-client/core';
-import type { TrackerMutationRejectCode } from '@nimbalyst/collab-protocol';
-import type { TrackerItem } from '@nimbalyst/runtime/core/DocumentService';
-import type { TeamMemberId } from '@nimbalyst/runtime/auth/jwtScopes';
-import type { TrackerAccessTermination } from '@nimbalyst/tracker-engine';
+import type { CollabCommand, CollabCommandResult, Unsubscribe } from '@alran/collab-client/core';
+import type { TrackerMutationRejectCode } from '@alran/collab-protocol';
+import type { TrackerItem } from '@alran/runtime/core/DocumentService';
+import type { TeamMemberId } from '@alran/runtime/auth/jwtScopes';
+import type { TrackerAccessTermination } from '@alran/tracker-engine';
 
-export type { TrackerItem } from '@nimbalyst/runtime/core/DocumentService';
+export type { TrackerItem } from '@alran/runtime/core/DocumentService';
 export type {
   TrackerAccessTermination,
   TrackerAccessTerminationReason,
-} from '@nimbalyst/tracker-engine';
+} from '@alran/tracker-engine';
 
 export type TrackerSyncStatus = 'disconnected' | 'connecting' | 'syncing' | 'connected' | 'error';
 

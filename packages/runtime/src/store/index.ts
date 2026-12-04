@@ -5,7 +5,7 @@
  * These atoms are shared across platforms (Electron, Capacitor).
  *
  * @example
- * import { store, themeAtom, makeEditorKey } from '@nimbalyst/runtime/store';
+ * import { store, themeAtom, makeEditorKey } from '@alran/runtime/store';
  */
 
 // Store instance

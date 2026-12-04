@@ -1,7 +1,7 @@
 /**
  * MockupLM Extension
  *
- * A Nimbalyst extension for creating and editing visual UX mockups using HTML/CSS.
+ * A Alran extension for creating and editing visual UX mockups using HTML/CSS.
  *
  * This extension provides:
  * - A custom editor for .mockup.html files
@@ -14,7 +14,7 @@ import { MockupEditor } from './components/MockupEditor';
 import type {
   ExtensionContext,
   ExtensionFileSystemService,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 import {
   MockupHtmlCollabContentAdapter,
   MockupProjectCollabContentAdapter,

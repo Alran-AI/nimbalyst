@@ -77,7 +77,7 @@ export function CrewHireDialog({ onClose }: { onClose: () => void }) {
     <CrewModal
       className="crew-hire-dialog"
       title="Hire a crew member"
-      subtitle="Each member gets a definition file in nimbalyst-local/crew that you can edit at any time."
+      subtitle="Each member gets a definition file in alran-local/crew that you can edit at any time."
       onClose={onClose}
       headerExtra={(
         <div className="crew-segmented" role="tablist">
@@ -169,7 +169,7 @@ export function CrewHireDialog({ onClose }: { onClose: () => void }) {
               <textarea className="crew-input crew-textarea-small" value={form.personality} onChange={(e) => setForm({ ...form, personality: e.target.value })} placeholder="Calm, dry, speaks in short paragraphs." />
             </label>
             <p className="crew-faint crew-small">
-              {slug ? <>Saved as <span className="crew-mono">nimbalyst-local/crew/{slug}.md</span>. </> : null}
+              {slug ? <>Saved as <span className="crew-mono">alran-local/crew/{slug}.md</span>. </> : null}
               Model, schedule and limits come from the source and can be changed in the definition file after hiring.
             </p>
           </div>

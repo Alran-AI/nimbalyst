@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
-import { initWiki, openWiki, type LocalWiki, type ReadBodyResult, type StaticSiteLink, type StaticSiteManifest } from '@nimbalyst/local-wiki';
+import { initWiki, openWiki, type LocalWiki, type ReadBodyResult, type StaticSiteLink, type StaticSiteManifest } from '@alran/local-wiki';
 import { exportStaticSite, type CarriedTrackerItem } from '../exportSite.js';
 import { normalizeBasePath } from '../sitePaths.js';
 import { renderBodyHtml, type PrerenderSite } from '../prerender.js';
@@ -54,7 +54,7 @@ describe('exportStaticSite', () => {
     writeFileSync(path.join(assets, 'index.html'), '<html><head><title>Wiki</title><link rel="stylesheet" href="/assets/app.css"><link rel="modulepreload" href="/assets/shared.js"></head><body><div id="root"></div><script type="module" src="/assets/app.js"></script></body></html>');
     const home = await wiki.command({ type: 'register-document', title: 'Home', parentFolderId: null, sortOrder: 0, body: '' });
     const group = await wiki.command({ type: 'register-document', title: 'Guide', parentFolderId: null, body: '' });
-    const page = await wiki.command({ type: 'register-document', title: 'Setup', parentFolderId: group.id!, body: 'See [question](nimbalyst://USR.1).' });
+    const page = await wiki.command({ type: 'register-document', title: 'Setup', parentFolderId: group.id!, body: 'See [question](alran://USR.1).' });
     const out = path.join(root, 'site');
     await exportStaticSite({ wiki, assetsDir: assets, outDir: out, nimVersion: '9.9.9', base: '/product/docs', trackerItems: {
       find: async () => ({ id: 'q1', issueKey: 'USR.1', type: 'question', title: 'Question', fields: {}, body: '', createdAt: 1, updatedAt: 1 }),
@@ -95,7 +95,7 @@ describe('exportStaticSite', () => {
     await wiki.writeBody(acme.id!, [
       `Acme competes with us. See [Home](${encodeURI(homeRel)} "id=${home.id}").`,
       '',
-      `Notes are in [the secret page](${encodeURI(secretRel)} "id=${secret.id}") and [NIM-12](nimbalyst://NIM-12).`,
+      `Notes are in [the secret page](${encodeURI(secretRel)} "id=${secret.id}") and [NIM-12](alran://NIM-12).`,
       '',
       `![Logo](${attachment.link})`,
     ].join('\n'), null);
@@ -133,7 +133,7 @@ describe('exportStaticSite', () => {
     expect(html).toContain('<title>Acme · Home</title>');
     expect(html).toContain('href="../../">Home</a>');
     expect(html).not.toContain('Do not publish');
-    expect(html).toContain('window.__NIMBALYST_WIKI_STATIC__={"format":1,"dataPath":"/_wiki/","basePath":"/"}');
+    expect(html).toContain('window.__ALRAN_WIKI_STATIC__={"format":1,"dataPath":"/_wiki/","basePath":"/"}');
     expect(read(path.join(out, 'index.html'))).toContain('<h2>Linked from</h2><ul><li><a href="./competitors/acme/">Acme</a>');
     // The app build is copied without its Node-only models or its unrendered shell.
     expect(existsSync(path.join(out, 'assets', 'app.js'))).toBe(true);
@@ -186,12 +186,12 @@ describe('exportStaticSite', () => {
     const { root, wiki, assets } = await fixture();
     const item = (overrides: Partial<CarriedTrackerItem>): CarriedTrackerItem => ({
       id: 'q1', issueKey: 'USR.64', type: 'question', title: 'Which plan?', fields: { title: 'Which plan?', status: 'open', owner: 'Dana' },
-      body: 'Depends on [USR.65](nimbalyst://USR.65) and [USR.99](nimbalyst://USR.99).', createdAt: 1, updatedAt: 2, ...overrides,
+      body: 'Depends on [USR.65](alran://USR.65) and [USR.99](alran://USR.99).', createdAt: 1, updatedAt: 2, ...overrides,
     });
     const items = new Map([['USR.64', item({})], ['USR.65', item({ id: 'q2', issueKey: 'USR.65', title: 'Unreferenced', body: '' })]]);
     const asked: string[] = [];
     const trackerItems = { find: async (ref: string) => (asked.push(ref), items.get(ref) ?? null) };
-    await wiki.command({ type: 'register-document', title: 'Home', parentFolderId: null, sortOrder: 0, body: 'See [the plan question](nimbalyst://USR.64) and [gone](nimbalyst://USR.7).' });
+    await wiki.command({ type: 'register-document', title: 'Home', parentFolderId: null, sortOrder: 0, body: 'See [the plan question](alran://USR.64) and [gone](alran://USR.7).' });
 
     const out = path.join(root, 'site');
     const report = await exportStaticSite({ wiki, assetsDir: assets, outDir: out, nimVersion: '9.9.9', trackerItems });

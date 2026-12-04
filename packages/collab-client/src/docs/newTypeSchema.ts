@@ -14,7 +14,7 @@ import type {
   DerivedTrackerTypeDeclaration,
   FieldDefinition,
   TrackerDataModel,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 import type { CollabTypeLane } from './collabTypeResolver';
 
 /** What the hosts' define-type write accepts: a full type, or a subtype's declared form. */

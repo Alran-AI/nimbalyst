@@ -20,7 +20,7 @@ Tools are defined in your extension's entry point:
 
 ```typescript
 // src/index.ts
-import type { ExtensionAITool } from '@nimbalyst/extension-sdk';
+import type { ExtensionAITool } from '@alran/extension-sdk';
 
 export const aiTools: ExtensionAITool[] = [
   {
@@ -121,7 +121,7 @@ import type {
   AIToolContext,
   ExtensionAITool,
   ExtensionToolResult,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 async function loadActiveFile(context: AIToolContext): Promise<{
   filePath: string;
@@ -297,7 +297,7 @@ handler: async (args, context) => {
 }
 ```
 
-Nimbalyst will:
+Alran will:
 1. Persist the updated file content
 2. Notify the active editor through file watching
 3. Let the editor reload or reconcile its in-memory state

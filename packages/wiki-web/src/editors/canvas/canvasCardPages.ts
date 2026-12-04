@@ -5,7 +5,7 @@
  * a placeholder. Paths relative to the wiki folder are accepted too, since an
  * agent working in the wiki may write them that way.
  */
-import type { LocalPage } from '@nimbalyst/local-wiki';
+import type { LocalPage } from '@alran/local-wiki';
 
 export interface CanvasCardRoots {
   /** Absolute path of the wiki folder. */

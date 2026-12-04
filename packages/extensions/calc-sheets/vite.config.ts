@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
-import { createExtensionConfig, mergeExtensionConfig } from '@nimbalyst/extension-sdk/vite';
+import { createExtensionConfig, mergeExtensionConfig } from '@alran/extension-sdk/vite';
 
 const baseConfig = createExtensionConfig({
   entry: './src/index.tsx',

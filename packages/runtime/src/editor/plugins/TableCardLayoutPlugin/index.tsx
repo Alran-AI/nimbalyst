@@ -6,7 +6,7 @@
  * currently holds the selection gets `data-nim-table-editing`, which turns card
  * layout off for it: editing always happens in the normal grid, so Lexical's
  * cell selection, resizing and action menus never see the card layout. The CSS
- * that consumes these attributes lives in NimbalystEditorTheme.css and only
+ * that consumes these attributes lives in AlranEditorTheme.css and only
  * applies inside a narrow `.nim-table-scrollable-wrapper` container.
  *
  * Only DOM attributes are written; the document and its markdown are untouched.

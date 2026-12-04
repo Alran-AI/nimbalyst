@@ -5,7 +5,7 @@
  * desktop app, and by hand.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { LocalWiki, LocalWikiChange } from '@nimbalyst/local-wiki';
+import type { LocalWiki, LocalWikiChange } from '@alran/local-wiki';
 
 const HEARTBEAT_MS = 25_000;
 

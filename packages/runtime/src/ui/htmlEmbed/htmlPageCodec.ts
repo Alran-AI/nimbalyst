@@ -13,7 +13,7 @@
  */
 
 // The `/collab` entry, not the SDK barrel; see codeCollabCodec.ts.
-import { createTextCollabContentAdapter } from '@nimbalyst/extension-sdk/collab';
+import { createTextCollabContentAdapter } from '@alran/extension-sdk/collab';
 
 export const HTML_PAGE_DOCUMENT_TYPE = 'html';
 export const HTML_PAGE_FILE_EXTENSION = '.html';
@@ -38,7 +38,7 @@ export const HTML_PAGE_DEFAULT_CONTENT = `<!doctype html>
 </head>
 <body>
 <h1>Interactive page</h1>
-<p>Links open in Nimbalyst: <a href="Home.md">Home</a>.</p>
+<p>Links open in Alran: <a href="Home.md">Home</a>.</p>
 </body>
 </html>
 `;

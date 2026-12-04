@@ -11,7 +11,7 @@ import type {
   EditorHostProps,
   ExtensionManifest,
   ExtensionModule,
-} from "@nimbalyst/extension-sdk";
+} from "@alran/extension-sdk";
 import {
   ExtensionLoader,
   getExtensionLoader,
@@ -25,7 +25,7 @@ import {
 } from "../ExtensionPlatformService";
 
 const manifest: ExtensionManifest = {
-  id: "com.nimbalyst.lazy-test",
+  id: "com.alran.lazy-test",
   name: "Lazy Test Editor",
   version: "1.0.0",
   main: "dist/index.js",

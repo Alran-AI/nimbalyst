@@ -13,7 +13,7 @@
  * that its own `.ts` files have no side effects, so a side-effect-only import
  * with no used bindings is legal to delete — and Rolldown deleted it. The
  * sibling `registerBuiltinExtensions` import survived only because it belongs
- * to `@nimbalyst/runtime`, which declares no `sideEffects` field at all and so
+ * to `@alran/runtime`, which declares no `sideEffects` field at all and so
  * defaults to "assume side effects".
  *
  * Nothing caught it: vite dev does not tree-shake, and vitest does not bundle,
@@ -34,13 +34,13 @@
  * shows as on the author's device instead (`./authorDeviceReference`).
  */
 
-import { registerReferenceNodeContributions } from '@nimbalyst/runtime/plugins/referenceNodeContributions';
-import { setTrackerReferenceNodeRenderer } from '@nimbalyst/runtime/plugins/TrackerLinkPlugin/TrackerReferenceNodeRenderer';
+import { registerReferenceNodeContributions } from '@alran/runtime/plugins/referenceNodeContributions';
+import { setTrackerReferenceNodeRenderer } from '@alran/runtime/plugins/TrackerLinkPlugin/TrackerReferenceNodeRenderer';
 import { BrowserTrackerReferenceRenderer } from './authorDeviceReference';
 // The document reference is a styled TextNode; its styles ship with the
 // interactive plugin, which this host does not load. A `.css` import IS covered
 // by this package's `sideEffects` field, so this one is safe as a bare import.
-import '@nimbalyst/runtime/plugins/DocumentLinkPlugin/DocumentLinkPlugin.css';
+import '@alran/runtime/plugins/DocumentLinkPlugin/DocumentLinkPlugin.css';
 
 let registered = false;
 

@@ -54,6 +54,16 @@ if (typeof window !== 'undefined' && !window.ResizeObserver) {
   };
 }
 
+// jsdom ships no Range layout; typeahead and floating surfaces call
+// `Range.getBoundingClientRect` on mount, which throws otherwise.
+if (typeof window !== 'undefined' && typeof Range !== 'undefined' && !Range.prototype.getBoundingClientRect) {
+  // @ts-ignore
+  Range.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 0, 0);
+  // @ts-ignore
+  Range.prototype.getClientRects = () =>
+    ({ length: 0, item: () => null, [Symbol.iterator]: function* () {} }) as unknown as DOMRectList;
+}
+
 // Mermaid and other SVG tooling rely on getBBox, which jsdom does not implement.
 if (typeof window !== 'undefined' && typeof SVGElement !== 'undefined' && !(SVGElement.prototype as any).getBBox) {
   (SVGElement.prototype as any).getBBox = function() {

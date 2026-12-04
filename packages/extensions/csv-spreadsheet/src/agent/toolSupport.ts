@@ -6,7 +6,7 @@
  * same command path, undo stack and collab publication apply either way.
  */
 
-import type { AIToolContext, ExtensionToolResult } from '@nimbalyst/extension-sdk';
+import type { AIToolContext, ExtensionToolResult } from '@alran/extension-sdk';
 import type { AgentSheetView, SpreadsheetAgentAccess, SpreadsheetEditorAPI } from '../editorAPI';
 import { contentRowCount, type SheetState } from '../commands/sheetState';
 import { columnIndexToLetter } from '../utils/csvParser';

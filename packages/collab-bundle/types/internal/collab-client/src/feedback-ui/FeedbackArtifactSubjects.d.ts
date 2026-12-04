@@ -21,7 +21,7 @@
  *   already takes this stance for submitting.
  */
 import React from 'react';
-import type { FeedbackArtifact, ResourceRef } from '@nimbalyst/collab-protocol';
+import type { FeedbackArtifact, ResourceRef } from '@alran/collab-protocol';
 export type FeedbackSubjectOpener = (subject: FeedbackArtifact) => void;
 export type FeedbackArtifactAction = {
     open?: () => void;

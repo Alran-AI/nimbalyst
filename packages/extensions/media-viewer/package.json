@@ -1,7 +1,7 @@
 {
-  "name": "@nimbalyst/media-viewer",
+  "name": "@alran/media-viewer",
   "version": "1.0.0",
-  "description": "Video player extension for Nimbalyst",
+  "description": "Video player extension for Alran",
   "main": "dist/index.js",
   "type": "module",
   "scripts": {

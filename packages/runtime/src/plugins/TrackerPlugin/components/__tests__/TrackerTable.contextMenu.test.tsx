@@ -7,9 +7,6 @@ import { globalRegistry, loadBuiltinTrackers } from '../../models';
 import { trackerItemsMapAtom } from '../../trackerDataAtoms';
 import { TrackerTable } from '../TrackerTable';
 
-vi.mock('posthog-js/react', () => ({
-  usePostHog: () => ({ capture: vi.fn() }),
-}));
 
 function record(id: string): TrackerRecord {
   return {
@@ -159,7 +156,7 @@ describe('TrackerTable collection cell', () => {
 
 /**
  * The Type column read a hardcoded map of the seven built-in types, so every row
- * of a custom type rendered an empty glyph -- the reporter in nimbalyst#1422 runs
+ * of a custom type rendered an empty glyph -- the reporter in alran#1422 runs
  * ~30 of them. Identity now comes from the type's own schema, and the column can
  * print the type name instead of a glyph.
  */

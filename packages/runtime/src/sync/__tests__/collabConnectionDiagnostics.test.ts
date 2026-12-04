@@ -7,11 +7,11 @@ import {
 } from '../collabConnectionDiagnostics';
 
 const diagnosticGlobal = globalThis as typeof globalThis & {
-  __NIMBALYST_COLLAB_CONNECTION_DIAGNOSTICS__?: boolean;
+  __ALRAN_COLLAB_CONNECTION_DIAGNOSTICS__?: boolean;
 };
 
 afterEach(() => {
-  delete diagnosticGlobal.__NIMBALYST_COLLAB_CONNECTION_DIAGNOSTICS__;
+  delete diagnosticGlobal.__ALRAN_COLLAB_CONNECTION_DIAGNOSTICS__;
   vi.restoreAllMocks();
 });
 
@@ -32,7 +32,7 @@ describe('collab connection diagnostics', () => {
     emitCollabConnectionEvent(syncProvider, 'DocumentSyncProvider', 'construct');
     expect(debug).not.toHaveBeenCalled();
 
-    diagnosticGlobal.__NIMBALYST_COLLAB_CONNECTION_DIAGNOSTICS__ = true;
+    diagnosticGlobal.__ALRAN_COLLAB_CONNECTION_DIAGNOSTICS__ = true;
     emitCollabLexicalConnectionEvent(firstAdapter, syncProvider, 'construct');
     emitCollabLexicalConnectionEvent(firstAdapter, syncProvider, 'connect');
     emitCollabLexicalConnectionEvent(firstAdapter, syncProvider, 'bridge-attach');

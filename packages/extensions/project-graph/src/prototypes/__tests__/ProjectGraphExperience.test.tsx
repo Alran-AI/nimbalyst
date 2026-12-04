@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import type { PanelHost } from "@nimbalyst/extension-sdk";
+import type { PanelHost } from "@alran/extension-sdk";
 import { ProjectGraphExperience } from "../ProjectGraphExperience";
 const mounts = vi.hoisted(() => ({ lab: vi.fn(), legacy: vi.fn() }));
 vi.mock("../PrototypeLab", () => ({

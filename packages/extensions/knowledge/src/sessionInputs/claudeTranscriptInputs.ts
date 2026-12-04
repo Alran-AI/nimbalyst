@@ -15,7 +15,7 @@
  * Pure: takes the JSONL text, returns the entries.
  */
 
-import { createHumanCitation, formatCitationMarkdown } from '@nimbalyst/runtime/core/citationSyntax';
+import { createHumanCitation, formatCitationMarkdown } from '@alran/runtime/core/citationSyntax';
 
 export type SessionInputKind = 'prompt' | 'answer';
 

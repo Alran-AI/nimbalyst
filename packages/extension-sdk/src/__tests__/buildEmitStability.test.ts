@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
 /**
- * The renderer resolves `@nimbalyst/extension-sdk` to `dist/`, so every file the
+ * The renderer resolves `@alran/extension-sdk` to `dist/`, so every file the
  * SDK build emits lives in the dev server's module graph. When the build wiped
  * dist and re-emitted all 114 files, the pre-push gate (`typecheck:prepush`,
  * which builds the SDK on every push) made Vite full-reload every open Electron

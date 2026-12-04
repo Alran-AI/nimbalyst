@@ -1,5 +1,5 @@
 /**
- * Public types for `@nimbalyst/markdown-ydoc`. Hand-written so the package's
+ * Public types for `@alran/markdown-ydoc`. Hand-written so the package's
  * surface is these functions, not the runtime graph behind them;
  * `src/index.ts` asserts the implementation matches.
  */

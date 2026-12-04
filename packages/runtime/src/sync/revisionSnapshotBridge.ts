@@ -16,8 +16,8 @@ import { Doc } from 'yjs';
 import {
   getCollabContentAdapter,
   getRevisionSnapshotFns,
-} from '@nimbalyst/collab-adapters';
-import type { RevisionSnapshotAdapter } from '@nimbalyst/extension-sdk';
+} from '@alran/collab-adapters';
+import type { RevisionSnapshotAdapter } from '@alran/extension-sdk';
 
 type RevisionPreviewKind = NonNullable<RevisionSnapshotAdapter['previewKind']>;
 

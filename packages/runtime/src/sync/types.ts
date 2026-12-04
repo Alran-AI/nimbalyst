@@ -5,7 +5,7 @@
  * It's designed to be completely optional - the app works without it.
  */
 
-import type { FleetActivitySnapshot, PushRejectionCause, SkipReason } from '@nimbalyst/collab-protocol';
+import type { FleetActivitySnapshot, PushRejectionCause, SkipReason } from '@alran/collab-protocol';
 
 import type { AgentMessage } from '../ai/server/types';
 import type { PersonalJwt, PersonalMemberId } from '../auth/jwtScopes';
@@ -34,7 +34,7 @@ export interface MobilePushResult {
 }
 
 export interface SyncConfig {
-  /** WebSocket server URL (e.g., ws://localhost:8787 or wss://sync.nimbalyst.com) */
+  /** WebSocket server URL (e.g., ws://localhost:8787 or wss://sync.alran.dev) */
   serverUrl: string;
 
   /**
@@ -876,7 +876,7 @@ export interface ProjectConfig {
    * `/`-separated, no trailing slash. Present only when the project has a
    * Local wiki; absent on desktops that predate wiki sync. `types` carries the
    * wiki's type definitions (types that declare `storage:`), since their YAML
-   * under `.nimbalyst/trackers` does not sync as files.
+   * under `.alran/trackers` does not sync as files.
    */
   localWiki?: SyncedLocalWiki;
 }
@@ -990,7 +990,7 @@ export interface CreateSessionResponse {
 
 /**
  * Generic voice-tool RPC: a mobile voice agent asks the desktop to run a
- * voice-enabled tool (e.g. the Nimbalyst Memory extension's
+ * voice-enabled tool (e.g. the Alran Memory extension's
  * search_project_knowledge / recall / remember) and return the result.
  * Sent via index WebSocket, processed by desktop. The desktop gates execution
  * to tools flagged voiceAgent:true. toolName/args/result are E2E-encrypted on

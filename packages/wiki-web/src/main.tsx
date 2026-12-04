@@ -1,8 +1,8 @@
 import './base.css';
-import '@nimbalyst/collab-bundle/styles.css';
+import '@alran/collab-bundle/styles.css';
 import './styles.css';
 import { createRoot } from 'react-dom/client';
-import { loadTrackerPage } from '@nimbalyst/collab-bundle/trackers-ui';
+import { loadTrackerPage } from '@alran/collab-bundle/trackers-ui';
 import { WIKI_API_VERSION, wikiApi } from './api/client';
 import { isStaticSite, loadStaticSite } from './api/staticSite';
 import { LocalTrackerDataSource } from './host/LocalTrackerDataSource';
@@ -27,7 +27,7 @@ async function boot(): Promise<void> {
   if (isStaticSite()) await loadStaticSite();
   const info = await wikiApi.info();
   if (info.apiVersion !== WIKI_API_VERSION) {
-    fatal(`This browser app speaks wiki API ${WIKI_API_VERSION} and nim ${info.version} speaks ${info.apiVersion}. Install the matching @nimbalyst/wiki-web.`);
+    fatal(`This browser app speaks wiki API ${WIKI_API_VERSION} and nim ${info.version} speaks ${info.apiVersion}. Install the matching @alran/wiki-web.`);
     return;
   }
   const [types, module] = await Promise.all([wikiApi.types(), loadTrackerPage()]);

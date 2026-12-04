@@ -1,15 +1,15 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@nimbalyst/tracker-schema', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@nimbalyst/tracker-schema')>()),
+vi.mock('@alran/tracker-schema', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@alran/tracker-schema')>()),
   globalRegistry: { get: (type: string) => (type === 'competitor' ? { type } : undefined) },
 }));
 
 import { detectFlatTypedPage, setLocalWikiRoot, updateFlatTypedPageFields } from '../flatTypedPage';
 import { shouldRenderTrackerHeader } from '../TrackerDocumentHeader';
 
-const WIKI = '/repo/nimbalyst-local/wiki';
+const WIKI = '/repo/alran-local/wiki';
 
 afterEach(() => setLocalWikiRoot('/repo', null));
 

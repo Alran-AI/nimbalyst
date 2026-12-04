@@ -1,13 +1,13 @@
 # Security Review: Sync & Authentication Systems
 
-This document provides a comprehensive security review of Nimbalyst's sync and authentication infrastructure in preparation for a formal security audit.
+This document provides a comprehensive security review of Alran's sync and authentication infrastructure in preparation for a formal security audit.
 
 **Last Updated:** 2025-12-08
 **Review Status:** Comprehensive audit completed
 
 ## Executive Summary
 
-Nimbalyst uses a multi-layered security architecture:
+Alran uses a multi-layered security architecture:
 1. **User Authentication**: Stytch Consumer (B2C) platform for identity management
 2. **Sync Authentication**: JWT-based authentication for WebSocket connections
 3. **Data Protection**: End-to-end AES-256-GCM encryption for synced message content
@@ -108,7 +108,7 @@ The desktop app (Electron) and mobile app (Capacitor) share the same security mo
 5. Stytch redirects to: https://collabv3.../auth/callback?token=...
 6. Server validates token using SECRET KEY
 7. Server issues session JWT signed by Stytch
-8. Server redirects to: nimbalyst://auth/callback?session_token=...&session_jwt=...
+8. Server redirects to: alran://auth/callback?session_token=...&session_jwt=...
 9. App receives deep link, stores session credentials
 ```
 
@@ -120,7 +120,7 @@ The desktop app (Electron) and mobile app (Capacitor) share the same security mo
 4. User clicks link in email
 5. Browser opens: https://collabv3.../auth/callback?token=...
 6. Server validates token using SECRET KEY
-7. Server redirects to: nimbalyst://auth/callback?session_token=...&session_jwt=...
+7. Server redirects to: alran://auth/callback?session_token=...&session_jwt=...
 8. App receives deep link, stores session credentials
 ```
 
@@ -156,7 +156,7 @@ Mobile credentials are now stored securely using `capacitor-secure-storage-plugi
 import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
 
 await SecureStoragePlugin.set({
-  key: 'nimbalyst_stytch_session',
+  key: 'alran_stytch_session',
   value: JSON.stringify(session),  // Encrypted in Keychain/Keystore
 });
 ```
@@ -179,8 +179,8 @@ await SecureStoragePlugin.set({
 | Android | SecureStoragePlugin (Keystore) | Hardware-backed encryption | OK |
 
 **File locations (Desktop):**
-- Encrypted credentials: `~/Library/Application Support/@nimbalyst/electron/stytch-credentials`
-- Device tokens: `~/Library/Application Support/@nimbalyst/electron/stytch-device-tokens`
+- Encrypted credentials: `~/Library/Application Support/@alran/electron/stytch-credentials`
+- Device tokens: `~/Library/Application Support/@alran/electron/stytch-device-tokens`
 
 ---
 
@@ -219,7 +219,7 @@ export async function parseAuth(request: Request, config: AuthConfig): Promise<A
 
 | ID | Severity | Issue | Details | Location |
 | --- | --- | --- | --- | --- |
-| SRV-1 | ~~CRITICAL~~ | ~~CORS wildcard~~ | **FIXED** - Now validates origin against allowlist. Production: `app.nimbalyst.com`, `capacitor://localhost`. Dev: localhost + local IPs | index.ts |
+| SRV-1 | ~~CRITICAL~~ | ~~CORS wildcard~~ | **FIXED** - Now validates origin against allowlist. Production: `app.alran.dev`, `capacitor://localhost`. Dev: localhost + local IPs | index.ts |
 | SRV-2 | ~~CRITICAL~~ | ~~HTTP fallback~~ | **FIXED** - Production now requires `redirect_url` and validates HTTPS. Dev mode allows localhost HTTP fallback. | index.ts:332-354 |
 | SRV-3 | HIGH | No rate limiting | `/api/auth/magic-link` and `/auth/refresh` have no rate limits | index.ts:149,208 |
 | SRV-4 | HIGH | JWKS cache 1 hour | Revoked keys continue working for up to 1 hour | auth.ts:13 |
@@ -272,7 +272,7 @@ async function deriveEncryptionKey(passphrase: string, salt: string): Promise<Cr
   return crypto.subtle.deriveKey(
     {
       name: 'PBKDF2',
-      salt: encoder.encode(salt),    // `nimbalyst:${stytchUserId}`
+      salt: encoder.encode(salt),    // `alran:${stytchUserId}`
       iterations: 100000,
       hash: 'SHA-256',
     },
@@ -346,7 +346,7 @@ async function encrypt(content: string, key: CryptoKey): Promise<{ encrypted: st
 | ENC-1 | ~~CRITICAL~~ | ~~Queued prompts unencrypted~~ | **FIXED** - Now encrypted with AES-256-GCM before transmission |
 | ENC-2 | ~~CRITICAL~~ | ~~Session title unencrypted~~ | **FIXED** - Now encrypted with AES-256-GCM before transmission |
 | ENC-3 | MEDIUM | No forward secrecy | Compromise of seed decrypts all messages |
-| ENC-4 | MEDIUM | Predictable salt | Uses `nimbalyst:${userId}` - low risk but suboptimal |
+| ENC-4 | MEDIUM | Predictable salt | Uses `alran:${userId}` - low risk but suboptimal |
 | ENC-5 | LOW | Content length inference | Message size reveals content characteristics |
 
 ---
@@ -478,7 +478,7 @@ async function encrypt(content: string, key: CryptoKey): Promise<{ encrypted: st
 
 2. **~~[SRV-1] Restrict CORS origins~~** **FIXED**
   - Now validates origin against allowlist using `getCorsHeaders()`
-  - Production: `https://app.nimbalyst.com`, `https://nimbalyst.com`, `capacitor://localhost`
+  - Production: `https://app.alran.dev`, `https://alran.dev`, `capacitor://localhost`
   - Development: localhost ports + local network IPs (192.168.x.x, 10.x.x.x)
   - Configurable via `ALLOWED_ORIGINS` environment variable
 
@@ -622,7 +622,7 @@ None required - uses committed public tokens.
 | 2025-12-05 | Claude | Initial security review document |
 | 2025-12-08 | Claude | Comprehensive security audit: Electron, Capacitor, CollabV3, E2E encryption. Added critical findings for mobile plaintext storage, CORS, metadata leakage. |
 | 2025-12-08 | Claude | **FIXED MOB-1, MOB-2**: Implemented secure storage on Capacitor using `capacitor-secure-storage-plugin`. Mobile credentials now encrypted via iOS Keychain / Android Keystore. |
-| 2025-12-08 | Claude | **FIXED SRV-1**: Replaced CORS wildcard with origin allowlist. Production restricts to nimbalyst.com domains. Development allows localhost and local network IPs. |
+| 2025-12-08 | Claude | **FIXED SRV-1**: Replaced CORS wildcard with origin allowlist. Production restricts to alran.dev domains. Development allows localhost and local network IPs. |
 | 2025-12-08 | Claude | **Elevated ENC-1, ENC-2 to CRITICAL**: Unencrypted queued prompts and session titles expose user-generated content in plaintext. Both must be fixed before production. |
 | 2025-12-08 | Claude | **FIXED ENC-1, ENC-2**: Implemented E2E encryption for queued prompts and session titles. Both are now encrypted using AES-256-GCM before transmission. Desktop (CollabV3Sync.ts) and mobile (CollabV3SyncContext.tsx) both encrypt on send and decrypt on receive. Plaintext fallback maintained for backwards compatibility during transition. |
 | 2025-12-08 | Claude | **FIXED SRV-2**: Removed HTTP fallback in magic links for production. Production now requires `redirect_url` parameter and validates HTTPS. Dev mode (`ENVIRONMENT=development\ | local`) retains localhost HTTP fallback for local testing. |

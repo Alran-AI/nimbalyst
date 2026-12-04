@@ -31,4 +31,4 @@ export {
   type CollabHistoryComparePlan,
   type CollabHistorySide,
 } from './collabHistoryCompare';
-export { CollabHistoryClient, CollabHistoryError } from '@nimbalyst/runtime/sync/collabHistoryClient';
+export { CollabHistoryClient, CollabHistoryError } from '@alran/runtime/sync/collabHistoryClient';

@@ -7,7 +7,7 @@ This project uses Tailwind for styling, but we still require semantic DOM marker
 - Utility-only class strings are hard to scan in browser developer tools.
 - Stable semantic markers make it easier to jump from rendered DOM to the owning React component.
 - `data-testid` selectors remain stable during styling refactors.
-- Explicit debug metadata can power DOM-to-source tooling in Nimbalyst.
+- Explicit debug metadata can power DOM-to-source tooling in Alran.
 
 ## Required Rules
 

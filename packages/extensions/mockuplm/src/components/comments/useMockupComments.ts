@@ -18,7 +18,7 @@ import { useEffect, useMemo, useRef, type RefObject } from "react";
 import type {
   CollaborationCommentsService,
   MountedCommentAnchorAdapter,
-} from "@nimbalyst/extension-sdk";
+} from "@alran/extension-sdk";
 import { Doc as YDoc } from "yjs";
 import type * as Y from "yjs";
 import { MockupPinRepository } from "../../comments/mockupPinRepository";

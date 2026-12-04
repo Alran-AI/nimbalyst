@@ -14,7 +14,7 @@ const nodes = ["a", "b", "c"].map((id) => ({
   y: 0,
   width: 10,
   height: 10,
-  "x-nimbalyst": { group: "g" },
+  "x-alran": { group: "g" },
 }));
 const ctx: CanvasCommandContext = {
   selection: nodes,
@@ -75,7 +75,7 @@ describe("canvas keymap", () => {
           ...ctx,
           selection: nodes.map((n) => ({
             ...n,
-            "x-nimbalyst": { locked: true },
+            "x-alran": { locked: true },
           })),
         })
       ).toBe("unlock");

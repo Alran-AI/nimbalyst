@@ -35,7 +35,7 @@ export function calculateNextRun(
   // Frontmatter is hand-editable and this is the exported scheduling primitive,
   // so an unusable schedule means "never fires" rather than a throw. Callers
   // that need to tell the user why should parse through `parseAutomation`,
-  // which reports the specific problem. See nimbalyst#1374.
+  // which reports the specific problem. See alran#1374.
   if (!schedule || typeof schedule !== 'object') return null;
 
   switch (schedule.type) {

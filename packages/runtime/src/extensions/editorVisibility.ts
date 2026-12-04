@@ -1,7 +1,7 @@
 /**
  * Element visibility tracking for editor hosts.
  *
- * Nimbalyst keeps editors mounted while hidden (inactive tabs, hidden modes)
+ * Alran keeps editors mounted while hidden (inactive tabs, hidden modes)
  * by toggling `display: none` on ancestor elements. An IntersectionObserver
  * on the editor's root element detects both cases without any plumbing from
  * the tab bar or mode switcher: `display: none` anywhere in the ancestor

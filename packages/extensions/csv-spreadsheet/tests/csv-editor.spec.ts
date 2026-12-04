@@ -1,9 +1,9 @@
 /**
  * CSV Spreadsheet Extension - Live Integration Tests
  *
- * Run against a live Nimbalyst instance via CDP.
+ * Run against a live Alran instance via CDP.
  *
- * Prerequisites: Nimbalyst running in dev mode (CDP on port 9222)
+ * Prerequisites: Alran running in dev mode (CDP on port 9222)
  *
  * Run:
  *   npm run test:extensions -- csv
@@ -36,7 +36,7 @@ const test = base.extend<{ page: import('playwright').Page }>({
       }
       if (target) break;
     }
-    if (!target) throw new Error(`No Nimbalyst window found whose workspace contains ${TEST_DIR}`);
+    if (!target) throw new Error(`No Alran window found whose workspace contains ${TEST_DIR}`);
     await use(target);
     browser.close();
   },
@@ -82,7 +82,7 @@ async function openCSVAndWaitReady(page: import('playwright').Page) {
 }
 
 /** Locator scoped to the active CSV file's extension container */
-const EXT_SELECTOR = `[data-extension-id="com.nimbalyst.csv-spreadsheet"][data-file-path="${CSV_PATH}"]`;
+const EXT_SELECTOR = `[data-extension-id="com.alran.csv-spreadsheet"][data-file-path="${CSV_PATH}"]`;
 
 function extLocator(page: import('playwright').Page, selector: string) {
   return page.locator(`${EXT_SELECTOR} ${selector}`);

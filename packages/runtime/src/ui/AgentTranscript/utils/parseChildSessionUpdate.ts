@@ -51,7 +51,7 @@ function parseReport(text: string): ChildSessionReport | undefined {
 
 /** Presentation only. Never use this parser to establish prompt authorship. */
 export function parseChildSessionUpdate(text: string, promptActor?: string): ChildUpdateDisplay | null {
-  const content = text.replace(/\s*<NIMBALYST_SYSTEM_MESSAGE>[\s\S]*?<\/NIMBALYST_SYSTEM_MESSAGE>/g, '').trim().replace(/\r\n/g, '\n');
+  const content = text.replace(/\s*<ALRAN_SYSTEM_MESSAGE>[\s\S]*?<\/ALRAN_SYSTEM_MESSAGE>/g, '').trim().replace(/\r\n/g, '\n');
   const lines = content.split('\n');
   // Since v0.84.1 queued parts carry a timestamp and a title/short-id sender.
   // Keep these labels visible; they express queue time, not report status.
@@ -106,7 +106,7 @@ export function parseChildSessionUpdate(text: string, promptActor?: string): Chi
 }
 
 const SINGLE_REPORT_PREFIX = '[Child Session Update]';
-const SYSTEM_MESSAGE_OPEN = '<NIMBALYST_SYSTEM_MESSAGE>';
+const SYSTEM_MESSAGE_OPEN = '<ALRAN_SYSTEM_MESSAGE>';
 
 /**
  * Same answer as `parseChildSessionUpdate(text, promptActor)?.kind === 'single'`

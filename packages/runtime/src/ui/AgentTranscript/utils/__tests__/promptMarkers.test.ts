@@ -30,10 +30,10 @@ describe('buildPromptMarkers', () => {
       msg({ type: 'user_message', text: '[Resuming after answering a question] go', promptActor: 'human' }),
       msg({ type: 'user_message', text: 'Child finished', promptActor: 'agent' }),
       msg({ type: 'user_message', text: 'system nudge', promptActor: 'system' }),
-      questionCall('mcp__nimbalyst__PromptForUserInput', 'q2', {
+      questionCall('mcp__alran__PromptForUserInput', 'q2', {
         fields: [{ type: 'confirm', id: 'ship', label: 'Ship it?' }],
       }, JSON.stringify({ answers: { ship: { type: 'confirm', value: true } } })),
-      questionCall('mcp__nimbalyst__PromptForUserInput', 'q3', {
+      questionCall('mcp__alran__PromptForUserInput', 'q3', {
         fields: [{ type: 'confirm', id: 'skip', label: 'Skipped?' }],
       }, JSON.stringify({ cancelled: true, reason: 'superseded' })),
       questionCall('AskUserQuestion', 'q4', { questions: [] }),
@@ -63,7 +63,7 @@ describe('buildPromptMarkers', () => {
       denied(questionCall('AskUserQuestion', 'd1', {
         questions: [{ question: 'mode', header: 'Mode', options: [{ label: 'short' }] }],
       }, 'Hook PreToolUse denied: use "mode"="short" instead')),
-      denied(questionCall('mcp__nimbalyst__PromptForUserInput', 'd2', {
+      denied(questionCall('mcp__alran__PromptForUserInput', 'd2', {
         fields: [{ type: 'confirm', id: 'ok', label: 'Ok?' }],
       }, 'Hook PreToolUse denied: {"answers":{"ok":{"type":"confirm","value":true}}}')),
     ];

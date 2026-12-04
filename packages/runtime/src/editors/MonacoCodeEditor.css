@@ -20,7 +20,7 @@
   min-height: 0;
 }
 
-/* Override Monaco's default background to match Nimbalyst theme */
+/* Override Monaco's default background to match Alran theme */
 .monaco-code-editor .monaco-editor {
   background-color: var(--nim-bg) !important;
   -webkit-font-smoothing: antialiased;
@@ -43,7 +43,7 @@
 
 /*
  * Diff editor styling — match the git-changes-inline-diff-peek mockup
- * (nimbalyst-local/mockups/git-changes-inline-diff-peek.mockup.html).
+ * (alran-local/mockups/git-changes-inline-diff-peek.mockup.html).
  *
  * Monaco's inline diff renders, per inserted/removed line:
  *   .editor.modified  > .margin-view-overlays  > .cmdr.gutter-insert

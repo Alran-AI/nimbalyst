@@ -1,6 +1,6 @@
 # Restore collaborative content from a local backup
 
-Nimbalyst keeps a latest-only plaintext recovery copy of collaborative documents and tracker bodies on each desktop device that opens or explicitly backs up that content. These files are independent of the workspace database and the collaboration server.
+Alran keeps a latest-only plaintext recovery copy of collaborative documents and tracker bodies on each desktop device that opens or explicitly backs up that content. These files are independent of the workspace database and the collaboration server.
 
 ## Security note
 
@@ -28,9 +28,9 @@ collab-backups/<orgId>/<projectId-or-_primary>/
 
 Typical `userData` roots are:
 
-- macOS: `~/Library/Application Support/@nimbalyst/electron/`
-- Windows: `%APPDATA%\@nimbalyst\electron\`
-- Linux: `~/.config/@nimbalyst/electron/`
+- macOS: `~/Library/Application Support/@alran/electron/`
+- Windows: `%APPDATA%\@alran\electron\`
+- Linux: `~/.config/@alran/electron/`
 
 `manifest.json` records the title, type, original relative path, byte size, SHA-256 hash, and backup time for each file. A project moved to another organization or project keeps its old tree as the pre-migration recovery point.
 
@@ -40,7 +40,7 @@ Tracker bodies are the highest-priority recovery target because they have no wor
 
 1. Find the item in `manifest.json`; its document ID is `tracker-content/<itemId>`.
 2. Open `bodies/<itemId>.md` in a text editor and confirm the expected content is present.
-3. Open the matching tracker item in Nimbalyst.
+3. Open the matching tracker item in Alran.
 4. Replace its body with the recovery file's contents and save. This publishes a fresh Y.Doc update to the collaboration room.
 
 If the tracker item cannot be opened, keep the `.md` file unchanged and contact support before making further migration attempts.
@@ -49,7 +49,7 @@ If the tracker item cannot be opened, keep the `.md` file unchanged and contact 
 
 1. Find the document in `manifest.json` and note its `relativePath`.
 2. Copy the file from `documents/` to that relative path inside the workspace. Keep a separate copy of both versions before overwriting anything.
-3. Open the shared document in Nimbalyst.
+3. Open the shared document in Alran.
 4. From the local-source actions, choose **Re-upload Local Source** and confirm the overwrite after reviewing the conflict details.
 
 ## Support-assisted room restore
@@ -84,4 +84,4 @@ A successful response is `{ success: true }`. If the server does not acknowledge
 
 ## Size-guard behavior
 
-Nimbalyst refuses to replace a non-empty recovery file with empty content or content smaller than half the current copy. This protects a good backup from a transient empty or partially initialized Y.Doc. A full sweep reports that refusal as a failure so an encryption migration cannot proceed on an unverified snapshot.
+Alran refuses to replace a non-empty recovery file with empty content or content smaller than half the current copy. This protects a good backup from a transient empty or partially initialized Y.Doc. A full sweep reports that refusal as a failure so an encryption migration cannot proceed on an unverified snapshot.

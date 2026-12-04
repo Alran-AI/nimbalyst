@@ -12,8 +12,8 @@ import type { ExternalSourceRef, TrackerOrigin } from '../DocumentService';
 const externalRef: ExternalSourceRef = {
   providerId: 'github-issues',
   externalId: '42',
-  urn: 'github://nimbalyst/nimbalyst#42',
-  url: 'https://github.com/nimbalyst/nimbalyst/issues/42',
+  urn: 'github://alran/alran#42',
+  url: 'https://github.com/Alran-AI/nimbalyst/issues/42',
   titleSnapshot: 'Something is broken',
   stateSnapshot: 'open',
   importedAt: '2026-06-07T00:00:00.000Z',
@@ -59,7 +59,7 @@ describe('origin accessors', () => {
     const item = { origin: { kind: 'external', external: externalRef } as TrackerOrigin };
     expect(isImportedItem(item)).toBe(true);
     expect(getExternalOrigin(item)).toBe(externalRef);
-    expect(getOriginUrn(item)).toBe('github://nimbalyst/nimbalyst#42');
+    expect(getOriginUrn(item)).toBe('github://alran/alran#42');
   });
 
   it('returns null for native items', () => {
@@ -73,7 +73,7 @@ describe('originToLegacyFields', () => {
   it('round-trips an external origin to source=import + urn sourceRef', () => {
     expect(originToLegacyFields({ kind: 'external', external: externalRef })).toEqual({
       source: 'import',
-      sourceRef: 'github://nimbalyst/nimbalyst#42',
+      sourceRef: 'github://alran/alran#42',
     });
   });
 

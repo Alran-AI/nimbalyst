@@ -5,7 +5,7 @@ description: Write or update Playwright E2E tests following project conventions
 
 # Playwright E2E Test Instructions
 
-You are writing Playwright E2E tests for the Nimbalyst editor. Follow these rules STRICTLY.
+You are writing Playwright E2E tests for the Alran editor. Follow these rules STRICTLY.
 
 ## Critical Rules
 
@@ -33,7 +33,7 @@ If a selector doesn't exist in `PLAYWRIGHT_TEST_SELECTORS`, ADD IT THERE first.
 
 ### 2. NEVER Use `.first()` as a Lazy Escape Hatch
 
-Nimbalyst is a complex app with multiple windows, multiple editor tabs, multiple AI sessions, etc. You MUST target elements precisely.
+Alran is a complex app with multiple windows, multiple editor tabs, multiple AI sessions, etc. You MUST target elements precisely.
 
 ```typescript
 // BAD - Lazy, will break with multiple tabs/editors

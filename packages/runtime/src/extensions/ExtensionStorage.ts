@@ -57,13 +57,13 @@ export interface StorageBackend {
 
   /**
    * Get a secret from secure storage.
-   * @param key Namespaced key (nimbalyst:extensionId:userKey)
+   * @param key Namespaced key (alran:extensionId:userKey)
    */
   getSecret(key: string): Promise<string | undefined>;
 
   /**
    * Set a secret in secure storage.
-   * @param key Namespaced key (nimbalyst:extensionId:userKey)
+   * @param key Namespaced key (alran:extensionId:userKey)
    * @param value Secret value
    */
   setSecret(key: string, value: string): Promise<void>;
@@ -117,7 +117,7 @@ export function createExtensionStorage(extensionId: string): ExtensionStorage {
   // Namespace helpers
   const workspaceKey = (key: string) => `ext:${extensionId}:${key}`;
   const globalKey = (key: string) => `ext:${extensionId}:${key}`;
-  const secretKey = (key: string) => `nimbalyst:${extensionId}:${key}`;
+  const secretKey = (key: string) => `alran:${extensionId}:${key}`;
 
   return {
     // Workspace storage

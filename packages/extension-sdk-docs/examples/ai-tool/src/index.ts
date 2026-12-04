@@ -9,7 +9,7 @@ import type {
   AIToolContext,
   ExtensionAITool,
   ExtensionToolResult,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 async function loadActiveTextFile(context: AIToolContext): Promise<{
   filePath: string;

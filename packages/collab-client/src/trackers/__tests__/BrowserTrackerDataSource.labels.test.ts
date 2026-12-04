@@ -5,7 +5,7 @@
  * web label edit vanish on the next read.
  */
 import { expect, it } from 'vitest';
-import { projectLabelsToValues } from '@nimbalyst/tracker-engine';
+import { projectLabelsToValues } from '@alran/tracker-engine';
 import { updatePayload } from '../browser/BrowserTrackerDataSource';
 
 const user = { displayName: 'Browser member', email: 'b@example.com', gitName: null, gitEmail: null };

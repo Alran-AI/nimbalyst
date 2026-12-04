@@ -1,9 +1,9 @@
 {
-  "id": "com.nimbalyst.calc-sheets",
+  "id": "com.alran.calc-sheets",
   "name": "Calc Sheets",
   "version": "1.0.4",
   "description": "Line-oriented calculation worksheets with units, formulas, and live result gutters",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "styles": "dist/index.css",
   "apiVersion": "1.0.0",

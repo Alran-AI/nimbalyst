@@ -5,7 +5,7 @@
  * reader never sees health or proposals.
  */
 import { useMemo, useState } from 'react';
-import type { LabelRegistry, PredicateDefinition, TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { LabelRegistry, PredicateDefinition, TrackerDataModel } from '@alran/tracker-schema';
 import { buildKnowledgeGraph, entityKind, ENTITY_TYPE, type HealthItem } from './ontologyKnowledge';
 import { effectiveLabelRegistry } from './ontologyLabels';
 import { proposalsTouchingLabel } from './ontologyLabelProposals';

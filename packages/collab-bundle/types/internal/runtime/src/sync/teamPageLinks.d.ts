@@ -8,7 +8,7 @@
  * up) reaches every `onTeamPageLinksChanged` listener, whichever team it came
  * from: an open Links section asks its active team again.
  */
-import type { TeamPageLinksQueryMessage, TeamPageLinksResponseMessage } from '@nimbalyst/collab-protocol';
+import type { TeamPageLinksQueryMessage, TeamPageLinksResponseMessage } from '@alran/collab-protocol';
 export type TeamPageLinksFilters = Pick<TeamPageLinksQueryMessage, 'projectId' | 'from' | 'to'>;
 export type TeamPageLinksResult = Pick<TeamPageLinksResponseMessage, 'outgoing' | 'incoming' | 'status'>;
 /** Called when a team's page links may have changed; returns the unsubscribe. */

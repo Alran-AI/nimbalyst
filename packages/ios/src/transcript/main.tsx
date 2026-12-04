@@ -1,19 +1,19 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import ReactDOM from 'react-dom/client';
 import { Provider as JotaiProvider } from 'jotai';
-import { store } from '@nimbalyst/runtime/store';
-import { setInteractiveWidgetHost } from '@nimbalyst/runtime/store';
-// Deep imports to avoid the barrel @nimbalyst/runtime index which re-exports
+import { store } from '@alran/runtime/store';
+import { setInteractiveWidgetHost } from '@alran/runtime/store';
+// Deep imports to avoid the barrel @alran/runtime index which re-exports
 // Lexical plugins, TrackerPlugin, etc. and transitively pulls in
 // Excalidraw (~18MB), Mermaid, and other heavy deps. The barrel's `export *`
 // prevents tree-shaking, producing a ~25MB bundle that crashes WKWebView.
-import { AgentTranscriptPanel } from '@nimbalyst/runtime/ui/AgentTranscript/components/AgentTranscriptPanel';
-import { noopInteractiveWidgetHost } from '@nimbalyst/runtime/ui/AgentTranscript/components/CustomToolWidgets/InteractiveWidgetHost';
-import { projectRawMessagesToViewMessages } from '@nimbalyst/runtime/ai/server/transcript/projectRawMessages';
-import type { RawMessage } from '@nimbalyst/runtime/ai/server/transcript/TranscriptTransformer';
-import type { TranscriptViewMessage } from '@nimbalyst/runtime/ai/server/transcript/TranscriptProjector';
-import type { SessionData } from '@nimbalyst/runtime/ai/server/types';
-import type { InteractiveWidgetHost } from '@nimbalyst/runtime/ui/AgentTranscript/components/CustomToolWidgets/InteractiveWidgetHost';
+import { AgentTranscriptPanel } from '@alran/runtime/ui/AgentTranscript/components/AgentTranscriptPanel';
+import { noopInteractiveWidgetHost } from '@alran/runtime/ui/AgentTranscript/components/CustomToolWidgets/InteractiveWidgetHost';
+import { projectRawMessagesToViewMessages } from '@alran/runtime/ai/server/transcript/projectRawMessages';
+import type { RawMessage } from '@alran/runtime/ai/server/transcript/TranscriptTransformer';
+import type { TranscriptViewMessage } from '@alran/runtime/ai/server/transcript/TranscriptProjector';
+import type { SessionData } from '@alran/runtime/ai/server/types';
+import type { InteractiveWidgetHost } from '@alran/runtime/ui/AgentTranscript/components/CustomToolWidgets/InteractiveWidgetHost';
 import './styles.css';
 
 // ============================================================================
@@ -329,12 +329,12 @@ function TranscriptApp() {
   const transcriptRefsRef = useRef<Map<string, TranscriptHandle>>(new Map());
   const sessionDataRefsRef = useRef<Map<string, SessionData>>(new Map());
 
-  // Set up the bridge on window.nimbalyst - runs once on mount, never re-runs
+  // Set up the bridge on window.alran - runs once on mount, never re-runs
   useEffect(() => {
-    // Swift sets window.__nimbalystDebug = true via WKUserScript in DEBUG
+    // Swift sets window.__alranDebug = true via WKUserScript in DEBUG
     // builds. Release builds leave it unset, so the diagnostic methods below
     // are stripped from the bridge.
-    const isDebugBuild = (window as any).__nimbalystDebug === true;
+    const isDebugBuild = (window as any).__alranDebug === true;
 
     // Deltas and metadata updates are computed by Swift against ITS idea of the
     // current session. If the two sides have drifted — a swap Swift thinks
@@ -355,7 +355,7 @@ function TranscriptApp() {
       return true;
     };
 
-    const nimbalyst: Record<string, unknown> = {
+    const alran: Record<string, unknown> = {
       // Returns the sessionId now active so Swift can verify the transcript on
       // screen is the one it asked for. The webview is pooled and never
       // cleared, so an unverified load leaves the previous session's transcript
@@ -513,8 +513,8 @@ function TranscriptApp() {
 
     if (isDebugBuild) {
       // Diagnostics for Safari Web Inspector console. Only attached in DEBUG
-      // builds (Swift sets window.__nimbalystDebug via WKUserScript).
-      nimbalyst._debugRaw = () => {
+      // builds (Swift sets window.__alranDebug via WKUserScript).
+      alran._debugRaw = () => {
         const id = activeSessionIdRef.current;
         const raws = id ? (sessionsRef.current[id]?.rawMessages ?? []) : [];
         return raws.map((m) => {
@@ -540,7 +540,7 @@ function TranscriptApp() {
           };
         });
       };
-      nimbalyst._debugView = () => {
+      alran._debugView = () => {
         const id = activeSessionIdRef.current;
         if (!id) return [];
         const sd = sessionDataRefsRef.current.get(id);
@@ -551,7 +551,7 @@ function TranscriptApp() {
           textPreview: m.text ? m.text.slice(0, 60) : undefined,
         }));
       };
-      nimbalyst._debugCache = () => ({
+      alran._debugCache = () => ({
         active: activeSessionIdRef.current,
         lru: [...lruRef.current],
         sessions: Object.fromEntries(
@@ -560,7 +560,7 @@ function TranscriptApp() {
       });
     }
 
-    (window as any).nimbalyst = nimbalyst;
+    (window as any).alran = alran;
 
     // Signal to Swift that the bridge is ready
     try {
@@ -570,7 +570,7 @@ function TranscriptApp() {
     }
 
     return () => {
-      delete (window as any).nimbalyst;
+      delete (window as any).alran;
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

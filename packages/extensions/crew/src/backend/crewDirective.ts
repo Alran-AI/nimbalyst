@@ -23,7 +23,7 @@ export interface CrewDirectiveInput {
 /** Deterministic for a given input: no clock, no filesystem ordering. */
 export function buildCrewDirective(input: CrewDirectiveInput): string {
   const { member } = input;
-  const memoryDir = `nimbalyst-local/crew/${member.slug}`;
+  const memoryDir = `alran-local/crew/${member.slug}`;
   const others = input.roster
     .filter((other) => other.slug !== member.slug)
     .slice()

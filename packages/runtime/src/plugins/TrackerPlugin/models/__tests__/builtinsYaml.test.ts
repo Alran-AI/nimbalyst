@@ -6,7 +6,7 @@ import {
   parseBuiltinTrackers,
   loadBuiltinTrackers,
 } from '../ModelLoader';
-import { globalRegistry, type TrackerDataModel } from '@nimbalyst/tracker-schema';
+import { globalRegistry, type TrackerDataModel } from '@alran/tracker-schema';
 
 /**
  * Guards the migration of the built-in tracker definitions from the old hardcoded
@@ -187,7 +187,7 @@ describe('bundled builtin tracker YAML', () => {
   // The collab worker resolves a team's builtin overrides against this
   // generated copy (#1880). A YAML edit that did not regenerate it would leave
   // the server resolving deltas against different builtins than desktops do.
-  it('matches the catalog the collab worker bundles (run `pnpm --filter @nimbalyst/tracker-builtins build`)', () => {
+  it('matches the catalog the collab worker bundles (run `pnpm --filter @alran/tracker-builtins build`)', () => {
     const catalog = JSON.parse(readFileSync(
       new URL('../../../../../../tracker-builtins/src/builtinCatalog.json', import.meta.url), 'utf8',
     ));

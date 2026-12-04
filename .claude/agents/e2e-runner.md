@@ -60,9 +60,9 @@ fi
 ### Step 2: Build Image if Needed
 
 ```bash
-if ! docker images | grep -q nimbalyst-devcontainer; then
+if ! docker images | grep -q alran-devcontainer; then
   echo "Building dev container image (this takes a few minutes)..."
-  docker build -t nimbalyst-devcontainer:latest -f .devcontainer/Dockerfile .
+  docker build -t alran-devcontainer:latest -f .devcontainer/Dockerfile .
 fi
 ```
 
@@ -71,7 +71,7 @@ fi
 **CRITICAL: Always use `create-container.sh` to create the container.** This script dynamically discovers all workspace `node_modules` directories and isolates them with anonymous Docker volumes. Without this, `pnpm install` inside Linux overwrites darwin-arm64 binaries on the macOS host, breaking esbuild/electron. Never manually write a `docker run` command.
 
 ```bash
-CONTAINER_NAME="nimbalyst-e2e-$(basename "$(pwd)")-$(date +%s)"
+CONTAINER_NAME="alran-e2e-$(basename "$(pwd)")-$(date +%s)"
 CONTAINER_NAME=$(bash .devcontainer/create-container.sh "${CONTAINER_NAME}")
 ```
 
@@ -79,7 +79,7 @@ CONTAINER_NAME=$(bash .devcontainer/create-container.sh "${CONTAINER_NAME}")
 
 ```bash
 echo "Running container setup (pnpm install, build, etc.)..."
-docker exec -w /workspaces/nimbalyst "${CONTAINER_NAME}" bash .devcontainer/post-create.sh
+docker exec -w /workspaces/alran "${CONTAINER_NAME}" bash .devcontainer/post-create.sh
 ```
 
 This takes several minutes as it:
@@ -94,11 +94,11 @@ Run the tests using the provided pattern or all tests if no pattern specified:
 
 ```bash
 # For specific tests:
-docker exec -w /workspaces/nimbalyst "${CONTAINER_NAME}" \
+docker exec -w /workspaces/alran "${CONTAINER_NAME}" \
   bash .devcontainer/run-e2e-tests.sh e2e/core/app-startup.spec.ts
 
 # For all tests:
-docker exec -w /workspaces/nimbalyst "${CONTAINER_NAME}" \
+docker exec -w /workspaces/alran "${CONTAINER_NAME}" \
   bash .devcontainer/run-e2e-tests.sh
 ```
 
@@ -148,10 +148,10 @@ Artifacts are written to `e2e_test_output/` in the workspace:
 docker info
 
 # Check for name conflicts
-docker ps -a --filter "name=nimbalyst-e2e-"
+docker ps -a --filter "name=alran-e2e-"
 
 # Remove stale containers
-docker rm -f $(docker ps -aq --filter "name=nimbalyst-e2e-")
+docker rm -f $(docker ps -aq --filter "name=alran-e2e-")
 ```
 
 ### Setup Fails
@@ -160,8 +160,8 @@ docker rm -f $(docker ps -aq --filter "name=nimbalyst-e2e-")
 docker logs "${CONTAINER_NAME}"
 
 # Rebuild image from scratch
-docker rmi nimbalyst-devcontainer:latest
-docker build -t nimbalyst-devcontainer:latest -f .devcontainer/Dockerfile .
+docker rmi alran-devcontainer:latest
+docker build -t alran-devcontainer:latest -f .devcontainer/Dockerfile .
 ```
 
 ### Tests Fail Inside Container
@@ -182,14 +182,14 @@ If previous runs were interrupted:
 
 ```bash
 # List all E2E containers
-docker ps -a --filter "name=nimbalyst-e2e-"
+docker ps -a --filter "name=alran-e2e-"
 
 # Remove all from current worktree
 WORKTREE_NAME=$(basename "$(pwd)")
-docker rm -f $(docker ps -aq --filter "name=nimbalyst-e2e-${WORKTREE_NAME}-")
+docker rm -f $(docker ps -aq --filter "name=alran-e2e-${WORKTREE_NAME}-")
 
 # Remove ALL E2E containers (all worktrees)
-docker rm -f $(docker ps -aq --filter "name=nimbalyst-e2e-")
+docker rm -f $(docker ps -aq --filter "name=alran-e2e-")
 ```
 
 ## Important Notes

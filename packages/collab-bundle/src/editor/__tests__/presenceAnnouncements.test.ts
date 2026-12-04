@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { asTeamMemberId } from '@nimbalyst/runtime/auth/jwtScopes';
+import { asTeamMemberId } from '@alran/runtime/auth/jwtScopes';
 import {
   describePresenceChange,
   emptyPresenceAnnouncementState,

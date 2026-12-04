@@ -11,11 +11,11 @@
  * host's pages and the tracker records under its `TrackersUIProvider`.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import type { PageSearchRequest, PageSearchResponse } from '@nimbalyst/collab-protocol';
-import { globalRegistry, type TrackerDataModel } from '@nimbalyst/tracker-schema';
-import type { TrackerFilterSet } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerFilters';
-import { getRecordTitle } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import type { PageSearchRequest, PageSearchResponse } from '@alran/collab-protocol';
+import { globalRegistry, type TrackerDataModel } from '@alran/tracker-schema';
+import type { TrackerFilterSet } from '@alran/runtime/plugins/TrackerPlugin/models/trackerFilters';
+import { getRecordTitle } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { TrackerFilterOmnibox } from '../TrackerFilterOmnibox';
 import { useTrackerDataSelector } from '../useTrackerData';
 import { PAGES_BODY_LIMIT, usePagesBodyHits } from './usePagesBodyHits';

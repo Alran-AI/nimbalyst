@@ -1,4 +1,4 @@
-import type { FieldDefinition, PredicateDefinition, TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { FieldDefinition, PredicateDefinition, TrackerDataModel } from '@alran/tracker-schema';
 
 import type {
   TrackerDataChange,

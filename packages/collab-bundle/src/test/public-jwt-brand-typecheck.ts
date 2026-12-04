@@ -2,9 +2,9 @@ import type {
   TeamJwt,
   TeamMemberId,
   TeamRoomAuth,
-} from '@nimbalyst/collab-bundle/editor';
-import { createCollabDocsScopeLifecycle } from '@nimbalyst/collab-bundle/docs-ui';
-import type { PersonalJwt } from '@nimbalyst/runtime/auth/jwtScopes';
+} from '@alran/collab-bundle/editor';
+import { createCollabDocsScopeLifecycle } from '@alran/collab-bundle/docs-ui';
+import type { PersonalJwt } from '@alran/runtime/auth/jwtScopes';
 
 declare const auth: TeamRoomAuth;
 declare const editorJwt: TeamJwt;

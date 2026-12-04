@@ -112,7 +112,7 @@ async function loadExportable(
 /**
  * Only the slice of the host's tool context this file touches.
  *
- * Typed structurally rather than imported from `@nimbalyst/extension-sdk` so
+ * Typed structurally rather than imported from `@alran/extension-sdk` so
  * the extension keeps an empty dependency list; the SDK types are not on this
  * package's resolution path.
  */
@@ -145,7 +145,7 @@ export const aiTools = [
     access: { kind: "filesystem" } as const,
     description: `Export a .anim.json animation as a self-contained HTML file that plays and loops on its own, with no external dependencies.
 
-Use this when the user wants to share an animation, embed it in docs, or view it outside Nimbalyst.
+Use this when the user wants to share an animation, embed it in docs, or view it outside Alran.
 
 The exported file keeps real playback rather than baked frames, so transitions and edge packets still move. Click the page to pause.
 

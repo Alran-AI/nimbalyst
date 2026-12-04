@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from 'vitest';
-import type { LabelRegistry } from '@nimbalyst/tracker-schema';
+import type { LabelRegistry } from '@alran/tracker-schema';
 import { buildLabelIndex, effectiveLabelRegistry, recordRole } from '../ontologyLabels';
 import { buildTypeMap } from '../ontologyLabelMap';
 import { buildTypePageModel } from '../ontologyTypePage';

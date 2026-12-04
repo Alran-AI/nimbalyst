@@ -1,10 +1,10 @@
 import { describe, expect, it, vi, type Mock } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { DocRevisionMetadata } from '@nimbalyst/collab-protocol';
+import type { DocRevisionMetadata } from '@alran/collab-protocol';
 import { CollabHistoryDialog, type CollabHistoryDiffProps } from '../CollabHistoryDialog';
 import { restoreCollabRevision, type CollabHistoryController } from '../collabHistoryController';
 
-vi.mock('@nimbalyst/runtime/ui/icons/MaterialSymbol', () => ({ MaterialSymbol: () => null }));
+vi.mock('@alran/runtime/ui/icons/MaterialSymbol', () => ({ MaterialSymbol: () => null }));
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();

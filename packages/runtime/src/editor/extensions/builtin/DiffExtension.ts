@@ -44,7 +44,7 @@ import { $convertToEnhancedMarkdownString } from '../../markdown';
 import { getAllExtensionTransformers } from '../extensionContributionsStore';
 import { CORE_TRANSFORMERS } from '../../markdown/core-transformers';
 
-const NAME = '@nimbalyst/editor/diff';
+const NAME = '@alran/editor/diff';
 
 export const DiffExtension = defineExtension({
   name: NAME,

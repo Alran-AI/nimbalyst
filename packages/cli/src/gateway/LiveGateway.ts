@@ -1,5 +1,5 @@
 /**
- * Live mode: drive a running Nimbalyst over its loopback MCP-HTTP server so
+ * Live mode: drive a running Alran over its loopback MCP-HTTP server so
  * reads reflect in-app state (and, in phase 2, writes flow through the
  * WriteCoordinator + collab sync).
  *
@@ -8,7 +8,7 @@
  */
 import { McpHttpClient } from './mcpClient.js';
 import type { EndpointDescriptor } from './endpoint.js';
-import type { TrackerRecord } from '@nimbalyst/tracker-core';
+import type { TrackerRecord } from '@alran/tracker-core';
 import { connectionError, writeNotPermittedError } from '../cli/exitCodes.js';
 import type {
   CreateInput,

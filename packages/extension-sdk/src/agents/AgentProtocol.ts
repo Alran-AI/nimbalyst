@@ -14,7 +14,7 @@
  *
  * Ownership note: this module is the canonical home of the protocol
  * contract. The runtime re-exports these types via
- * `@nimbalyst/runtime/ai/server/protocols/ProtocolInterface` so that
+ * `@alran/runtime/ai/server/protocols/ProtocolInterface` so that
  * existing runtime imports keep working without source churn, but the
  * SDK now owns the type bodies. Adding a new field, changing a tag, or
  * tightening a discriminator happens here first; the runtime picks it

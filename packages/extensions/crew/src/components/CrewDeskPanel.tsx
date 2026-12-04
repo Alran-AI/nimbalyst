@@ -1,6 +1,6 @@
 /** The desk's right panel: Inbox, Schedule, Delegated, Notes. */
 import { useEffect, useState } from 'react';
-import { MaterialSymbol } from '@nimbalyst/extension-sdk';
+import { MaterialSymbol } from '@alran/extension-sdk';
 import type { CrewDelegatedSession, CrewMemberDetail, CrewMemberSnapshot } from '../shared/types';
 import { CrewError, CrewEvidenceChips, CrewLevelChip } from './CrewBits';
 import { useCrew, useCrewQuery } from './CrewContext';

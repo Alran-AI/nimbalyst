@@ -13,7 +13,7 @@ import {
   computeInverseFieldDeltas,
 } from '../trackerRelationships';
 import { parseBuiltinTrackers } from '../ModelLoader';
-import type { FieldDefinition, TrackerRelationshipValue } from '@nimbalyst/tracker-schema';
+import type { FieldDefinition, TrackerRelationshipValue } from '@alran/tracker-schema';
 
 /**
  * Epic C Phase 1: pure relationship value-model. Field-backed relationships sync

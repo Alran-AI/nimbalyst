@@ -13,7 +13,7 @@ function claudeDisplayRow(paths: string[]): string {
       content: [{
         type: 'tool_use',
         id: 'toolu_display',
-        name: 'mcp__nimbalyst__display_to_user',
+        name: 'mcp__alran__display_to_user',
         input: { items: paths.map((p) => ({ description: p, image: { path: p } })) },
       }],
     },
@@ -39,7 +39,7 @@ describe('inlineDisplayImagesForSync', () => {
     const row = JSON.stringify({
       method: 'item/started',
       params: { item: {
-        type: 'mcpToolCall', id: 'c1', server: 'nimbalyst', tool: 'display_to_user',
+        type: 'mcpToolCall', id: 'c1', server: 'alran', tool: 'display_to_user',
         arguments: { items: [
           { description: 'a', image: { path: '/a.png' } },
           { description: 'b', image: { path: '/b.png' } },

@@ -7,9 +7,9 @@
  * Uses InteractiveWidgetHost for operations that require access to atoms, callbacks, and analytics.
  * The host is read from interactiveWidgetHostAtom(sessionId) - no prop drilling needed.
  *
- * Message format (nimbalyst_tool_use):
+ * Message format (alran_tool_use):
  * {
- *   type: 'nimbalyst_tool_use',
+ *   type: 'alran_tool_use',
  *   id: 'tool-session-12345-abc',
  *   name: 'ToolPermission',
  *   input: {

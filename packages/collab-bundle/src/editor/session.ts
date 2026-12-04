@@ -16,12 +16,12 @@
 
 import { encodeStateAsUpdate, type Doc } from 'yjs';
 
-import type { CommentCapabilities } from '@nimbalyst/runtime/editor/commenting/types';
-import { DocumentSyncProvider } from '@nimbalyst/runtime/sync/DocumentSync';
+import type { CommentCapabilities } from '@alran/runtime/editor/commenting/types';
+import { DocumentSyncProvider } from '@alran/runtime/sync/DocumentSync';
 import type {
   AwarenessState,
   DocumentSyncStatus,
-} from '@nimbalyst/runtime/sync/documentSyncTypes';
+} from '@alran/runtime/sync/documentSyncTypes';
 
 import { deriveCollabEditorCommentsState } from './commenting';
 import { CollabPresenceSurface } from './presence';

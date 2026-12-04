@@ -24,9 +24,9 @@
     <string name="pages_leave_keep_editing">Keep editing</string>
 
     <string name="pages_personal_title">Personal pages live on your desktop</string>
-    <string name="pages_personal_message">Open this page in Nimbalyst on your computer.</string>
+    <string name="pages_personal_message">Open this page in Alran on your computer.</string>
     <string name="pages_desktop_only_title">Open this on your desktop</string>
-    <string name="pages_desktop_only_message">This link opens in Nimbalyst on your computer.</string>
+    <string name="pages_desktop_only_message">This link opens in Alran on your computer.</string>
     <string name="pages_org_auth_title">This team requires additional sign-in</string>
     <string name="pages_org_auth_message">Your team\'s security settings need a sign-in this app can\'t do yet. Open the console in your browser to continue.</string>
     <string name="pages_open_in_browser">Open in browser</string>
@@ -41,8 +41,8 @@
     <string name="pages_session_failed_title">Couldn\'t sign in to your team</string>
     <string name="pages_session_not_a_member">You are not a member of this team.</string>
     <string name="pages_session_unavailable">Team sign-in is not available right now.</string>
-    <string name="pages_session_network">Could not reach Nimbalyst to sign this page in.</string>
-    <string name="pages_session_refresh">Your Nimbalyst sign-in needs to be refreshed.</string>
+    <string name="pages_session_network">Could not reach Alran to sign this page in.</string>
+    <string name="pages_session_refresh">Your Alran sign-in needs to be refreshed.</string>
     <string name="pages_session_generic">This page could not be signed in.</string>
 
     <string name="pages_sign_in_title">Sign in to read team pages</string>

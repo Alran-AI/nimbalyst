@@ -2,12 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import { findPageLinks } from '../pageLinks.js';
 
-const TEAM = 'https://console.nimbalyst.com/org/o/project/p';
+const TEAM = 'https://console.alran.dev/org/o/project/p';
 
 describe('findPageLinks', () => {
-  it('reads console item links (current and older shape), legacy nimbalyst:// links and page links, with their relation and sentence', () => {
+  it('reads console item links (current and older shape), legacy alran:// links and page links, with their relation and sentence', () => {
     const markdown = [
-      `Sync is [NIM-1](${TEAM}/page/item/NIM-1 "view=card rel=built-on") underneath. Old: [NIM-2](nimbalyst://NIM-2 "rel=owned-by").`,
+      `Sync is [NIM-1](${TEAM}/page/item/NIM-1 "view=card rel=built-on") underneath. Old: [NIM-2](alran://NIM-2 "rel=owned-by").`,
       `Before: [NIM-5](${TEAM}/trackers/item/NIM-5). See [the spec](${TEAM}/document/doc-1 "rel=described-by").`,
     ].join('\n');
     expect(findPageLinks(markdown)).toEqual([
@@ -19,7 +19,7 @@ describe('findPageLinks', () => {
   });
 
   it('keeps another project\'s scope so a reader can tell it is not a local relation', () => {
-    const [link] = findPageLinks(`[a](https://console.nimbalyst.com/org/o/project/elsewhere/page/item/NIM-1 "rel=built-on").`);
+    const [link] = findPageLinks(`[a](https://console.alran.dev/org/o/project/elsewhere/page/item/NIM-1 "rel=built-on").`);
     expect(link).toMatchObject({ target: { kind: 'item', ref: 'NIM-1' }, scope: { orgId: 'o', projectId: 'elsewhere' } });
   });
 
@@ -29,7 +29,7 @@ describe('findPageLinks', () => {
 
   it('skips local links, types, views, other sites, code, and a bad relation id', () => {
     const markdown = [
-      '[Mine](https://console.nimbalyst.com/app/item/tk_9) and [Home](https://console.nimbalyst.com/app/page/pp-1) and',
+      '[Mine](https://console.alran.dev/app/item/tk_9) and [Home](https://console.alran.dev/app/page/pp-1) and',
       `[Bugs](${TEAM}/page/type/bug) and [View](${TEAM}/view/type/bug) and`,
       '[x](https://example.com/org/o/project/p/page/item/NIM-1) and',
       `\`[NIM-4](${TEAM}/page/item/NIM-4)\``,
@@ -38,6 +38,6 @@ describe('findPageLinks', () => {
       '```',
     ].join('\n');
     expect(findPageLinks(markdown)).toEqual([]);
-    expect(findPageLinks(`[a](nimbalyst://NIM-7 "rel=Not_Valid").`)[0]?.rel).toBeNull();
+    expect(findPageLinks(`[a](alran://NIM-7 "rel=Not_Valid").`)[0]?.rel).toBeNull();
   });
 });

@@ -14,9 +14,9 @@
  * name fonts.googleapis.com to allow it back; carry the font locally instead if
  * a sticky-note surface ever ships.
  */
-@import './themes/NimbalystTheme.css';
+@import './themes/AlranTheme.css';
 
-.nimbalyst-editor {
+.alran-editor {
   margin: 0;
   padding: 0;
   height: 100%;
@@ -36,7 +36,7 @@
   height: 100%;
 }
 
-.nimbalyst-editor header {
+.alran-editor header {
   max-width: 580px;
   margin: auto;
   position: relative;
@@ -44,13 +44,13 @@
   justify-content: center;
 }
 
-.nimbalyst-editor header a {
+.alran-editor header a {
   max-width: 220px;
   margin: 20px 0 0 0;
   display: block;
 }
 
-.nimbalyst-editor header img {
+.alran-editor header img {
   display: block;
   height: 100%;
   width: 100%;
@@ -63,7 +63,7 @@ header h1 {
   margin: 20px 0 0 0;
 }
 
-.nimbalyst-editor .editor-shell {
+.alran-editor .editor-shell {
   margin: 0;
   border-radius: 0;
   width: 100%;
@@ -78,7 +78,7 @@ header h1 {
   min-height: 0;
 }
 
-.nimbalyst-editor .editor-shell .editor-container {
+.alran-editor .editor-shell .editor-container {
   background: var(--nim-bg);
   position: relative;
   display: block;
@@ -89,7 +89,7 @@ header h1 {
   min-height: 0;
 }
 
-.nimbalyst-editor .editor-shell .editor-container.tree-view {
+.alran-editor .editor-shell .editor-container.tree-view {
   border-radius: 0;
 }
 
@@ -98,7 +98,7 @@ header h1 {
   border-top-right-radius: 0;
 }
 
-.nimbalyst-editor .editor-scroller {
+.alran-editor .editor-scroller {
   height: 100%;
   max-width: 100%;
   border: 0;
@@ -113,7 +113,7 @@ header h1 {
   background: var(--nim-bg);
 }
 
-.nimbalyst-editor .editor {
+.alran-editor .editor {
   flex: auto;
   max-width: 100%;
   height: 100%;
@@ -125,13 +125,13 @@ header h1 {
 
 /* The editable root fills the rest of the scroller, so a click or file drop
    in the empty space below a short document lands in the editor. */
-.nimbalyst-editor .editor > .ContentEditable__root {
+.alran-editor .editor > .ContentEditable__root {
   flex: 1 0 auto;
 }
 
 /* Collaboration cursors container - positioned inside editor content
    so cursors scroll with the document */
-.nimbalyst-editor .collab-cursors-container {
+.alran-editor .collab-cursors-container {
   position: absolute;
   top: 0;
   left: 0;
@@ -144,12 +144,12 @@ header h1 {
 /* Cursor elements (caret + name label + selection highlights).
    Lexical portals a <div> inside our container; each remote cursor's
    selection rects are direct children of that inner div. */
-.nimbalyst-editor .collab-cursors-container > div > span {
+.alran-editor .collab-cursors-container > div > span {
   transition: opacity 0.6s ease;
 }
 
 /* Fade cursors after a period of inactivity */
-.nimbalyst-editor .collab-cursors-container.collab-cursors-faded > div > span {
+.alran-editor .collab-cursors-container.collab-cursors-faded > div > span {
   opacity: 0.15;
 }
 
@@ -158,7 +158,7 @@ header h1 {
   width: 100%;
 }
 
-.nimbalyst-editor pre {
+.alran-editor pre {
   line-height: 1.1;
   background: #222;
   color: #fff;
@@ -186,17 +186,17 @@ header h1 {
     height: 90%;
 }
 
-.nimbalyst-editor pre::-webkit-scrollbar {
+.alran-editor pre::-webkit-scrollbar {
   background: transparent;
   width: 10px;
 }
 
-.nimbalyst-editor pre::-webkit-scrollbar-thumb {
+.alran-editor pre::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 
-.nimbalyst-editor pre::-webkit-scrollbar-thumb:hover {
+.alran-editor pre::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
 }
 
@@ -685,7 +685,7 @@ i.page-break,
   background-image: url(images/icons/scissors.svg);
 }
 
-.nimbalyst-editor .toolbar .button.active {
+.alran-editor .toolbar .button.active {
   background-color: rgb(223, 232, 250);
 }
 
@@ -708,7 +708,7 @@ i.page-break,
   color: red;
 }
 
-.nimbalyst-editor .dropdown {
+.alran-editor .dropdown {
   z-index: 100;
   display: block;
   position: fixed;
@@ -719,11 +719,11 @@ i.page-break,
   background-color: var(--nim-bg);
 }
 
-.nimbalyst-editor .dropdown.table-cell-action-menu-dropdown {
+.alran-editor .dropdown.table-cell-action-menu-dropdown {
   position: absolute;
 }
 
-.nimbalyst-editor .dropdown .item {
+.alran-editor .dropdown .item {
   margin: 0 8px 0 8px;
   padding: 8px;
   color: var(--nim-text);
@@ -742,12 +742,12 @@ i.page-break,
   min-width: 100px;
 }
 
-.nimbalyst-editor .dropdown .item.wide {
+.alran-editor .dropdown .item.wide {
   align-items: center;
   width: 260px;
 }
 
-.nimbalyst-editor .dropdown .item.wide .icon-text-container {
+.alran-editor .dropdown .item.wide .icon-text-container {
   display: flex;
 
   .text {
@@ -755,38 +755,38 @@ i.page-break,
   }
 }
 
-.nimbalyst-editor .dropdown .item .shortcut {
+.alran-editor .dropdown .item .shortcut {
   color: var(--nim-text-faint);
   align-self: flex-end;
 }
 
-.nimbalyst-editor .dropdown .item .active {
+.alran-editor .dropdown .item .active {
   display: flex;
   width: 20px;
   height: 20px;
   background-size: contain;
 }
 
-.nimbalyst-editor .dropdown .item:first-child {
+.alran-editor .dropdown .item:first-child {
   margin-top: 8px;
 }
 
-.nimbalyst-editor .dropdown .item:last-child {
+.alran-editor .dropdown .item:last-child {
   margin-bottom: 8px;
 }
 
-.nimbalyst-editor .dropdown .item:hover {
+.alran-editor .dropdown .item:hover {
   background-color: var(--nim-bg-hover);
 }
 
-.nimbalyst-editor .dropdown .item .text {
+.alran-editor .dropdown .item .text {
   display: flex;
   line-height: 20px;
   flex-grow: 1;
   min-width: 150px;
 }
 
-.nimbalyst-editor .dropdown .item .icon {
+.alran-editor .dropdown .item .icon {
   display: flex;
   width: 20px;
   height: 20px;
@@ -798,7 +798,7 @@ i.page-break,
   background-repeat: no-repeat;
 }
 
-.nimbalyst-editor .dropdown .divider {
+.alran-editor .dropdown .divider {
   width: auto;
   background-color: var(--nim-border);
   margin: 4px 8px;
@@ -806,19 +806,19 @@ i.page-break,
 }
 
 @media screen and (max-width: 1100px) {
-  .nimbalyst-editor .dropdown-button-text {
+  .alran-editor .dropdown-button-text {
     display: none !important;
   }
 
-  .nimbalyst-editor .dialog-dropdown > .dropdown-button-text {
+  .alran-editor .dialog-dropdown > .dropdown-button-text {
     display: flex !important;
   }
 
-  .nimbalyst-editor .font-size .dropdown-button-text {
+  .alran-editor .font-size .dropdown-button-text {
     display: flex !important;
   }
 
-  .nimbalyst-editor .code-language .dropdown-button-text {
+  .alran-editor .code-language .dropdown-button-text {
     display: flex !important;
   }
 }
@@ -875,7 +875,7 @@ i.page-break,
 }
 
 .icon.table-of-contents,
-.nimbalyst-editor .toolbar .toolbar-item .icon.table-of-contents {
+.alran-editor .toolbar .toolbar-item .icon.table-of-contents {
   background-image: url(./images/icons/table-of-contents.svg);
   background-size: contain;
   background-repeat: no-repeat;
@@ -1502,7 +1502,7 @@ button.action-button:disabled {
   text-align: right;
 }
 
-.nimbalyst-editor .toolbar {
+.alran-editor .toolbar {
   display: flex;
   margin-bottom: 1px;
   background: var(--nim-toolbar-bg);
@@ -1519,7 +1519,7 @@ button.action-button:disabled {
   overflow-y: hidden; /* disable vertical scroll*/
 }
 
-.nimbalyst-editor button.toolbar-item {
+.alran-editor button.toolbar-item {
   border: 0;
   display: flex;
   background: none;
@@ -1532,15 +1532,15 @@ button.action-button:disabled {
   justify-content: space-between;
 }
 
-.nimbalyst-editor button.toolbar-item:disabled {
+.alran-editor button.toolbar-item:disabled {
   cursor: not-allowed;
 }
 
-.nimbalyst-editor button.toolbar-item.spaced {
+.alran-editor button.toolbar-item.spaced {
   margin-right: 2px;
 }
 
-.nimbalyst-editor button.toolbar-item i.format {
+.alran-editor button.toolbar-item i.format {
   background-size: contain;
   display: inline-block;
   height: 18px;
@@ -1550,35 +1550,35 @@ button.action-button:disabled {
   opacity: 0.6;
 }
 
-.nimbalyst-editor button.toolbar-item:disabled .icon,
-.nimbalyst-editor button.toolbar-item:disabled .text,
-.nimbalyst-editor button.toolbar-item:disabled i.format,
-.nimbalyst-editor button.toolbar-item:disabled .chevron-down {
+.alran-editor button.toolbar-item:disabled .icon,
+.alran-editor button.toolbar-item:disabled .text,
+.alran-editor button.toolbar-item:disabled i.format,
+.alran-editor button.toolbar-item:disabled .chevron-down {
   opacity: 0.2;
 }
 
-.nimbalyst-editor button.toolbar-item.active {
+.alran-editor button.toolbar-item.active {
   background-color: var(--nim-toolbar-active);
 }
 
-.nimbalyst-editor button.toolbar-item.active i {
+.alran-editor button.toolbar-item.active i {
   opacity: 1;
 }
 
-.nimbalyst-editor .toolbar-item:hover:not([disabled]) {
+.alran-editor .toolbar-item:hover:not([disabled]) {
   background-color: var(--nim-toolbar-hover);
 }
 
-.nimbalyst-editor .toolbar-item.font-family .text {
+.alran-editor .toolbar-item.font-family .text {
   display: block;
   max-width: 40px;
 }
 
-.nimbalyst-editor .toolbar .code-language {
+.alran-editor .toolbar .code-language {
   width: 150px;
 }
 
-.nimbalyst-editor .toolbar .toolbar-item .text {
+.alran-editor .toolbar .toolbar-item .text {
   display: flex;
   line-height: 20px;
   vertical-align: middle;
@@ -1591,7 +1591,7 @@ button.action-button:disabled {
   padding-right: 10px;
 }
 
-.nimbalyst-editor .toolbar .toolbar-item .icon {
+.alran-editor .toolbar .toolbar-item .icon {
   display: flex;
   width: 20px;
   height: 20px;
@@ -1601,8 +1601,8 @@ button.action-button:disabled {
   background-size: contain;
 }
 
-.nimbalyst-editor .toolbar i.chevron-down,
-.nimbalyst-editor .toolbar-item i.chevron-down {
+.alran-editor .toolbar i.chevron-down,
+.alran-editor .toolbar-item i.chevron-down {
   margin-top: 3px;
   width: 16px;
   height: 16px;
@@ -1610,7 +1610,7 @@ button.action-button:disabled {
   user-select: none;
 }
 
-.nimbalyst-editor .toolbar i.chevron-down.inside {
+.alran-editor .toolbar i.chevron-down.inside {
   width: 16px;
   height: 16px;
   display: flex;
@@ -1620,97 +1620,97 @@ button.action-button:disabled {
   pointer-events: none;
 }
 
-.nimbalyst-editor .toolbar .divider {
+.alran-editor .toolbar .divider {
   width: 1px;
   background-color: #eee;
   margin: 0 4px;
 }
 
 /* Responsive toolbar groups - display as flex to maintain layout */
-.nimbalyst-editor .toolbar .toolbar-file,
-.nimbalyst-editor .toolbar .toolbar-font,
-.nimbalyst-editor .toolbar .toolbar-formatting,
-.nimbalyst-editor .toolbar .toolbar-colors,
-.nimbalyst-editor .toolbar .toolbar-additional,
-.nimbalyst-editor .toolbar .toolbar-insert,
-.nimbalyst-editor .toolbar .toolbar-alignment,
-.nimbalyst-editor .toolbar .toolbar-code-language,
-.nimbalyst-editor .toolbar .toolbar-code-theme {
+.alran-editor .toolbar .toolbar-file,
+.alran-editor .toolbar .toolbar-font,
+.alran-editor .toolbar .toolbar-formatting,
+.alran-editor .toolbar .toolbar-colors,
+.alran-editor .toolbar .toolbar-additional,
+.alran-editor .toolbar .toolbar-insert,
+.alran-editor .toolbar .toolbar-alignment,
+.alran-editor .toolbar .toolbar-code-language,
+.alran-editor .toolbar .toolbar-code-theme {
   display: flex;
   align-items: center;
 }
 
 /* Responsive toolbar - hide less important elements based on editor container width */
 /* Medium: hide text formatting tools and color pickers */
-.nimbalyst-editor.editor-width-medium .toolbar .toolbar-formatting,
-.nimbalyst-editor.editor-width-small .toolbar .toolbar-formatting,
-.nimbalyst-editor.editor-width-very-small .toolbar .toolbar-formatting,
-.nimbalyst-editor.editor-width-extra-small .toolbar .toolbar-formatting {
+.alran-editor.editor-width-medium .toolbar .toolbar-formatting,
+.alran-editor.editor-width-small .toolbar .toolbar-formatting,
+.alran-editor.editor-width-very-small .toolbar .toolbar-formatting,
+.alran-editor.editor-width-extra-small .toolbar .toolbar-formatting {
   display: none;
 }
 
-.nimbalyst-editor.editor-width-medium .toolbar .toolbar-colors,
-.nimbalyst-editor.editor-width-small .toolbar .toolbar-colors,
-.nimbalyst-editor.editor-width-very-small .toolbar .toolbar-colors,
-.nimbalyst-editor.editor-width-extra-small .toolbar .toolbar-colors {
+.alran-editor.editor-width-medium .toolbar .toolbar-colors,
+.alran-editor.editor-width-small .toolbar .toolbar-colors,
+.alran-editor.editor-width-very-small .toolbar .toolbar-colors,
+.alran-editor.editor-width-extra-small .toolbar .toolbar-colors {
   display: none;
 }
 
 /* Small: also hide font family and font size */
-.nimbalyst-editor.editor-width-small .toolbar .toolbar-font,
-.nimbalyst-editor.editor-width-very-small .toolbar .toolbar-font,
-.nimbalyst-editor.editor-width-extra-small .toolbar .toolbar-font {
+.alran-editor.editor-width-small .toolbar .toolbar-font,
+.alran-editor.editor-width-very-small .toolbar .toolbar-font,
+.alran-editor.editor-width-extra-small .toolbar .toolbar-font {
   display: none;
 }
 
-.nimbalyst-editor.editor-width-small .toolbar .toolbar-font-divider,
-.nimbalyst-editor.editor-width-very-small .toolbar .toolbar-font-divider,
-.nimbalyst-editor.editor-width-extra-small .toolbar .toolbar-font-divider {
+.alran-editor.editor-width-small .toolbar .toolbar-font-divider,
+.alran-editor.editor-width-very-small .toolbar .toolbar-font-divider,
+.alran-editor.editor-width-extra-small .toolbar .toolbar-font-divider {
   display: none;
 }
 
-.nimbalyst-editor.editor-width-small .toolbar .toolbar-code-theme,
-.nimbalyst-editor.editor-width-very-small .toolbar .toolbar-code-theme,
-.nimbalyst-editor.editor-width-extra-small .toolbar .toolbar-code-theme {
+.alran-editor.editor-width-small .toolbar .toolbar-code-theme,
+.alran-editor.editor-width-very-small .toolbar .toolbar-code-theme,
+.alran-editor.editor-width-extra-small .toolbar .toolbar-code-theme {
   display: none;
 }
 
 /* Very small: hide insert menu and additional formatting */
-.nimbalyst-editor.editor-width-very-small .toolbar .toolbar-insert,
-.nimbalyst-editor.editor-width-extra-small .toolbar .toolbar-insert {
+.alran-editor.editor-width-very-small .toolbar .toolbar-insert,
+.alran-editor.editor-width-extra-small .toolbar .toolbar-insert {
   display: none;
 }
 
-.nimbalyst-editor.editor-width-very-small .toolbar .toolbar-insert-divider,
-.nimbalyst-editor.editor-width-extra-small .toolbar .toolbar-insert-divider {
+.alran-editor.editor-width-very-small .toolbar .toolbar-insert-divider,
+.alran-editor.editor-width-extra-small .toolbar .toolbar-insert-divider {
   display: none;
 }
 
-.nimbalyst-editor.editor-width-very-small .toolbar .toolbar-additional,
-.nimbalyst-editor.editor-width-extra-small .toolbar .toolbar-additional {
+.alran-editor.editor-width-very-small .toolbar .toolbar-additional,
+.alran-editor.editor-width-extra-small .toolbar .toolbar-additional {
   display: none;
 }
 
-.nimbalyst-editor.editor-width-very-small .toolbar .toolbar-alignment,
-.nimbalyst-editor.editor-width-extra-small .toolbar .toolbar-alignment {
+.alran-editor.editor-width-very-small .toolbar .toolbar-alignment,
+.alran-editor.editor-width-extra-small .toolbar .toolbar-alignment {
   display: none;
 }
 
-.nimbalyst-editor.editor-width-very-small .toolbar .toolbar-alignment-divider,
-.nimbalyst-editor.editor-width-extra-small .toolbar .toolbar-alignment-divider {
+.alran-editor.editor-width-very-small .toolbar .toolbar-alignment-divider,
+.alran-editor.editor-width-extra-small .toolbar .toolbar-alignment-divider {
   display: none;
 }
 
 /* Extra small: hide everything except basic block formatting and undo/redo */
-.nimbalyst-editor.editor-width-extra-small .toolbar .toolbar-code-language {
+.alran-editor.editor-width-extra-small .toolbar .toolbar-code-language {
   display: none;
 }
 
-.nimbalyst-editor.editor-width-extra-small .toolbar .toolbar-file {
+.alran-editor.editor-width-extra-small .toolbar .toolbar-file {
   display: none;
 }
 
-.nimbalyst-editor.editor-width-extra-small .toolbar .toolbar-file-divider {
+.alran-editor.editor-width-extra-small .toolbar .toolbar-file-divider {
   display: none;
 }
 
@@ -1864,11 +1864,11 @@ button.item i {
   opacity: 0.6;
 }
 
-.nimbalyst-editor button.item.dropdown-item-active {
+.alran-editor button.item.dropdown-item-active {
   background-color: var(--nim-toolbar-active);
 }
 
-.nimbalyst-editor button.item.dropdown-item-active i {
+.alran-editor button.item.dropdown-item-active i {
   opacity: 1;
 }
 
@@ -1894,12 +1894,12 @@ button.item i {
   width: 100%;
 }
 
-.nimbalyst-editor .toolbar .block-controls {
+.alran-editor .toolbar .block-controls {
   display: flex;
   align-items: center;
 }
 
-.nimbalyst-editor .toolbar .block-controls .dropdown-button-text {
+.alran-editor .toolbar .block-controls .dropdown-button-text {
   width: 7em;
   text-align: left;
   overflow: hidden;
@@ -1909,103 +1909,103 @@ button.item i {
 }
 
 /* Dark theme icon inversions - shared across all dark themes */
-.nimbalyst-editor.dark-theme #options-button::after,
-.nimbalyst-editor.dark-theme #test-recorder-button::after,
-.nimbalyst-editor.dark-theme #paste-log-button::after,
-.nimbalyst-editor.dark-theme #docs-button::after,
-.nimbalyst-editor.dark-theme #test-recorder-button-snapshot::after,
-.nimbalyst-editor.dark-theme #test-recorder-button-copy::after,
-.nimbalyst-editor.dark-theme #test-recorder-button-download::after,
-.nimbalyst-editor.dark-theme i.palette,
-.nimbalyst-editor.dark-theme i.bucket,
-.nimbalyst-editor.dark-theme i.bold,
-.nimbalyst-editor.dark-theme i.italic,
-.nimbalyst-editor.dark-theme i.clear,
-.nimbalyst-editor.dark-theme i.code,
-.nimbalyst-editor.dark-theme i.underline,
-.nimbalyst-editor.dark-theme i.uppercase,
-.nimbalyst-editor.dark-theme i.lowercase,
-.nimbalyst-editor.dark-theme i.capitalize,
-.nimbalyst-editor.dark-theme i.strikethrough,
-.nimbalyst-editor.dark-theme i.subscript,
-.nimbalyst-editor.dark-theme i.superscript,
-.nimbalyst-editor.dark-theme i.highlight,
-.nimbalyst-editor.dark-theme i.link,
-.nimbalyst-editor.dark-theme i.horizontal-rule,
-.nimbalyst-editor.dark-theme i.plus,
-.nimbalyst-editor.dark-theme .icon.plus,
-.nimbalyst-editor.dark-theme i.caret-right,
-.nimbalyst-editor.dark-theme i.dropdown-more,
-.nimbalyst-editor.dark-theme .icon.dropdown-more,
-.nimbalyst-editor.dark-theme i.font-color,
-.nimbalyst-editor.dark-theme i.font-family,
-.nimbalyst-editor.dark-theme .icon.font-family,
-.nimbalyst-editor.dark-theme i.bg-color,
-.nimbalyst-editor.dark-theme i.image,
-.nimbalyst-editor.dark-theme i.table,
-.nimbalyst-editor.dark-theme i.close,
-.nimbalyst-editor.dark-theme i.figma,
-.nimbalyst-editor.dark-theme i.poll,
-.nimbalyst-editor.dark-theme i.columns,
-.nimbalyst-editor.dark-theme i.tweet,
-.nimbalyst-editor.dark-theme i.youtube,
-.nimbalyst-editor.dark-theme i.align-left,
-.nimbalyst-editor.dark-theme .icon.left-align,
-.nimbalyst-editor.dark-theme i.left-align,
-.nimbalyst-editor.dark-theme i.align-center,
-.nimbalyst-editor.dark-theme .icon.center-align,
-.nimbalyst-editor.dark-theme i.center-align,
-.nimbalyst-editor.dark-theme i.align-right,
-.nimbalyst-editor.dark-theme .icon.right-align,
-.nimbalyst-editor.dark-theme i.right-align,
-.nimbalyst-editor.dark-theme i.align-justify,
-.nimbalyst-editor.dark-theme .icon.justify-align,
-.nimbalyst-editor.dark-theme i.justify-align,
-.nimbalyst-editor.dark-theme i.vertical-align-top,
-.nimbalyst-editor.dark-theme i.vertical-align-middle,
-.nimbalyst-editor.dark-theme i.vertical-align-bottom,
-.nimbalyst-editor.dark-theme i.indent,
-.nimbalyst-editor.dark-theme i.markdown,
-.nimbalyst-editor.dark-theme i.outdent,
-.nimbalyst-editor.dark-theme i.bug,
-.nimbalyst-editor.dark-theme i.undo,
-.nimbalyst-editor.dark-theme i.redo,
-.nimbalyst-editor.dark-theme i.sticky,
-.nimbalyst-editor.dark-theme i.mic,
-.nimbalyst-editor.dark-theme i.import,
-.nimbalyst-editor.dark-theme i.export,
-.nimbalyst-editor.dark-theme i.send,
-.nimbalyst-editor.dark-theme i.diagram-2,
-.nimbalyst-editor.dark-theme i.user,
-.nimbalyst-editor.dark-theme i.equation,
-.nimbalyst-editor.dark-theme i.gif,
-.nimbalyst-editor.dark-theme i.copy,
-.nimbalyst-editor.dark-theme i.clipboard,
-.nimbalyst-editor.dark-theme i.success,
-.nimbalyst-editor.dark-theme i.prettier,
-.nimbalyst-editor.dark-theme i.prettier-error,
-.nimbalyst-editor.dark-theme i.cut,
-.nimbalyst-editor.dark-theme .icon.paragraph,
-.nimbalyst-editor.dark-theme .icon.h1,
-.nimbalyst-editor.dark-theme .icon.h2,
-.nimbalyst-editor.dark-theme .icon.h3,
-.nimbalyst-editor.dark-theme .icon.h4,
-.nimbalyst-editor.dark-theme .icon.h5,
-.nimbalyst-editor.dark-theme .icon.h6,
-.nimbalyst-editor.dark-theme .icon.bullet-list,
-.nimbalyst-editor.dark-theme .icon.bullet,
-.nimbalyst-editor.dark-theme .icon.check-list,
-.nimbalyst-editor.dark-theme .icon.check,
-.nimbalyst-editor.dark-theme .icon.numbered-list,
-.nimbalyst-editor.dark-theme .icon.number,
-.nimbalyst-editor.dark-theme .icon.quote,
-.nimbalyst-editor.dark-theme .icon.code,
-.nimbalyst-editor.dark-theme .icon.table-of-contents,
-.nimbalyst-editor.dark-theme i.file-text,
-.nimbalyst-editor.dark-theme span.file-text {
+.alran-editor.dark-theme #options-button::after,
+.alran-editor.dark-theme #test-recorder-button::after,
+.alran-editor.dark-theme #paste-log-button::after,
+.alran-editor.dark-theme #docs-button::after,
+.alran-editor.dark-theme #test-recorder-button-snapshot::after,
+.alran-editor.dark-theme #test-recorder-button-copy::after,
+.alran-editor.dark-theme #test-recorder-button-download::after,
+.alran-editor.dark-theme i.palette,
+.alran-editor.dark-theme i.bucket,
+.alran-editor.dark-theme i.bold,
+.alran-editor.dark-theme i.italic,
+.alran-editor.dark-theme i.clear,
+.alran-editor.dark-theme i.code,
+.alran-editor.dark-theme i.underline,
+.alran-editor.dark-theme i.uppercase,
+.alran-editor.dark-theme i.lowercase,
+.alran-editor.dark-theme i.capitalize,
+.alran-editor.dark-theme i.strikethrough,
+.alran-editor.dark-theme i.subscript,
+.alran-editor.dark-theme i.superscript,
+.alran-editor.dark-theme i.highlight,
+.alran-editor.dark-theme i.link,
+.alran-editor.dark-theme i.horizontal-rule,
+.alran-editor.dark-theme i.plus,
+.alran-editor.dark-theme .icon.plus,
+.alran-editor.dark-theme i.caret-right,
+.alran-editor.dark-theme i.dropdown-more,
+.alran-editor.dark-theme .icon.dropdown-more,
+.alran-editor.dark-theme i.font-color,
+.alran-editor.dark-theme i.font-family,
+.alran-editor.dark-theme .icon.font-family,
+.alran-editor.dark-theme i.bg-color,
+.alran-editor.dark-theme i.image,
+.alran-editor.dark-theme i.table,
+.alran-editor.dark-theme i.close,
+.alran-editor.dark-theme i.figma,
+.alran-editor.dark-theme i.poll,
+.alran-editor.dark-theme i.columns,
+.alran-editor.dark-theme i.tweet,
+.alran-editor.dark-theme i.youtube,
+.alran-editor.dark-theme i.align-left,
+.alran-editor.dark-theme .icon.left-align,
+.alran-editor.dark-theme i.left-align,
+.alran-editor.dark-theme i.align-center,
+.alran-editor.dark-theme .icon.center-align,
+.alran-editor.dark-theme i.center-align,
+.alran-editor.dark-theme i.align-right,
+.alran-editor.dark-theme .icon.right-align,
+.alran-editor.dark-theme i.right-align,
+.alran-editor.dark-theme i.align-justify,
+.alran-editor.dark-theme .icon.justify-align,
+.alran-editor.dark-theme i.justify-align,
+.alran-editor.dark-theme i.vertical-align-top,
+.alran-editor.dark-theme i.vertical-align-middle,
+.alran-editor.dark-theme i.vertical-align-bottom,
+.alran-editor.dark-theme i.indent,
+.alran-editor.dark-theme i.markdown,
+.alran-editor.dark-theme i.outdent,
+.alran-editor.dark-theme i.bug,
+.alran-editor.dark-theme i.undo,
+.alran-editor.dark-theme i.redo,
+.alran-editor.dark-theme i.sticky,
+.alran-editor.dark-theme i.mic,
+.alran-editor.dark-theme i.import,
+.alran-editor.dark-theme i.export,
+.alran-editor.dark-theme i.send,
+.alran-editor.dark-theme i.diagram-2,
+.alran-editor.dark-theme i.user,
+.alran-editor.dark-theme i.equation,
+.alran-editor.dark-theme i.gif,
+.alran-editor.dark-theme i.copy,
+.alran-editor.dark-theme i.clipboard,
+.alran-editor.dark-theme i.success,
+.alran-editor.dark-theme i.prettier,
+.alran-editor.dark-theme i.prettier-error,
+.alran-editor.dark-theme i.cut,
+.alran-editor.dark-theme .icon.paragraph,
+.alran-editor.dark-theme .icon.h1,
+.alran-editor.dark-theme .icon.h2,
+.alran-editor.dark-theme .icon.h3,
+.alran-editor.dark-theme .icon.h4,
+.alran-editor.dark-theme .icon.h5,
+.alran-editor.dark-theme .icon.h6,
+.alran-editor.dark-theme .icon.bullet-list,
+.alran-editor.dark-theme .icon.bullet,
+.alran-editor.dark-theme .icon.check-list,
+.alran-editor.dark-theme .icon.check,
+.alran-editor.dark-theme .icon.numbered-list,
+.alran-editor.dark-theme .icon.number,
+.alran-editor.dark-theme .icon.quote,
+.alran-editor.dark-theme .icon.code,
+.alran-editor.dark-theme .icon.table-of-contents,
+.alran-editor.dark-theme i.file-text,
+.alran-editor.dark-theme span.file-text {
   filter: invert(1);
 }
 
-.nimbalyst-editor.dark-theme i.chevron-down {
+.alran-editor.dark-theme i.chevron-down {
   filter: invert(1);
 }

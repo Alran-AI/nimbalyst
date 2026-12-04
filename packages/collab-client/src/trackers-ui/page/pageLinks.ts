@@ -3,8 +3,8 @@
  * them. Each host supplies a `PageLinksSource`: the desktop reads its local
  * relationship index, the web console the server's.
  */
-import { globalRegistry, relationInverseLabel } from '@nimbalyst/tracker-schema';
-import { resolveRelationshipType, type TrackerPageLink } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerRelationships';
+import { globalRegistry, relationInverseLabel } from '@alran/tracker-schema';
+import { resolveRelationshipType, type TrackerPageLink } from '@alran/runtime/plugins/TrackerPlugin/models/trackerRelationships';
 
 export type { TrackerPageLink };
 

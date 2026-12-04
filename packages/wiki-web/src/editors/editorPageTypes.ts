@@ -3,7 +3,7 @@
  * menu offers. Pure functions of the inlined manifests, so they test without a
  * build.
  */
-import type { BrowserExtensionManifest, BrowserExtensionNewFileContribution } from '@nimbalyst/web-editors/registry';
+import type { BrowserExtensionManifest, BrowserExtensionNewFileContribution } from '@alran/web-editors/registry';
 
 export interface WikiEditorMatch {
   extensionId: string;
@@ -17,7 +17,7 @@ export interface WikiNewPageType extends BrowserExtensionNewFileContribution {
 
 /**
  * The local wiki's editor page suffixes and the document type each is stored
- * as. Mirrors `DEFAULT_EDITOR_TYPES` in @nimbalyst/local-wiki, whose module is
+ * as. Mirrors `DEFAULT_EDITOR_TYPES` in @alran/local-wiki, whose module is
  * Node-only; a test keeps the two equal.
  */
 export const WIKI_EDITOR_PAGE_TYPES: Readonly<Record<string, string>> = {

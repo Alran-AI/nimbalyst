@@ -1,19 +1,19 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import ReactDOM from 'react-dom/client';
 import { Provider as JotaiProvider } from 'jotai';
-import { store } from '@nimbalyst/runtime/store';
-import { setInteractiveWidgetHost } from '@nimbalyst/runtime/store';
-// Deep imports to avoid the barrel @nimbalyst/runtime index which re-exports
+import { store } from '@alran/runtime/store';
+import { setInteractiveWidgetHost } from '@alran/runtime/store';
+// Deep imports to avoid the barrel @alran/runtime index which re-exports
 // Lexical plugins, TrackerPlugin, etc. and transitively pulls in
 // Excalidraw (~18MB), Mermaid, and other heavy deps. The barrel's `export *`
 // prevents tree-shaking, producing a ~25MB bundle that crashes WKWebView.
-import { AgentTranscriptPanel } from '@nimbalyst/runtime/ui/AgentTranscript/components/AgentTranscriptPanel';
-import { noopInteractiveWidgetHost } from '@nimbalyst/runtime/ui/AgentTranscript/components/CustomToolWidgets/InteractiveWidgetHost';
-import { projectRawMessagesToViewMessages } from '@nimbalyst/runtime/ai/server/transcript/projectRawMessages';
-import type { RawMessage } from '@nimbalyst/runtime/ai/server/transcript/TranscriptTransformer';
-import type { TranscriptViewMessage } from '@nimbalyst/runtime/ai/server/transcript/TranscriptProjector';
-import type { SessionData } from '@nimbalyst/runtime/ai/server/types';
-import type { InteractiveWidgetHost } from '@nimbalyst/runtime/ui/AgentTranscript/components/CustomToolWidgets/InteractiveWidgetHost';
+import { AgentTranscriptPanel } from '@alran/runtime/ui/AgentTranscript/components/AgentTranscriptPanel';
+import { noopInteractiveWidgetHost } from '@alran/runtime/ui/AgentTranscript/components/CustomToolWidgets/InteractiveWidgetHost';
+import { projectRawMessagesToViewMessages } from '@alran/runtime/ai/server/transcript/projectRawMessages';
+import type { RawMessage } from '@alran/runtime/ai/server/transcript/TranscriptTransformer';
+import type { TranscriptViewMessage } from '@alran/runtime/ai/server/transcript/TranscriptProjector';
+import type { SessionData } from '@alran/runtime/ai/server/types';
+import type { InteractiveWidgetHost } from '@alran/runtime/ui/AgentTranscript/components/CustomToolWidgets/InteractiveWidgetHost';
 import './styles.css';
 
 // ============================================================================
@@ -360,7 +360,7 @@ function TranscriptApp() {
   const transcriptRefsRef = useRef<Map<string, TranscriptHandle>>(new Map());
   const sessionDataRefsRef = useRef<Map<string, SessionData>>(new Map());
 
-  // Set up the bridge on window.nimbalyst - runs once on mount, never re-runs
+  // Set up the bridge on window.alran - runs once on mount, never re-runs
   useEffect(() => {
     // Deltas and metadata updates are computed by Kotlin against ITS idea of
     // the current session. If the two sides have drifted, grafting them onto
@@ -382,12 +382,12 @@ function TranscriptApp() {
     };
 
     // Debug helpers are always attached but answer only when native has set
-    // window.__nimbalystDebug (debug builds). There is no document-start
+    // window.__alranDebug (debug builds). There is no document-start
     // script hook here, so the flag can land after mount.
     const debugOnly = <T,>(fn: () => T) => (): T | null =>
-      (window as any).__nimbalystDebug === true ? fn() : null;
+      (window as any).__alranDebug === true ? fn() : null;
 
-    const nimbalyst: Record<string, unknown> = {
+    const alran: Record<string, unknown> = {
       // Returns the sessionId now active so native can verify the transcript
       // on screen is the one it asked for. The WebView is pooled, so an
       // unverified load can leave the previous session's transcript visible.
@@ -575,12 +575,12 @@ function TranscriptApp() {
       })),
     };
 
-    (window as any).nimbalyst = nimbalyst;
+    (window as any).alran = alran;
 
     postToNative({ type: 'ready' });
 
     return () => {
-      delete (window as any).nimbalyst;
+      delete (window as any).alran;
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

@@ -1,6 +1,6 @@
 # Render Performance
 
-How to find unnecessary React re-renders in Nimbalyst, and how to keep them from coming back.
+How to find unnecessary React re-renders in Alran, and how to keep them from coming back.
 
 The recurring failure: several AI sessions stream at once and the renderer repaints the session list, the transcript, the diff panes and the files-edited sidebar far more often than anyone can perceive. Nothing about a component's source tells you this is happening — you have to measure it.
 

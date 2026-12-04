@@ -32,7 +32,7 @@ import {
 } from '../../../editor/plugins/EmbedPlugin/EmbeddedFileNode';
 import { setEmbeddableExtensions } from '../../../editor/plugins/EmbedPlugin/embeddableExtensions';
 
-const ORG_TARGET = 'nimbalyst://doc/mockup-1?orgId=team-1';
+const ORG_TARGET = 'alran://doc/mockup-1?orgId=team-1';
 
 type TypeaheadProps = {
   options: Array<{ id: string }>;
@@ -162,7 +162,7 @@ describe('collab `@` reference insertion', () => {
         {
           documentId: 'spec-1',
           title: 'Product spec',
-          target: 'nimbalyst://doc/spec-1?orgId=team-1',
+          target: 'alran://doc/spec-1?orgId=team-1',
           embedType: '.md',
         },
       ],
@@ -190,7 +190,7 @@ describe('collab `@` reference insertion', () => {
  * left inert text.
  */
 describe('collab reference paste', () => {
-  const SPEC_TARGET = 'nimbalyst://doc/spec-1?orgId=team-1';
+  const SPEC_TARGET = 'alran://doc/spec-1?orgId=team-1';
 
   function sourceWithSpec(): CollabReferenceSource {
     return {
@@ -296,7 +296,7 @@ describe('collab reference paste', () => {
   it('leaves a link to an unknown document as text rather than guessing a title', async () => {
     const harness = renderTypeahead(sourceWithSpec());
 
-    expect(await pasteInto(harness, 'nimbalyst://doc/not-shared-with-me?orgId=team-1')).toBe(false);
+    expect(await pasteInto(harness, 'alran://doc/not-shared-with-me?orgId=team-1')).toBe(false);
 
     harness.editor.getEditorState().read(() => {
       expect($getRoot().getChildren().some($isEmbeddedFileNode)).toBe(false);
@@ -314,11 +314,11 @@ describe('collab reference paste', () => {
   });
 
   it('turns a pasted link the source owns into a reference, whatever its scheme', async () => {
-    const PERSONAL_TARGET = 'https://console.nimbalyst.com/app/page/drawing-1';
+    const PERSONAL_TARGET = 'https://console.alran.dev/app/page/drawing-1';
     const harness = renderTypeahead({
       listOptions: () => [{ documentId: 'drawing-1', title: 'Architecture', target: PERSONAL_TARGET, icon: 'person' }],
       openReference: () => {},
-      ownsTarget: (target) => target.startsWith('https://console.nimbalyst.com/app/'),
+      ownsTarget: (target) => target.startsWith('https://console.alran.dev/app/'),
     });
 
     expect(await pasteInto(harness, PERSONAL_TARGET)).toBe(true);
@@ -329,7 +329,7 @@ describe('collab reference paste', () => {
 /** A local file's `@` lists its files after the source's pages; a page's lists only pages. */
 it('lists local files after the pages only when the source asks for them', async () => {
   const source: CollabReferenceSource = {
-    listOptions: () => [{ documentId: 'spec-1', title: 'Product spec', target: 'nimbalyst://doc/spec-1?orgId=team-1' }],
+    listOptions: () => [{ documentId: 'spec-1', title: 'Product spec', target: 'alran://doc/spec-1?orgId=team-1' }],
     openReference: () => {},
   };
   const page = renderTypeahead(source);

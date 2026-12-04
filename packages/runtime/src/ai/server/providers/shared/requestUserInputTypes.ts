@@ -19,7 +19,7 @@ import type {
   StructuredInputReorderItem,
   StructuredInputSingleSelectField,
   StructuredInputSingleSelectOption,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 
 export type RequestUserInputBaseField = StructuredInputBaseField;
 export type RequestUserInputMultiSelectItem = StructuredInputMultiSelectItem;

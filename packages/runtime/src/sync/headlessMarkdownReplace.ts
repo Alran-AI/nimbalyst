@@ -17,7 +17,7 @@
  * diverged would be a second, untested set of edit semantics reachable only
  * when nobody is looking (a guess-on-failure path once duplicated content).
  *
- * Must stay React-, DOM- and CSS-free; `@nimbalyst/markdown-ydoc` bundles it.
+ * Must stay React-, DOM- and CSS-free; `@alran/markdown-ydoc` bundles it.
  */
 import type { Transformer } from '@lexical/markdown';
 import type { LexicalEditor } from 'lexical';

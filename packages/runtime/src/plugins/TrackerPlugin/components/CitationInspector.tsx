@@ -30,7 +30,7 @@ import {
   validateCitationLocator,
   type CitationFieldValue,
   type CitationRelation,
-} from '@nimbalyst/tracker-schema';
+} from '@alran/tracker-schema';
 import { MaterialSymbol } from '../../../ui/icons/MaterialSymbol';
 import { formatDateTimeDisplay } from './TrackerFieldEditor';
 

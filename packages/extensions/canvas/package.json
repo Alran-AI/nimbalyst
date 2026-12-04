@@ -1,7 +1,7 @@
 {
-  "name": "@nimbalyst/canvas",
+  "name": "@alran/canvas",
   "version": "1.0.0",
   "private": true,
   "description": "Authoring guidance for Project Canvas boards",
-  "author": "Nimbalyst"
+  "author": "Alran"
 }

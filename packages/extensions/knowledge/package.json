@@ -1,9 +1,9 @@
 {
-  "name": "@nimbalyst/knowledge",
+  "name": "@alran/knowledge",
   "version": "1.0.0",
   "private": true,
   "description": "Knowledge graph ontology, authoring guidance, and the curator's Jev sorter",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "type": "module",
   "main": "dist/index.js",
   "types": "src/index.tsx",

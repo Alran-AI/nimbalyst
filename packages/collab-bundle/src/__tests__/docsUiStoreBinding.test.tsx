@@ -6,8 +6,8 @@ import {
   CollabSidebar,
   createCollabDocsSession,
   pruneCollabDocsSession,
-} from '@nimbalyst/collab-bundle/docs-ui';
-import { asTeamMemberId } from '@nimbalyst/collab-bundle/editor';
+} from '@alran/collab-bundle/docs-ui';
+import { asTeamMemberId } from '@alran/collab-bundle/editor';
 
 const SCOPE_KEY = 'built-docs-ui-store-binding';
 

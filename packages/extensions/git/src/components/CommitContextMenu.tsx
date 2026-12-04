@@ -8,7 +8,7 @@ import {
   useDismiss,
   useRole,
 } from '@floating-ui/react';
-import { copyToClipboard } from '@nimbalyst/extension-sdk';
+import { copyToClipboard } from '@alran/extension-sdk';
 
 interface GitCommit {
   hash: string;

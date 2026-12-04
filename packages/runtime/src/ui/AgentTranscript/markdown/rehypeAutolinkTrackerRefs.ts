@@ -2,10 +2,10 @@
  * rehype plugin: autolink bare tracker keys in transcript markdown.
  *
  * Agents frequently mention tracker items as plain text (`NIM-1639`, often
- * bolded) rather than as the `[NIM-1639](nimbalyst://NIM-1639)` link form the
+ * bolded) rather than as the `[NIM-1639](alran://NIM-1639)` link form the
  * renderer turns into a live status chip. Those bare mentions render as dead
  * text. This plugin walks the hast tree, finds tracker-key substrings inside
- * text nodes, and wraps them in `<a href="nimbalyst://KEY">` elements — the
+ * text nodes, and wraps them in `<a href="alran://KEY">` elements — the
  * renderer's `a` override already recognizes that URN and renders a
  * `TrackerReferenceChip`.
  *
@@ -16,7 +16,7 @@
  *
  * Skipped subtrees:
  * - `<pre>` (fenced code blocks) and `<a>` (already-linked text, including the
- *   author-written `[NIM-123](nimbalyst://…)` links) are never touched.
+ *   author-written `[NIM-123](alran://…)` links) are never touched.
  * - Inline `<code>` is linked ONLY when the whole node's trimmed content is a
  *   single tracker key (`` `NIM-123` `` -> chip). A key embedded in larger
  *   inline code (`` `run NIM-123 now` ``) is left intact so code samples aren't

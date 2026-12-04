@@ -18,7 +18,7 @@
  * after the editor published it. Derived from the ref and the position, both of
  * which are stable for a given request snapshot.
  */
-import type { FeedbackArtifact, FeedbackAskArtifact } from '@nimbalyst/collab-protocol';
+import type { FeedbackArtifact, FeedbackAskArtifact } from '@alran/collab-protocol';
 import type { FeedbackArtifactDetailEntry } from './FeedbackArtifactDetailPopover';
 /**
  * The index is part of the id on purpose. Two subjects can legitimately name

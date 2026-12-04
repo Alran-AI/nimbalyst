@@ -3,7 +3,7 @@ import { expect, it, vi } from 'vitest';
 import { asTeamJwt, asTeamMemberId } from '../../auth/jwtScopes';
 import { TeamSyncProvider } from '../TeamSync';
 import { onTeamPageLinksChanged } from '../teamPageLinks';
-import type { PageLinkEntry } from '@nimbalyst/collab-protocol';
+import type { PageLinkEntry } from '@alran/collab-protocol';
 
 it('matches each links query to its response, answers null offline, and tells Links sections to ask again', async () => {
   const listeners = new Map<string, Array<(event: any) => void>>();

@@ -7,7 +7,7 @@
  * exception -- see `FeedbackRespondOptionCards`.
  */
 import React from 'react';
-import { type FeedbackAnswer, type FeedbackAsk, type FeedbackAskArtifact } from '@nimbalyst/collab-protocol';
+import { type FeedbackAnswer, type FeedbackAsk, type FeedbackAskArtifact } from '@alran/collab-protocol';
 import { type FeedbackOptionPreviewRenderer } from './FeedbackRespondOptionCards';
 import type { FeedbackArtifactDetailRenderer } from './FeedbackArtifactDetailPopover';
 import type { FeedbackArtifactActionResolver } from './FeedbackArtifactSubjects';

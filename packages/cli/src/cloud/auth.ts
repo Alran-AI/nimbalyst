@@ -2,7 +2,7 @@
  * `nim login` (device flow against our authorization server), transparent
  * refresh, and the bearer fetch every wiki call goes through.
  *
- * The user approves the device code on the console with their Nimbalyst Teams
+ * The user approves the device code on the console with their Alran Teams
  * sign-in; the CLI only ever holds the server's access and refresh tokens. The
  * earlier GitHub device flow plus `/oauth/github/exchange` is kept behind
  * `NIM_GITHUB_NATIVE=on`.
@@ -77,7 +77,7 @@ export function boundedExpiresMs(seconds: unknown): number {
 }
 
 interface DeviceFlow {
-  /** Who is asking the user to approve, for messages ("Nimbalyst", "GitHub"). */
+  /** Who is asking the user to approve, for messages ("Alran", "GitHub"). */
   label: string;
   codeUrl: string;
   tokenUrl: string;
@@ -162,13 +162,13 @@ async function runDeviceFlow(
 }
 
 /** `nim login`: the device flow against our own authorization server; stores the tokens. */
-export async function nimbalystDeviceLogin(
+export async function alranDeviceLogin(
   server: string,
   onPrompt: (userCode: string, verificationUri: string, verificationUriComplete?: string) => void,
   options: DeviceLoginOptions = {},
 ): Promise<StoredCredentials> {
   const body = await runDeviceFlow(
-    { label: 'Nimbalyst', codeUrl: `${server}/oauth/device/code`, tokenUrl: `${server}/oauth/token`, clientId: NIM_CLI_CLIENT_ID },
+    { label: 'Alran', codeUrl: `${server}/oauth/device/code`, tokenUrl: `${server}/oauth/token`, clientId: NIM_CLI_CLIENT_ID },
     onPrompt,
     options,
   );

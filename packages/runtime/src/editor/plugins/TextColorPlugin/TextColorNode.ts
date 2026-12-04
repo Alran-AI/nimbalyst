@@ -74,7 +74,7 @@ export class TextColorNode extends ElementNode {
 
   static importDOM(): DOMConversionMap | null {
     return {
-      // Only spans this node wrote (copy and paste inside Nimbalyst). Colored
+      // Only spans this node wrote (copy and paste inside Alran). Colored
       // spans in HTML pasted from elsewhere stay plain text, so pasting a web
       // page does not fill the markdown with arbitrary colors.
       span: (element: HTMLElement) => {

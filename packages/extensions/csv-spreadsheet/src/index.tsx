@@ -4,7 +4,7 @@
  * Registers the SpreadsheetEditor as a custom editor for CSV files.
  */
 
-import type { ExtensionContext } from '@nimbalyst/extension-sdk';
+import type { ExtensionContext } from '@alran/extension-sdk';
 import { SpreadsheetEditor } from './components/SpreadsheetEditor';
 import { CsvCollabContentAdapter } from './collab/CsvCollabContentAdapter';
 import { aiTools as csvAITools } from './aiTools';

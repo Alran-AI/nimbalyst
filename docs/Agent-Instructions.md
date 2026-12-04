@@ -1,6 +1,6 @@
-# Agent Instructions for Nimbalyst Integration
+# Agent Instructions for Alran Integration
 
-This document provides concise instructions for AI agents working with projects that use Nimbalyst's structured planning and tracking systems.
+This document provides concise instructions for AI agents working with projects that use Alran's structured planning and tracking systems.
 
 ## Plan Documents
 

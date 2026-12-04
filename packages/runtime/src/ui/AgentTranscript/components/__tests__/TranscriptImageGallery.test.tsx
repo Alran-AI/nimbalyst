@@ -7,9 +7,6 @@ import { collectTranscriptImages } from '../../utils/transcriptImages';
 import { MessageSegment } from '../MessageSegment';
 import { EditorScreenshotWidget } from '../CustomToolWidgets/EditorScreenshotWidget';
 
-vi.mock('posthog-js/react', () => ({
-  usePostHog: () => ({ capture: vi.fn() }),
-}));
 
 const PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
@@ -49,9 +46,9 @@ const screenshotResult = [{ type: 'image', source: { type: 'base64', data: PIXEL
 describe('collectTranscriptImages', () => {
   it('lists every image in transcript order, including sub-agent tool calls, and skips charts and failed screenshots', () => {
     const user = makeMessage({ type: 'user_message', attachments: [attachment('a1', 'one.png'), { ...attachment('pdf', 'doc.pdf'), type: 'pdf' as const }] });
-    const shot = makeTool('mcp__nimbalyst-mcp__capture_editor_screenshot', { file_path: '/w/a.mockup.html' }, screenshotResult);
+    const shot = makeTool('mcp__alran-mcp__capture_editor_screenshot', { file_path: '/w/a.mockup.html' }, screenshotResult);
     const failedShot = makeTool('capture_editor_screenshot', { file_path: '/w/b.mockup.html' }, 'boom', { isError: true });
-    const display = makeTool('mcp__nimbalyst__display_to_user', { items: [
+    const display = makeTool('mcp__alran__display_to_user', { items: [
       { description: 'Chart', chart: { chartType: 'bar', data: [], xAxisKey: 'x', yAxisKey: 'y' } },
       { description: 'Shot B', image: { path: '/tmp/b.png' } },
     ] }, 'ok');

@@ -18,7 +18,7 @@
  * a description of exactly what was dropped so it can be said out loud.
  */
 
-import type { TrackerFieldFilter, TrackerFilterSet } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
+import type { TrackerFieldFilter, TrackerFilterSet } from '@alran/runtime/plugins/TrackerPlugin/models';
 import type { TrackerFilterChip } from './model';
 import type { TrackerItemFilterDefinition } from './trackerSavedViews';
 

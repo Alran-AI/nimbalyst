@@ -18,7 +18,7 @@ import { INSERT_CODE_EXCERPT_COMMAND } from '../../plugins/CodeExcerptPlugin/Cod
 import '../../plugins/CodeExcerptPlugin/codeExcerptBlockMenu';
 import { setExtensionContributions } from '../extensionContributionsStore';
 
-const NAME = '@nimbalyst/editor/code-excerpt';
+const NAME = '@alran/editor/code-excerpt';
 
 export const CodeExcerptExtension = defineExtension({
   name: NAME,

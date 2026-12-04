@@ -6,9 +6,9 @@ import { DataStore, gatherGrouping } from '@revolist/revogrid';
 // exercises the pinned runtime bundle that patch-package repairs.
 // @ts-expect-error Internal generated module has no public declaration.
 import { M as ColumnService } from '../../../../../node_modules/@revolist/revogrid/dist/esm/column.service-8pPNyrKn.js';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { globalRegistry, type TrackerDataModel } from '@nimbalyst/runtime/plugins/TrackerPlugin/models';
-import { resolveColumnsForType } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { globalRegistry, type TrackerDataModel } from '@alran/runtime/plugins/TrackerPlugin/models';
+import { resolveColumnsForType } from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 import {
   buildGridColumns,
   buildGridActionsColumn,
@@ -271,7 +271,7 @@ describe('buildGridColumns', () => {
   /**
    * A value is one pill because it is one value, not because it happens to
    * contain no comma: joining the resolved titles and re-splitting them on
-   * ', ' tore "Tampa, FL client meeting" into two chips (nimbalyst#1424).
+   * ', ' tore "Tampa, FL client meeting" into two chips (alran#1424).
    */
   it('renders one pill per value even when a value contains a comma', () => {
     registerType();

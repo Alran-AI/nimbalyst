@@ -4,7 +4,7 @@ import {
   type TeamInboxMaterializedDelivery,
   type TeamInboxOrgDescriptor,
   type TeamInboxSnapshot,
-} from '@nimbalyst/collab-bundle/inbox';
+} from '@alran/collab-bundle/inbox';
 
 const descriptor = null as unknown as TeamInboxOrgDescriptor;
 const delivery = null as unknown as TeamInboxMaterializedDelivery;

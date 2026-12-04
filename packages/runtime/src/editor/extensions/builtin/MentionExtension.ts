@@ -9,7 +9,7 @@ import { defineExtension } from 'lexical';
 import { MentionNode, MENTION_TRANSFORMERS } from '../../plugins/MentionPlugin/MentionNode';
 import { setExtensionContributions } from '../extensionContributionsStore';
 
-const NAME = '@nimbalyst/editor/mention';
+const NAME = '@alran/editor/mention';
 
 export const MentionExtension = defineExtension({
   name: NAME,

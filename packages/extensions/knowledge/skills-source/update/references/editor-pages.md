@@ -26,7 +26,7 @@ Create the page with `createSharedDoc` (`documentType`, `title`, `parentFolderId
 A file that already exists in the repository is copied in with `importFileToPages`; never link its path. A Personal page can be any of these types too, but the editors' tools reach Team pages only: write a Personal page's whole file as `initialContent`, or build it as a file and copy it in.
 <!-- /desktop-only -->
 <!-- remote-only -->
-On the team wiki, pages created from a terminal are markdown only. To show an editor page that already exists in the team wiki, embed it (below) with the ids `listPages` returns. When a page needs a new drawing, spreadsheet or HTML page, put a mermaid block or a table in the page for now, and tell the person they can make the editor page in Nimbalyst (or copy a file in with Copy to Wiki...).
+On the team wiki, pages created from a terminal are markdown only. To show an editor page that already exists in the team wiki, embed it (below) with the ids `listPages` returns. When a page needs a new drawing, spreadsheet or HTML page, put a mermaid block or a table in the page for now, and tell the person they can make the editor page in Alran (or copy a file in with Copy to Wiki...).
 
 <!-- /remote-only -->
 <!-- local-only -->
@@ -38,11 +38,11 @@ On a local wiki, create the page with `createSharedDoc` (`documentType`, `title`
 A link alone in its paragraph shows the page live inside the one that links it. The title sets its size; leave it out to use the default.
 
 <!-- desktop-only -->
-- Team: `[Login flow](nimbalyst://doc/<documentId>?orgId=<orgId> "embedType=.excalidraw width=1000 height=600")`, with `orgId` from `listPages` (`consoleScope`) and the page's `id`. `embedType` is the file suffix from the table above and is required: an ordinary console link to the page stays a link.
-- Personal: `[Login flow](https://console.nimbalyst.com/app/page/<id> "embedType=.excalidraw width=1000 height=600")`.
+- Team: `[Login flow](alran://doc/<documentId>?orgId=<orgId> "embedType=.excalidraw width=1000 height=600")`, with `orgId` from `listPages` (`consoleScope`) and the page's `id`. `embedType` is the file suffix from the table above and is required: an ordinary console link to the page stays a link.
+- Personal: `[Login flow](https://console.alran.dev/app/page/<id> "embedType=.excalidraw width=1000 height=600")`.
 <!-- /desktop-only -->
 <!-- remote-only -->
-- `[Login flow](nimbalyst://doc/<documentId>?orgId=<orgId> "embedType=.excalidraw width=1000 height=600")`, with `orgId` from `listPages` (`consoleScope`) and the page's `id`. `embedType` is the file suffix from the table above and is required: an ordinary console link to the page stays a link.
+- `[Login flow](alran://doc/<documentId>?orgId=<orgId> "embedType=.excalidraw width=1000 height=600")`, with `orgId` from `listPages` (`consoleScope`) and the page's `id`. `embedType` is the file suffix from the table above and is required: an ordinary console link to the page stays a link.
 <!-- /remote-only -->
 <!-- local-only -->
 - On a local wiki: `[Login flow](Login%20flow.excalidraw "id=<id> width=1000 height=600")`, the path relative to the linking page's file, as for any local link.
@@ -56,7 +56,7 @@ Embedded editor pages render live in the desktop app and in the team web console
 
 A complete HTML document. It runs in a sandbox: scripts, styles, fonts and images may load over https (a library from a CDN is fine), but fetch, XHR and WebSocket are blocked and the page cannot reach the app. Put the data the page shows in the file itself.
 
-- **Links navigate the app.** An ordinary `<a href>` opens its target in Nimbalyst: a console page link opens that page, `nimbalyst://NIM-123` opens that item, and a relative path opens that wiki file. For an SVG or a canvas where clicks are hit-tested in script, call `window.nimbalyst.navigate(href, { newTab: false })`.
+- **Links navigate the app.** An ordinary `<a href>` opens its target in Alran: a console page link opens that page, `alran://NIM-123` opens that item, and a relative path opens that wiki file. For an SVG or a canvas where clicks are hit-tested in script, call `window.alran.navigate(href, { newTab: false })`.
 - **Theme.** The app's colors are set as CSS variables on `:root`, with `color-scheme` and a `data-color-scheme` attribute of `light` or `dark`. Use them instead of fixed colors: `--nim-bg`, `--nim-bg-secondary`, `--nim-bg-tertiary`, `--nim-bg-hover`, `--nim-text`, `--nim-text-muted`, `--nim-text-faint`, `--nim-border`, `--nim-primary`, `--nim-link`, `--nim-success`, `--nim-warning`, `--nim-error`, `--nim-info`.
 - **Embedded, it is interactive at once**: readers click and scroll inside it without selecting it first. Its height follows its content unless the link sets `height=`.
 
@@ -79,10 +79,10 @@ A module map whose boxes open the module pages:
 <body>
 <div class="map">
   <div class="layer">Clients</div>
-  <a href="https://console.nimbalyst.com/org/<orgId>/project/<projectId>/page/item/MOD-1">Desktop app<small>Electron, editors</small></a>
-  <a href="https://console.nimbalyst.com/org/<orgId>/project/<projectId>/page/item/MOD-2">Web console<small>Team pages in a browser</small></a>
+  <a href="https://console.alran.dev/org/<orgId>/project/<projectId>/page/item/MOD-1">Desktop app<small>Electron, editors</small></a>
+  <a href="https://console.alran.dev/org/<orgId>/project/<projectId>/page/item/MOD-2">Web console<small>Team pages in a browser</small></a>
   <div class="layer">Server</div>
-  <a href="https://console.nimbalyst.com/org/<orgId>/project/<projectId>/page/item/MOD-3">Collab server<small>Workers, Durable Objects</small></a>
+  <a href="https://console.alran.dev/org/<orgId>/project/<projectId>/page/item/MOD-3">Collab server<small>Workers, Durable Objects</small></a>
 </div>
 </body>
 </html>
@@ -122,7 +122,7 @@ title: Launch plan
 A Prisma schema whose first line is the layout comment. Leave `positions` empty and the editor lays the models out.
 
 ```prisma
-// @nimbalyst {"viewport":{"x":0,"y":0,"zoom":1},"positions":{},"entityViewMode":"standard"}
+// @alran {"viewport":{"x":0,"y":0,"zoom":1},"positions":{},"entityViewMode":"standard"}
 
 datasource db {
   provider = "postgresql"
@@ -149,10 +149,10 @@ A standalone HTML document with inline CSS and no external files: one screen, dr
 
 ### csv
 
-Plain CSV. An optional first line `# nimbalyst: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":0}` sets the header rows; without it, a first row of text is taken as the header. A cell starting with `=` is a formula with A1 references. Quote a cell that holds a comma or a quote.
+Plain CSV. An optional first line `# alran: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":0}` sets the header rows; without it, a first row of text is taken as the header. A cell starting with `=` is a formula with A1 references. Quote a cell that holds a comma or a quote.
 
 ```csv
-# nimbalyst: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":0}
+# alran: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":0}
 Plan,Seats,Price,Monthly
 Team,10,12,=B2*C2
 Business,50,10,=B3*C3
@@ -185,16 +185,16 @@ assert yearly > 0 USD
 
 ### canvas
 
-JSON Canvas: `{"nodes": [...], "edges": [...]}`. Every node has `id`, `type`, `x`, `y`, `width`, `height`. A card that shows a page live carries both the spec field and `x-nimbalyst.reference`:
+JSON Canvas: `{"nodes": [...], "edges": [...]}`. Every node has `id`, `type`, `x`, `y`, `width`, `height`. A card that shows a page live carries both the spec field and `x-alran.reference`:
 
 <!-- desktop-only -->
-- A team page: `"type": "link", "url": "nimbalyst://doc/<orgId>/<documentId>"`, with `"x-nimbalyst": {"reference": {"kind": "doc", "uri": "<the same url>"}, "label": "Login"}`.
+- A team page: `"type": "link", "url": "alran://doc/<orgId>/<documentId>"`, with `"x-alran": {"reference": {"kind": "doc", "uri": "<the same url>"}, "label": "Login"}`.
 <!-- /desktop-only -->
 <!-- remote-only -->
-- A team page: `"type": "link", "url": "nimbalyst://doc/<orgId>/<documentId>"`, with `"x-nimbalyst": {"reference": {"kind": "doc", "uri": "<the same url>"}, "label": "Login"}`.
+- A team page: `"type": "link", "url": "alran://doc/<orgId>/<documentId>"`, with `"x-alran": {"reference": {"kind": "doc", "uri": "<the same url>"}, "label": "Login"}`.
 <!-- /remote-only -->
 <!-- local-only -->
-- A local wiki page: `"type": "file", "file": "<path>"`, with `"x-nimbalyst": {"reference": {"kind": "file", "path": "<the same path>"}, "label": "Login"}`. The path is relative to the repository root: the wiki folder plus the page's `path` from `listPages`.
+- A local wiki page: `"type": "file", "file": "<path>"`, with `"x-alran": {"reference": {"kind": "file", "path": "<the same path>"}, "label": "Login"}`. The path is relative to the repository root: the wiki folder plus the page's `path` from `listPages`.
 <!-- /local-only -->
 - A note: `"type": "text", "text": "..."` (plain text, not markdown).
 - Edges: `{"id": "e1", "fromNode": "a", "toNode": "b", "label": "then"}`.

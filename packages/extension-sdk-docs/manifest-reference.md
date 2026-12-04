@@ -72,7 +72,7 @@ Short description of what your extension does.
 Author or organization name.
 
 ```json
-"author": "Nimbalyst"
+"author": "Alran"
 ```
 
 ### `styles`
@@ -149,8 +149,8 @@ by both renderer-side code (e.g., `host.data.query()`) and backend modules
 (when they call back into the host). Catalog ids:
 
 - `workspace-files`
-- `nimbalyst-database-read`
-- `nimbalyst-database-write`
+- `alran-database-read`
+- `alran-database-write`
 - `secrets-read`
 - `mcp-server-register`
 
@@ -161,7 +161,7 @@ allowlist, and the consent flow.
 
 ## Contributions
 
-The `contributions` object declares what your extension adds to Nimbalyst.
+The `contributions` object declares what your extension adds to Alran.
 
 ### `customEditors`
 
@@ -335,7 +335,7 @@ Bundle a Claude Code plugin with the extension.
 
 ### `agentWorkflows`
 
-Bundle provider-neutral agent workflows that Nimbalyst can export to supported
+Bundle provider-neutral agent workflows that Alran can export to supported
 agent providers such as Claude Code and Codex.
 
 ```json
@@ -513,11 +513,11 @@ APIs.
 
 ```json
 {
-  "id": "com.nimbalyst.csv-tools",
+  "id": "com.alran.csv-tools",
   "name": "CSV Tools",
   "version": "1.0.0",
   "description": "Custom CSV editing and AI helpers",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.js",
   "styles": "dist/index.css",
   "apiVersion": "1.0.0",
@@ -573,9 +573,9 @@ For `customEditors`, each pattern is a file name suffix.
 | `*.csv` | Any file whose name ends in `.csv` |
 | `*.mockup.html` | Any file whose name ends in `.mockup.html`. The longest matching suffix wins, so this beats `*.html` |
 
-List one pattern per extension, for example `["*.csv", "*.tsv"]`. Brace sets like `*.{csv,tsv}`, folder patterns like `data/*.json` and `**` never match a custom editor. Patterns that start with `*.` are also registered as a file type in the main process. Files whose last extension is registered this way, such as `.excalidraw`, show up in `@` file mentions, and types Nimbalyst would otherwise refuse to open, such as `.pdf`, are allowed. Only the last extension is checked, so `*.mockup.html` adds nothing there.
+List one pattern per extension, for example `["*.csv", "*.tsv"]`. Brace sets like `*.{csv,tsv}`, folder patterns like `data/*.json` and `**` never match a custom editor. Patterns that start with `*.` are also registered as a file type in the main process. Files whose last extension is registered this way, such as `.excalidraw`, show up in `@` file mentions, and types Alran would otherwise refuse to open, such as `.pdf`, are allowed. Only the last extension is checked, so `*.mockup.html` adds nothing there.
 
-The one other form is a `virtual://` prefix, such as `virtual://com.nimbalyst.browser/*`. It matches fileless tabs opened by a `newFileMenu` item with `action: "openVirtualTab"`, not files.
+The one other form is a `virtual://` prefix, such as `virtual://com.alran.browser/*`. It matches fileless tabs opened by a `newFileMenu` item with `action: "openVirtualTab"`, not files.
 
 For `documentHeaders`, a pattern is either `*.ext` or a path pattern that contains `/`.
 
@@ -588,7 +588,7 @@ Document headers ignore patterns of any other form.
 
 ## Validation Notes
 
-Nimbalyst validates your manifest on load. Common errors:
+Alran validates your manifest on load. Common errors:
 
 - Missing required top-level fields: `id`, `name`, `version`, or `main`
 - `aiTools` contains objects instead of tool-name strings

@@ -1,5 +1,5 @@
 /**
- * Codex approval requests (#1884): mapping Nimbalyst permission answers onto
+ * Codex approval requests (#1884): mapping Alran permission answers onto
  * the app-server's v2 decisions, and the text shown when Codex reports an item
  * as `declined`.
  */
@@ -15,7 +15,7 @@ import type {
 export const DECLINED_COMMAND_RESULT = 'Command not run: the approval request was declined.';
 export const DECLINED_FILE_CHANGE_RESULT = 'Edit not applied: the approval request was declined.';
 
-/** The subset of a Nimbalyst permission answer these mappings read. */
+/** The subset of a Alran permission answer these mappings read. */
 export interface CodexPermissionAnswer {
   decision: 'allow' | 'deny';
   scope: 'once' | 'session' | 'always' | 'always-all';
@@ -72,7 +72,7 @@ export function commandApprovalDecision(
   ) {
     return { acceptWithExecpolicyAmendment: { execpolicy_amendment: amendment } };
   }
-  // Nimbalyst remembers session and Always approvals itself, so a plain
+  // Alran remembers session and Always approvals itself, so a plain
   // accept is still answered without a prompt next time.
   return isAvailable(params, 'acceptForSession') ? 'acceptForSession' : 'accept';
 }

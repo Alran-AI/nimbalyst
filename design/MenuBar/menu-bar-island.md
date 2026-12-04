@@ -10,7 +10,7 @@ macOS only. Windows and Linux keep the existing tray icon and flat session menu.
 
 ## Turning it on
 
-Right-click the Nimbalyst tray icon:
+Right-click the Alran tray icon:
 
 - **Show Fleet Status** toggles the strip on and off, independently of the tray icon itself.
 - **Fleet Status Style** picks the renderer: **Menu Bar Item** (a bitmap drawn into the tray item, the default) or **Island** (this feature, a floating pill centered in the menu bar).

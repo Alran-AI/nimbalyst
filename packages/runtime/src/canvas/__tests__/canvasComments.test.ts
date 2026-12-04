@@ -14,7 +14,7 @@ import * as Y from 'yjs';
 import type {
   CollaborativeCommentsSnapshot,
   CollaborativeCommentThread,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 import {
   canvasCollabCodec,
@@ -45,7 +45,7 @@ const BOARD = JSON.stringify({
       y: 0,
       width: 400,
       height: 300,
-      'x-nimbalyst': { label: 'Pricing model' },
+      'x-alran': { label: 'Pricing model' },
     },
     {
       id: 'card-notes',

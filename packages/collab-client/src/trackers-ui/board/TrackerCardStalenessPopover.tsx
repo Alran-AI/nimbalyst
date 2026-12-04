@@ -11,12 +11,12 @@ import {
   useRole,
   type ReferenceElement,
 } from '@floating-ui/react';
-import { windowControlsClearance } from '@nimbalyst/runtime/ui/floating/windowControlsClearance';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
+import { windowControlsClearance } from '@alran/runtime/ui/floating/windowControlsClearance';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
 import {
   resolvePlanStatusDriftPresentation,
   shortSha,
-} from '@nimbalyst/collab-client/trackers';
+} from '@alran/collab-client/trackers';
 
 export interface TrackerCardStalenessPopoverProps {
   item: TrackerRecord;

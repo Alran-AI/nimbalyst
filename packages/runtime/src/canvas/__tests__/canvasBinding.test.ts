@@ -5,7 +5,7 @@ import { Awareness } from 'y-protocols/awareness';
 import * as Y from 'yjs';
 
 import {
-  NIMBALYST_CANVAS_NAMESPACE,
+  ALRAN_CANVAS_NAMESPACE,
   serializeCanvasDocument,
   type CanvasAnyNode,
   type CanvasDocument,
@@ -41,7 +41,7 @@ function board(): CanvasDocument {
   return {
     nodes: [node('bottom'), node('top', { x: 300 })],
     edges: [],
-    [NIMBALYST_CANVAS_NAMESPACE]: {
+    [ALRAN_CANVAS_NAMESPACE]: {
       version: 1,
       meta: { name: 'Shared canvas' },
     },
@@ -74,22 +74,22 @@ describe('CanvasBinding', () => {
   it('merges lock, group, and namespace edits independently and undoes only local fields', () => {
     const leftDoc = new Y.Doc();
     const rightDoc = new Y.Doc();
-    const original = { nodes: [node('a', { 'x-nimbalyst': { label: 'Original', future: { keep: true } } })], edges: [] };
+    const original = { nodes: [node('a', { 'x-alran': { label: 'Original', future: { keep: true } } })], edges: [] };
     canvasCollabCodec.seedFromFile(leftDoc, serializeCanvasDocument(original));
     Y.applyUpdate(rightDoc, Y.encodeStateAsUpdate(leftDoc));
     const left = new CanvasBinding(leftDoc, { enableUndoManager: true });
     const right = new CanvasBinding(rightDoc);
     const before = left.getDocument();
-    const change = (base: CanvasDocument, extension: Record<string, unknown>) => ({ ...base, nodes: base.nodes!.map(n => ({ ...n, 'x-nimbalyst': { ...n['x-nimbalyst'], ...extension } })) });
+    const change = (base: CanvasDocument, extension: Record<string, unknown>) => ({ ...base, nodes: base.nodes!.map(n => ({ ...n, 'x-alran': { ...n['x-alran'], ...extension } })) });
     left.applyLocalDocument(before, change(before, { locked: true }));
     const remote = right.getDocument();
     right.applyLocalDocument(remote, change(remote, { group: 'group-a', label: 'Remote' }));
     exchange(leftDoc, rightDoc);
     expect(left.getDocument()).toEqual(right.getDocument());
-    expect(left.getDocument().nodes![0]['x-nimbalyst']).toEqual({ label: 'Remote', future: { keep: true }, locked: true, group: 'group-a' });
+    expect(left.getDocument().nodes![0]['x-alran']).toEqual({ label: 'Remote', future: { keep: true }, locked: true, group: 'group-a' });
     expect(left.undo()).toBe(true);
     exchange(leftDoc, rightDoc);
-    expect(left.getDocument().nodes![0]['x-nimbalyst']).toEqual({ label: 'Remote', future: { keep: true }, group: 'group-a' });
+    expect(left.getDocument().nodes![0]['x-alran']).toEqual({ label: 'Remote', future: { keep: true }, group: 'group-a' });
     const exported = canvasCollabCodec.exportToFile(leftDoc);
     const reloaded = new Y.Doc();
     canvasCollabCodec.seedFromFile(reloaded, exported as string);

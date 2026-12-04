@@ -11,7 +11,7 @@
  * Logic and contracts only -- no React, no DOM.
  */
 
-import { buildCollabUri, type PageMarkEntry } from '@nimbalyst/collab-protocol';
+import { buildCollabUri, type PageMarkEntry } from '@alran/collab-protocol';
 
 export type PageMarkKind = 'decided' | 'open';
 

@@ -191,7 +191,7 @@ export default function DropDown({
   const [buttonElement, setButtonElement] = useState<HTMLButtonElement | null>(null);
   const [showDropDown, setShowDropDown] = useState(false);
   const portalRoot =
-    (buttonElement?.closest('.nimbalyst-editor') as HTMLElement | null) ?? null;
+    (buttonElement?.closest('.alran-editor') as HTMLElement | null) ?? null;
   const handleClose = useCallback(() => {
     setShowDropDown(false);
     if (buttonElement) {

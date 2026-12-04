@@ -52,7 +52,7 @@ export async function openWiki(root: string, options: OpenWikiOptions = {}): Pro
   const version = typeof marker.formatVersion === 'number' ? marker.formatVersion : NaN;
   if (!(version >= 1)) throw new LocalWikiError('not-a-wiki', `${MARKER_FILE} has no formatVersion`);
   if (version > FORMAT_VERSION) {
-    throw new LocalWikiError('unsupported-format', `Wiki format ${version} is newer than this library (${FORMAT_VERSION}); update Nimbalyst or nim`);
+    throw new LocalWikiError('unsupported-format', `Wiki format ${version} is newer than this library (${FORMAT_VERSION}); update Alran or nim`);
   }
   const wiki = new LocalWiki(absRoot, marker, options);
   await wiki.rescan();

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { ConversationEvent } from '@nimbalyst/collab-protocol';
+import type { ConversationEvent } from '@alran/collab-protocol';
 import { describe, expect, it, vi } from 'vitest';
 
 import { asTeamJwt } from '../../auth/jwtScopes';

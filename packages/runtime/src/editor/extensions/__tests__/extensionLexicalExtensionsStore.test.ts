@@ -2,7 +2,7 @@
 /**
  * Phase 7.6 integration test.
  *
- * Validates the API surface that lets Nimbalyst extensions contribute
+ * Validates the API surface that lets Alran extensions contribute
  * `LexicalExtension` instances to the host editor:
  *
  * - The runtime store accepts an array of opaque extension values and
@@ -96,7 +96,7 @@ describe('extensionLexicalExtensionsStore (Phase 7.6 API)', () => {
 
     setExtensionLexicalExtensions([probe]);
 
-    // Reproduce how `NimbalystEditor` composes the root extension with
+    // Reproduce how `AlranEditor` composes the root extension with
     // store contributions. The host extension's `dependencies` array is
     // the merge of built-in deps + `getExtensionLexicalExtensions()`.
     const editor = buildEditorFromExtensions(

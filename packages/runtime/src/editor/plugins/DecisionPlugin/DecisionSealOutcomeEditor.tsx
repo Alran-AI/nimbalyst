@@ -1,5 +1,5 @@
 import React from 'react';
-import type { DecisionBlockSource, DecisionResolvedValue } from '@nimbalyst/collab-protocol';
+import type { DecisionBlockSource, DecisionResolvedValue } from '@alran/collab-protocol';
 import { DecisionReorderControl } from './renderers/DecisionReorder';
 
 export const SealOutcomeEditor: React.FC<{

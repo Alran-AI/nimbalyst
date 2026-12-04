@@ -1,6 +1,6 @@
 # Extension Panels
 
-Panels are non-file-based UIs that extensions can contribute to Nimbalyst. Unlike custom editors (which are tied to file types), panels provide persistent interfaces for tools like database browsers, deployment dashboards, home automation controls, and more.
+Panels are non-file-based UIs that extensions can contribute to Alran. Unlike custom editors (which are tied to file types), panels provide persistent interfaces for tools like database browsers, deployment dashboards, home automation controls, and more.
 
 ## Overview
 
@@ -60,7 +60,7 @@ export const settingsPanel = {
 
 ```typescript
 // DatabasePanel.tsx
-import type { PanelHostProps } from '@nimbalyst/extension-sdk';
+import type { PanelHostProps } from '@alran/extension-sdk';
 
 export function DatabasePanel({ host }: PanelHostProps) {
   return (

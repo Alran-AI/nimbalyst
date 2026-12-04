@@ -17,7 +17,7 @@ import type { ExtensionModule } from './types';
 export interface ExtensionPlatformService {
   /**
    * Get the directory where user extensions are installed.
-   * e.g., ~/Library/Application Support/@nimbalyst/extensions/ on macOS
+   * e.g., ~/Library/Application Support/@alran/extensions/ on macOS
    */
   getExtensionsDirectory(): Promise<string>;
 

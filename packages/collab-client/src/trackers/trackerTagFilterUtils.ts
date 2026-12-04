@@ -1,5 +1,5 @@
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { getFieldByRole } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { getFieldByRole } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
 
 export interface TrackerTagOption {
   name: string;

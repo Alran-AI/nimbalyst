@@ -42,7 +42,7 @@ export async function runMcp(version: string, args: ParsedArgs, options: McpRunO
   process.stderr.write(`nim mcp ${version}: serving on stdio\n`);
   await runStdioServer({
     tools: createLocalToolMap(context, [...editors, serve, ...teamTools(context, { moveDeps: { loadEditorModels } })], { versions }),
-    serverInfo: { name: 'nimbalyst-local', version },
+    serverInfo: { name: 'alran-local', version },
     takeNotice: options.takeNotice,
     instructions: LOCAL_SERVER_INSTRUCTIONS,
   });

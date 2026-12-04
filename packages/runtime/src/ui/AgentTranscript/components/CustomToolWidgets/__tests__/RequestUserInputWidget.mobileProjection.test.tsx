@@ -16,7 +16,7 @@ it.each(['submit', 'cancel'])('#1711 repaired transcript retains draft and origi
   const args = { title: 'Review', fields: [{ id: 'body', label: 'Body', type: 'editText', format: 'plain', initialText: 'Agent draft '.repeat(1800) }] };
   const raw = (id: number, item: Record<string, unknown>) => ({ id, sessionId, source: 'openai-codex', direction: 'output' as const, createdAt: new Date(id), content: JSON.stringify({ method: 'item/started', params: { item } }), metadata: { transport: 'app-server', eventType: 'item/started', editGroupId: promptId } });
   const reply = { ...raw(1, { id: 'reply', type: 'agentMessage', text: 'Complete assistant reply '.repeat(1000) }), metadata: { transport: 'app-server', eventType: 'item/completed' }, content: JSON.stringify({ method: 'item/completed', params: { item: { id: 'reply', type: 'agentMessage', text: 'Complete assistant reply '.repeat(1000) } } }) };
-  const question = raw(2, { id: `call-${action}`, type: 'mcpToolCall', server: 'nimbalyst', tool: 'PromptForUserInput', arguments: args });
+  const question = raw(2, { id: `call-${action}`, type: 'mcpToolCall', server: 'alran', tool: 'PromptForUserInput', arguments: args });
   const projected = { ...question, content: truncateContentForSync(question.content, question.source).content };
   const legacyReply = { ...reply, content: '[Full openai-codex message elided from mobile sync: 32.1 KB raw. View on desktop for the full content.]' };
   const initial = await projectRawMessagesToViewMessages([legacyReply, projected], 'openai-codex');

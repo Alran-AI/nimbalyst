@@ -21,7 +21,7 @@ function joinParts(items: SummaryPart[][], last = ' and '): SummaryPart[] {
 
 /**
  * "Your team tracks 59 competitors across 11 markets and the 42 companies
- * behind them; what Nimbalyst can do, as 19 capabilities on 14 technologies;
+ * behind them; what Alran can do, as 19 capabilities on 14 technologies;
  * who uses it, as 168 customers and 317 people; and the work: 345 open bugs,
  * 217 decisions, 72 plans."
  */

@@ -1,7 +1,7 @@
 ---
 description: Prepare and execute an iOS release of the version already in Info.plist
 ---
-Takes no arguments. The version being released is whatever `CFBundleShortVersionString` already holds in `packages/ios/NimbalystApp/Sources/Info.plist`. After a release is accepted in the App Store the user moves the plist to the next expected version by hand, which is what TestFlight builds carry until it ships. Do NOT bump or ask for patch/minor/major; the script only increments the build number.
+Takes no arguments. The version being released is whatever `CFBundleShortVersionString` already holds in `packages/ios/AlranApp/Sources/Info.plist`. After a release is accepted in the App Store the user moves the plist to the next expected version by hand, which is what TestFlight builds carry until it ships. Do NOT bump or ask for patch/minor/major; the script only increments the build number.
 
 Prepare an iOS release following this workflow:
 
@@ -62,13 +62,13 @@ Before running the release script, reconcile the iOS release's notable Added/Cha
 
 6. **Show next steps**:
   - Push main and tag: `git push origin main && git push origin ios/v[VERSION]`
-  - Open Xcode, select the NimbalystApp scheme
+  - Open Xcode, select the AlranApp scheme
   - Product > Archive
-  - Verify the archive embeds `PlugIns/NimbalystWidgets.appex` — without it there is no Live Activity, and the build still uploads cleanly
+  - Verify the archive embeds `PlugIns/AlranWidgets.appex` — without it there is no Live Activity, and the build still uploads cleanly
   - Upload to App Store Connect
   - Copy the App Store "What's New" text into the version description
 
-  The first archive after the widget extension was added will prompt to create an App ID for `com.nimbalyst.app.widgets`; accept it. The release script keeps the widget's `Info.plist` version in step with the app's, which App Store Connect requires.
+  The first archive after the widget extension was added will prompt to create an App ID for `com.alran.app.widgets`; accept it. The release script keeps the widget's `Info.plist` version in step with the app's, which App Store Connect requires.
 
 7. **Done**: Show the App Store "What's New" text for easy copy-paste into App Store Connect.
 

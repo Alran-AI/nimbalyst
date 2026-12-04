@@ -12,24 +12,24 @@
  * cold-paint contract has one owner (NIM-1764).
  */
 
-export * from '@nimbalyst/collab-client/trackers';
-export * from '@nimbalyst/collab-client/trackers-ui';
+export * from '@alran/collab-client/trackers';
+export * from '@alran/collab-client/trackers-ui';
 export {
   TagBoard,
   TrackerTimelineView,
-} from '@nimbalyst/collab-client/trackers-ui';
+} from '@alran/collab-client/trackers-ui';
 export type {
   TagBoardProps,
   TrackerTimelineViewProps,
-} from '@nimbalyst/collab-client/trackers-ui';
+} from '@alran/collab-client/trackers-ui';
 export {
   resolveViewMode,
   VIEW_MODE_FALLBACK,
-} from '@nimbalyst/collab-client/trackers-ui';
+} from '@alran/collab-client/trackers-ui';
 export type {
   ResolvedViewMode,
   ViewModeCapabilities,
-} from '@nimbalyst/collab-client/trackers-ui';
+} from '@alran/collab-client/trackers-ui';
 
 /**
  * Host-facing pieces a browser tracker surface needs that are not part of
@@ -42,33 +42,33 @@ export type {
  * compile a *second* copy of the model registry -- and the registry is a
  * module-level singleton the shared selectors read.
  */
-export { parseBuiltinTrackers } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/ModelLoader';
-export { computeReadiness } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerReadiness';
-export type { Readiness } from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerReadiness';
+export { parseBuiltinTrackers } from '@alran/runtime/plugins/TrackerPlugin/models/ModelLoader';
+export { computeReadiness } from '@alran/runtime/plugins/TrackerPlugin/models/trackerReadiness';
+export type { Readiness } from '@alran/runtime/plugins/TrackerPlugin/models/trackerReadiness';
 export {
   getRecordStatus,
   getRecordTitle,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+} from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
 export {
   getCellValue,
   getDefaultColumnConfig,
   getFieldForColumn,
   resolveColumnsForType,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+} from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 export type {
   TrackerColumnDef,
   TypeColumnConfig,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerColumns';
+} from '@alran/runtime/plugins/TrackerPlugin/components/trackerColumns';
 export type {
   TrackerFieldFilter,
   TrackerFilterSet,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/models/trackerFilters';
-export type { TeamMemberOption } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/TrackerFieldEditor';
+} from '@alran/runtime/plugins/TrackerPlugin/models/trackerFilters';
+export type { TeamMemberOption } from '@alran/runtime/plugins/TrackerPlugin/components/TrackerFieldEditor';
 export type {
   TrackerNavigationEntry,
   TrackerNavigationFolder,
   TrackerTypePlacement,
-} from '@nimbalyst/runtime/sync/trackerNavigation';
+} from '@alran/runtime/sync/trackerNavigation';
 
 /**
  * Typed pages and type pages, loaded when a host opens one so the eager graph
@@ -77,5 +77,5 @@ export type {
  * render inside a page's editor (see `setBrowserPlacedViewRenderer` in
  * `./editor`), and their 2x2 chart is part of the editor graph.
  */
-export const loadTrackerPage = () => import('@nimbalyst/collab-client/trackers-ui/page');
+export const loadTrackerPage = () => import('@alran/collab-client/trackers-ui/page');
 

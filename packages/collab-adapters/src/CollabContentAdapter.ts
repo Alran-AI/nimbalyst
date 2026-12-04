@@ -6,10 +6,10 @@
  * operate on any extension's collaborative Y.Doc without knowing the
  * internal layout.
  *
- * The interface itself is defined in `@nimbalyst/extension-sdk` so
+ * The interface itself is defined in `@alran/extension-sdk` so
  * extension authors get the type out of the SDK and the host stays
  * the single source of truth. This package re-exports it for
- * host-internal consumers (electron main, runtime services) that
+ * host-internal consumers (node host, runtime services) that
  * shouldn't take a dep on the extension SDK.
  *
  * See `packages/extension-sdk-docs/custom-editors.md` for the
@@ -22,7 +22,7 @@ import type {
   CollabContentAdapter as SdkCollabContentAdapter,
   CollabContentAdapterMigration as SdkCollabContentAdapterMigration,
   CollabContentFileSource,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 
 /** Canonical (renamed) name. A codec is the pure `file bytes <-> Y.Doc` contract. */
 export type CollabCodec<TStructured = unknown> = SdkCollabCodec<TStructured>;

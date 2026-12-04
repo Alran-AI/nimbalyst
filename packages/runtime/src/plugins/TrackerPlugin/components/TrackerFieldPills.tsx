@@ -27,7 +27,7 @@ import {
 } from '@floating-ui/react';
 import { windowControlsClearance } from '../../../ui/floating/windowControlsClearance';
 import { MaterialSymbol } from '../../../ui/icons/MaterialSymbol';
-import type { FieldDefinition } from '@nimbalyst/tracker-schema';
+import type { FieldDefinition } from '@alran/tracker-schema';
 import {
   TrackerFieldEditor,
   formatDateTimeDisplay,

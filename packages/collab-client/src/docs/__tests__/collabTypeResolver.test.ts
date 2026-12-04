@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { TrackerDataModel } from '@alran/tracker-schema';
 import { buildCollabTypeResolver } from '../collabTypeResolver';
 import { buildCollabPageTree } from '../collabPageTree';
 import type { CollabTreeDocumentNode, CollabTreeTypeNode } from '../collabTree';

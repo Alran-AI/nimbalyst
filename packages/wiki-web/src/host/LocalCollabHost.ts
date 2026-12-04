@@ -11,10 +11,10 @@ import {
   getSharedDocumentsForScopeKey,
   type CollabDocsDataSource,
   type createCollabDocsScopeLifecycle,
-} from '@nimbalyst/collab-bundle/docs-ui';
+} from '@alran/collab-bundle/docs-ui';
 import { builtInManifests, editorForFile, editorPageDescriptors } from '../editors/wikiEditors';
 import { ulidLike } from './ids';
-import type { PageLinkSource } from '@nimbalyst/collab-bundle/editor';
+import type { PageLinkSource } from '@alran/collab-bundle/editor';
 import { wikiApi } from '../api/client';
 import { isStaticSite, staticRoutePath } from '../api/staticSite';
 import { resolveWikiLink, type LinkTarget } from './links';

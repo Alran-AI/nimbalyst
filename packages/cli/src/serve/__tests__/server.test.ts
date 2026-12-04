@@ -8,8 +8,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
-import { initWiki, openWiki, type LocalWiki } from '@nimbalyst/local-wiki';
-import { HTML_EMBED_SHELL_CSP, HTML_EMBED_SHELL_HTML } from '@nimbalyst/collab-protocol';
+import { initWiki, openWiki, type LocalWiki } from '@alran/local-wiki';
+import { HTML_EMBED_SHELL_CSP, HTML_EMBED_SHELL_HTML } from '@alran/collab-protocol';
 import { startWikiServer, type WikiServer } from '../server.js';
 import { defaultSessionStore, startRememberedWikiServer } from '../session.js';
 import { createServer } from 'node:net';
@@ -165,7 +165,7 @@ describe('nim wiki serve', () => {
     expect(served.headers.get('content-security-policy')).toContain('sandbox');
     expect(Buffer.from(await served.arrayBuffer())).toEqual(Buffer.from(png));
     expect((await file('../../secret')).status).toBe(404);
-    expect((await file('.nimbalyst-wiki.yaml')).status).toBe(404);
+    expect((await file('.alran-wiki.yaml')).status).toBe(404);
   });
 
   it('streams a change event when a page file is edited outside the server', async () => {

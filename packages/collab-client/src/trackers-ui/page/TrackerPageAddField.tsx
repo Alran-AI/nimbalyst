@@ -6,4 +6,4 @@
 export {
   TrackerAddFieldMenu as TrackerPageAddField,
   type TrackerAddFieldMenuProps as TrackerPageAddFieldProps,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/components/TrackerTypeRow';
+} from '@alran/runtime/plugins/TrackerPlugin/components/TrackerTypeRow';

@@ -1,6 +1,6 @@
 # CSV Spreadsheet Extension
 
-A Nimbalyst extension that provides a Google Sheets-like editing experience for CSV files, with formula support and AI integration.
+A Alran extension that provides a Google Sheets-like editing experience for CSV files, with formula support and AI integration.
 
 ## Current Status
 
@@ -208,7 +208,7 @@ packages/extensions/csv-spreadsheet/
 cd packages/extensions/csv-spreadsheet
 pnpm run build
 
-# Install into Nimbalyst (via Extension Dev Kit MCP)
+# Install into Alran (via Extension Dev Kit MCP)
 # Or copy dist/ to extensions folder
 ```
 
@@ -227,4 +227,4 @@ Selection is also painted asynchronously, so allow a frame after `pointerup` bef
 - [RevoGrid Documentation](https://rv-grid.com/)
 - [Formula.js Functions](https://formulajs.info/functions/)
 - [Papa Parse Documentation](https://www.papaparse.com/docs)
-- [nimbalyst-extension-system.md](./../design/Extensions/nimbalyst-extension-system.md)
+- [alran-extension-system.md](./../design/Extensions/alran-extension-system.md)

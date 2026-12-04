@@ -3,7 +3,7 @@ import type {
   FeedbackRequest,
   FeedbackRequestReadModel,
   FeedbackResponse,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 import { describe, expect, it } from 'vitest';
 
 import { asTeamJwt } from '../../auth/jwtScopes';
@@ -48,7 +48,7 @@ class FakeWebSocket {
 function request(): FeedbackRequest {
   return {
     id: 'request-a',
-    urn: 'nimbalyst://feedback-request/request-a',
+    urn: 'alran://feedback-request/request-a',
     orgId: 'org-a',
     author: {
       kind: 'agent',

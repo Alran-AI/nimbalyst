@@ -3,7 +3,7 @@
  *
  * Host-agnostic on purpose -- nothing here reaches for Electron, the
  * filesystem, or a collab room, because Slice 6 publishes this same module to
- * the web console through `@nimbalyst/collab-bundle`. The document comes in as
+ * the web console through `@alran/collab-bundle`. The document comes in as
  * a prop and every edit goes back out through `onDocumentChange`; the host
  * decides what a change means (mark dirty, save, push into a Y.Doc).
  *
@@ -28,7 +28,7 @@
  * which owns viewport animation. `autoPanOnNodeDrag` stays on: dragging a card
  * past the edge to move it further is what the user meant.
  *
- * **Activation is zoom-to-100** ([NIM-3845](nimbalyst://NIM-3845)).
+ * **Activation is zoom-to-100** ([NIM-3845](alran://NIM-3845)).
  * *Double*-clicking a card animates the viewport to scale 1.0 centred on that
  * card and then activates it; when the viewport is already within 2% of 1.0 it
  * activates in place with no animation. Escape deactivates. Cards are
@@ -1242,7 +1242,7 @@ function CanvasSurfaceInner({
     /**
      * The board only answers the keyboard when it is the thing being used.
      *
-     * Two ways it can be mounted and not be: Nimbalyst keeps every mode
+     * Two ways it can be mounted and not be: Alran keeps every mode
      * component mounted and hides the inactive ones with `display: none`, so a
      * board sitting behind the Agent transcript still has a live window
      * listener and a zero-sized box; and a visible board is not the focused
@@ -1687,7 +1687,7 @@ function CanvasSurfaceInner({
                   onSavedView={camera.savedView}
                   hasSavedView={savedHomeView !== null}
                   navigation={
-                    Array.isArray(document['x-nimbalyst']?.navigation) ? (
+                    Array.isArray(document['x-alran']?.navigation) ? (
                       <CanvasNavigationPanel
                         document={document}
                         onNavigate={navigateScreen}

@@ -15,11 +15,11 @@
  *    it covered, so adding another unshared subject afterwards re-blocks
  *    sending instead of silently riding along on a stale confirmation.
  *
- * Types come from `@nimbalyst/collab-protocol`; this module adds only the
+ * Types come from `@alran/collab-protocol`; this module adds only the
  * compose-time view model (a subject's display label and shared flag are
  * presentation, not wire format) and carries no transport of its own.
  */
-import type { FeedbackArtifact, FeedbackAsk, FeedbackAskAssignment, FeedbackRequestRecipient, FeedbackRequestVisibility, FeedbackRequestWakePolicy, ResourceRef } from '@nimbalyst/collab-protocol';
+import type { FeedbackArtifact, FeedbackAsk, FeedbackAskAssignment, FeedbackRequestRecipient, FeedbackRequestVisibility, FeedbackRequestWakePolicy, ResourceRef } from '@alran/collab-protocol';
 /**
  * A subject as the author sees it while composing: the wire `ResourceRef` plus
  * the label, context line, and team-visibility flag needed to render the

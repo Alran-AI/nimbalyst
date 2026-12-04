@@ -32,7 +32,7 @@ const harness = vi.hoisted(() => {
   return { state };
 });
 
-vi.mock('@nimbalyst/runtime', async () => {
+vi.mock('@alran/runtime', async () => {
   const { useEffect } = await import('react');
   return {
     MonacoEditor: ({ onEditorReady, collab }: any) => {

@@ -11,7 +11,7 @@ import { TrackerDocumentHeader, shouldRenderTrackerHeader } from './TrackerDocum
 // Register tracker document header provider at module load time
 // This ensures the provider is available before DocumentHeaderContainer queries the registry.
 // Note: This registration is also done in the parent TrackerPlugin/index.tsx, but since
-// this submodule can be imported directly (via @nimbalyst/runtime/plugins/TrackerPlugin/documentHeader),
+// this submodule can be imported directly (via @alran/runtime/plugins/TrackerPlugin/documentHeader),
 // we need to ensure registration happens here as well.
 // Only register if not already registered (handles the case where both paths are imported)
 if (!DocumentHeaderRegistry.getAllProviders().find(p => p.id === 'tracker-document-header')) {

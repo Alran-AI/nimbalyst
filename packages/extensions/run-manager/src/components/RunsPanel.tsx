@@ -7,7 +7,7 @@
  * pending confirmation, the panel height).
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { PanelHostProps } from '@nimbalyst/extension-sdk';
+import type { PanelHostProps } from '@alran/extension-sdk';
 import type { RunPanelToolKey, RunPanelToolMap, RunView, RunsSnapshot, RunTarget } from '../shared/types';
 import { createRunsClient } from './runsClient';
 import {
@@ -78,7 +78,7 @@ function RunRow({ run, now, busy, confirmingStop, onAction, onLogs, onConfirmSto
         </div>
         <div className="run-manager-cmd select-text" title={run.status === 'external' ? undefined : run.target.command}>
           {run.status === 'external' ? (
-            <span className="run-manager-note">started outside Nimbalyst</span>
+            <span className="run-manager-note">started outside Alran</span>
           ) : (
             run.target.command
           )}
@@ -144,7 +144,7 @@ function RunRow({ run, now, busy, confirmingStop, onAction, onLogs, onConfirmSto
       {confirmingStop && (
         <div className="run-manager-row-note run-manager-row-confirm" role="alertdialog" aria-label="Confirm stop">
           <span>
-            Process {run.externalPid} is listening on port {run.target.port} and was not started by Nimbalyst. Stop it?
+            Process {run.externalPid} is listening on port {run.target.port} and was not started by Alran. Stop it?
           </span>
           <button type="button" className="run-manager-btn run-manager-btn-danger" onClick={() => onAction('stop', run)}>
             Stop process

@@ -1,14 +1,14 @@
 # Database Schema Documentation
 
 
-[![nimbalyst-schema](assets/nimbalyst-schema.prisma.png)](nimbalyst-schema.prisma){911x570}
+[![alran-schema](assets/alran-schema.prisma.png)](alran-schema.prisma){911x570}
 
 
 ## Overview
 
-Nimbalyst uses **PGLite** (PostgreSQL in WebAssembly) for all data persistence. The database runs in a Node.js worker thread and provides a robust, ACID-compliant storage system for the application.
+Alran uses **PGLite** (PostgreSQL in WebAssembly) for all data persistence. The database runs in a Node.js worker thread and provides a robust, ACID-compliant storage system for the application.
 
-**Database Location**: `~/Library/Application Support/@nimbalyst/electron/pglite-db/` (macOS)
+**Database Location**: `~/Library/Application Support/@alran/electron/pglite-db/` (macOS)
 
 ## Entity-Relationship Diagram
 
@@ -126,7 +126,7 @@ See [SESSION_HIERARCHY.md](./SESSION_HIERARCHY.md) for the authoritative two-lay
 
 **Related Code:**
 - Implementation: `packages/electron/src/main/services/PGLiteSessionStore.ts`
-- Interface: `@nimbalyst/runtime` package
+- Interface: `@alran/runtime` package
 
 ### session_files
 
@@ -151,7 +151,7 @@ Tracks file relationships with AI sessions (edited, referenced, or read files).
 
 **Related Code:**
 - Implementation: `packages/electron/src/main/services/PGLiteSessionFileStore.ts`
-- Interface: `@nimbalyst/runtime` package
+- Interface: `@alran/runtime` package
 
 ### document_history
 
@@ -308,4 +308,4 @@ Document history uses binary compression (BYTEA) to minimize storage footprint w
 
 - **CLAUDE.md**: Project overview and development guidelines
 - **Migration System**: See `packages/electron/src/main/database/worker.js` for migration implementation
-- **Runtime Interfaces**: See `@nimbalyst/runtime` package for TypeScript interfaces
+- **Runtime Interfaces**: See `@alran/runtime` package for TypeScript interfaces

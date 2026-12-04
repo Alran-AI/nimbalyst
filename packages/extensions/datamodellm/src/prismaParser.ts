@@ -4,8 +4,8 @@
  * Converts between Prisma schema format (.prisma) and internal DataModelFile format.
  * Supports SQL databases (PostgreSQL, MySQL, SQLite) and MongoDB.
  *
- * Nimbalyst metadata (positions, viewport) is stored in a comment:
- * // @nimbalyst {"viewport":{"x":0,"y":0,"zoom":1},"positions":{"User":{"x":100,"y":100}}}
+ * Alran metadata (positions, viewport) is stored in a comment:
+ * // @alran {"viewport":{"x":0,"y":0,"zoom":1},"positions":{"User":{"x":100,"y":100}}}
  */
 
 import { nanoid } from 'nanoid';
@@ -24,7 +24,7 @@ import type {
 // Types for Prisma parsing
 // ============================================================================
 
-interface NimbalystMetadata {
+interface AlranMetadata {
   viewport: { x: number; y: number; zoom: number };
   positions: Record<string, { x: number; y: number }>;
   entityViewMode?: EntityViewMode;
@@ -71,8 +71,8 @@ interface ParsedDatasource {
 export function parsePrismaSchema(content: string): DataModelFile {
   const lines = content.split('\n');
 
-  // Extract Nimbalyst metadata from comment
-  const metadata = extractNimbalystMetadata(content);
+  // Extract Alran metadata from comment
+  const metadata = extractAlranMetadata(content);
 
   // Parse datasource to determine database type
   const datasource = parseDatasource(content);
@@ -102,15 +102,15 @@ export function parsePrismaSchema(content: string): DataModelFile {
 }
 
 /**
- * Extract Nimbalyst metadata from // @nimbalyst comment
+ * Extract Alran metadata from // @alran comment
  */
-function extractNimbalystMetadata(content: string): NimbalystMetadata {
-  const defaultMetadata: NimbalystMetadata = {
+function extractAlranMetadata(content: string): AlranMetadata {
+  const defaultMetadata: AlranMetadata = {
     viewport: { x: 0, y: 0, zoom: 1 },
     positions: {},
   };
 
-  const match = content.match(/\/\/\s*@nimbalyst\s+({.+})/);
+  const match = content.match(/\/\/\s*@alran\s+({.+})/);
   if (!match) return defaultMetadata;
 
   try {
@@ -121,7 +121,7 @@ function extractNimbalystMetadata(content: string): NimbalystMetadata {
       entityViewMode: parsed.entityViewMode,
     };
   } catch {
-    console.warn('[DatamodelLM] Failed to parse @nimbalyst metadata');
+    console.warn('[DatamodelLM] Failed to parse @alran metadata');
     return defaultMetadata;
   }
 }
@@ -184,8 +184,8 @@ function parseModels(lines: string[]): ParsedPrismaModel[] {
 
     // Skip other comments (but reset pending description)
     if (trimmed.startsWith('//')) {
-      // Don't skip @nimbalyst comments, but don't reset description either
-      if (!trimmed.includes('@nimbalyst')) {
+      // Don't skip @alran comments, but don't reset description either
+      if (!trimmed.includes('@alran')) {
         pendingDescription = [];
       }
       continue;
@@ -546,15 +546,15 @@ function mapCascadeAction(action: string): CascadeAction {
 export function serializeToPrismaSchema(model: DataModelFile): string {
   const lines: string[] = [];
 
-  // Add Nimbalyst metadata comment
-  const metadata: NimbalystMetadata = {
+  // Add Alran metadata comment
+  const metadata: AlranMetadata = {
     viewport: model.viewport,
     positions: Object.fromEntries(
       model.entities.map((e) => [e.name, e.position])
     ),
     entityViewMode: model.entityViewMode,
   };
-  lines.push(`// @nimbalyst ${JSON.stringify(metadata)}`);
+  lines.push(`// @alran ${JSON.stringify(metadata)}`);
   lines.push('');
 
   // Add datasource block
@@ -764,7 +764,7 @@ function camelCase(str: string): string {
 }
 
 /**
- * Create an empty Prisma schema with Nimbalyst metadata
+ * Create an empty Prisma schema with Alran metadata
  */
 export function createEmptyPrismaSchema(database: Database = 'postgres'): string {
   const model: DataModelFile = {

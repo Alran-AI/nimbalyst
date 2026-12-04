@@ -85,7 +85,7 @@ test('scans a non-trivial number of real imports, so a silent no-op is visible',
 });
 
 // The source scan cannot see this one. Reverting `ai/server/types.ts` to import
-// the `@nimbalyst/extension-sdk` barrel instead of the deep path takes this
+// the `@alran/extension-sdk` barrel instead of the deep path takes this
 // closure from 101/0 to 676/181 -- verified by doing exactly that and watching
 // the gate go red -- while every import line still looks perfectly ordinary.
 test('the headless entry points reach no React and no desktop app', () => {

@@ -3,10 +3,10 @@ title: Extension Ideas
 ---
 
 # Extension Ideas
-> Brainstorming extensions for the Nimbalyst marketplace. Green = Tier 1 (build ASAP), Blue = Tier 2 (build soon), Purple = Tier 3 (differentiation).
+> Brainstorming extensions for the Alran marketplace. Green = Tier 1 (build ASAP), Blue = Tier 2 (build soon), Purple = Tier 3 (differentiation).
 
 ## Diagrams & Visual Editing {color: orange}
-> Leverage Nimbalyst's bidirectional custom editors -- the single biggest differentiator vs VSCode/Obsidian.
+> Leverage Alran's bidirectional custom editors -- the single biggest differentiator vs VSCode/Obsidian.
 
 ### Mermaid WYSIWYG Editor {color: green, tags: tier-1, priority}
 > Visual drag-and-drop node editing, not just preview. AI generates mermaid from descriptions. VSCode Mermaid Preview: 2M+.
@@ -97,7 +97,7 @@ title: Extension Ideas
 ### Mindmap / Brainstormer {status: done, tags: exists}
 
 ## AI-Enhanced Tools {color: orange}
-> Deep AI integration is a core Nimbalyst strength.
+> Deep AI integration is a core Alran strength.
 
 ### AI Prompt Library {color: purple, tags: tier-3}
 > Curated prompt templates integrating with slash commands.
@@ -129,13 +129,13 @@ title: Extension Ideas
 > Material, Catppuccin, Seti icons. VSCode Material Icons: 20M.
 ### Font Manager
 
-## Nimbalyst-Unique {color: purple}
+## Alran-Unique {color: purple}
 > Extensions that leverage capabilities no other editor has.
 
 ### Session Analytics Dashboard {color: purple, tags: tier-3}
 > Visualize AI session patterns, cost tracking, productivity metrics.
 ### Extension Builder {color: purple, tags: tier-3}
-> Build extensions for Nimbalyst inside Nimbalyst. Dog-food the system.
+> Build extensions for Alran inside Alran. Dog-food the system.
 ### AI Session Replay
 > Replay sessions step-by-step for review or tutorials.
 ### Workstream Burndown
@@ -203,7 +203,7 @@ title: Extension Ideas
 ### HomeKit Controller {status: in-progress, tags: exists}
 > Already have MCP.
 ### 3D Model Viewer {status: in-progress, tags: exists}
-> nimbalyst-three-d exists.
+> alran-three-d exists.
 ### MQTT Dashboard
 ### Bluetooth LE Explorer
 

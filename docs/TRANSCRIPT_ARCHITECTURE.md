@@ -73,7 +73,7 @@ Located in `packages/runtime/src/ai/server/transcript/parsers/`. Unchanged.
 
 | Parser | Provider(s) | Handles |
 |--------|-------------|---------|
-| `ClaudeCodeRawParser` | `claude-code` | SDK chunks: `assistant`, `text`, `tool_use`, `tool_result`, `error`, `nimbalyst_tool_use/result`, subagent spawns |
+| `ClaudeCodeRawParser` | `claude-code` | SDK chunks: `assistant`, `text`, `tool_use`, `tool_result`, `error`, `alran_tool_use/result`, subagent spawns |
 | `CodexRawParserDispatcher` -> `CodexRawParser` / `CodexAppServerRawParser` | `openai-codex` | Per-message dispatch based on `metadata.transport` |
 | `CodexACPRawParser` | `openai-codex-acp` | ACP wire format |
 | `CopilotRawParser` | `copilot-cli` | Copilot CLI |
@@ -195,4 +195,4 @@ packages/electron/src/main/database/sqlite/schemas/
 
 ## Historical note
 
-Prior to the canonical-transcript-deprecation refactor (June 2026), canonical events were persisted in `ai_transcript_events` with an FTS5 mirror in `ai_transcript_events_fts`, and `ai_sessions` carried `canonical_transform_*` watermark columns. The table and columns are dropped by migration 0005 (SQLite) and the equivalent forward-only block in `worker.js` (PGLite); no rollback path exists. See `nimbalyst-local/plans/canonical-transcript-deprecation.md` for the rationale.
+Prior to the canonical-transcript-deprecation refactor (June 2026), canonical events were persisted in `ai_transcript_events` with an FTS5 mirror in `ai_transcript_events_fts`, and `ai_sessions` carried `canonical_transform_*` watermark columns. The table and columns are dropped by migration 0005 (SQLite) and the equivalent forward-only block in `worker.js` (PGLite); no rollback path exists. See `alran-local/plans/canonical-transcript-deprecation.md` for the rationale.

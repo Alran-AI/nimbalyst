@@ -31,8 +31,8 @@ const write = (file: string, value: unknown) => {
 
 /** A global npm install of nim at `version`, returning the running entry file. */
 function npmGlobal(version: string): string {
-  const packageDir = path.join(home, 'prefix', 'lib', 'node_modules', '@nimbalyst', 'cli');
-  write(path.join(packageDir, 'package.json'), { name: '@nimbalyst/cli', version });
+  const packageDir = path.join(home, 'prefix', 'lib', 'node_modules', '@alran', 'cli');
+  write(path.join(packageDir, 'package.json'), { name: '@alran/cli', version });
   return path.join(packageDir, 'dist', 'bin', 'cli.js');
 }
 
@@ -49,7 +49,7 @@ function harness(entryFile: string, version: string, onExec: (command: string, a
     version,
     entryFile,
     machine: { env: {}, home },
-    fetchImpl: published({ 'registry.npmjs.org': '0.10.0', 'nimbalyst-wiki/main': '0.10.0' }),
+    fetchImpl: published({ 'registry.npmjs.org': '0.10.0', 'alran-wiki/main': '0.10.0' }),
     exec: async (command, args) => {
       calls.push([command, ...args].join(' '));
       return onExec(command, args);
@@ -70,7 +70,7 @@ describe('nim update', () => {
 
     const code = await runUpdate(parseArgs(['update', '--only', 'cli']), deps);
 
-    expect(calls).toEqual(['npm install -g @nimbalyst/cli@0.10.0']);
+    expect(calls).toEqual(['npm install -g @alran/cli@0.10.0']);
     expect(code).toBe(0);
     expect(output()).toContain('nim (npm global): 0.9.0 -> 0.10.0');
     expect(output()).toContain('Still running the old version until restarted');
@@ -80,8 +80,8 @@ describe('nim update', () => {
     const claudeRecord = (version: string) => ({ scope: 'user', installPath: '/x', version });
     const claudeFile = path.join(home, '.claude', 'plugins', 'installed_plugins.json');
     const claudeAt = (version: string) =>
-      write(claudeFile, { version: 2, plugins: { 'nimbalyst-wiki@nimbalyst': [claudeRecord(version)], 'nimbalyst-wiki-team@nimbalyst': [claudeRecord(version)], 'other@nimbalyst': [claudeRecord('0.1.0')] } });
-    const codexAt = (version: string) => write(path.join(home, '.codex', 'plugins', 'cache', 'nimbalyst-wiki', 'nimbalyst-wiki', version, '.codex-plugin', 'plugin.json'), { version });
+      write(claudeFile, { version: 2, plugins: { 'alran-wiki@alran': [claudeRecord(version)], 'alran-wiki-team@alran': [claudeRecord(version)], 'other@alran': [claudeRecord('0.1.0')] } });
+    const codexAt = (version: string) => write(path.join(home, '.codex', 'plugins', 'cache', 'alran-wiki', 'alran-wiki', version, '.codex-plugin', 'plugin.json'), { version });
     claudeAt('0.8.0');
     codexAt('0.8.0');
 
@@ -93,13 +93,13 @@ describe('nim update', () => {
 
     expect(await runUpdate(parseArgs(['update']), deps)).toBe(0);
     expect(calls).toEqual([
-      'claude plugin marketplace update nimbalyst',
-      'claude plugin update nimbalyst-wiki@nimbalyst',
-      'claude plugin update nimbalyst-wiki-team@nimbalyst',
-      'codex plugin marketplace upgrade nimbalyst-wiki',
+      'claude plugin marketplace update alran',
+      'claude plugin update alran-wiki@alran',
+      'claude plugin update alran-wiki-team@alran',
+      'codex plugin marketplace upgrade alran-wiki',
     ]);
-    expect(output()).toContain('a Nimbalyst source checkout; npm has nothing to update');
-    expect(output()).toContain('Claude Code plugin nimbalyst-wiki + nimbalyst-wiki-team@nimbalyst: 0.8.0 -> 0.10.0');
+    expect(output()).toContain('a Alran source checkout; npm has nothing to update');
+    expect(output()).toContain('Claude Code plugin alran-wiki + alran-wiki-team@alran: 0.8.0 -> 0.10.0');
     expect(output()).toContain('Claude Code: run /reload-plugins');
     expect(output()).toContain('Codex: start a new session.');
   });
@@ -113,13 +113,13 @@ describe('nim update', () => {
 
     const denied = harness(entry, '0.9.0', () => ({ code: 243, stdout: '', stderr: 'npm error code EACCES\nnpm error syscall mkdir' }));
     expect(await runUpdate(parseArgs(['update', '--only', 'cli']), denied.deps)).toBe(3);
-    expect(denied.calls).toEqual(['npm install -g @nimbalyst/cli@0.10.0']);
-    expect(denied.output()).toContain('does not use sudo. Run it yourself:\n    npm install -g @nimbalyst/cli@0.10.0');
+    expect(denied.calls).toEqual(['npm install -g @alran/cli@0.10.0']);
+    expect(denied.output()).toContain('does not use sudo. Run it yourself:\n    npm install -g @alran/cli@0.10.0');
 
     const dry = harness(entry, '0.9.0');
     expect(await runUpdate(parseArgs(['update', '--only', 'cli', '--dry-run']), dry.deps)).toBe(0);
     expect(dry.calls).toEqual([]);
-    expect(dry.output()).toContain('would run: npm install -g @nimbalyst/cli@0.10.0');
+    expect(dry.output()).toContain('would run: npm install -g @alran/cli@0.10.0');
 
     const check = harness(entry, '0.9.0');
     expect(await runUpdate(parseArgs(['update', '--check']), check.deps)).toBe(1);
@@ -132,8 +132,8 @@ describe('versions report', () => {
     const entry = npmGlobal('0.9.0');
     npmGlobal('0.10.0');
     const cacheFile = path.join(home, 'update-check.json');
-    write(cacheFile, { 'https://registry.npmjs.org/@nimbalyst/cli/latest': { checkedAt: 0, latestVersion: '0.10.0', ok: true } });
-    write(path.join(home, '.codex', 'plugins', 'cache', 'nimbalyst', 'nimbalyst-wiki', '0.8.0', '.codex-plugin', 'plugin.json'), { version: '0.8.0' });
+    write(cacheFile, { 'https://registry.npmjs.org/@alran/cli/latest': { checkedAt: 0, latestVersion: '0.10.0', ok: true } });
+    write(path.join(home, '.codex', 'plugins', 'cache', 'alran', 'alran-wiki', '0.8.0', '.codex-plugin', 'plugin.json'), { version: '0.8.0' });
 
     const report = versionsReport({
       version: '0.9.0',
@@ -145,9 +145,9 @@ describe('versions report', () => {
     });
 
     expect(report.nim).toMatchObject({ running: '0.9.0', onDisk: '0.10.0', restartNeeded: true, latestKnown: { version: '0.10.0', checkedAt: '1970-01-01T00:00:00.000Z' } });
-    expect(report.nim.install).toBe(`npm global install (${path.join(home, 'prefix', 'lib', 'node_modules', '@nimbalyst', 'cli')})`);
+    expect(report.nim.install).toBe(`npm global install (${path.join(home, 'prefix', 'lib', 'node_modules', '@alran', 'cli')})`);
     expect(report.viewer).toMatchObject({ path: null, source: 'none' });
-    expect(report.plugins).toEqual([{ agent: 'codex', agentName: 'Codex', plugin: 'nimbalyst-wiki', marketplace: 'nimbalyst', version: '0.8.0', scope: 'user' }]);
+    expect(report.plugins).toEqual([{ agent: 'codex', agentName: 'Codex', plugin: 'alran-wiki', marketplace: 'alran', version: '0.8.0', scope: 'user' }]);
   });
 });
 
@@ -160,7 +160,7 @@ describe('terminal update notice', () => {
     }
 
     const cacheFile = path.join(home, 'update-check.json');
-    const url = 'https://registry.npmjs.org/@nimbalyst/cli/latest';
+    const url = 'https://registry.npmjs.org/@alran/cli/latest';
     const entryFile = npmGlobal('0.9.0');
     const refreshed: string[] = [];
     const notice = (now: number, env: NodeJS.ProcessEnv = {}) => terminalNotice({ entryFile, version: '0.9.0', env, cacheFile, now: () => now, refresh: (file) => refreshed.push(file) });
@@ -176,7 +176,7 @@ describe('terminal update notice', () => {
     write(cacheFile, { [url]: { checkedAt: 3000, latestVersion: '0.10.0', ok: true } });
     expect(notice(4000)).toBe('\nnim 0.10.0 is available (you have 0.9.0). Run `nim update` to update.\n');
     expect(refreshed).toHaveLength(1);
-    expect(notice(4000, { NIMBALYST_WIKI_NO_UPDATE_CHECK: '1' })).toBeNull();
+    expect(notice(4000, { ALRAN_WIKI_NO_UPDATE_CHECK: '1' })).toBeNull();
 
     expect(terminalNotice({ entryFile: path.join(home, 'packages', 'cli', 'dist', 'bin', 'cli.js'), version: '0.9.0', env: {}, cacheFile, refresh: (file) => refreshed.push(file) })).toBeNull();
     expect(refreshed).toHaveLength(1);

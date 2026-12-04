@@ -1,11 +1,11 @@
 ---
 name: animation
-description: Author animated technical explainer diagrams as .anim.json files for Nimbalyst's Animation editor. Use when the user wants to animate a diagram, show how a system/protocol/algorithm behaves over time, build a motion explainer, or turn a static architecture diagram into something that plays.
+description: Author animated technical explainer diagrams as .anim.json files for Alran's Animation editor. Use when the user wants to animate a diagram, show how a system/protocol/algorithm behaves over time, build a motion explainer, or turn a static architecture diagram into something that plays.
 ---
 
 # Animation - step-based explainer diagrams
 
-`.anim.json` files open in Nimbalyst's Animation editor: a named scene plus an ordered list of steps that assign states to the scene's parts. You write plain JSON. Any agent can author or edit one with `Write` and `Edit` -- there is no binary format and no tool call required.
+`.anim.json` files open in Alran's Animation editor: a named scene plus an ordered list of steps that assign states to the scene's parts. You write plain JSON. Any agent can author or edit one with `Write` and `Edit` -- there is no binary format and no tool call required.
 
 ## When to use this
 
@@ -216,7 +216,7 @@ Constraints worth knowing before you reach for it:
 - **Sub-part ids come from your data**, so renaming `sessions[0].id` rewires the steps addressing it. The step-target lint turns that into an error rather than a region that silently stops animating.
 - **Layering inside a component is DOM order**, while layering between top-level parts is alphabetical id order. Two models.
 - **`subParts` is generated.** The compiler rewrites it from the markup on every run, so edit the component, not the map. A `label` you add by hand survives as long as the region does.
-- **v1 runs from a checkout of the Nimbalyst repo**, because it bundles this extension's own document reader and writer from source so its output and the editor's save cannot drift. `htmlFile` and inline `html` need none of this and are unchanged.
+- **v1 runs from a checkout of the Alran repo**, because it bundles this extension's own document reader and writer from source so its output and the editor's save cannot drift. `htmlFile` and inline `html` need none of this and are unchanged.
 
 ### tones
 
@@ -328,7 +328,7 @@ Design around these; they are not bugs to work around.
 1. **Sketch the steps first, in prose.** Write the captions before you place a single coordinate. If the captions do not read as a paragraph, the animation will not read either.
 2. **Place the scene on a grid.** Nodes and their coordinates, then labels, then edges last -- edges are constrained by where the boxes ended up.
 3. **Write the steps as deltas**, in canonical order.
-4. **Open it and look at it.** Write to `<name>.anim.json`, open it in Nimbalyst, and capture the stage with `mcp__nimbalyst__capture_editor_screenshot`. Scrub to a few different steps and capture each. Do not skip this -- coordinate arithmetic is exactly the kind of thing that is right in your head and wrong on screen.
+4. **Open it and look at it.** Write to `<name>.anim.json`, open it in Alran, and capture the stage with `mcp__alran__capture_editor_screenshot`. Scrub to a few different steps and capture each. Do not skip this -- coordinate arithmetic is exactly the kind of thing that is right in your head and wrong on screen.
 5. **Iterate on what you see**: dead space under a node's last row, an edge label punching through a card, two things lit that should not both be lit, a step you cannot read in time.
 
 If the user gave you a style reference image, match its *vocabulary* -- caps micro-labels, card density, how much is dim at rest - rather than trying to reproduce it pixel for pixel. Say plainly which parts of it the format cannot express.
@@ -359,9 +359,9 @@ Keep GIFs small: `fps` 8-12 is plenty for this kind of diagram, and `maxWidth` 7
 
 There is **no video export**. If someone wants MP4, say so rather than implying the GIF is a substitute.
 
-### Showing it live inside Nimbalyst
+### Showing it live inside Alran
 
-To *present* a finished animation to someone inside Nimbalyst you do not export at all. A `.anim.json` has a registered custom editor, so a link to it alone on its own paragraph in a **markdown document** upgrades into the live, playing embed:
+To *present* a finished animation to someone inside Alran you do not export at all. A `.anim.json` has a registered custom editor, so a link to it alone on its own paragraph in a **markdown document** upgrades into the live, playing embed:
 
 ```
 [Session kanban](/abs/path/board.anim.json "width=1040 height=585")
@@ -524,4 +524,4 @@ A complete, canonical, three-part file. Copy it and grow it.
 
 Note what it does: starts quiet, holds longest on the beat that costs 18ms, uses `waiting` for the stall and `returning` for both replies, sets `fetch` and `load` back to `idle` once they are done, and ends on one tone with the origin dimmed back out.
 
-If you are working in the Nimbalyst repo itself, `packages/extensions/animation/samples/` has two longer references: `git-storage.anim.json` (a request crossing a network) and `meta-agent-sessions.anim.json` (a grid of cards, a draining queue, and a review that sends work back).
+If you are working in the Alran repo itself, `packages/extensions/animation/samples/` has two longer references: `git-storage.anim.json` (a request crossing a network) and `meta-agent-sessions.anim.json` (a grid of cards, a draining queue, and a review that sends work back).

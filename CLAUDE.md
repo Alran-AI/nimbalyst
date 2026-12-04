@@ -10,7 +10,7 @@ Guidance for agents working in this repository. Each rule is one line; the linke
 - One-sentence commit subject. One CHANGELOG bullet per feature, user-facing, no internal names. `Fixes #123` and `Fixes NIM-123` trailers close issues and tracker items.
 - The only push is `git push origin main`. Land contributions with [/land-contribution](./.claude/commands/land-contribution.md). Never push to a contributor branch, approve or merge a PR on GitHub, force-push, or use `--no-verify`. The pre-push hook refuses other destinations, test-fixture authors, oversized commits, and local-only files.
 - No `git stash`, `git reset`, `git add -A`, or amend without asking. No `Co-Authored-By` lines.
-- Never commit `nimbalyst-local/` or `agent-mistakes.md`. The pre-commit hook refuses them.
+- Never commit `alran-local/` or `agent-mistakes.md`. The pre-commit hook refuses them.
 
 ### Tests and the gate
 
@@ -19,17 +19,17 @@ Guidance for agents working in this repository. Each rule is one line; the linke
 - Never run the suite twice to see what failed, and never pipe it through `tail`. Read `pnpm run test:last`.
 - A failing test on main is yours to fix. "Pre-existing" is not a reason to push.
 - Tests catch what a reader cannot see: no presentation-only tests, no asserting on component source text, no injecting CSS and asserting on it, no `expect(getBy*()).toBeTruthy()`.
-- Mock the narrowest module and import deep paths. Never mock or import the `@nimbalyst/runtime` barrel in a test. When you move an import, grep the tests for the old specifier in the same commit.
+- Mock the narrowest module and import deep paths. Never mock or import the `@alran/runtime` barrel in a test. When you move an import, grep the tests for the old specifier in the same commit.
 - Put `// @vitest-environment node` first in any test that never touches the DOM. Extend an existing test file before creating one.
 - E2E: one spec per `pnpm exec playwright test` invocation, never in parallel. See [E2E_TESTING.md](./docs/E2E_TESTING.md).
 
 ### Data and safety
 
 - Both PGLite and better-sqlite3 are live. `data->'key'` is an object on PGLite and a string on SQLite; parse defensively. Read [DATABASE.md](./packages/electron/DATABASE.md) before touching schema, queries, or JSON columns.
-- Never open the database files from another process. Query through `mcp__nimbalyst-extension-dev__database_query`.
-- Local database state is not server state. Shared trackers and documents live in Durable Objects in the `nimbalyst-collab` repository. Verify the server side with `wrangler tail` or the wrangler-backed collab E2E specs before closing a sync bug.
+- Never open the database files from another process. Query through `mcp__alran-extension-dev__database_query`.
+- Local database state is not server state. Shared trackers and documents live in Durable Objects in the `alran-collab` repository. Verify the server side with `wrangler tail` or the wrangler-backed collab E2E specs before closing a sync bug.
 - Any path that renames, moves, truncates, overwrites, or deletes user data retries first, verifies real damage, emits its event before acting, and leaves a recoverable artifact. See [destructive-data-paths](./.claude/rules/destructive-data-paths.md).
-- API keys come only from Nimbalyst settings. Never read them from `process.env`.
+- API keys come only from Alran settings. Never read them from `process.env`.
 - The personal JWT is for personal and mobile sync only. The team JWT authorizes all team collaboration. Use the branded types in `packages/runtime/src/auth/jwtScopes.ts`. See [IDENTITY_AUTH_AND_ROOMS.md](./docs/IDENTITY_AUTH_AND_ROOMS.md).
 - Never `app.exit()`. Never `localStorage` in the renderer. Use `safeHandle` and `safeOn` in main, never raw `ipcMain`.
 
@@ -38,7 +38,7 @@ Guidance for agents working in this repository. Each rule is one line; the linke
 - Do not say "fixed" or "verified" until you observed it: a test that went red to green, a screenshot, or a log line showing the failing step succeed. End the task with that evidence, or say plainly that it is unverified.
 - Run your own observation commands. Logs: `get_main_process_logs` and `get_renderer_debug_logs`. HTTP, `wrangler tail`, and `gh` run from Bash. Live renderer state: `renderer_eval`. Never ask the user to run a command or paste output. See [DEBUGGING_LOGS.md](./docs/DEBUGGING_LOGS.md).
 - A `try { } catch { console.error }` around your change can swallow it. Grep the log for the catch message after exercising the path.
-- Check dev mode with `get_environment_info` before changing code. Ask before `restart_nimbalyst`.
+- Check dev mode with `get_environment_info` before changing code. Ask before `restart_alran`.
 
 ### Parallel sessions
 
@@ -67,7 +67,7 @@ Guidance for agents working in this repository. Each rule is one line; the linke
 
 ## The codebase
 
-Nimbalyst is an AI-native workspace: an Electron desktop app over a shared TypeScript runtime, native iOS and Android clients, and a collaboration server on Cloudflare. All editors (Lexical markdown, Monaco, spreadsheets, diagrams, custom React) are provided through the extension system; see [EXTENSION_ARCHITECTURE.md](./docs/EXTENSION_ARCHITECTURE.md).
+Alran is an AI-native workspace: an Electron desktop app over a shared TypeScript runtime, native iOS and Android clients, and a collaboration server on Cloudflare. All editors (Lexical markdown, Monaco, spreadsheets, diagrams, custom React) are provided through the extension system; see [EXTENSION_ARCHITECTURE.md](./docs/EXTENSION_ARCHITECTURE.md).
 
 ```
 packages/
@@ -81,7 +81,7 @@ packages/
   ios/ android/    # Native clients
 ```
 
-The collaboration server (Workers, Durable Objects, D1) and the web console live in the sibling repository `nimbalyst-collab`; client and server changes go in both. Package docs: [electron](./packages/electron/CLAUDE.md), [runtime](./packages/runtime/CLAUDE.md), [ios](./packages/ios/CLAUDE.md), [android](./packages/android/CLAUDE.md).
+The collaboration server (Workers, Durable Objects, D1) and the web console live in the sibling repository `alran-collab`; client and server changes go in both. Package docs: [electron](./packages/electron/CLAUDE.md), [runtime](./packages/runtime/CLAUDE.md), [ios](./packages/ios/CLAUDE.md), [android](./packages/android/CLAUDE.md).
 
 Transcripts: `ai_agent_messages` is the only persisted source of truth; canonical events are derived in memory by `TranscriptRuntime`. See [TRANSCRIPT_ARCHITECTURE.md](./docs/TRANSCRIPT_ARCHITECTURE.md).
 
@@ -91,7 +91,7 @@ Transcripts: `ai_agent_messages` is the only persisted source of truth; canonica
 - Dev: the user runs `cd packages/electron && pnpm run dev`. A second instance for collab testing is `pnpm run dev:user2`.
 - Unit tests: `pnpm run test:unit`. Last failures: `pnpm run test:last`. Typecheck: `pnpm typecheck`.
 - Release: `/release-alpha [patch|minor|major]`; see [RELEASING.md](./RELEASING.md). Marketing captures: [MARKETING_SCREENSHOTS.md](./docs/MARKETING_SCREENSHOTS.md).
-- Main process log: `~/Library/Application Support/@nimbalyst/electron/logs/main.log`.
+- Main process log: `~/Library/Application Support/@alran/electron/logs/main.log`.
 
 ### Read before working in an area
 

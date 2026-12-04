@@ -23,7 +23,7 @@
  * every inbound edit.
  */
 import * as Y from 'yjs';
-import type { DocumentDecisionCommand, DocumentDecisionDeliveryState, DocumentDecisionAuthority, DocumentDecisionResult } from '@nimbalyst/collab-protocol';
+import type { DocumentDecisionCommand, DocumentDecisionDeliveryState, DocumentDecisionAuthority, DocumentDecisionResult } from '@alran/collab-protocol';
 import type { DocumentSyncConfig, DocumentSyncStatus, AwarenessState } from './documentSyncTypes';
 /**
  * The room's refusal of a commenter update that changed more than the comment

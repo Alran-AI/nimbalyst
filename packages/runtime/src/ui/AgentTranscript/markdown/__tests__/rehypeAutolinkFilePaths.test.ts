@@ -38,7 +38,7 @@ describe('rehypeAutolinkFilePaths path detection', () => {
   /**
    * The extension was capped at 8 characters, so anything longer was linked
    * only up to the cap and the remainder fell outside the anchor — the href
-   * pointed at a path that does not exist. `.excalidraw` is Nimbalyst's own
+   * pointed at a path that does not exist. `.excalidraw` is Alran's own
    * extension, so its diagrams were unopenable from the transcript:
    *
    *   docs/diagrams/01-one-box.excalidraw  ->  docs/diagrams/01-one-box.excalidr
@@ -74,7 +74,7 @@ describe('rehypeAutolinkFilePaths path detection', () => {
       'v1.2.3',
       '9.99',
       'https://example.com/a/b.ts',
-      'read more at http://nimbalyst.com/docs/index.html',
+      'read more at http://alran.dev/docs/index.html',
       'just some prose without any path',
     ];
     it.each(cases)('does not link %j', (input) => {

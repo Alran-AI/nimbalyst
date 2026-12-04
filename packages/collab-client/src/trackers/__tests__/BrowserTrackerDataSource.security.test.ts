@@ -2,10 +2,10 @@
 
 import { indexedDB as fakeIndexedDB } from "fake-indexeddb";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { asTeamJwt, asTeamMemberId } from "@nimbalyst/runtime/auth/jwtScopes";
-import { IndexedDbTrackerPersistence } from "@nimbalyst/tracker-engine";
-import { encodeTrackerPayloadPlaintext } from "@nimbalyst/tracker-engine";
-import type { TrackerItemPayload } from "@nimbalyst/tracker-engine";
+import { asTeamJwt, asTeamMemberId } from "@alran/runtime/auth/jwtScopes";
+import { IndexedDbTrackerPersistence } from "@alran/tracker-engine";
+import { encodeTrackerPayloadPlaintext } from "@alran/tracker-engine";
+import type { TrackerItemPayload } from "@alran/tracker-engine";
 import { BrowserTrackerDataSource } from "../browser/BrowserTrackerDataSource";
 
 const databases: string[] = [];

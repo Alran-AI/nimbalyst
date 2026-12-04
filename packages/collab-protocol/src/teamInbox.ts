@@ -7,7 +7,7 @@
  * server-managed DEK; a delivery the recipient may no longer read hydrates as
  * an `InboxUnavailableDelivery` that reveals only its own metadata.
  *
- * Server counterpart: nimbalyst-collab packages/collabv3/src/TeamInboxRoom.ts.
+ * Server counterpart: alran-collab packages/collabv3/src/TeamInboxRoom.ts.
  */
 
 import type { ConversationSubscription, InboxDelivery } from "./conversation.js";

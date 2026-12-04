@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { parseCitationLink } from '@nimbalyst/runtime/core/citationSyntax';
+import { parseCitationLink } from '@alran/runtime/core/citationSyntax';
 import { citableInputsFromTranscript, selectInputs } from '../claudeTranscriptInputs';
 import { encodeProjectDir, locateTranscript } from '../claudeTranscriptLocator';
 import { handleMessage, type ServerDeps } from '../server';

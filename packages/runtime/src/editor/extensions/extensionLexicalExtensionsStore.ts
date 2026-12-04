@@ -1,15 +1,15 @@
 /**
  * In-process registry of `LexicalExtension` instances contributed outside
- * of `NimbalystEditorExtensions.ts`'s built-in dependency list. Used both
+ * of `AlranEditorExtensions.ts`'s built-in dependency list. Used both
  * by the renderer-side extension bridge (which publishes contributions
- * loaded from on-disk Nimbalyst extensions) and by app-level plugins like
+ * loaded from on-disk Alran extensions) and by app-level plugins like
  * the tracker that need to attach a node class without forking the editor
  * shell.
  *
  * Each contributor is keyed by a stable name so individual sources can
  * publish, replace, or remove their entry without disturbing other
  * contributors. The merged snapshot is the flattened concatenation of
- * each source's contributions in insertion order. `NimbalystEditor`
+ * each source's contributions in insertion order. `AlranEditor`
  * subscribes via the React hook and rebuilds when the merged array
  * reference changes (per the Phase 7 decision: enabling/disabling an
  * extension rebuilds the editor).
@@ -18,7 +18,7 @@
 import { useSyncExternalStore } from 'react';
 import type { AnyLexicalExtensionArgument } from 'lexical';
 
-const DEFAULT_SOURCE = '@nimbalyst/extension-loader/contributions';
+const DEFAULT_SOURCE = '@alran/extension-loader/contributions';
 
 const entries = new Map<string, readonly AnyLexicalExtensionArgument[]>();
 const listeners = new Set<() => void>();

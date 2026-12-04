@@ -1,16 +1,16 @@
 {
-  "name": "nimbalyst",
-  "description": "Claude Code plugins from Nimbalyst.",
+  "name": "alran",
+  "description": "Claude Code plugins from Alran.",
   "owner": {
-    "name": "Nimbalyst",
-    "url": "https://nimbalyst.com"
+    "name": "Alran",
+    "url": "https://alran.dev"
   },
   "plugins": [
     {
-      "name": "nimbalyst-wiki",
+      "name": "alran-wiki",
       "source": {
         "source": "github",
-        "repo": "nimbalyst/nimbalyst-wiki"
+        "repo": "alran/alran-wiki"
       },
       "description": "A local wiki your agents write for you, so you can think, organize, and set direction. Capture decisions, track typed pages, edit locally, and optionally share with your team."
     }

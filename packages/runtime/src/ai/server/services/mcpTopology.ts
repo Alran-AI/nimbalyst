@@ -2,7 +2,7 @@
  * MCP Server Topology — single source of truth for the consolidated internal
  * MCP server layout.
  *
- * See nimbalyst-local/plans/mcp-server-consolidation.md. Three orthogonal axes:
+ * See alran-local/plans/mcp-server-consolidation.md. Three orthogonal axes:
  *
  *  - Axis A — server boundary (`configKey`): the unit of user-meaningful feature
  *    opt-out. The SDK namespaces tools by config-key (`mcp__<configKey>__<tool>`),
@@ -49,19 +49,19 @@ export interface McpServerTopologyEntry {
 // First-party server config-keys (stable identifiers used across packages).
 // ---------------------------------------------------------------------------
 
-// The core endpoint uses the bare `nimbalyst` config-key (not
-// `nimbalyst-core`). The shortest prefix (`mcp__nimbalyst__<tool>`) stays on
+// The core endpoint uses the bare `alran` config-key (not
+// `alran-core`). The shortest prefix (`mcp__alran__<tool>`) stays on
 // the hottest tools, while per-tool metadata controls which core schemas load
-// eagerly. Feature/extension servers keep `nimbalyst-<x>` so they can defer
+// eagerly. Feature/extension servers keep `alran-<x>` so they can defer
 // independently.
-export const MCP_CORE = 'nimbalyst';
-export const MCP_HOST = 'nimbalyst-host';
-export const MCP_TRACKERS = 'nimbalyst-trackers';
-export const MCP_SITUATIONAL = 'nimbalyst-situational';
-export const MCP_EXTENSION_DEV = 'nimbalyst-extension-dev';
+export const MCP_CORE = 'alran';
+export const MCP_HOST = 'alran-host';
+export const MCP_TRACKERS = 'alran-trackers';
+export const MCP_SITUATIONAL = 'alran-situational';
+export const MCP_EXTENSION_DEV = 'alran-extension-dev';
 
-/** Prefix shared by every Nimbalyst server config-key. */
-export const MCP_SERVER_CONFIG_PREFIX = 'nimbalyst-';
+/** Prefix shared by every Alran server config-key. */
+export const MCP_SERVER_CONFIG_PREFIX = 'alran-';
 
 /** Endpoint path prefix for per-extension servers (`/mcp/ext/<extensionId>`). */
 export const MCP_EXTENSION_ENDPOINT_PREFIX = '/mcp/ext/';
@@ -71,11 +71,11 @@ export const MCP_EXTENSION_ENDPOINT_PREFIX = '/mcp/ext/';
  * servers above; no aliases are kept (project is pre-public).
  */
 export const MCP_RETIRED_SERVER_CONFIG_KEYS: readonly string[] = [
-  'nimbalyst-mcp',
-  'nimbalyst-session-naming',
-  'nimbalyst-settings',
-  'nimbalyst-session-context',
-  'nimbalyst-meta-agent',
+  'alran-mcp',
+  'alran-session-naming',
+  'alran-settings',
+  'alran-session-context',
+  'alran-meta-agent',
 ];
 
 // ---------------------------------------------------------------------------
@@ -94,9 +94,9 @@ export const CORE_TOOLS: readonly string[] = [
   'get_session_edited_files',
   'developer_git_commit_proposal',
   // NOTE: `developer_git_log` is NOT here — it is contributed by the built-in
-  // "Developer Tools" extension (com.nimbalyst.developer, enabledByDefault) and
-  // served on its own deferred `nimbalyst-developer` server
-  // (`mcp__nimbalyst-developer__developer_git_log`), never on core. Only
+  // "Developer Tools" extension (com.alran.developer, enabledByDefault) and
+  // served on its own deferred `alran-developer` server
+  // (`mcp__alran-developer__developer_git_log`), never on core. Only
   // `developer_git_commit_proposal` has a first-party core handler (the
   // interactive commit widget in interactiveToolHandlers).
   'update_session_meta',
@@ -126,7 +126,7 @@ export const CORE_ALWAYS_LOAD_TOOLS: readonly string[] = [
  * orchestration + file/content. Host, but rarely needed → never eager.
  */
 export const HOST_TOOLS: readonly string[] = [
-  // App config (was nimbalyst-settings)
+  // App config (was alran-settings)
   'settings_get_overview',
   'appearance_set_theme',
   'appearance_set_completion_sound',
@@ -144,7 +144,7 @@ export const HOST_TOOLS: readonly string[] = [
   // resolves the editor `open_workspace` / settings `workspace_open` collision.
   'workspace_open',
   'workspace_set_trust',
-  // Session-context (was nimbalyst-session-context)
+  // Session-context (was alran-session-context)
   'get_session_summary',
   'get_session_coaching_signals',
   'get_workstream_overview',
@@ -153,7 +153,7 @@ export const HOST_TOOLS: readonly string[] = [
   'schedule_wakeup',
   'update_session_board',
   'list_citable_inputs',
-  // Child-session orchestration (was nimbalyst-meta-agent)
+  // Child-session orchestration (was alran-meta-agent)
   'create_session',
   'spawn_session',
   'send_prompt',
@@ -195,7 +195,7 @@ export const TRACKER_TOOLS: readonly string[] = [
   'tracker_importer_list',
   'tracker_importer_search',
   'tracker_resnapshot',
-  // Tracker config — feature owns its config (moved off nimbalyst-settings).
+  // Tracker config — feature owns its config (moved off alran-settings).
   'tracker_set_sync_policy',
   'tracker_set_issue_key_prefix',
 ];
@@ -257,12 +257,12 @@ export const EXTENSION_DEV_TOOLS: readonly string[] = [
   'get_main_process_logs',
   'get_renderer_debug_logs',
   'renderer_eval',
-  'restart_nimbalyst',
+  'restart_alran',
 ];
 
 /**
  * First-party server topology. Per-extension servers are dynamic and not listed
- * here (one `nimbalyst-<ext>` per active extension; all `deferred`).
+ * here (one `alran-<ext>` per active extension; all `deferred`).
  */
 export const MCP_FIRST_PARTY_TOPOLOGY: readonly McpServerTopologyEntry[] = [
   {
@@ -308,8 +308,8 @@ export const MCP_FIRST_PARTY_TOPOLOGY: readonly McpServerTopologyEntry[] = [
 
 /**
  * Config-key for an extension's own deferred MCP server, e.g.
- * `nimbalyst-excalidraw`. `extensionShortName` is the extension id's last
- * dotted segment (`com.nimbalyst.excalidraw` → `excalidraw`).
+ * `alran-excalidraw`. `extensionShortName` is the extension id's last
+ * dotted segment (`com.alran.excalidraw` → `excalidraw`).
  */
 export function extensionServerConfigKey(extensionShortName: string): string {
   return `${MCP_SERVER_CONFIG_PREFIX}${extensionShortName}`;
@@ -320,7 +320,7 @@ export function extensionServerEndpointPath(extensionShortName: string): string 
   return `${MCP_EXTENSION_ENDPOINT_PREFIX}${extensionShortName}`;
 }
 
-/** True if a config-key is a per-extension server (`nimbalyst-<ext>`). */
+/** True if a config-key is a per-extension server (`alran-<ext>`). */
 export function isExtensionServerConfigKey(configKey: string): boolean {
   if (!configKey.startsWith(MCP_SERVER_CONFIG_PREFIX)) return false;
   const firstParty = new Set(MCP_FIRST_PARTY_TOPOLOGY.map((e) => e.configKey));
@@ -365,5 +365,5 @@ export const FIRST_PARTY_TOOL_TO_SERVER: ReadonlyMap<string, string> = (() => {
 // flag that kept the legacy monolith and the split servers running in parallel)
 // is gone: the consolidation is complete. Every first-party tool now lives on
 // its split server (core / host / trackers / situational), every extension on
-// its own `nimbalyst-<ext>` server, and the legacy `nimbalyst-mcp` (`/mcp`)
+// its own `alran-<ext>` server, and the legacy `alran-mcp` (`/mcp`)
 // monolith is retired.

@@ -160,7 +160,7 @@ function signedInCaller(deps: PublishDeps, dryRun: boolean): ToolCaller | null {
   const server = resolveServer();
   if (!deps.call && !loadCredentials(server)) {
     if (dryRun) return null;
-    throw new PublishRefusal('Not signed in to Nimbalyst Teams on this machine. Call teamSignIn (or run `nim login`), then try again.', 'teamSignIn');
+    throw new PublishRefusal('Not signed in to Alran Teams on this machine. Call teamSignIn (or run `nim login`), then try again.', 'teamSignIn');
   }
   return pacedCaller({ ...deps, call: deps.call ?? ((name, args) => callTool(server, name, args)) });
 }
@@ -221,7 +221,7 @@ export async function publishLocalWikiToTeam(opened: OpenedWiki, options: Publis
   if (moved) {
     throw new PublishRefusal(
       `This local wiki was moved to team project ${moved.orgId}/${moved.projectId}; the team copy is where it is edited now, so there is nothing to publish. ` +
-        'Remove `migratedTo` from .nimbalyst/local-wiki.json first if the files are meant to be the source again.',
+        'Remove `migratedTo` from .alran/local-wiki.json first if the files are meant to be the source again.',
     );
   }
   const target = readPublishTarget(opened.projectRoot);
@@ -249,7 +249,7 @@ export async function initPublish(opened: OpenedWiki, options: InitOptions, deps
   let project: ProjectPin | null = null;
   const sameAs = (p: any) => !pin || (p?.orgId === pin.orgId && p?.projectId === pin.projectId);
   const pinText = pin ? `${pin.orgId}/${pin.projectId}` : '';
-  const pinSource = options.project ? 'requested' : 'recorded (the publish block in .nimbalyst/local-wiki.json)';
+  const pinSource = options.project ? 'requested' : 'recorded (the publish block in .alran/local-wiki.json)';
   const state = status?.state;
   if (state === 'bound' && status.project?.orgId && status.project?.projectId) {
     if (!sameAs(status.project)) {
@@ -273,7 +273,7 @@ export async function initPublish(opened: OpenedWiki, options: InitOptions, deps
     // A recorded project that is not reachable now is never replaced by a new one: its pages, comments and reviewers are there.
     throw new PublishRefusal(
       `The ${pinSource} project ${pinText} is not reachable from this repository as you, so --init stops rather than create another project. ` +
-        'Check the sign-in (`nim wiki status`) and your access to that project; to publish somewhere else on purpose, remove `publish` from .nimbalyst/local-wiki.json first.',
+        'Check the sign-in (`nim wiki status`) and your access to that project; to publish somewhere else on purpose, remove `publish` from .alran/local-wiki.json first.',
     );
   } else {
     const teams: any[] = Array.isArray(status?.teams) ? status.teams : [];
@@ -335,7 +335,7 @@ async function runPublish(opened: OpenedWiki, target: PublishTarget, options: Pu
   };
 
   const call = signedInCaller(deps, report.dryRun);
-  if (!call) return { ...report, notes: ['Not signed in to Nimbalyst Teams yet, so the target project was not checked. Call teamSignIn (or run nim login).'] };
+  if (!call) return { ...report, notes: ['Not signed in to Alran Teams yet, so the target project was not checked. Call teamSignIn (or run nim login).'] };
   const checkout = locateCheckout(opened.projectRoot);
   const project = { orgId: target.orgId, projectId: target.projectId };
   const teams = resolveTeamsTarget(opened.projectRoot, { project, ...(checkout.origin ? { repo: checkout.origin } : {}) });
@@ -343,7 +343,7 @@ async function runPublish(opened: OpenedWiki, target: PublishTarget, options: Pu
   const status = await call('pages_status', base);
   if (status?.state !== 'bound' || status.project?.orgId !== project.orgId || status.project?.projectId !== project.projectId) {
     throw new PublishRefusal(
-      `The publish target ${project.orgId}/${project.projectId} (the publish block in .nimbalyst/local-wiki.json) is not reachable from this repository as you. ` +
+      `The publish target ${project.orgId}/${project.projectId} (the publish block in .alran/local-wiki.json) is not reachable from this repository as you. ` +
         'Check the sign-in (nim wiki status), or run `nim wiki publish --init` to choose the project again.',
     );
   }

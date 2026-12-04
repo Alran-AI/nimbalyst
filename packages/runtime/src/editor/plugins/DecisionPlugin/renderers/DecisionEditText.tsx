@@ -22,7 +22,7 @@ import type {
   DecisionEditTextTally,
   DecisionProposalTally,
   FeedbackAnswer,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 
 import { AvatarStack } from './DecisionPrimitives';
 import type { DecisionMember } from '../../../decisions/types';

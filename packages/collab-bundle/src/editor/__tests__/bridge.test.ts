@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { TeamJwt } from '@nimbalyst/runtime/auth/jwtScopes';
+import type { TeamJwt } from '@alran/runtime/auth/jwtScopes';
 
 import {
   installCollabEditorBridge,
-  type NimbalystEditorBridgeApi,
+  type AlranEditorBridgeApi,
 } from '../bridge';
 import type {
   CollabEditorFlushResult,
@@ -65,8 +65,8 @@ describe('native bridge adapter', () => {
       postMessage: (message) => messages.push(message),
       mountEditor,
     });
-    const api = (window as typeof window & { nimbalystEditor: NimbalystEditorBridgeApi })
-      .nimbalystEditor;
+    const api = (window as typeof window & { alranEditor: AlranEditorBridgeApi })
+      .alranEditor;
 
     api.mount({
       source: {
@@ -137,6 +137,6 @@ describe('native bridge adapter', () => {
 
     remove();
     expect(handle.destroy).toHaveBeenCalledOnce();
-    expect('nimbalystEditor' in window).toBe(false);
+    expect('alranEditor' in window).toBe(false);
   });
 });

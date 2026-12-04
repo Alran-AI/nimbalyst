@@ -1,7 +1,7 @@
 /**
  * Excalidraw Editor
  *
- * Custom editor for .excalidraw files that integrates with Nimbalyst's EditorHost API.
+ * Custom editor for .excalidraw files that integrates with Alran's EditorHost API.
  * Uses useEditorLifecycle for load/save/echo detection lifecycle.
  * Excalidraw library owns all drawing state -- the hook never stores content in React state.
  */
@@ -14,7 +14,7 @@ import {
   useEditorLifecycle,
   useCollaborativeEditor,
   type EditorHostProps,
-} from '@nimbalyst/extension-sdk';
+} from '@alran/extension-sdk';
 import * as Y from 'yjs';
 import { ExcalidrawBinding } from '../collab/excalidrawBindings';
 import { isExcalidrawYDocEmpty, seedExcalidrawYDoc } from '../collab/seed';

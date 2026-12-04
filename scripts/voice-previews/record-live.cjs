@@ -1,4 +1,4 @@
-// Run with Electron so the explicitly selected Nimbalyst vault stays encrypted on disk.
+// Run with Electron so the explicitly selected Alran vault stays encrypted on disk.
 // Usage: electron scripts/voice-previews/record-live.cjs <user-data-directory> <output-directory> [voice ...]
 const { app, safeStorage } = require('electron');
 const fs = require('node:fs');
@@ -8,7 +8,7 @@ const WebSocket = require('ws');
 const [userData, output, ...requested] = process.argv.slice(2);
 const voices = requested.length ? requested : ['ash', 'echo', 'verse', 'cedar', 'coral', 'sage', 'shimmer', 'ballad', 'marin', 'alloy'];
 const phrase = 'Hello! I can help you explore ideas, work through problems, and keep your projects moving.';
-app.setName('@nimbalyst/electron');
+app.setName('@alran/electron');
 
 async function record(apiKey, voice) {
   return new Promise((resolve, reject) => {

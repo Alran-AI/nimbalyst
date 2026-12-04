@@ -1,7 +1,7 @@
 /**
  * Extension Loader
  *
- * Platform-agnostic extension loading system for Nimbalyst.
+ * Platform-agnostic extension loading system for Alran.
  * Handles discovery, loading, and lifecycle management of extensions.
  *
  * The loader uses an ExtensionPlatformService for platform-specific
@@ -40,13 +40,13 @@ import type {
   ExtensionAIModel,
   VoiceContextProvider,
 } from './types';
-import type { CollabContentAdapter } from '@nimbalyst/extension-sdk';
-import type { EditorHostProps } from '@nimbalyst/extension-sdk';
+import type { CollabContentAdapter } from '@alran/extension-sdk';
+import type { EditorHostProps } from '@alran/extension-sdk';
 import { registerVoiceContextProvider } from './VoiceContextProviderRegistry';
-import { MONACO_BASE_THEMES } from '@nimbalyst/extension-sdk';
+import { MONACO_BASE_THEMES } from '@alran/extension-sdk';
 import { getExtensionPlatformService } from './ExtensionPlatformService';
 import { registerThemeContribution } from '../editor/themes/registry';
-import { registerCollabContentAdapter } from '@nimbalyst/collab-adapters';
+import { registerCollabContentAdapter } from '@alran/collab-adapters';
 import { createDeferredExtensionEditor } from './DeferredExtensionEditor';
 
 const MANIFEST_FILENAME = 'manifest.json';
@@ -1983,7 +1983,7 @@ export class ExtensionLoader {
    *
    * The host treats the value as opaque (`unknown`) at this layer so the
    * loader does not have to pin a specific version of
-   * `@lexical/extension`. The consumer (e.g. `NimbalystEditor`) feeds the
+   * `@lexical/extension`. The consumer (e.g. `AlranEditor`) feeds the
    * values directly into `LexicalExtensionComposer`'s dependency graph,
    * which performs the actual runtime validation.
    *

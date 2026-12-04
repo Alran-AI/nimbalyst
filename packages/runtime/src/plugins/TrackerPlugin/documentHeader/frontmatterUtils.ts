@@ -3,7 +3,7 @@
  */
 
 import jsyaml from 'js-yaml';
-import { globalRegistry } from '@nimbalyst/tracker-schema';
+import { globalRegistry } from '@alran/tracker-schema';
 import { parseDate, formatLocalDateOnly } from '../models/dateUtils';
 import { applyFrontmatterOps, type FrontmatterOp } from './frontmatterSource';
 
@@ -51,7 +51,7 @@ function resolveFieldData(type: string, data: Record<string, any>): Record<strin
  *
  * `\r?\n` tolerates Windows `\r\n` line endings (e.g. files checked out
  * with `git config core.autocrlf=true`). Without it, frontmatter on
- * Windows-newline files is silently undetectable. See nimbalyst#68.
+ * Windows-newline files is silently undetectable. See alran#68.
  */
 export function extractFrontmatter(content: string): Record<string, any> | null {
   const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---/;
@@ -89,7 +89,7 @@ export const LEGACY_KEY_TO_TYPE: Record<string, string> = {
  *
  * Exported so consumers like `TrackerTable.resolveTrackerFrontmatter` can use the same map
  * and stay in sync with `detectTrackerFromFrontmatter` instead of duplicating it. See
- * nimbalyst#67 for the consequences of having two diverging copies.
+ * alran#67 for the consequences of having two diverging copies.
  */
 export const EXTENSION_OWNED_KEYS: Record<string, string> = {
   automationStatus: 'automation',

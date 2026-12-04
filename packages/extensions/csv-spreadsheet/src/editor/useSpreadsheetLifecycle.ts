@@ -10,7 +10,7 @@
  * reloads from disk. Keep/Revert is the only way out of review.
  */
 
-import { useEditorLifecycle, type DiffConfig, type EditorHost } from '@nimbalyst/extension-sdk';
+import { useEditorLifecycle, type DiffConfig, type EditorHost } from '@alran/extension-sdk';
 import type { DiffState } from '../types';
 import type { RevoGridElement } from '../revogrid-types';
 import type { GridSourceData } from '../utils/gridOperations';

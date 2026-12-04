@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { EditorHostProps } from '@nimbalyst/runtime';
+import type { EditorHostProps } from '@alran/runtime';
 
 /**
  * Plays the tab's video file.

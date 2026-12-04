@@ -5,7 +5,7 @@
  * page reads the same in the app, in a text editor and on GitHub. Images the
  * browser can show become image nodes; anything else is a link.
  */
-import type { UploadedEditorAsset } from '@nimbalyst/collab-bundle/editor';
+import type { UploadedEditorAsset } from '@alran/collab-bundle/editor';
 import { wikiApi } from '../api/client';
 
 /** HEIC and other formats browsers cannot decode are attached as files. */

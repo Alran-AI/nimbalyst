@@ -52,7 +52,7 @@ describe('action button fences', () => {
     });
     expect(parseNewItemAction('label: x')).toMatchObject({ ok: false, error: expect.stringContaining('type') });
     expect(templateLinkHref('[T](collab://org:o:doc:D#steps)')).toBe('collab://org:o:doc:D#steps');
-    expect(templateLinkHref('https://console.nimbalyst.com/app/page/P')).toBe('https://console.nimbalyst.com/app/page/P');
+    expect(templateLinkHref('https://console.alran.dev/app/page/P')).toBe('https://console.alran.dev/app/page/P');
     expect(templateLinkHref('## Context\n\n[T](collab://org:o:doc:D)')).toBeNull();
   });
 });

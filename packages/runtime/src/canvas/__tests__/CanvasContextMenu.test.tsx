@@ -59,7 +59,7 @@ function renderMenu(
 
 describe('CanvasContextMenu', () => {
   it('opens the recorded screenshot source even on a read-only board', async () => {
-    const screenshot = { ...node('shot'), 'x-nimbalyst': { screen: { sourcePath: 'captures/settings.png' } } };
+    const screenshot = { ...node('shot'), 'x-alran': { screen: { sourcePath: 'captures/settings.png' } } };
     const onOpenScreenshot = vi.fn();
     const onClose = vi.fn();
     renderMenu('selection', [screenshot], { onOpenScreenshot, onClose }, { readOnly: true });
@@ -68,7 +68,7 @@ describe('CanvasContextMenu', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
   it('does not offer a screenshot source without provenance or for a mixed selection', () => {
-    const shot = { ...node('shot'), 'x-nimbalyst': { screen: { sourcePath: 'captures/settings.png' } } };
+    const shot = { ...node('shot'), 'x-alran': { screen: { sourcePath: 'captures/settings.png' } } };
     const { unmount } = renderMenu('selection', [node('plain')], { onOpenScreenshot: vi.fn() });
     expect(screen.queryByRole('menuitem', { name: 'Open original screenshot' })).toBeNull();
     unmount();

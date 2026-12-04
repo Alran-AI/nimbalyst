@@ -23,7 +23,7 @@ function makeTrackerItem(overrides?: Partial<TrackerItem>): TrackerItem {
     owner: 'alice',
     module: 'src/main.ts',
     lineNumber: 10,
-    workspace: '/projects/nimbalyst',
+    workspace: '/projects/alran',
     tags: ['critical', 'regression'],
     created: '2026-04-01',
     updated: '2026-04-08',
@@ -90,7 +90,7 @@ describe('trackerItemToRecord', () => {
     const item = makeTrackerItem();
     const record = trackerItemToRecord(item);
 
-    expect(record.system.workspace).toBe('/projects/nimbalyst');
+    expect(record.system.workspace).toBe('/projects/alran');
     expect(record.system.documentPath).toBe('src/main.ts');
     expect(record.system.lineNumber).toBe(10);
     expect(record.system.authorIdentity?.email).toBe('alice@example.com');
@@ -102,7 +102,7 @@ describe('trackerItemToRecord', () => {
 
   it('exposes plan status drift as a derived, read-only system signal', () => {
     const item = makeTrackerItem({
-      id: 'fm:plan:nimbalyst-local/plans/example.md',
+      id: 'fm:plan:alran-local/plans/example.md',
       type: 'plan',
       typeTags: ['plan'],
       status: 'draft',
@@ -221,7 +221,7 @@ describe('trackerRecordToItem round-trip', () => {
       { id: 'activity-1', authorIdentity: { displayName: 'Alice' }, action: 'commented', timestamp: 1 },
     ];
     const linkedPullRequests = [
-      { remote: 'nimbalyst/nimbalyst', number: 42, url: 'https://github.com/nimbalyst/nimbalyst/pull/42' },
+      { remote: 'alran/alran', number: 42, url: 'https://github.com/Alran-AI/nimbalyst/pull/42' },
     ];
     const original = makeTrackerItem({
       customFields: {

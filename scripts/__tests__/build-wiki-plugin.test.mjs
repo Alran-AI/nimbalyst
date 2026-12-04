@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Covers the build script that generates the desktop wiki skills and the
-// nimbalyst-wiki plugin skills from one source, the plugin's generated configs,
-// and staging the nimbalyst-wiki repository. The hooks are tested with the CLI
+// alran-wiki plugin skills from one source, the plugin's generated configs,
+// and staging the alran-wiki repository. The hooks are tested with the CLI
 // that runs them (packages/cli/src/mcp/__tests__/wikiContext.test.ts).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -14,7 +14,7 @@ import { applyBranch, buildGeneratedFiles, buildPluginConfigs, checkGenerated, c
 import { shimSpawnConfig } from '../package-manager.mjs';
 import { canRunPinnedCli, directoryLimitFindings, unbumpedChanges } from '../stage-wiki-repo.mjs';
 
-const REMOTE_SKILLS = fileURLToPath(new URL('../../plugins/nimbalyst-wiki/skills', import.meta.url));
+const REMOTE_SKILLS = fileURLToPath(new URL('../../plugins/alran-wiki/skills', import.meta.url));
 const DESKTOP_SKILLS = fileURLToPath(new URL('../../packages/extensions/knowledge/claude-plugin/skills', import.meta.url));
 
 function tempRoot(t) {
@@ -52,8 +52,8 @@ test('a desktop-only tool outside a desktop-only block fails the build', (t) => 
 test('the remote check refuses desktop prefixes, retired wiki_* names and unknown tracker tools', () => {
   assert.deepEqual(checkToolNames('`listPages` `tracker_get` `pages_status` `list_session_inputs`', 'remote'), []);
   assert.deepEqual(
-    checkToolNames('`mcp__nimbalyst-trackers__tracker_get`, `wiki_get`, `tracker_link_session`, `getResourceSharingStatus`', 'remote').sort(),
-    ['getResourceSharingStatus', 'mcp__nimbalyst-trackers__tracker_get', 'tracker_link_session', 'wiki_get'],
+    checkToolNames('`mcp__alran-trackers__tracker_get`, `wiki_get`, `tracker_link_session`, `getResourceSharingStatus`', 'remote').sort(),
+    ['getResourceSharingStatus', 'mcp__alran-trackers__tracker_get', 'tracker_link_session', 'wiki_get'],
   );
   // The desktop copy may not mention the terminal-only tools.
   assert.deepEqual(checkToolNames('`pages_status` and `list_session_inputs`', 'desktop').sort(), ['list_session_inputs', 'pages_status']);
@@ -100,7 +100,7 @@ test('generated files carry the generated marker, except references copied into 
   // Each side's name, cross-references and command namespace.
   for (const [dir, update, setup, command] of [
     [targets.desktop, 'update', 'setup', '/wiki:setup'],
-    [targets.remote, 'update', 'setup', '/nimbalyst-wiki:setup'],
+    [targets.remote, 'update', 'setup', '/alran-wiki:setup'],
   ]) {
     const skill = readFileSync(path.join(dir, update, 'SKILL.md'), 'utf8');
     assert.ok(skill.includes(`(\`${command}\`)`), command);
@@ -185,7 +185,7 @@ test('CRLF generated plugin configs pass check mode but content drift still fail
 });
 
 test('the skill references the web console reads stay where it reads them', () => {
-  // nimbalyst-collab web-console/scripts/knowledge-wiki-codec.mjs reads these two paths.
+  // alran-collab web-console/scripts/knowledge-wiki-codec.mjs reads these two paths.
   const source = fileURLToPath(new URL('../../packages/extensions/knowledge/skills-source', import.meta.url));
   for (const rel of ['setup/references/wiki-guide.md', 'update/references/relations.yaml']) assert.ok(existsSync(path.join(source, rel)), rel);
 });
@@ -213,19 +213,19 @@ test('committed plugin skills cover the team project and the local wiki; desktop
     assert.match(remote, /pages_status/);
     assert.match(remote, /## On a local wiki/);
     const desktop = readFileSync(path.join(DESKTOP_SKILLS, skill, 'SKILL.md'), 'utf8');
-    assert.doesNotMatch(desktop, /pages_status|list_session_inputs|initLocalWiki|nimbalyst-local|(?:desktop|remote|local)-only/);
+    assert.doesNotMatch(desktop, /pages_status|list_session_inputs|initLocalWiki|alran-local|(?:desktop|remote|local)-only/);
   }
 });
 
-test('the plugin runs its servers and hooks from @nimbalyst/cli pinned to its own version, and ships no scripts', () => {
+test('the plugin runs its servers and hooks from @alran/cli pinned to its own version, and ships no scripts', () => {
   const spec = cliSpec();
-  assert.equal(spec, `@nimbalyst/cli@${JSON.parse(readFileSync(path.join(PLUGIN_DIR, '.claude-plugin', 'plugin.json'), 'utf8')).version}`);
+  assert.equal(spec, `@alran/cli@${JSON.parse(readFileSync(path.join(PLUGIN_DIR, '.claude-plugin', 'plugin.json'), 'utf8')).version}`);
   const mcp = JSON.parse(readFileSync(path.join(PLUGIN_DIR, '.mcp.json'), 'utf8')).mcpServers;
-  assert.deepEqual(mcp['nimbalyst-local'].args, ['--prefix', '/', '-y', spec, 'mcp', '--plugin-root', '${CLAUDE_PLUGIN_ROOT}']);
-  assert.deepEqual(mcp['nimbalyst-session'].args, ['--prefix', '/', '-y', spec, 'hook', 'session-inputs']);
+  assert.deepEqual(mcp['alran-local'].args, ['--prefix', '/', '-y', spec, 'mcp', '--plugin-root', '${CLAUDE_PLUGIN_ROOT}']);
+  assert.deepEqual(mcp['alran-session'].args, ['--prefix', '/', '-y', spec, 'hook', 'session-inputs']);
   // Codex expands no variables, and npx replaces PWD, so Codex starts the server in the project and names itself.
   // Codex passes servers a filtered environment; a custom CODEX_HOME must be forwarded for the server to find its install.
-  const codex = JSON.parse(readFileSync(path.join(PLUGIN_DIR, '.codex-mcp.json'), 'utf8')).mcpServers['nimbalyst-local'];
+  const codex = JSON.parse(readFileSync(path.join(PLUGIN_DIR, '.codex-mcp.json'), 'utf8')).mcpServers['alran-local'];
   assert.deepEqual(codex, { command: 'npx', env_vars: ['CODEX_HOME'], args: ['--prefix', '/', '-y', spec, 'mcp', '--plugin-agent', 'codex'] });
   const hooks = JSON.parse(readFileSync(path.join(PLUGIN_DIR, 'hooks', 'hooks.json'), 'utf8')).hooks;
   assert.equal(hooks.SessionStart[0].hooks[0].command, `npx --prefix / -y ${spec} hook session-start`);
@@ -233,21 +233,21 @@ test('the plugin runs its servers and hooks from @nimbalyst/cli pinned to its ow
   assert.ok(!existsSync(path.join(PLUGIN_DIR, 'scripts')), 'the plugin ships no scripts');
 });
 
-test('npx runs the published CLI even in a project that has its own @nimbalyst/cli at the pinned version', () => {
+test('npx runs the published CLI even in a project that has its own @alran/cli at the pinned version', () => {
   // This monorepo links packages/cli into node_modules at the plugin's version, so a bare npx ran its stale local build.
   const project = mkdtempSync(path.join(tmpdir(), 'wiki-npx-'));
   try {
     const version = '0.0.0-local-only';
-    const pkg = path.join(project, 'node_modules', '@nimbalyst', 'cli');
+    const pkg = path.join(project, 'node_modules', '@alran', 'cli');
     mkdirSync(path.join(pkg, 'bin'), { recursive: true });
-    writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ name: '@nimbalyst/cli', version, bin: { nim: 'bin/nim.js' } }));
+    writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ name: '@alran/cli', version, bin: { nim: 'bin/nim.js' } }));
     writeFileSync(path.join(pkg, 'bin', 'nim.js'), '#!/usr/bin/env node\nconsole.log("LOCAL COPY");\n', { mode: 0o755 });
     mkdirSync(path.join(project, 'node_modules', '.bin'));
-    symlinkSync('../@nimbalyst/cli/bin/nim.js', path.join(project, 'node_modules', '.bin', 'nim'));
+    symlinkSync('../@alran/cli/bin/nim.js', path.join(project, 'node_modules', '.bin', 'nim'));
     writeFileSync(path.join(project, 'package.json'), JSON.stringify({ name: 'host', private: true }));
     const configs = buildPluginConfigs();
-    const args = JSON.parse(configs.get('.mcp.json')).mcpServers['nimbalyst-session'].args
-      .map((arg) => (arg === cliSpec() ? `@nimbalyst/cli@${version}` : arg));
+    const args = JSON.parse(configs.get('.mcp.json')).mcpServers['alran-session'].args
+      .map((arg) => (arg === cliSpec() ? `@alran/cli@${version}` : arg));
     // --offline: the fake version is in no registry, so npx fails unless it picks the project's copy.
     const launch = shimSpawnConfig('npx');
     const run = spawnSync(launch.command, [...launch.argsPrefix, '--offline', ...args], {
@@ -282,11 +282,11 @@ test('the Claude Code and Codex manifests must carry the same version', (t) => {
   writeFileSync(path.join(root, '.codex-plugin', 'plugin.json'), JSON.stringify({ version: '0.4.0' }));
   assert.deepEqual(checkManifestVersions(root, team), ['version mismatch: .claude-plugin/plugin.json is 0.5.0, .codex-plugin/plugin.json is 0.4.0']);
   writeFileSync(path.join(team, '.codex-plugin', 'plugin.json'), JSON.stringify({ version: '0.4.0' }));
-  assert.match(checkManifestVersions(root, team)[1], /^nimbalyst-wiki-team: version mismatch/);
+  assert.match(checkManifestVersions(root, team)[1], /^alran-wiki-team: version mismatch/);
 });
 
 test('the team add-on is released under the plugin\'s version', (t) => {
-  // The update check reads only nimbalyst-wiki's manifest, so an add-on on its
+  // The update check reads only alran-wiki's manifest, so an add-on on its
   // own version would never be offered to anyone who already has it.
   const root = tempRoot(t);
   const plugin = path.join(root, 'plugin');
@@ -295,14 +295,14 @@ test('the team add-on is released under the plugin\'s version', (t) => {
   fixturePlugin(team, '0.8.0');
   assert.deepEqual(checkManifestVersions(plugin, team), []);
   fixturePlugin(team, '0.7.0');
-  assert.deepEqual(checkManifestVersions(plugin, team), ['version mismatch: nimbalyst-wiki-team is 0.7.0, nimbalyst-wiki is 0.8.0']);
+  assert.deepEqual(checkManifestVersions(plugin, team), ['version mismatch: alran-wiki-team is 0.7.0, alran-wiki is 0.8.0']);
 });
 
 test('only the team add-on declares the team server, so local-only users are never asked to sign in', () => {
   const servers = (dir, file) => Object.keys(JSON.parse(readFileSync(path.join(dir, file), 'utf8')).mcpServers);
   for (const file of ['.mcp.json', '.codex-mcp.json']) {
-    assert.deepEqual(servers(PLUGIN_DIR, file).sort(), ['nimbalyst-local', 'nimbalyst-session'], file);
-    assert.deepEqual(servers(TEAM_PLUGIN_DIR, file), ['nimbalyst-team'], file);
+    assert.deepEqual(servers(PLUGIN_DIR, file).sort(), ['alran-local', 'alran-session'], file);
+    assert.deepEqual(servers(TEAM_PLUGIN_DIR, file), ['alran-team'], file);
   }
 });
 
@@ -348,12 +348,12 @@ test('staging refuses a plugin until npx can install and run its pinned CLI', ()
     calls.push({ command, args, cwd: options.cwd });
     return out;
   };
-  assert.equal(canRunPinnedCli('@nimbalyst/cli@1.2.3', runs('1.2.3\n')), true);
+  assert.equal(canRunPinnedCli('@alran/cli@1.2.3', runs('1.2.3\n')), true);
   // What a user's plugin runs, with fresh registry metadata, from outside this repository (whose devEngines npm refuses).
-  assert.deepEqual(calls[0].args, ['-y', '--prefer-online', '@nimbalyst/cli@1.2.3', '--version']);
+  assert.deepEqual(calls[0].args, ['-y', '--prefer-online', '@alran/cli@1.2.3', '--version']);
   assert.equal(calls[0].command, 'npx');
   assert.ok(!calls[0].cwd.startsWith(path.resolve(PLUGIN_DIR, '../..')), calls[0].cwd);
-  assert.equal(canRunPinnedCli('@nimbalyst/cli@1.2.3', runs('1.2.2\n')), false, 'a different version answered');
+  assert.equal(canRunPinnedCli('@alran/cli@1.2.3', runs('1.2.2\n')), false, 'a different version answered');
   // Right after a publish the CLI resolves before its pinned wiki-web does: npx fails with ETARGET.
-  assert.equal(canRunPinnedCli('@nimbalyst/cli@1.2.3', () => { throw new Error('ETARGET'); }), false);
+  assert.equal(canRunPinnedCli('@alran/cli@1.2.3', () => { throw new Error('ETARGET'); }), false);
 });

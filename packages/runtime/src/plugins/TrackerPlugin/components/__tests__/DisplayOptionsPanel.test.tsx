@@ -63,7 +63,7 @@ describe('DisplayOptionsPanel grouping select', () => {
 
 /**
  * A workspace running dozens of custom types cannot tell its rows apart by glyph,
- * so the Type column can print the type's name instead (nimbalyst#1422). The
+ * so the Type column can print the type's name instead (alran#1422). The
  * choice belongs to the saved view, and icon stays the default.
  */
 describe('DisplayOptionsPanel type column display', () => {

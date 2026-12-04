@@ -1,7 +1,7 @@
 /**
  * Tracker importer contract.
  *
- * An importer lets Nimbalyst pull items from an external system (GitHub Issues,
+ * An importer lets Alran pull items from an external system (GitHub Issues,
  * Linear, ...) into the native tracker as ordinary items that carry a back-link
  * to their upstream source (see the `origin` field on tracker items).
  *
@@ -59,7 +59,7 @@ export interface TrackerImporterContribution {
 
 /** A configured import target within a provider (a GitHub repo, a Linear team, ...). */
 export interface ImporterBinding {
-  /** Per-binding id, e.g. 'nimbalyst/nimbalyst' for a GitHub repo. */
+  /** Per-binding id, e.g. 'alran/alran' for a GitHub repo. */
   id: string;
   /** Human-readable label for the binding chooser. */
   label: string;

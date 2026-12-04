@@ -21,7 +21,7 @@ import {
 } from '../../plugins/ActionButtonPlugin/actionButtonSource';
 import { setExtensionContributions } from '../extensionContributionsStore';
 
-const NAME = '@nimbalyst/editor/action-button';
+const NAME = '@alran/editor/action-button';
 
 export const ActionButtonExtension = defineExtension({
   name: NAME,

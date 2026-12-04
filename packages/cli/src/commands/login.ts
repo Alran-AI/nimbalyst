@@ -1,7 +1,7 @@
 /**
- * `nim login`, `nim logout`, `nim whoami`: Nimbalyst Teams sign-in for the
+ * `nim login`, `nim logout`, `nim whoami`: Alran Teams sign-in for the
  * hosted wiki (GitHub sign-in when `NIM_GITHUB_NATIVE=on`). Separate from the
- * desktop-loopback tracker commands; nothing here touches the Nimbalyst app.
+ * desktop-loopback tracker commands; nothing here touches the Alran app.
  */
 import type { ParsedArgs } from '../cli/parse.js';
 import { flagBool } from '../cli/parse.js';
@@ -13,7 +13,7 @@ import {
   exchangeGithubToken,
   fetchUserInfo,
   githubDeviceFlow,
-  nimbalystDeviceLogin,
+  alranDeviceLogin,
   notLoggedInError,
   revokeRefreshToken,
   type UserInfo,
@@ -38,7 +38,7 @@ export async function runLogin(_args: ParsedArgs): Promise<number> {
   if (githubNativeEnabled()) {
     await loginGithub(server);
   } else {
-    await nimbalystDeviceLogin(server, (userCode, uri, completeUri) => {
+    await alranDeviceLogin(server, (userCode, uri, completeUri) => {
       const code = safeText(String(userCode));
       process.stderr.write(
         completeUri

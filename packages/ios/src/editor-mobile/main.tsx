@@ -19,7 +19,7 @@
  *   and re-attached on every save (see frontmatter.ts), and a load never
  *   reports a content change, so opening or refreshing a file never saves it.
  *
- *   Swift -> JS: window.nimbalystEditor.*
+ *   Swift -> JS: window.alranEditor.*
  *     - loadMarkdown(content: string): load markdown into editor
  *     - deferRemote(content: string): a remote version while edits are unsaved: take its
  *       frontmatter now, and its body only if the edits are undone (see pendingSave.ts)
@@ -44,12 +44,12 @@ import ReactDOM from 'react-dom/client';
 // (which transitively imports Excalidraw, Mermaid, etc. = ~25MB).
 // The editor barrel registers built-in plugins and imports editor CSS.
 import {
-  NimbalystEditor,
+  AlranEditor,
   type EditorConfig,
   $convertToEnhancedMarkdownString,
   $convertFromEnhancedMarkdownString,
   getEditorTransformers,
-} from '@nimbalyst/runtime/editor';
+} from '@alran/runtime/editor';
 
 import { $getRoot, FORMAT_TEXT_COMMAND } from 'lexical';
 import type { LexicalEditor, TextFormatType } from 'lexical';
@@ -57,11 +57,11 @@ import type { LexicalEditor, TextFormatType } from 'lexical';
 import { joinFrontmatter, splitFrontmatter } from './frontmatter';
 import { PendingSave } from './pendingSave';
 import { authoredLinkHref } from './linkHref';
-import { installMobileHtmlEmbeds } from '@nimbalyst/runtime/ui/htmlEmbed/mobileHtmlFileEmbeds';
+import { installMobileHtmlEmbeds } from '@alran/runtime/ui/htmlEmbed/mobileHtmlFileEmbeds';
 import './styles.css';
 
 /** Update tag for content loaded from native; such updates are not user edits. */
-const LOAD_TAG = 'nimbalyst-native-load';
+const LOAD_TAG = 'alran-native-load';
 
 // ============================================================================
 // Bridge helpers
@@ -92,7 +92,7 @@ function isBenignWindowErrorMessage(message: string): boolean {
 // `.html` embeds: native reads the synced file and serves the sandbox shell.
 const htmlEmbeds = installMobileHtmlEmbeds({
   requestFile: (requestId, src) => postToNative({ type: 'readEmbedFile', requestId, src }),
-  shellUrl: 'nimbalyst-embed://shell',
+  shellUrl: 'alran-embed://shell',
   openLink: (href) => postToNative({ type: 'linkClicked', href, title: null }),
 });
 
@@ -290,13 +290,13 @@ function EditorApp(): React.ReactElement {
       },
     };
 
-    (window as any).nimbalystEditor = bridge;
+    (window as any).alranEditor = bridge;
 
     // Signal readiness
     postToNative({ type: 'editorReady' });
 
     return () => {
-      delete (window as any).nimbalystEditor;
+      delete (window as any).alranEditor;
     };
   }, [applyBody, exportBody]); // Stable callbacks -- runs once on mount
 
@@ -357,7 +357,7 @@ function EditorApp(): React.ReactElement {
 
   return (
     <div className="mobile-editor">
-      <NimbalystEditor config={editorConfig} />
+      <AlranEditor config={editorConfig} />
     </div>
   );
 }

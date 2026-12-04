@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 /**
- * The project the plugin's `nimbalyst-local` server works on. Claude Code names
+ * The project the plugin's `alran-local` server works on. Claude Code names
  * it in `CLAUDE_PROJECT_DIR`. Codex starts the server in the plugin's own
  * directory (`"cwd": "."`, since it expands no variables in MCP args) and
  * forwards the project as `PWD`; `PWD` is trusted only then, because a host

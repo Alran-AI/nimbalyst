@@ -6,13 +6,13 @@ import {
   trackerRecordReadinessAccessors as coreTrackerRecordReadinessAccessors,
   type Readiness,
   type ReadinessAccessors,
-} from "@nimbalyst/tracker-core";
-import { runtimeTrackerContext } from "@nimbalyst/tracker-schema";
+} from "@alran/tracker-core";
+import { runtimeTrackerContext } from "@alran/tracker-schema";
 
 export {
   DEPENDENCY_BLOCKER_KEY,
   DEPENDENCY_BLOCKS_KEY,
-} from "@nimbalyst/tracker-core";
+} from "@alran/tracker-core";
 
 export type {
   BlockerRef,
@@ -21,7 +21,7 @@ export type {
   ReadinessAccessors,
   ReadinessReference,
   ReadinessState,
-} from "@nimbalyst/tracker-core";
+} from "@alran/tracker-core";
 
 export function computeReadinessForItems<T>(
   allItems: readonly T[],

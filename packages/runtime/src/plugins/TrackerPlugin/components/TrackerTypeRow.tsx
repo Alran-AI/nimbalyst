@@ -20,7 +20,7 @@ import {
   useInteractions,
   useRole,
 } from '@floating-ui/react';
-import type { FieldDefinition } from '@nimbalyst/tracker-schema';
+import type { FieldDefinition } from '@alran/tracker-schema';
 import { MaterialSymbol } from '../../../ui/icons/MaterialSymbol';
 import { windowControlsClearance } from '../../../ui/floating/windowControlsClearance';
 import { globalRegistry } from '../models';

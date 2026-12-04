@@ -20,7 +20,7 @@ import { PAGE_BREAK_TRANSFORMER } from '../../plugins/PageBreakPlugin/PageBreakT
 import { INSERT_PAGE_BREAK } from '../../plugins/PageBreakPlugin/PageBreakCommands';
 import { setExtensionContributions } from '../extensionContributionsStore';
 
-const NAME = '@nimbalyst/editor/page-break';
+const NAME = '@alran/editor/page-break';
 
 export const PageBreakExtension = defineExtension({
   name: NAME,

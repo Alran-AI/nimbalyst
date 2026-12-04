@@ -133,7 +133,7 @@ afterEach(() => {
 function makeWorkspace(files: Record<string, string>): string {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'crew-ext-'));
   tempDirs.push(workspace);
-  const dir = path.join(workspace, 'nimbalyst-local', 'crew');
+  const dir = path.join(workspace, 'alran-local', 'crew');
   fs.mkdirSync(dir, { recursive: true });
   for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), text);
   return workspace;
@@ -700,14 +700,14 @@ describe('R2 fixes', () => {
     const workspace = makeWorkspace({ 'ada.md': ADA });
     const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'crew-outside-'));
     tempDirs.push(outside);
-    fs.symlinkSync(outside, path.join(workspace, 'nimbalyst-local', 'crew', 'ada'));
+    fs.symlinkSync(outside, path.join(workspace, 'alran-local', 'crew', 'ada'));
     await expect(appendJournalEntry(workspace, 'ada', { heading: 'x', body: 'y' })).rejects.toThrow('outside');
     await expect(readNotes(workspace, 'ada')).rejects.toThrow('outside');
     expect(fs.readdirSync(outside)).toEqual([]);
 
     const secret = path.join(outside, 'secret.md');
     fs.writeFileSync(secret, ADA);
-    fs.symlinkSync(secret, path.join(workspace, 'nimbalyst-local', 'crew', 'eve.md'));
+    fs.symlinkSync(secret, path.join(workspace, 'alran-local', 'crew', 'eve.md'));
     const eve = (await loadCrewMembers(workspace)).find((member) => member.slug === 'eve')!;
     expect(eve.errors.join(' ')).toContain('outside');
   });
@@ -722,7 +722,7 @@ describe('R2 fixes', () => {
     const first = await service.roster();
     expect((await service.roster()).revision).toBe(first.revision);
 
-    fs.writeFileSync(path.join(workspace, 'nimbalyst-local', 'crew', 'ada.md'), ADA.replace('name: Ada', 'name: Ada L.\n  paused: true'));
+    fs.writeFileSync(path.join(workspace, 'alran-local', 'crew', 'ada.md'), ADA.replace('name: Ada', 'name: Ada L.\n  paused: true'));
     const edited = await service.roster();
     expect(edited.members[0].definition).toMatchObject({ name: 'Ada L.', paused: true });
     expect(edited.revision).not.toBe(first.revision);
@@ -812,8 +812,8 @@ describe('crew tools', () => {
     await expect(tools.hire({ definition: file('{ days: [friday], time: "16:00" }'), slug: 'ada' }, plain)).rejects.toThrow('already exists');
 
     expect(await tools.hire({ definition: file('{ days: [friday], time: "16:00" }') }, plain))
-      .toEqual({ slug: 'ada-2', name: 'Ada', role: 'Plan Steward', path: 'nimbalyst-local/crew/ada-2.md', paused: false });
-    expect(fs.readFileSync(path.join(workspace, 'nimbalyst-local', 'crew', 'ada.md'), 'utf8')).toBe(ADA);
+      .toEqual({ slug: 'ada-2', name: 'Ada', role: 'Plan Steward', path: 'alran-local/crew/ada-2.md', paused: false });
+    expect(fs.readFileSync(path.join(workspace, 'alran-local', 'crew', 'ada.md'), 'utf8')).toBe(ADA);
     const hired = (await loadCrewMembers(workspace)).find((member) => member.slug === 'ada-2');
     expect(hired?.definition.directive).toBe('Keep the plan ledger.');
   });

@@ -2,12 +2,12 @@ import React from "react";
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Doc as YDoc } from "yjs";
-import type { CollaborationCommentsService } from "@nimbalyst/extension-sdk";
+import type { CollaborationCommentsService } from "@alran/extension-sdk";
 
-vi.mock("@nimbalyst/extension-sdk", async () => {
+vi.mock("@alran/extension-sdk", async () => {
   const actual = await vi.importActual<
-    typeof import("@nimbalyst/extension-sdk")
-  >("@nimbalyst/extension-sdk");
+    typeof import("@alran/extension-sdk")
+  >("@alran/extension-sdk");
   return {
     ...actual,
     useEditorLifecycle: (

@@ -28,7 +28,7 @@ import {
   type PageTreeNodeSummary,
   type SearchPagesResult,
   type SearchPagesResultEntry,
-} from '@nimbalyst/collab-protocol';
+} from '@alran/collab-protocol';
 import { mergePageSearchHits, nameTypedHits, pageSearchTitleHits } from './pageSearch';
 import { pageTreeListing } from './pageTreeListing';
 

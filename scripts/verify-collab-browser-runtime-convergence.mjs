@@ -19,7 +19,7 @@ import {
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 const runtimeSourceRoot = path.join(repoRoot, 'packages/runtime/src');
-const collabV3Root = path.resolve(repoRoot, '../nimbalyst-collab/packages/collabv3');
+const collabV3Root = path.resolve(repoRoot, '../alran-collab/packages/collabv3');
 const wranglerPort = 8794;
 const harnessPort = 4187;
 const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -639,13 +639,13 @@ async function verifyFidelityAndDepartures(options) {
 }
 
 async function main() {
-  const tempRoot = await mkdtemp(path.join(tmpdir(), 'nimbalyst-browser-runtime-convergence-'));
+  const tempRoot = await mkdtemp(path.join(tmpdir(), 'alran-browser-runtime-convergence-'));
   let wrangler = null;
   let harnessServer = null;
   let browser = null;
   try {
     execFileSync('npx', [
-      'wrangler', 'd1', 'migrations', 'apply', 'nimbalyst-collabv3', '--local',
+      'wrangler', 'd1', 'migrations', 'apply', 'alran-collabv3', '--local',
     ], {
       cwd: collabV3Root,
       env: { ...process.env, NO_COLOR: '1' },

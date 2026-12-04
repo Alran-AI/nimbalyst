@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { NIMBALYST_CANVAS_NAMESPACE, type CanvasDocument } from '../CanvasDocument';
+import { ALRAN_CANVAS_NAMESPACE, type CanvasDocument } from '../CanvasDocument';
 import {
   assembleCanvasRevisions,
   canvasCardDocumentUri,
@@ -25,7 +25,7 @@ describe('resolveCanvasCardRevision', () => {
     expect(
       resolveCanvasCardRevision({
         kind: 'doc',
-        uri: 'nimbalyst://doc/org-1/doc-1',
+        uri: 'alran://doc/org-1/doc-1',
         revisionId: 'rev-7',
       })
     ).toEqual({ revisionId: 'rev-7', pinned: true });
@@ -33,7 +33,7 @@ describe('resolveCanvasCardRevision', () => {
     expect(
       resolveCanvasCardRevision({
         kind: 'doc',
-        uri: 'nimbalyst://doc/org-1/doc-1',
+        uri: 'alran://doc/org-1/doc-1',
       })
     ).toEqual({ revisionId: null, pinned: false });
   });
@@ -43,7 +43,7 @@ describe('resolveCanvasCardRevision', () => {
       resolveCanvasCardRevision({
         kind: 'file',
         path: 'design/login.mockup.html',
-        sharedAs: { uri: 'nimbalyst://doc/org-1/doc-1', revisionId: 'rev-3' },
+        sharedAs: { uri: 'alran://doc/org-1/doc-1', revisionId: 'rev-3' },
       })
     ).toEqual({ revisionId: 'rev-3', pinned: true });
 
@@ -60,14 +60,14 @@ describe('resolveCanvasCardRevision', () => {
     expect(
       resolveCanvasCardRevision({
         kind: 'doc',
-        uri: 'nimbalyst://doc/org-1/doc-1',
+        uri: 'alran://doc/org-1/doc-1',
         revisionId: '',
       }).pinned
     ).toBe(false);
     expect(
       resolveCanvasCardRevision({
         kind: 'doc',
-        uri: 'nimbalyst://doc/org-1/doc-1',
+        uri: 'alran://doc/org-1/doc-1',
         revisionId: 42 as unknown as string,
       }).pinned
     ).toBe(false);
@@ -78,7 +78,7 @@ describe('effectiveCanvasCardReference', () => {
   const pinnedFileCard: CanvasCardReference = {
     kind: 'file',
     path: 'design/login.mockup.html',
-    sharedAs: { uri: 'nimbalyst://doc/org-1/doc-1', revisionId: 'rev-3' },
+    sharedAs: { uri: 'alran://doc/org-1/doc-1', revisionId: 'rev-3' },
   };
 
   it('mounts a pinned file card through its shared document even when the host prefers local files', () => {
@@ -88,7 +88,7 @@ describe('effectiveCanvasCardReference', () => {
       effectiveCanvasCardReference(pinnedFileCard, { preferShared: false })
     ).toEqual({
       kind: 'doc',
-      uri: 'nimbalyst://doc/org-1/doc-1',
+      uri: 'alran://doc/org-1/doc-1',
       revisionId: 'rev-3',
     });
   });
@@ -97,19 +97,19 @@ describe('effectiveCanvasCardReference', () => {
     const headCard: CanvasCardReference = {
       kind: 'file',
       path: 'design/login.mockup.html',
-      sharedAs: { uri: 'nimbalyst://doc/org-1/doc-1' },
+      sharedAs: { uri: 'alran://doc/org-1/doc-1' },
     };
     expect(
       effectiveCanvasCardReference(headCard, { preferShared: false })
     ).toBe(headCard);
     expect(
       effectiveCanvasCardReference(headCard, { preferShared: true })
-    ).toEqual({ kind: 'doc', uri: 'nimbalyst://doc/org-1/doc-1' });
+    ).toEqual({ kind: 'doc', uri: 'alran://doc/org-1/doc-1' });
   });
 
   it('reports the document a card would list revisions against', () => {
     expect(canvasCardDocumentUri(pinnedFileCard)).toBe(
-      'nimbalyst://doc/org-1/doc-1'
+      'alran://doc/org-1/doc-1'
     );
     expect(
       canvasCardDocumentUri({ kind: 'file', path: 'notes/private.md' })
@@ -192,10 +192,10 @@ describe('pinCanvasRevisionCard', () => {
           y: 0,
           width: 400,
           height: 300,
-          url: 'nimbalyst://doc/org-1/doc-1',
-          [NIMBALYST_CANVAS_NAMESPACE]: {
+          url: 'alran://doc/org-1/doc-1',
+          [ALRAN_CANVAS_NAMESPACE]: {
             label: 'Login',
-            reference: { kind: 'doc', uri: 'nimbalyst://doc/org-1/doc-1' },
+            reference: { kind: 'doc', uri: 'alran://doc/org-1/doc-1' },
           },
         },
       ],
@@ -218,16 +218,16 @@ describe('pinCanvasRevisionCard', () => {
     const pinned = after.nodes?.[1];
     expect(pinned?.x).toBe(424);
     expect(pinned?.y).toBe(0);
-    expect(pinned?.[NIMBALYST_CANVAS_NAMESPACE]).toMatchObject({
+    expect(pinned?.[ALRAN_CANVAS_NAMESPACE]).toMatchObject({
       label: 'Login v7',
       reference: {
         kind: 'doc',
-        uri: 'nimbalyst://doc/org-1/doc-1',
+        uri: 'alran://doc/org-1/doc-1',
         revisionId: 'rev-7',
       },
     });
     expect(resolveCanvasCardRevision(
-      (pinned?.[NIMBALYST_CANVAS_NAMESPACE] as { reference: never }).reference
+      (pinned?.[ALRAN_CANVAS_NAMESPACE] as { reference: never }).reference
     )).toEqual({ revisionId: 'rev-7', pinned: true });
   });
 

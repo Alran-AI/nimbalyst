@@ -16,14 +16,14 @@ import { green, dim } from '../cli/colors.js';
 import {
   createTrackerCoreContext,
   type TrackerRecord,
-} from '@nimbalyst/tracker-core';
+} from '@alran/tracker-core';
 import {
   RELEASE_TYPE,
   findPendingReleases,
   releaseFinalizeFields,
   releaseNoteLines,
   renderReleaseNotes,
-} from '@nimbalyst/tracker-core';
+} from '@alran/tracker-core';
 import type { TrackerGateway } from '../gateway/types.js';
 
 const releaseContext = createTrackerCoreContext(() => undefined);

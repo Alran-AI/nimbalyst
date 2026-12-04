@@ -1,10 +1,10 @@
 {
   "name": "excalidraw",
   "version": "1.0.0",
-  "description": "Excalidraw diagram creation and editing for Nimbalyst",
+  "description": "Excalidraw diagram creation and editing for Alran",
   "author": {
-    "name": "Nimbalyst",
-    "url": "https://nimbalyst.com"
+    "name": "Alran",
+    "url": "https://alran.dev"
   },
   "keywords": ["excalidraw", "diagram", "drawing", "flowchart", "architecture", "whiteboard"]
 }

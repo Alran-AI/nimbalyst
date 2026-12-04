@@ -1,6 +1,6 @@
 # Marketing Screenshots & Video Capture
 
-Playwright-based system for capturing marketing assets for nimbalyst.com. Separate from E2E tests - these use simulated data and are optimized for visual quality, not functional testing.
+Playwright-based system for capturing marketing assets for alran.dev. Separate from E2E tests - these use simulated data and are optimized for visual quality, not functional testing.
 
 ## Architecture
 
@@ -29,7 +29,7 @@ packages/electron/marketing/
 
 ## Quick Start (for non-developers)
 
-Marketing screenshots require running Nimbalyst in dev mode temporarily. If you normally use the packaged app (Nimbalyst.app), follow these steps:
+Marketing screenshots require running Alran in dev mode temporarily. If you normally use the packaged app (Alran.app), follow these steps:
 
 ### Prerequisites
 
@@ -41,11 +41,11 @@ nvm install 22
 
 ### Step-by-step
 
-1. **Quit the packaged Nimbalyst app** if it's running (the dev server uses the same ports).
+1. **Quit the packaged Alran app** if it's running (the dev server uses the same ports).
 
 2. **Pull the latest code and install dependencies:**
 ```bash
-   cd ~/sources/nimbalyst    # or wherever you cloned the repo
+   cd ~/sources/alran    # or wherever you cloned the repo
    git pull
    pnpm install
 ```
@@ -54,9 +54,9 @@ nvm install 22
 ```bash
    cd packages/electron && pnpm run dev
 ```
-   Wait until you see "ready in Xms" before proceeding. A dev-mode Nimbalyst window will open automatically.
+   Wait until you see "ready in Xms" before proceeding. A dev-mode Alran window will open automatically.
 
-4. **Ask the agent to capture or update screenshots.** In the dev-mode Nimbalyst, open an agent session and tell it what you need. Examples:
+4. **Ask the agent to capture or update screenshots.** In the dev-mode Alran, open an agent session and tell it what you need. Examples:
 
    **Capturing existing screenshots:**
    - "Capture all marketing screenshots"
@@ -75,7 +75,7 @@ nvm install 22
 
    The agent will edit the spec files in `packages/electron/marketing/specs/`, run the capture, and show you the results. Output goes to `packages/electron/marketing/screenshots/{dark,light}/`.
 
-5. **When done, quit dev-mode Nimbalyst** (Cmd+Q) and relaunch the packaged app.
+5. **When done, quit dev-mode Alran** (Cmd+Q) and relaunch the packaged app.
 
 ## Running (reference)
 

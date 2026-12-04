@@ -1,6 +1,6 @@
 /**
  * `nim tracker list/get/show/create/update` for types placed in the project's
- * local wiki, through `@nimbalyst/local-wiki`. Everything else keeps using the
+ * local wiki, through `@alran/local-wiki`. Everything else keeps using the
  * app database gateways, unchanged.
  *
  * A call goes to the wiki when `--local` is given, or when the project has a
@@ -9,7 +9,7 @@
  * has items in the wiki (list), or the id of a typed page or table row there
  * (get, show, update).
  */
-import type { LocalTrackerItem } from '@nimbalyst/local-wiki';
+import type { LocalTrackerItem } from '@alran/local-wiki';
 import type { ParsedArgs } from '../cli/parse.js';
 import { flagBool, flagInt, flagList, flagStr } from '../cli/parse.js';
 import { notFoundError, usageError } from '../cli/exitCodes.js';

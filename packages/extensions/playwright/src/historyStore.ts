@@ -1,4 +1,4 @@
-import type { ExtensionStorage } from '@nimbalyst/extension-sdk';
+import type { ExtensionStorage } from '@alran/extension-sdk';
 import type {
   RunHistory,
   RunRecord,

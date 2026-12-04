@@ -1,6 +1,6 @@
-# The Nimbalyst Agent Harness
+# The Alran Agent Harness
 
-This document is a living catalog of everything we put **around** the AI agent to make it effective at developing Nimbalyst itself. The "harness" is the scaffolding of rules, tools, workflows, and observability that turns a general-purpose coding agent into a reliable contributor to this codebase.
+This document is a living catalog of everything we put **around** the AI agent to make it effective at developing Alran itself. The "harness" is the scaffolding of rules, tools, workflows, and observability that turns a general-purpose coding agent into a reliable contributor to this codebase.
 
 **Audience:** Other developers (and contributors) joining the project who want to understand how AI sessions actually work here — what the agent reads, what tools it has, how it verifies its work, how multiple sessions coordinate. Also a checklist for ongoing harness improvements.
 
@@ -17,7 +17,7 @@ The harness has seven distinct layers. Each addresses a different failure mode o
 | Layer | What it does | Lives in |
 | --- | --- | --- |
 | **Instructional** | Tells the agent how to behave in this codebase | `CLAUDE.md`, `.claude/rules/`, `.claude/agent-mistakes.md`, per-user `memory/` |
-| **Capability** | What the agent can do beyond reading/writing files | MCP tools (`mcp__nimbalyst-*`), Bash, native Read/Edit/Grep |
+| **Capability** | What the agent can do beyond reading/writing files | MCP tools (`mcp__alran-*`), Bash, native Read/Edit/Grep |
 | **Workflow** | How the agent organizes a piece of work | Slash commands in `.claude/commands/`, skills, subagents |
 | **Observability** | What the agent can see about runtime state | Logs, database queries, screenshots, renderer eval |
 | **Verification** | How the agent confirms a fix actually works | Tests (unit + E2E), restart, AI tool simulator |
@@ -94,11 +94,11 @@ Skills are different from `.claude/commands/` — skills come from installed plu
 
 What the agent can do beyond `Read` / `Write` / `Edit` / `Bash`. Each MCP server exposes a domain of tools.
 
-### `mcp__nimbalyst-extension-dev` — control Nimbalyst itself
+### `mcp__alran-extension-dev` — control Alran itself
 
-The agent can drive the Nimbalyst dev instance directly:
+The agent can drive the Alran dev instance directly:
 
-- `restart_nimbalyst` — restart the app (requires user permission per `restart` rule)
+- `restart_alran` — restart the app (requires user permission per `restart` rule)
 - `get_environment_info` — verify dev vs packaged mode before making code changes
 - `get_main_process_logs` / `get_renderer_debug_logs` — read logs without the user copy-pasting
 - `database_query` — query PGLite safely via IPC (NEVER open the DB file directly)
@@ -111,7 +111,7 @@ These tools are the difference between "ask the user to inspect X" and "the agen
 
 The internal surface is split across several servers on one internal HTTP port; only the eager core loads every session, everything else is deferred and surfaced by ToolSearch on intent. See [INTERNAL_MCP_SERVERS.md](./INTERNAL_MCP_SERVERS.md) for the full topology.
 
-### `mcp__nimbalyst` — eager core (in-app actions)
+### `mcp__alran` — eager core (in-app actions)
 
 The only always-loaded internal surface — universal agent↔host glue.
 
@@ -122,22 +122,22 @@ The only always-loaded internal surface — universal agent↔host glue.
 - `get_session_edited_files` — list files edited this session (use before a commit proposal).
 - `update_session_meta` — name, tags, phase for the **current** session only. Never use this to update a different session; use `update_session_board` instead.
 
-### `mcp__nimbalyst-host` — settings, cross-session context, and orchestration (deferred)
+### `mcp__alran-host` — settings, cross-session context, and orchestration (deferred)
 
 - Settings: AI defaults, theme, completion sound, spellcheck, sync, extension enabled state, workspace trust — all settable via MCP.
 - Cross-session context: `list_recent_sessions`, `get_session_summary` (read what another session did), `get_session_coaching_signals` (bounded structured evidence for one session — tool usage, the user's own prompts, tracker links; workspace-scoped and capped for many-session sweeps), `get_workstream_overview` / `get_workstream_edited_files`, `update_session_board` (change phase/tags on *another* session by ID), `schedule_wakeup`.
 - Extensions: `extensions_list` (installed + enabled state, plus what the marketplace registry offers), `extension_set_enabled`.
 - Orchestrate other sessions: `spawn_session` / `create_session`, `send_prompt`, `get_session_status` / `get_session_result` / `list_spawned_sessions`, `respond_to_prompt`, `list_worktrees`. Used by any "spawn N parallel reviewers" pattern.
 
-### `mcp__nimbalyst-trackers` — tracker tools (deferred, per-project opt-out)
+### `mcp__alran-trackers` — tracker tools (deferred, per-project opt-out)
 
 - `tracker_*` CRUD plus tracker config (`tracker_set_sync_policy`, `tracker_set_issue_key_prefix`). The whole server is omitted when a project turns off **AI Agent Access** in tracker settings.
 
-### `mcp__nimbalyst-situational` — mode-specific tooling (deferred)
+### `mcp__alran-situational` — mode-specific tooling (deferred)
 
 - `voice_agent_speak` / `voice_agent_stop`, `readCollabDoc` / `applyCollabDocEdit`, `feedback_*`.
 
-### `mcp__nimbalyst-<ext>` — extension tools (deferred, one server per extension)
+### `mcp__alran-<ext>` — extension tools (deferred, one server per extension)
 
 - Each active extension contributes its own deferred server: `automations_*`, `homekit_*`, `social_*`, `reddit_*`, `twitter_*`, `slides_*`, `mindmap_*`, `excalidraw_*`, `threed_*`, `mockuplm_*`, `datamodellm_*`, `namenym_*`, etc.
 
@@ -177,7 +177,7 @@ Subagents have separate context windows. Use them when (a) the work is genuinely
 
 Conventional flow for non-trivial work:
 1. `/investigate` — research the problem, identify root cause, sketch options without writing code
-2. `/design` — produce a plan document in `nimbalyst-local/plans/`
+2. `/design` — produce a plan document in `alran-local/plans/`
 3. `/implement` — execute the plan with progress tracking
 
 The investigate→design handoff is direct (don't ask the user to re-invoke `/design` once they've said "design it"). See `feedback_investigate_to_design_handoff.md`.
@@ -248,7 +248,7 @@ See [E2E_TESTING.md](./../docs/E2E_TESTING.md) and the patterns in `tracker-cont
 
 ### Restart-to-verify (avoid where possible)
 
-`restart_nimbalyst` is available, but **requires user permission** every time. It's a 30-second round-trip and a strong cost signal.
+`restart_alran` is available, but **requires user permission** every time. It's a 30-second round-trip and a strong cost signal.
 
 Per the end-to-end-verification rule: if a bug requires `/restart` to test, the **first** deliverable is a failing test that the fix must make pass — not a code change tried hopefully and a restart prompt to the user. Restart-to-verify is the last resort, not the default.
 
@@ -289,7 +289,7 @@ When spawning a sibling session for a related sub-task, link it to the same work
 
 ### Multi-instance dev (for collab/sync testing)
 
-- `pnpm run dev:user2` — second instance with isolated `NIMBALYST_USER_DATA_DIR`, port `5274`, `--outDir=out2`
+- `pnpm run dev:user2` — second instance with isolated `ALRAN_USER_DATA_DIR`, port `5274`, `--outDir=out2`
 - Worktrees auto-derive a per-worktree userData dir via `crystal-run.sh`
 
 ### Worktrees
@@ -301,7 +301,7 @@ For isolated agent sessions that need to make speculative changes without pollut
 
 ### Meta-agent
 
-The orchestration tools on `mcp__nimbalyst-host` let a session spawn and supervise other sessions. Used for:
+The orchestration tools on `mcp__alran-host` let a session spawn and supervise other sessions. Used for:
 - Parallel review of multiple PRs (`/review-multiple-contributions`)
 - "Spawn a sibling to verify the fix end-to-end" (the tracker workstream pattern, when used correctly)
 - Long-running background work with status check-ins
@@ -332,9 +332,9 @@ The point isn't "log who changed what" — git already does that. The point is "
 ### Session ↔ tracker linkage
 
 A session can be linked to one or more tracker items via:
-- `mcp__nimbalyst-trackers__tracker_link_session` — bind this session to a tracker
-- `mcp__nimbalyst-trackers__tracker_unlink_session` — undo
-- `mcp__nimbalyst-trackers__tracker_link_file` — bind a specific file to a tracker (e.g. "this bug lives in `TabEditor.tsx`")
+- `mcp__alran-trackers__tracker_link_session` — bind this session to a tracker
+- `mcp__alran-trackers__tracker_unlink_session` — undo
+- `mcp__alran-trackers__tracker_link_file` — bind a specific file to a tracker (e.g. "this bug lives in `TabEditor.tsx`")
 
 The tracker carries the **intent** ("fix the F2 rename data-loss bug, reported by sd-std on Linux"); the session carries the **execution** (turn-by-turn conversation + edits + tests + commits). Both directions are searchable:
 - **From a tracker** — see every session that worked on it, in order; replay the conversation that produced the fix.
@@ -349,11 +349,11 @@ Tracker items are typed records that capture different kinds of intent. The defa
 - `bug` — defects, log them as you find them, **before** writing fix code (the rule: a bug tracker item exists for every bug fix). Lifecycle: `backlog` → `in-progress` → `in-review` → `done`.
 - `feature` — feature ideas captured the moment you have them, without derailing current work. Feeds `/roadmap`.
 - `decision` — architectural decisions, library choices, "we considered X and chose Y" with rationale. Searchable later when a future agent asks "why is this the way it is?". The rule: when choosing between alternatives, log a decision tracker.
-- `plan` — multi-step plans for work in flight. Linked to a `nimbalyst-local/plans/*.md` doc that `/design` produces and `/implement` executes against.
+- `plan` — multi-step plans for work in flight. Linked to a `alran-local/plans/*.md` doc that `/design` produces and `/implement` executes against.
 - `incident` — operational incidents (Stytch JWKS rotation, sync outage, CI breakage). Captures timeline, blast radius, and follow-ups.
 - `github-pr` — pulled-in PRs from upstream (`/pull-prs` populates this).
 
-Custom types via `mcp__nimbalyst-trackers__tracker_define_type` if these don't fit your domain.
+Custom types via `mcp__alran-trackers__tracker_define_type` if these don't fit your domain.
 
 ### Tracker tools
 
@@ -397,8 +397,8 @@ How the agent shows results back to the user.
 
 ### Interactive prompts
 
-- `mcp__nimbalyst__AskUserQuestion` — 1–3 multiple-choice questions for branching decisions
-- `mcp__nimbalyst__PromptForUserInput` — richer structured input (multiSelect with subtitles, reorder, editText, confirm, singleSelect with allowOther)
+- `mcp__alran__AskUserQuestion` — 1–3 multiple-choice questions for branching decisions
+- `mcp__alran__PromptForUserInput` — richer structured input (multiSelect with subtitles, reorder, editText, confirm, singleSelect with allowOther)
 
 When the next step is blocked on a user decision, use one of these instead of burying the question in chat. The widget is durable — survives navigation and restarts; chat questions don't.
 
@@ -419,7 +419,7 @@ See [INTERACTIVE_PROMPTS.md](./../docs/INTERACTIVE_PROMPTS.md) for the durable-p
 - Mindmap (`.mindmap`) — idea brainstorming
 - Slides (`.slides.md`) — presentations
 
-For architectural decisions, create an Excalidraw in `nimbalyst-local/architecture/` and show it via `capture_editor_screenshot`. See [ARCHITECTURE_DIAGRAMS.md](./../docs/ARCHITECTURE_DIAGRAMS.md).
+For architectural decisions, create an Excalidraw in `alran-local/architecture/` and show it via `capture_editor_screenshot`. See [ARCHITECTURE_DIAGRAMS.md](./../docs/ARCHITECTURE_DIAGRAMS.md).
 
 ### Voice
 
@@ -446,19 +446,19 @@ This is how 2026-05-20's tracker-body workstream produced the `end-to-end-verifi
 
 Run `/analyze-sessions` after any frustrating session or after a major workstream concludes. The signal decays quickly; capture it while the user can still recall what went wrong.
 
-### `/analyze-sessions` vs `/planning:nimbalyst-coach`
+### `/analyze-sessions` vs `/planning:alran-coach`
 
 Two commands, two audiences — do not merge them.
 
-| | `/analyze-sessions` | `/planning:nimbalyst-coach` |
+| | `/analyze-sessions` | `/planning:alran-coach` |
 | --- | --- | --- |
 | Lives in | `.claude/commands/` (this repo only) | `planning` extension (ships to every user) |
-| Audience | Nimbalyst developers auditing this repo's harness | Any Nimbalyst user in any project |
+| Audience | Alran developers auditing this repo's harness | Any Alran user in any project |
 | Writes to | `.claude/rules/`, `agent-mistakes.md`, `MEMORY.md` | `CLAUDE.md` / `AGENTS.md` / `.claude/rules/`, chosen per project |
 | Also covers | — | Extension recommendations from the file census, unused product features, harness structure |
 | Assumes | This repo's rule layout and private memory | Nothing; works on a bare project with no `CLAUDE.md` |
 
-`/planning:nimbalyst-coach` is the productized descendant of `/analyze-sessions`'s "underused tools" section. The repo-local command stays as-is — harness forensics for Nimbalyst development is a different job from onboarding a user to the product.
+`/planning:alran-coach` is the productized descendant of `/analyze-sessions`'s "underused tools" section. The repo-local command stays as-is — harness forensics for Alran development is a different job from onboarding a user to the product.
 
 ---
 

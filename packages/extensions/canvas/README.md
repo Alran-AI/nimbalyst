@@ -1,8 +1,8 @@
 # Project Canvas
 
-Authoring guidance for Nimbalyst's Project Canvas boards (`.canvas` files).
+Authoring guidance for Alran's Project Canvas boards (`.canvas` files).
 
-**The Canvas editor ships inside Nimbalyst.** Any workspace can already open a `.canvas` file without installing anything. This extension adds the skill an AI session needs to *write* one: the file format, the card reference model, layout conventions, and edges.
+**The Canvas editor ships inside Alran.** Any workspace can already open a `.canvas` file without installing anything. This extension adds the skill an AI session needs to *write* one: the file format, the card reference model, layout conventions, and edges.
 
 ## What a board is
 
@@ -12,7 +12,7 @@ Use a board when the point is the *arrangement* of real artifacts: screens of a 
 
 ## File format
 
-JSON Canvas 1.0 superset. Every spec field keeps its spec meaning, Nimbalyst data lives under `x-nimbalyst`, and unknown keys at any level round-trip verbatim, so a board written by another tool survives being opened here.
+JSON Canvas 1.0 superset. Every spec field keeps its spec meaning, Alran data lives under `x-alran`, and unknown keys at any level round-trip verbatim, so a board written by another tool survives being opened here.
 
 ```json
 {
@@ -20,14 +20,14 @@ JSON Canvas 1.0 superset. Every spec field keeps its spec meaning, Nimbalyst dat
   "type": "file",
   "x": 0, "y": 0, "width": 640, "height": 440,
   "file": "design/mockups/login.mockup.html",
-  "x-nimbalyst": {
+  "x-alran": {
     "reference": { "kind": "file", "path": "design/mockups/login.mockup.html" },
     "label": "Login"
   }
 }
 ```
 
-What a card *draws as* is decided by `x-nimbalyst.reference`; the spec `type` is chosen so a plain JSON Canvas reader still shows something true. Write both.
+What a card *draws as* is decided by `x-alran.reference`; the spec `type` is chosen so a plain JSON Canvas reader still shows something true. Write both.
 
 Card kinds: `file` (mounts the real editor), `doc` (a shared document), and the native `sticky`, `text`, `image`, and `group` cards.
 

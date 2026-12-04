@@ -578,7 +578,7 @@ describe('TranscriptTransformer', () => {
                 {
                   type: 'tool_use',
                   id: 'tool-img',
-                  name: 'mcp__nimbalyst-mcp__capture_editor_screenshot',
+                  name: 'mcp__alran-mcp__capture_editor_screenshot',
                   input: { file_path: '/test.excalidraw' },
                 },
               ],
@@ -687,8 +687,8 @@ describe('TranscriptTransformer', () => {
 
     // Regression: the live incremental processing path keeps a watermark
     // across processNewMessages calls. Session cb82f2eb / 68a60f57: the
-    // nimbalyst_tool_use is processed in one batch, the
-    // git_commit_proposal_response (source=nimbalyst) arrives later in a
+    // alran_tool_use is processed in one batch, the
+    // git_commit_proposal_response (source=alran) arrives later in a
     // subsequent batch. The widget reads toolCall.result, so the second batch
     // must update the existing tool_call event to status=completed.
     it('attaches a git_commit_proposal_response from a resume batch to a tool_use from a previous batch', async () => {
@@ -700,7 +700,7 @@ describe('TranscriptTransformer', () => {
           sessionId: SESSION_ID,
           direction: 'output',
           content: JSON.stringify({
-            type: 'nimbalyst_tool_use',
+            type: 'alran_tool_use',
             id: proposalId,
             name: 'developer_git_commit_proposal',
             input: {
@@ -721,13 +721,13 @@ describe('TranscriptTransformer', () => {
       expect((eventsAfterBatch1[0].payload as any).status).toBe('running');
 
       // Resume batch: the user clicked Commit, the IPC handler wrote a
-      // git_commit_proposal_response row with source='nimbalyst'.
+      // git_commit_proposal_response row with source='alran'.
       const batch2Messages = [
         ...batch1Messages,
         makeRawMessage({
           id: 2,
           sessionId: SESSION_ID,
-          source: 'nimbalyst',
+          source: 'alran',
           direction: 'output',
           content: JSON.stringify({
             type: 'git_commit_proposal_response',
@@ -773,7 +773,7 @@ describe('TranscriptTransformer', () => {
               id: rawToolUseId,
               type: 'mcpToolCall',
               status: 'in_progress',
-              server: 'nimbalyst',
+              server: 'alran',
               tool: 'AskUserQuestion',
               arguments: { questions: [{ question: 'Commit everything?' }] },
             },
@@ -798,7 +798,7 @@ describe('TranscriptTransformer', () => {
         source: 'openai-codex',
         direction: 'output',
         content: JSON.stringify({
-          type: 'nimbalyst_tool_result',
+          type: 'alran_tool_result',
           tool_use_id: rawToolUseId,
           result: JSON.stringify({ answers: { Scope: 'Everything' }, respondedBy: 'mobile' }),
           is_error: false,
@@ -833,7 +833,7 @@ describe('TranscriptTransformer', () => {
               id: rawToolUseId,
               type: 'mcpToolCall',
               status: 'completed',
-              server: 'nimbalyst',
+              server: 'alran',
               tool: 'AskUserQuestion',
               arguments: { questions: [{ question: 'Commit everything?' }] },
               result: { answers: { Scope: 'Everything' } },
@@ -953,14 +953,14 @@ describe('TranscriptTransformer', () => {
       expect(events[0].searchableText).toBe('Visible message');
     });
 
-    it('transforms nimbalyst_tool_use and nimbalyst_tool_result', async () => {
+    it('transforms alran_tool_use and alran_tool_result', async () => {
       const rawStore = createMockRawStore([
         makeRawMessage({
           id: 1,
           sessionId: SESSION_ID,
           direction: 'output',
           content: JSON.stringify({
-            type: 'nimbalyst_tool_use',
+            type: 'alran_tool_use',
             id: 'nim-tool-1',
             name: 'AskUserQuestion',
             input: { question: 'Do you approve?' },
@@ -971,7 +971,7 @@ describe('TranscriptTransformer', () => {
           sessionId: SESSION_ID,
           direction: 'output',
           content: JSON.stringify({
-            type: 'nimbalyst_tool_result',
+            type: 'alran_tool_result',
             tool_use_id: 'nim-tool-1',
             result: 'Yes',
           }),
@@ -990,7 +990,7 @@ describe('TranscriptTransformer', () => {
       expect(payload.result).toBe('Yes');
     });
 
-    it('deduplicates nimbalyst_tool_use when assistant message already contains the same tool_use block', async () => {
+    it('deduplicates alran_tool_use when assistant message already contains the same tool_use block', async () => {
       const rawStore = createMockRawStore([
         // Assistant message containing a tool_use block for AskUserQuestion
         makeRawMessage({
@@ -1007,13 +1007,13 @@ describe('TranscriptTransformer', () => {
             },
           }),
         }),
-        // Separate nimbalyst_tool_use with the SAME tool ID
+        // Separate alran_tool_use with the SAME tool ID
         makeRawMessage({
           id: 2,
           sessionId: SESSION_ID,
           direction: 'output',
           content: JSON.stringify({
-            type: 'nimbalyst_tool_use',
+            type: 'alran_tool_use',
             id: 'tool-dedup-1',
             name: 'AskUserQuestion',
             input: { questions: [{ question: 'Pick one?' }] },
@@ -1025,7 +1025,7 @@ describe('TranscriptTransformer', () => {
           sessionId: SESSION_ID,
           direction: 'output',
           content: JSON.stringify({
-            type: 'nimbalyst_tool_result',
+            type: 'alran_tool_result',
             tool_use_id: 'tool-dedup-1',
             result: 'Option A',
           }),
@@ -1612,8 +1612,8 @@ describe('TranscriptTransformer', () => {
     });
   });
 
-  describe('nimbalyst_tool_use deduplication', () => {
-    it('deduplicates nimbalyst_tool_use when SDK also emits tool_use with same ID', async () => {
+  describe('alran_tool_use deduplication', () => {
+    it('deduplicates alran_tool_use when SDK also emits tool_use with same ID', async () => {
       const rawStore = createMockRawStore([
         // SDK emits tool_use in the assistant content block
         makeRawMessage({
@@ -1631,13 +1631,13 @@ describe('TranscriptTransformer', () => {
             },
           }),
         }),
-        // Nimbalyst also logs the same tool as nimbalyst_tool_use
+        // Alran also logs the same tool as alran_tool_use
         makeRawMessage({
           id: 2,
           sessionId: SESSION_ID,
           direction: 'output',
           content: JSON.stringify({
-            type: 'nimbalyst_tool_use',
+            type: 'alran_tool_use',
             id: 'ask-123',
             name: 'AskUserQuestion',
             input: { questions: [{ text: 'Confirm?' }] },
@@ -1673,7 +1673,7 @@ describe('TranscriptTransformer', () => {
             item: {
               id: 'mcp-1',
               type: 'mcp_tool_call',
-              server: 'nimbalyst-session-naming',
+              server: 'alran-session-naming',
               tool: 'update_session_meta',
               arguments: { name: 'Test' },
               result: mcpContentEnvelope,
@@ -1690,7 +1690,7 @@ describe('TranscriptTransformer', () => {
       const toolEvents = events.filter((e) => e.eventType === 'tool_call');
       expect(toolEvents).toHaveLength(1);
       const payload = toolEvents[0].payload as any;
-      expect(payload.toolName).toBe('mcp__nimbalyst-session-naming__update_session_meta');
+      expect(payload.toolName).toBe('mcp__alran-session-naming__update_session_meta');
       // Result should be the extracted inner text, not wrapped in envelopes
       expect(payload.result).toBe(innerJson);
       expect(payload.status).toBe('completed');
@@ -1709,7 +1709,7 @@ describe('TranscriptTransformer', () => {
             item: {
               id: 'mcp-2',
               type: 'mcp_tool_call',
-              server: 'nimbalyst-session-naming',
+              server: 'alran-session-naming',
               tool: 'update_session_meta',
               arguments: { name: 'Test' },
               result: mcpResult,
@@ -1737,7 +1737,7 @@ describe('TranscriptTransformer', () => {
       // widgets (e.g. git commit proposal) never render in later sessions.
       const SESSION_A = 'session-a';
       const SESSION_B = 'session-b';
-      const TOOL_NAME = 'mcp__nimbalyst-mcp__developer_git_commit_proposal';
+      const TOOL_NAME = 'mcp__alran-mcp__developer_git_commit_proposal';
 
       const buildItemStarted = (sessionId: string) =>
         makeRawMessage({
@@ -1750,7 +1750,7 @@ describe('TranscriptTransformer', () => {
             item: {
               id: 'item_1',
               type: 'mcp_tool_call',
-              server: 'nimbalyst-mcp',
+              server: 'alran-mcp',
               tool: 'developer_git_commit_proposal',
               arguments: { commitMessage: 'first', filesToStage: ['a.ts'] },
               status: 'in_progress',
@@ -1795,7 +1795,7 @@ describe('TranscriptTransformer', () => {
             item: {
               id: 'item_0',
               type: 'mcp_tool_call',
-              server: 'nimbalyst-mcp',
+              server: 'alran-mcp',
               tool: 'developer_git_commit_proposal',
               arguments: { commitMessage: 'first commit', filesToStage: ['a.ts'] },
               status: 'in_progress',
@@ -1812,7 +1812,7 @@ describe('TranscriptTransformer', () => {
             item: {
               id: 'item_0',
               type: 'mcp_tool_call',
-              server: 'nimbalyst-mcp',
+              server: 'alran-mcp',
               tool: 'developer_git_commit_proposal',
               result: {
                 content: [{ type: 'text', text: 'Auto-committed 1 file(s).\nCommit hash: first123' }],
@@ -1832,7 +1832,7 @@ describe('TranscriptTransformer', () => {
             item: {
               id: 'item_0',
               type: 'mcp_tool_call',
-              server: 'nimbalyst-mcp',
+              server: 'alran-mcp',
               tool: 'developer_git_commit_proposal',
               arguments: { commitMessage: 'second commit', filesToStage: ['b.ts'] },
               status: 'in_progress',
@@ -1849,7 +1849,7 @@ describe('TranscriptTransformer', () => {
             item: {
               id: 'item_0',
               type: 'mcp_tool_call',
-              server: 'nimbalyst-mcp',
+              server: 'alran-mcp',
               tool: 'developer_git_commit_proposal',
               result: {
                 content: [{ type: 'text', text: 'Auto-committed 1 file(s).\nCommit hash: second456' }],

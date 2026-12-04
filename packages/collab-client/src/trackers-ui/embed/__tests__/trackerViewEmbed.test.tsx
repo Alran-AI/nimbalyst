@@ -6,14 +6,14 @@
 import { createElement } from 'react';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
-import { trackerRecordToItem, type TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { globalRegistry, type TrackerDataModel } from '@nimbalyst/tracker-schema';
+import { trackerRecordToItem, type TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { globalRegistry, type TrackerDataModel } from '@alran/tracker-schema';
 import {
   createDefaultViewDefinition,
   serializeSharedSavedView,
   type TrackerDataChange,
   type TrackerDataSource,
-} from '@nimbalyst/collab-client/trackers';
+} from '@alran/collab-client/trackers';
 import { TrackersUIProvider } from '../../TrackersUIProvider';
 import { useTrackerViewRows } from '../../useTrackerViewRows';
 import { TRACKER_EMBEDS_READ_ONLY_ATTRIBUTE, TrackerViewEmbed } from '../TrackerViewEmbed';
@@ -405,7 +405,7 @@ describe('PlacedViewEmbed', () => {
     expect(screen.queryByText('Braze')).toBeNull();
     expect(document.querySelector('revo-grid')).toBeNull();
     fireEvent.click(screen.getByTestId('placed-view-open-link'));
-    expect(onOpenLink).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/console\.nimbalyst\.com\/.*\/view\/type\/ev-target$/));
+    expect(onOpenLink).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/console\.alran\.dev\/.*\/view\/type\/ev-target$/));
     expect(source.command).not.toHaveBeenCalled();
   });
 

@@ -1,5 +1,5 @@
 {
-  "name": "@nimbalyst/extension-rtl-support",
+  "name": "@alran/extension-rtl-support",
   "version": "0.2.0",
   "description": "Automatic RTL text direction detection for agent transcripts and markdown content",
   "main": "dist/index.js",

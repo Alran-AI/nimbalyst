@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { RevoGridCustomEvent } from '@revolist/react-datagrid';
-import type { EditorHost } from '@nimbalyst/extension-sdk';
+import type { EditorHost } from '@alran/extension-sdk';
 import type { NormalizedSelectionRange } from '../types';
 import { columnIndexToLetter, columnLetterToIndex } from '../utils/csvParser';
 import { isFormula } from '../utils/formulaEngine';

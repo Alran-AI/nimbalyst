@@ -247,7 +247,7 @@ export interface TrackerDataModel {
      */
     localNumbers?: boolean;
     /**
-     * Where the type's items live in a Local wiki (`@nimbalyst/local-wiki`
+     * Where the type's items live in a Local wiki (`@alran/local-wiki`
      * FORMAT.md): one markdown page per item, or one CSV for the type. Only a
      * type that declares it is a wiki type; without it the items stay in the app
      * database. Kept as written so the `nim` CLI and the app agree.
@@ -366,7 +366,7 @@ export declare class TrackerDataModelRegistry {
     private predicates;
     private workspacePredicateLayers;
     /**
-     * The project's label registry (`.nimbalyst/labels.yaml`), layered exactly
+     * The project's label registry (`.alran/labels.yaml`), layered exactly
      * like predicates and for the same reason. Replaced whole on publish.
      */
     private labelRegistry;

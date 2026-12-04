@@ -75,7 +75,7 @@ export interface DragDropPasteConfig {
 }
 
 export const DragDropPasteExtension = defineExtension({
-  name: '@nimbalyst/editor/drag-drop-paste',
+  name: '@alran/editor/drag-drop-paste',
   config: { uploadAsset: undefined } as DragDropPasteConfig,
   register: (editor, config) => mergeRegister(
     editor.registerCommand(

@@ -24,7 +24,7 @@
  * client seeding, never a hard error.
  *
  * NOTE: This is the canonical definition. The host-internal
- * `@nimbalyst/collab-adapters` registry re-imports this type --
+ * `@alran/collab-adapters` registry re-imports this type --
  * do not fork the interface there.
  *
  * @see CollabContentAdapter -- the former name, kept as a deprecated alias.
@@ -166,7 +166,7 @@ export interface CollabCodec<TStructured = unknown> {
 /**
  * @deprecated Renamed to {@link CollabCodec}. Same shape -- a codec is a pure
  * `file bytes <-> Y.Doc shape` contract. Kept so existing extensions and the
- * host-internal `@nimbalyst/collab-adapters` registry keep compiling.
+ * host-internal `@alran/collab-adapters` registry keep compiling.
  */
 export type CollabContentAdapter<TStructured = unknown> =
   CollabCodec<TStructured>;

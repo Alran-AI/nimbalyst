@@ -10,6 +10,6 @@ export {
   parseLocalIssueNumber,
   parseLocalKey,
   resolveDisplayIssueKey,
-} from "@nimbalyst/tracker-core";
+} from "@alran/tracker-core";
 
-export type { IssueKeyStatus } from "@nimbalyst/tracker-core";
+export type { IssueKeyStatus } from "@alran/tracker-core";

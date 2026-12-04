@@ -1,6 +1,6 @@
 import React from 'react';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
-import type { SavedView } from '@nimbalyst/collab-client/trackers';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
+import type { SavedView } from '@alran/collab-client/trackers';
 
 /** The sidebar's Saved Views list (NIM-788), extracted verbatim from TrackerSidebar. */
 export const TrackerSavedViewsSection: React.FC<{

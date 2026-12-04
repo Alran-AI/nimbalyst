@@ -5,9 +5,9 @@
  * builds the same resolver over its own tracker atoms.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { globalRegistry } from '@nimbalyst/tracker-schema';
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import { getRecordTitle } from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import { globalRegistry } from '@alran/tracker-schema';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import { getRecordTitle } from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
 import type { CollabTypeTreeResolver } from '../docs/collabTree';
 import { buildCollabTypeResolver, type CollabTypeLane, type CollabTypeRegistry } from '../docs/collabTypeResolver';
 import { useTrackerDataSelector } from './useTrackerData';

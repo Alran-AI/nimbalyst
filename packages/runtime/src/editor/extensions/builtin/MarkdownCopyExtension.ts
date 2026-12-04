@@ -38,7 +38,7 @@ export interface MarkdownCopyConfig {
 }
 
 export const MarkdownCopyExtension = defineExtension({
-  name: '@nimbalyst/editor/markdown-copy',
+  name: '@alran/editor/markdown-copy',
   config: { transformers: [] as Transformer[] },
   register: (editor, config) => {
     return mergeRegister(

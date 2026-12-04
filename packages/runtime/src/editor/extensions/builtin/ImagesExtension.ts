@@ -42,7 +42,7 @@ import {
 } from '../../plugins/ImagesPlugin/ImageCommands';
 import { setExtensionContributions } from '../extensionContributionsStore';
 
-const NAME = '@nimbalyst/editor/images';
+const NAME = '@alran/editor/images';
 
 const TRANSPARENT_IMAGE =
   'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';

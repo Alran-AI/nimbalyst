@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-const logPath = process.argv[2] ?? "/tmp/nimbalyst-claude-context-proxy.jsonl";
+const logPath = process.argv[2] ?? "/tmp/alran-claude-context-proxy.jsonl";
 const requestedFamily = process.argv[3];
 
 if (!fs.existsSync(logPath)) {

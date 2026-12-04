@@ -1,5 +1,5 @@
 ---
-description: Create or modify Prisma-based data models for Nimbalyst's DataModelLM visual editor
+description: Create or modify Prisma-based data models for Alran's DataModelLM visual editor
 allowed_tools:
   - Read
   - Write
@@ -9,7 +9,7 @@ allowed_tools:
 
 # /datamodel Command
 
-Creates data model files compatible with Nimbalyst's DataModelLM visual editor. DataModelLM displays entity-relationship diagrams with a visual canvas for designing database schemas.
+Creates data model files compatible with Alran's DataModelLM visual editor. DataModelLM displays entity-relationship diagrams with a visual canvas for designing database schemas.
 
 ## File Format
 
@@ -17,10 +17,10 @@ DataModelLM uses **Prisma schema format** with a special metadata comment header
 
 ### Required Header
 
-Every DataModelLM file MUST start with a `@nimbalyst` metadata comment on the first line:
+Every DataModelLM file MUST start with a `@alran` metadata comment on the first line:
 
 ```prisma
-// @nimbalyst {"viewport":{"x":0,"y":0,"zoom":1},"positions":{},"entityViewMode":"standard"}
+// @alran {"viewport":{"x":0,"y":0,"zoom":1},"positions":{},"entityViewMode":"standard"}
 ```
 
 This metadata stores:
@@ -31,7 +31,7 @@ This metadata stores:
 ### Basic Structure
 
 ```prisma
-// @nimbalyst {"viewport":{"x":0,"y":0,"zoom":1},"positions":{},"entityViewMode":"standard"}
+// @alran {"viewport":{"x":0,"y":0,"zoom":1},"positions":{},"entityViewMode":"standard"}
 
 datasource db {
   provider = "postgresql"
@@ -181,7 +181,7 @@ Supported `datasource.provider` values:
 
 ## Best Practices
 
-1. **Always include the @nimbalyst header** - Required for the visual editor
+1. **Always include the @alran header** - Required for the visual editor
 2. **Use meaningful model names** - PascalCase, singular (e.g., `User` not `Users`)
 3. **Include timestamps** - Add `createdAt` and `updatedAt` to most models
 4. **Define explicit relations** - Always specify `@relation` with `fields` and `references`

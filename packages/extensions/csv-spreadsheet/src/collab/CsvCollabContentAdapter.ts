@@ -5,7 +5,7 @@
  * `Y.Text('csv')` layout used by the spreadsheet editor.
  */
 import type * as Y from 'yjs';
-import type { CollabContentAdapter } from '@nimbalyst/extension-sdk';
+import type { CollabContentAdapter } from '@alran/extension-sdk';
 import {
   Y_CSV_TEXT,
   getYCsv,

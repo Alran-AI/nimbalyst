@@ -26,7 +26,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import type { FeedbackAnswer, FeedbackAsk } from '@nimbalyst/collab-protocol';
+import type { FeedbackAnswer, FeedbackAsk } from '@alran/collab-protocol';
 import {
   InteractiveWidgetBody,
   InteractiveWidgetCard,
@@ -37,9 +37,9 @@ import {
   WidgetNoteRow,
   WidgetQuietLink,
   WidgetStatusPill,
-} from '@nimbalyst/runtime/ui/AgentTranscript/components/CustomToolWidgets/shared/InteractiveWidgetChrome';
+} from '@alran/runtime/ui/AgentTranscript/components/CustomToolWidgets/shared/InteractiveWidgetChrome';
 
-import type { FeedbackRequestServiceState } from '@nimbalyst/collab-client/feedback';
+import type { FeedbackRequestServiceState } from '@alran/collab-client/feedback';
 import { FeedbackRespondAskField } from './FeedbackRespondAskField';
 import type { FeedbackOptionPreviewRenderer } from './FeedbackRespondOptionCards';
 import type { FeedbackArtifactDetailRenderer } from './FeedbackArtifactDetailPopover';
@@ -57,7 +57,7 @@ import {
   initialFeedbackRespondDraft,
   setFeedbackRespondAnswer,
   type FeedbackRespondDraft,
-} from '@nimbalyst/collab-client/feedback';
+} from '@alran/collab-client/feedback';
 
 const ASK_TYPE_HINTS: Record<FeedbackAsk['type'], string> = {
   singleSelect: 'pick one',

@@ -16,7 +16,7 @@ Dictation is speech-to-text that inserts what the user says at the cursor in the
 | Auto (default) | macOS dictation on a Mac. Elsewhere OpenAI when a key is set, otherwise start fails with `no-engine` |
 | macOS dictation | Sends AppKit's `startDictation:` (the Edit > Start Dictation action) to the focused text view with `Menu.sendActionToFirstResponder`. macOS owns the mic, recognition, insertion and its UI; we get no events back |
 | On-device | macOS helper only. Never falls back, so audio never leaves the machine |
-| OpenAI | `gpt-4o-transcribe` in a transcription-only Realtime session with server VAD, on the key from Nimbalyst settings. Never falls back |
+| OpenAI | `gpt-4o-transcribe` in a transcription-only Realtime session with server VAD, on the key from Alran settings. Never falls back |
 
 ### macOS dictation
 
@@ -72,7 +72,7 @@ Every surface implements `DictationTarget` (`packages/extension-sdk/src/types/ed
 
 - Mic button in the agent input toolbar (click to toggle).
 - Hold Ctrl+Option+Space (Ctrl+Alt+Space off macOS) to talk; a short tap toggles. Esc while dictating discards the pending partial and is consumed so it does not also cancel an agent turn. Defined in `shared/KeyboardShortcuts.ts`, handled in `renderer/dictation/dictationShortcut.ts`.
-- Settings > Dictation: on/off toggle, engine, language, and which engines are available. Settings live under `dictation` in the `nimbalyst-settings` store.
+- Settings > Dictation: on/off toggle, engine, language, and which engines are available. Settings live under `dictation` in the `alran-settings` store.
 - When the toggle is off: no mic buttons, no shortcut handling (the key is not consumed), no shortcut hint in the keyboard shortcuts dialog, and main refuses to start, so the helper is never launched and the microphone is never requested.
 
 ## Files
@@ -88,7 +88,7 @@ Every surface implements `DictationTarget` (`packages/extension-sdk/src/types/ed
 ## Building the helper
 
 - Dev: run `pnpm run build:dictation-helper` in `packages/electron` once. The binary goes to `resources/dictation-helper-bin/` (gitignored).
-- Packaged: every mac build script runs it after `pnpm run build`; `mac.extraResources` copies it to `Contents/Resources/dictation-helper/nimbalyst-dictation`, and `validate-extra-resources` fails a mac build if it is missing. The script does nothing on other platforms.
+- Packaged: every mac build script runs it after `pnpm run build`; `mac.extraResources` copies it to `Contents/Resources/dictation-helper/alran-dictation`, and `validate-extra-resources` fails a mac build if it is missing. The script does nothing on other platforms.
 - The `SpeechAnalyzer` path needs Xcode with the macOS 26+ SDK; older SDKs compile only the `SFSpeechRecognizer` path.
 
 ## Analytics

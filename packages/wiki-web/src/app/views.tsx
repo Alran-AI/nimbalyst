@@ -5,14 +5,14 @@
  */
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import type { ReactNode } from 'react';
-import { EditorBreadcrumb, EditorHeaderBar, useCollabPagesState, useSharedFolders, type BreadcrumbCrumb } from '@nimbalyst/collab-bundle/docs-ui';
+import { EditorBreadcrumb, EditorHeaderBar, useCollabPagesState, useSharedFolders, type BreadcrumbCrumb } from '@alran/collab-bundle/docs-ui';
 import {
   TrackerSurfaceMessage,
   useTrackerCommand,
   useTrackerDataSelector,
   type loadTrackerPage,
-} from '@nimbalyst/collab-bundle/trackers-ui';
-import type { LocalSearchHit } from '@nimbalyst/local-wiki';
+} from '@alran/collab-bundle/trackers-ui';
+import type { LocalSearchHit } from '@alran/local-wiki';
 import { wikiApi } from '../api/client';
 import { isStaticSite, staticLinks, staticPages, staticSiteTitle } from '../api/staticSite';
 import { routeForId, StaticBacklinks } from './staticViews';
@@ -79,7 +79,7 @@ function ConvertToPagesAction({ typeId, plural, trackers }: { typeId: string; pl
   );
 }
 
-/** Problems in a type's file, such as a field name Nimbalyst reserves, which leave values blank. */
+/** Problems in a type's file, such as a field name Alran reserves, which leave values blank. */
 function TypeProblems({ problems }: { problems: readonly string[] | undefined }) {
   if (!problems?.length) return null;
   return (
@@ -141,7 +141,7 @@ export function PageView({ pageId, filePath, navigate }: { pageId: string; fileP
         <ExtensionPageEditor key={pageId} pageId={pageId} fileName={document.title} filePath={filePath ?? document.title} editor={editor} onSaveState={onSaveState} />
       ) : (
         // A page type no editor in the browser view handles (a custom suffix mapped in the wiki's settings).
-        <TrackerSurfaceMessage icon="open_in_new" message="Open this page in Nimbalyst" hint={filePath ?? undefined} testId="wiki-web-editor-page" />
+        <TrackerSurfaceMessage icon="open_in_new" message="Open this page in Alran" hint={filePath ?? undefined} testId="wiki-web-editor-page" />
       )}
     </article>
   );
@@ -225,7 +225,7 @@ export function TypeTableView({ typeId, module, trackers, navigate }: { typeId: 
   useWikiTypes(trackers);
   const info = trackers.typeInfo(typeId);
   usePageTitle(info?.displayNamePlural ?? null);
-  if (!info) return <TrackerSurfaceMessage icon="search_off" message="This type is not defined in .nimbalyst/trackers." testId="wiki-web-type-missing" />;
+  if (!info) return <TrackerSurfaceMessage icon="search_off" message="This type is not defined in .alran/trackers." testId="wiki-web-type-missing" />;
   const { TypePageTable } = module;
   return (
     <div className="wiki-web-type-page flex min-h-full flex-col" data-testid="wiki-web-type-page">
@@ -318,7 +318,7 @@ export function TypesView({ trackers, navigate }: { trackers: LocalTrackerDataSo
       <ViewHeader crumbs={[{ id: 'types', label: 'Types', current: true }]} />
       <div className="px-8 py-6">
         {types.length === 0 ? (
-          <div className="text-sm text-nim-muted">No types yet. A type is a file in .nimbalyst/trackers that declares storage: pages or storage: table.</div>
+          <div className="text-sm text-nim-muted">No types yet. A type is a file in .alran/trackers that declares storage: pages or storage: table.</div>
         ) : (
           <ul className="m-0 list-none p-0">
             {types.map((type) => (

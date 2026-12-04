@@ -95,9 +95,9 @@ export async function runLocalWiki(args: ParsedArgs, version = '0.0.0-dev'): Pro
       return ExitCode.OK;
     }
     const lines = [`${result.created ? 'Created' : 'Already a local wiki:'} ${result.dir}`];
-    lines.push(`Location saved in ${path.join('.nimbalyst', 'local-wiki.json')}`);
+    lines.push(`Location saved in ${path.join('.alran', 'local-wiki.json')}`);
     if (result.homeId) lines.push(`Home page: ${result.homeId}`);
-    if (result.gitignoreUpdated) lines.push('Added nimbalyst-local/ to .gitignore');
+    if (result.gitignoreUpdated) lines.push('Added alran-local/ to .gitignore');
     process.stdout.write(lines.join('\n') + '\n');
     return ExitCode.OK;
   }

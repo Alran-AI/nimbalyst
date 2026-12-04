@@ -39,7 +39,7 @@ import { MyToolWidget } from './MyToolWidget';
 export const CUSTOM_TOOL_WIDGETS: CustomToolWidgetRegistry = {
   // Register both base name and MCP-prefixed variants
   'my_tool_name': MyToolWidget,
-  'mcp__nimbalyst__my_tool_name': MyToolWidget,
+  'mcp__alran__my_tool_name': MyToolWidget,
 };
 ```
 
@@ -74,10 +74,10 @@ Displays captured editor screenshots with a large inline preview and lightbox mo
 
 ## MCP Tool Name Handling
 
-MCP tools often have prefixed names (e.g., `mcp__nimbalyst__capture_editor_screenshot`). The `getCustomToolWidget()` function handles this automatically by:
+MCP tools often have prefixed names (e.g., `mcp__alran__capture_editor_screenshot`). The `getCustomToolWidget()` function handles this automatically by:
 
 1. First checking for an exact match
-2. Then stripping `mcp__nimbalyst__` prefix and checking again
+2. Then stripping `mcp__alran__` prefix and checking again
 3. Then stripping any `mcp__*__` prefix pattern and checking again
 
 This means you only need to register the base tool name, though registering both variants is recommended for clarity.

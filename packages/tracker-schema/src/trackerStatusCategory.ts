@@ -11,7 +11,7 @@ import {
   statusCategoryOfItem as coreStatusCategoryOfItem,
   statusValuesInCategories as coreStatusValuesInCategories,
   type StatusCategory,
-} from "@nimbalyst/tracker-core";
+} from "@alran/tracker-core";
 import type { FieldOption } from "./TrackerDataModel.js";
 import { runtimeTrackerContext } from "./trackerCoreContext.js";
 
@@ -24,9 +24,9 @@ export {
   TERMINAL_CATEGORIES,
   isStatusCategory,
   statusScopeClause,
-} from "@nimbalyst/tracker-core";
+} from "@alran/tracker-core";
 
-export type { StatusCategory } from "@nimbalyst/tracker-core";
+export type { StatusCategory } from "@alran/tracker-core";
 
 export function getWorkflowStatusFieldName(type: string): string {
   return coreGetWorkflowStatusFieldName(runtimeTrackerContext, type);

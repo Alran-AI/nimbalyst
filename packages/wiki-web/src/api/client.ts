@@ -18,10 +18,10 @@ import type {
   ReadBodyResult,
   WikiFieldDef,
   WriteBodyResult,
-} from '@nimbalyst/local-wiki';
+} from '@alran/local-wiki';
 import { dataName, isStaticSite, staticJson, staticPageFileUrl, staticSearch, StaticSiteMissingError } from './staticSite';
 
-/** Must match `WIKI_API_VERSION` in the server and `nimbalystWikiApi` in package.json. */
+/** Must match `WIKI_API_VERSION` in the server and `alranWikiApi` in package.json. */
 export const WIKI_API_VERSION = 1;
 
 export interface WikiInfo {
@@ -40,7 +40,7 @@ export interface WikiTypeInfo {
   titleField: string;
   /** The type YAML as parsed, or null when it did not parse. */
   definition: Record<string, unknown> | null;
-  /** Problems in the type file to fix, such as a field name Nimbalyst reserves. Absent from older servers. */
+  /** Problems in the type file to fix, such as a field name Alran reserves. Absent from older servers. */
   problems?: string[];
 }
 

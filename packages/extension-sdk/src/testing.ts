@@ -1,17 +1,17 @@
 /**
  * Extension Testing Utilities
  *
- * Helpers for testing Nimbalyst extensions using Playwright against the running app.
- * Extensions connect to the live Nimbalyst instance via CDP (Chrome DevTools Protocol).
+ * Helpers for testing Alran extensions using Playwright against the running app.
+ * Extensions connect to the live Alran instance via CDP (Chrome DevTools Protocol).
  *
  * ## Quick Start
  *
  * ```ts
  * // tests/my-extension.spec.ts
- * import { test, expect, extensionEditor } from '@nimbalyst/extension-sdk/testing';
+ * import { test, expect, extensionEditor } from '@alran/extension-sdk/testing';
  *
  * test('loads CSV data', async ({ page }) => {
- *   const editor = extensionEditor(page, 'com.nimbalyst.csv-spreadsheet');
+ *   const editor = extensionEditor(page, 'com.alran.csv-spreadsheet');
  *   await expect(editor.locator('.header-row')).toBeVisible();
  *   await expect(editor.locator('.data-row')).toHaveCount(10);
  * });
@@ -19,11 +19,11 @@
  *
  * ## Setup
  *
- * Requires Nimbalyst running in dev mode (`npm run dev`), which enables CDP on port 9222.
+ * Requires Alran running in dev mode (`npm run dev`), which enables CDP on port 9222.
  *
  * ## Multi-Window Support
  *
- * When multiple Nimbalyst windows are open, the fixture finds the correct window
+ * When multiple Alran windows are open, the fixture finds the correct window
  * by checking which window's workspacePath is an ancestor of the test file's directory.
  * This works automatically — no configuration needed.
  *
@@ -34,21 +34,21 @@ import { test as base, expect } from '@playwright/test';
 import { chromium } from 'playwright';
 import type { Page, Locator } from 'playwright';
 
-const CDP_PORT = process.env.NIMBALYST_CDP_PORT || '9222';
+const CDP_PORT = process.env.ALRAN_CDP_PORT || '9222';
 const CDP_ENDPOINT = `http://localhost:${CDP_PORT}`;
 
 /**
- * Playwright test fixture that connects to the running Nimbalyst instance via CDP.
+ * Playwright test fixture that connects to the running Alran instance via CDP.
  *
  * Unlike standard Playwright tests that launch a browser, this fixture attaches
  * to the already-running Electron app. When multiple windows are open, the fixture
  * finds the window whose workspace contains the test file (via __dirname matching).
  *
  * ```ts
- * import { test, expect } from '@nimbalyst/extension-sdk/testing';
+ * import { test, expect } from '@alran/extension-sdk/testing';
  *
  * test('my test', async ({ page }) => {
- *   // page is the Nimbalyst window whose workspace contains this test file
+ *   // page is the Alran window whose workspace contains this test file
  *   await page.locator('.my-element').click();
  * });
  * ```
@@ -60,8 +60,8 @@ export const test = base.extend<{ page: Page }>({
       browser = await chromium.connectOverCDP(CDP_ENDPOINT);
     } catch (error) {
       throw new Error(
-        `Could not connect to Nimbalyst via CDP at ${CDP_ENDPOINT}.\n` +
-        `Make sure Nimbalyst is running in dev mode (npm run dev).\n` +
+        `Could not connect to Alran via CDP at ${CDP_ENDPOINT}.\n` +
+        `Make sure Alran is running in dev mode (npm run dev).\n` +
         `Original error: ${error instanceof Error ? error.message : String(error)}`
       );
     }
@@ -109,11 +109,11 @@ export const test = base.extend<{ page: Page }>({
 
     if (!target) {
       throw new Error(
-        `No Nimbalyst window found via CDP.\n` +
+        `No Alran window found via CDP.\n` +
         (testFileDir
           ? `Looking for a window whose workspace contains: ${testFileDir}\n`
           : '') +
-        `Make sure a Nimbalyst window is open with the correct project.`
+        `Make sure a Alran window is open with the correct project.`
       );
     }
 
@@ -129,17 +129,17 @@ export { expect };
 /**
  * Create a locator scoped to an extension's custom editor container.
  *
- * Uses the `data-extension-id` and `data-file-path` attributes set by Nimbalyst's
+ * Uses the `data-extension-id` and `data-file-path` attributes set by Alran's
  * TabEditor on extension editor containers.
  *
  * ```ts
- * const editor = extensionEditor(page, 'com.nimbalyst.csv-spreadsheet', '/path/to/data.csv');
+ * const editor = extensionEditor(page, 'com.alran.csv-spreadsheet', '/path/to/data.csv');
  * await editor.locator('.cell').first().click();
  * await expect(editor.locator('.header')).toHaveText('Name');
  * ```
  *
- * @param page - The Playwright page connected to Nimbalyst
- * @param extensionId - The extension's manifest ID (e.g., 'com.nimbalyst.csv-spreadsheet')
+ * @param page - The Playwright page connected to Alran
+ * @param extensionId - The extension's manifest ID (e.g., 'com.alran.csv-spreadsheet')
  * @param filePath - Optional: scope to a specific file's editor (when multiple files are open)
  */
 export function extensionEditor(
@@ -160,15 +160,15 @@ export function extensionEditor(
 /**
  * Create a locator scoped to an extension's panel container.
  *
- * Uses the `data-extension-id` and `data-panel` attributes set by Nimbalyst's
+ * Uses the `data-extension-id` and `data-panel` attributes set by Alran's
  * PanelContainer on extension panel containers.
  *
  * ```ts
- * const panel = extensionPanel(page, 'com.nimbalyst.git', 'git-log');
+ * const panel = extensionPanel(page, 'com.alran.git', 'git-log');
  * await panel.locator('.commit-row').first().click();
  * ```
  *
- * @param page - The Playwright page connected to Nimbalyst
+ * @param page - The Playwright page connected to Alran
  * @param extensionId - The extension's manifest ID
  * @param panelId - The panel ID from the manifest
  */
@@ -192,7 +192,7 @@ export function extensionPanel(
  * expect(result.data.elements).toHaveLength(3);
  * ```
  *
- * @param page - The Playwright page connected to Nimbalyst
+ * @param page - The Playwright page connected to Alran
  * @param toolName - Fully qualified tool name (e.g., 'excalidraw.get_elements')
  * @param args - Arguments to pass to the tool handler
  */
@@ -203,9 +203,9 @@ export async function callExtensionTool(
 ): Promise<{ success: boolean; message?: string; data?: unknown; error?: string }> {
   return await page.evaluate(
     async ({ toolName, args }) => {
-      const bridge = (window as any).__nimbalyst_extension_tools__;
+      const bridge = (window as any).__alran_extension_tools__;
       if (!bridge) {
-        return { success: false, error: '__nimbalyst_extension_tools__ not found. Is Nimbalyst running in dev mode?' };
+        return { success: false, error: '__alran_extension_tools__ not found. Is Alran running in dev mode?' };
       }
       return await bridge.executeExtensionTool(toolName, args, {});
     },
@@ -227,7 +227,7 @@ export async function listExtensionTools(
   page: Page
 ): Promise<Array<{ name: string; description: string; inputSchema?: unknown }>> {
   return await page.evaluate(async () => {
-    const bridge = (window as any).__nimbalyst_extension_tools__;
+    const bridge = (window as any).__alran_extension_tools__;
     if (!bridge) return [];
     return await bridge.getMCPToolDefinitions();
   });

@@ -2,7 +2,7 @@
  * Read-side helpers over a wiki snapshot, shared by `nim wiki` and `nim mcp`:
  * find a page from what a person or agent typed, and lay out the page tree.
  */
-import { orderBetween, ORDER_STEP, type LocalPage, type LocalWikiSnapshot } from '@nimbalyst/local-wiki';
+import { orderBetween, ORDER_STEP, type LocalPage, type LocalWikiSnapshot } from '@alran/local-wiki';
 import { notFoundError, usageError } from '../cli/exitCodes.js';
 
 /** How a local page is addressed in tool results. Bare ids are accepted too. */

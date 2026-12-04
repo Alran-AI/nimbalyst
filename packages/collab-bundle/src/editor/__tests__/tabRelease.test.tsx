@@ -10,8 +10,8 @@ import { BrowserEditorSurface } from '../BrowserEditorSurface';
  * Lexical — except where indentation is meaningful. Whether a given keypress
  * gets through is invisible in the markup, which is what this pins.
  */
-vi.mock('@nimbalyst/runtime/editor/NimbalystEditor', () => ({
-  NimbalystEditor: () => null,
+vi.mock('@alran/runtime/editor/AlranEditor', () => ({
+  AlranEditor: () => null,
 }));
 
 interface Harness {

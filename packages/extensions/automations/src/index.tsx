@@ -1,7 +1,7 @@
 /**
  * Automations Extension
  *
- * Schedule recurring AI-powered tasks in Nimbalyst.
+ * Schedule recurring AI-powered tasks in Alran.
  * Automations are markdown files with YAML frontmatter that define
  * schedules, output modes, and AI prompts.
  */
@@ -12,7 +12,7 @@ import { AutomationScheduler } from './scheduler/AutomationScheduler';
 import { OutputWriter } from './output/OutputWriter';
 import type { AutomationStatus } from './frontmatter/types';
 import { inProject, projectRootOf } from './paths';
-import type { ExtensionAITool, AIToolContext, ExtensionToolResult } from '@nimbalyst/extension-sdk';
+import type { ExtensionAITool, AIToolContext, ExtensionToolResult } from '@alran/extension-sdk';
 
 // Module-level scheduler reference for sharing between activate() and components
 let scheduler: AutomationScheduler | null = null;
@@ -217,7 +217,7 @@ const listAutomationsTool: ExtensionAITool = {
     if (automations.length === 0) {
       return {
         success: true,
-        message: 'No automations found. Create a markdown file in nimbalyst-local/automations/ with automationStatus frontmatter to define an automation.',
+        message: 'No automations found. Create a markdown file in alran-local/automations/ with automationStatus frontmatter to define an automation.',
       };
     }
 
@@ -235,7 +235,7 @@ const listAutomationsTool: ExtensionAITool = {
 
 const createAutomationTool: ExtensionAITool = {
   name: 'automations.create',
-  description: 'Create a new automation file in nimbalyst-local/automations/. The automation will be a markdown file with YAML frontmatter defining the schedule, and the markdown body will be the AI prompt.',
+  description: 'Create a new automation file in alran-local/automations/. The automation will be a markdown file with YAML frontmatter defining the schedule, and the markdown body will be the AI prompt.',
   scope: 'global',
   inputSchema: {
     type: 'object',
@@ -248,7 +248,7 @@ const createAutomationTool: ExtensionAITool = {
       days: { type: 'string', description: 'Comma-separated days for weekly schedule (e.g., "mon,tue,wed,thu,fri")' },
       interval_minutes: { type: 'number', description: 'Interval in minutes for interval schedule' },
       output_mode: { type: 'string', description: 'Output mode: "new-file", "append", or "replace"', enum: ['new-file', 'append', 'replace'] },
-      output_location: { type: 'string', description: 'Directory for output files, relative to the workspace root (default: "nimbalyst-local/automations/<id>/")' },
+      output_location: { type: 'string', description: 'Directory for output files, relative to the workspace root (default: "alran-local/automations/<id>/")' },
       output_file_name: { type: 'string', description: 'Name of the output file. Supports {{date}}, {{time}}, and {{id}}. Defaults to "{{date}}-output.md" for new-file mode and "output.md" for append/replace.' },
       enabled: { type: 'boolean', description: 'Start the automation enabled and running on its schedule (default: false)' },
     },
@@ -263,7 +263,7 @@ const createAutomationTool: ExtensionAITool = {
     const outputMode = (args.output_mode as string) ?? 'new-file';
     const enabled = args.enabled === true;
 
-    const rawLocation = (args.output_location as string) ?? `nimbalyst-local/automations/${id}/`;
+    const rawLocation = (args.output_location as string) ?? `alran-local/automations/${id}/`;
     const location = rawLocation.endsWith('/') ? rawLocation : rawLocation + '/';
     const fileName = args.output_file_name as string | undefined;
     // Only write a template the caller actually asked for — emitting the
@@ -310,7 +310,7 @@ ${prompt}
 `;
 
     try {
-      const filePath = inProject(sessionProject(context), `nimbalyst-local/automations/${id}.md`);
+      const filePath = inProject(sessionProject(context), `alran-local/automations/${id}.md`);
       const fs = context.extensionContext.services.filesystem;
       await fs.writeFile(filePath, content);
       // Await the rescan so an enabled automation is actually scheduled by the
@@ -333,7 +333,7 @@ ${prompt}
 
 const runAutomationTool: ExtensionAITool = {
   name: 'automations.run',
-  description: 'Manually run an automation immediately, regardless of its schedule. The automation must exist in nimbalyst-local/automations/.',
+  description: 'Manually run an automation immediately, regardless of its schedule. The automation must exist in alran-local/automations/.',
   scope: 'global',
   inputSchema: {
     type: 'object',
@@ -356,7 +356,7 @@ const runAutomationTool: ExtensionAITool = {
       const filePath = id.endsWith('.md')
         ? inProject(project, id)
         : scheduler.findById(id, project)?.filePath
-          ?? inProject(project, `nimbalyst-local/automations/${id}.md`);
+          ?? inProject(project, `alran-local/automations/${id}.md`);
 
       const result = await scheduler.runNow(filePath);
       if (!result.success) {

@@ -435,7 +435,7 @@ function test6() {
 
       it('describes pull-request context without treating the synthetic URI as a file', () => {
         const rawContext: RawDocumentContext = {
-          filePath: 'pr://nimbalyst/nimbalyst/1408',
+          filePath: 'pr://alran/alran/1408',
           fileType: 'pull-request',
           content: '',
           editorContextItems: [
@@ -455,7 +455,7 @@ function test6() {
         );
         const prompt = result.userMessageAdditions.documentContextPrompt ?? '';
 
-        expect(prompt).toContain('<ACTIVE_PULL_REQUEST>pr://nimbalyst/nimbalyst/1408</ACTIVE_PULL_REQUEST>');
+        expect(prompt).toContain('<ACTIVE_PULL_REQUEST>pr://alran/alran/1408</ACTIVE_PULL_REQUEST>');
         expect(prompt).toContain('<PULL_REQUEST_NOTE>');
         expect(prompt).toContain('gh pr view 1408');
         expect(prompt).toContain('gh pr diff 1408');
@@ -484,7 +484,7 @@ function test6() {
 
         const result = service.prepareContext(
           {
-            filePath: 'pr://nimbalyst/nimbalyst/1408',
+            filePath: 'pr://alran/alran/1408',
             fileType: 'pull-request',
             content: '',
             editorContextItems: [

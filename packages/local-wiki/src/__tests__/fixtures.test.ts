@@ -113,7 +113,7 @@ function buildTree(state: ScanState, types: Map<string, WikiTypeDef>, tableOrder
 async function readCase(name: string) {
   const root = path.join(FIXTURES, name, 'wiki');
   const { types } = await loadTypeDefs(path.join(FIXTURES, name, 'trackers'));
-  const marker = yaml.load(readFileSync(path.join(root, '.nimbalyst-wiki.yaml'), 'utf8'), { schema: yaml.CORE_SCHEMA }) as {
+  const marker = yaml.load(readFileSync(path.join(root, '.alran-wiki.yaml'), 'utf8'), { schema: yaml.CORE_SCHEMA }) as {
     formatVersion: number;
     tables?: Record<string, { order?: number }>;
   };

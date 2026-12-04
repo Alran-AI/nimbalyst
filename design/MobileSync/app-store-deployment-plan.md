@@ -25,7 +25,7 @@ planStatus:
 - [x] Production logging cleanup
 - [x] Security review of encryption implementation
 - [x] Development team configured (X8S24QHAT9)
-- [x] Bundle ID: `com.nimbalyst.app`
+- [x] Bundle ID: `com.alran.app`
 - [x] XcodeGen project configuration (`project.yml`)
 
 ### Needs Completion Before Submission
@@ -38,17 +38,17 @@ planStatus:
 
 ### 1.1 Create App Record
 - [ ] Log into [App Store Connect](https://appstoreconnect.apple.com)
-- [ ] Create new app: **Nimbalyst** (or check name availability)
-- [ ] Bundle ID: `com.nimbalyst.app`
-- [ ] SKU: `nimbalyst-ios`
+- [ ] Create new app: **Alran** (or check name availability)
+- [ ] Bundle ID: `com.alran.app`
+- [ ] SKU: `alran-ios`
 - [ ] Primary language: English (US)
 - [ ] Primary category: Developer Tools
 - [ ] Secondary category: Productivity
 
 ### 1.2 App Information
-- [ ] Name: Nimbalyst
+- [ ] Name: Alran
 - [ ] Subtitle: AI Workspace Companion (max 30 chars)
-- [ ] Privacy Policy URL: `https://nimbalyst.com/privacy` (need to create)
+- [ ] Privacy Policy URL: `https://alran.dev/privacy` (need to create)
 - [ ] License Agreement: Standard EULA or custom
 
 ### 1.3 Pricing
@@ -63,17 +63,17 @@ The team ID `X8S24QHAT9` should already have:
 - [ ] APNs Push Certificate (production) -- already configured via entitlements
 
 ### 2.2 Provisioning Profiles
-- [ ] App Store Distribution provisioning profile for `com.nimbalyst.app`
+- [ ] App Store Distribution provisioning profile for `com.alran.app`
 - [ ] Verify: Xcode's Automatic Signing can handle this if `CODE_SIGN_STYLE: Automatic` is set (it is)
 - [ ] For CI: May need manual provisioning profiles with match/fastlane
 
 ### 2.3 Entitlements Verification
-Current entitlements (`NimbalystApp.entitlements`):
+Current entitlements (`AlranApp.entitlements`):
 - `aps-environment: production` -- Push notifications
 
 Additional capabilities to register in App Store Connect if needed:
 - [ ] Push Notifications (already configured)
-- [ ] Associated Domains (if deep linking from web, `nimbalyst://` scheme is URL type, not associated domain)
+- [ ] Associated Domains (if deep linking from web, `alran://` scheme is URL type, not associated domain)
 
 ## Phase 3: Build & Archive
 
@@ -87,12 +87,12 @@ This is handled automatically by the pre-build script in `project.yml`.
 
 ### 3.2 Archive for Distribution
 ```bash
-# From packages/ios/NimbalystApp/
+# From packages/ios/AlranApp/
 xcodegen generate
 xcodebuild archive \
-  -project NimbalystApp.xcodeproj \
-  -scheme NimbalystApp \
-  -archivePath build/NimbalystApp.xcarchive \
+  -project AlranApp.xcodeproj \
+  -scheme AlranApp \
+  -archivePath build/AlranApp.xcarchive \
   -destination "generic/platform=iOS" \
   CODE_SIGN_STYLE=Automatic \
   DEVELOPMENT_TEAM=X8S24QHAT9
@@ -103,7 +103,7 @@ Or via Xcode: Product > Archive.
 ### 3.3 Export for App Store
 ```bash
 xcodebuild -exportArchive \
-  -archivePath build/NimbalystApp.xcarchive \
+  -archivePath build/AlranApp.xcarchive \
   -exportPath build/export \
   -exportOptionsPlist ExportOptions.plist
 ```
@@ -178,7 +178,7 @@ Recommended screenshots:
 
 #### Description
 ```
-Nimbalyst brings your AI coding sessions to your pocket. View and interact
+Alran brings your AI coding sessions to your pocket. View and interact
 with your desktop AI sessions from anywhere.
 
 - View all your AI sessions across projects
@@ -187,7 +187,7 @@ with your desktop AI sessions from anywhere.
 - Receive push notifications when your AI agent needs input
 - Native iOS experience with instant offline access
 
-Nimbalyst for iOS is a companion app that syncs with Nimbalyst desktop.
+Alran for iOS is a companion app that syncs with Alran desktop.
 A desktop installation is required for full functionality.
 ```
 
@@ -221,7 +221,7 @@ Data NOT collected:
 ### 5.3 Submit for Review
 - [ ] Select the build uploaded to TestFlight
 - [ ] Add App Review notes explaining:
-  - The app requires a Nimbalyst desktop installation to function
+  - The app requires a Alran desktop installation to function
   - QR code pairing is required for initial setup
   - Provide a demo account or video showing the pairing flow
 - [ ] Submit for review
@@ -261,8 +261,8 @@ platform :ios do
     sh("cd ../.. && npx vite build --config vite.config.transcript.ts")
 
     build_app(
-      project: "NimbalystApp.xcodeproj",
-      scheme: "NimbalystApp",
+      project: "AlranApp.xcodeproj",
+      scheme: "AlranApp",
       export_method: "app-store"
     )
 
@@ -274,8 +274,8 @@ platform :ios do
   desc "Submit to App Store"
   lane :release do
     build_app(
-      project: "NimbalystApp.xcodeproj",
-      scheme: "NimbalystApp",
+      project: "AlranApp.xcodeproj",
+      scheme: "AlranApp",
       export_method: "app-store"
     )
 
@@ -302,7 +302,7 @@ jobs:
         with: { node-version: 20 }
       - run: npm ci
       - run: cd packages/ios && npx vite build --config vite.config.transcript.ts
-      - run: cd packages/ios/NimbalystApp && xcodegen generate
+      - run: cd packages/ios/AlranApp && xcodegen generate
       - uses: Apple-Actions/import-codesign-certs@v3
       - run: xcodebuild archive ...
       - run: xcrun altool --upload-app ...

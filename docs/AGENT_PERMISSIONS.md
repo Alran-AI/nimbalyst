@@ -1,10 +1,10 @@
 # Agent Permissions System
 
-This document describes Nimbalyst's permission system for AI agent tool calls. The system provides fine-grained control over what actions the AI agent can perform in your projects.
+This document describes Alran's permission system for AI agent tool calls. The system provides fine-grained control over what actions the AI agent can perform in your projects.
 
 ## Overview
 
-When an AI agent runs in Nimbalyst, it can execute various tools: reading files, writing code, running bash commands, making web requests, and more. The permission system ensures users maintain control over these operations while minimizing friction for trusted workflows.
+When an AI agent runs in Alran, it can execute various tools: reading files, writing code, running bash commands, making web requests, and more. The permission system ensures users maintain control over these operations while minimizing friction for trusted workflows.
 
 ### Key Design Principles
 
@@ -53,12 +53,12 @@ When you first open a project with an AI agent, the trust dialog presents four a
 
 ### OpenAI Codex
 
-Codex decides for itself which actions need approval: its sandbox, and its exec-policy rules (for example "rm -f style commands are not permitted"). On the app-server transport Nimbalyst runs every mode with `approval_policy = "on-request"` and answers Codex's approval requests through the same prompt Claude uses (#1884). Under `"never"`, Codex silently rejects whatever its policy flags, `rm -rf` included, even with full access.
+Codex decides for itself which actions need approval: its sandbox, and its exec-policy rules (for example "rm -f style commands are not permitted"). On the app-server transport Alran runs every mode with `approval_policy = "on-request"` and answers Codex's approval requests through the same prompt Claude uses (#1884). Under `"never"`, Codex silently rejects whatever its policy flags, `rm -rf` included, even with full access.
 
 | Mode | Codex sandbox | Who answers an approval request |
 | --- | --- | --- |
 | Agent-verified | `workspace-write`, `approvals_reviewer = "auto_review"` | Codex's reviewer, then you for anything it passes on |
-| Allow everything | `danger-full-access` | Nimbalyst accepts automatically |
+| Allow everything | `danger-full-access` | Alran accepts automatically |
 | Allow edits only | `workspace-write` | Edits are accepted automatically; commands come to you unless a remembered pattern covers them |
 | Ask every time | `read-only` | You, for every write, edit, and flagged command |
 
@@ -288,13 +288,13 @@ This is especially useful when:
 The permission system uses a dual storage approach:
 
 **Workspace Trust State** (managed by PermissionService):
-- Trust status and permission mode stored in Nimbalyst's internal workspace settings
+- Trust status and permission mode stored in Alran's internal workspace settings
 - Controls whether the agent can run at all in a workspace
 - Stored separately from Claude Code's settings files
 
 #### Workspace Trust Storage
 
-Trust state is stored per-workspace in Nimbalyst's workspace settings store:
+Trust state is stored per-workspace in Alran's workspace settings store:
 
 ```json
 {
@@ -415,7 +415,7 @@ canUseTool: async ({ toolName, input }) => {
 
 ### A user's PreToolUse hook that returns "ask"
 
-When a PreToolUse hook in the user's Claude settings returns `permissionDecision: "ask"`, the SDK calls `canUseTool` with `decisionReasonType: 'hook'` (`isHookAsk` in `permissionPromptPolicy.ts`). That request always waits for the user (#1741). It is not answered by a Session approval, a saved Always rule, the "Allow edits only" file-tool shortcut, the "Allow everything" shortcut, the Agent-verified MCP/Skill shortcut, or the auto-approval of Nimbalyst-internal MCP tools or team tools, and a compound command is prompted as a whole rather than part by part. Every other request keeps the normal precedence.
+When a PreToolUse hook in the user's Claude settings returns `permissionDecision: "ask"`, the SDK calls `canUseTool` with `decisionReasonType: 'hook'` (`isHookAsk` in `permissionPromptPolicy.ts`). That request always waits for the user (#1741). It is not answered by a Session approval, a saved Always rule, the "Allow edits only" file-tool shortcut, the "Allow everything" shortcut, the Agent-verified MCP/Skill shortcut, or the auto-approval of Alran-internal MCP tools or team tools, and a compound command is prompted as a whole rather than part by part. Every other request keeps the normal precedence.
 
 ### Important: SDK Configuration
 
@@ -465,7 +465,7 @@ The Claude Agent SDK has a known limitation where bash pattern matching uses sim
 
 **Our Mitigation:**
 
-Nimbalyst's PreToolUse hook intercepts compound commands (those containing `&&`, `||`, or `;`) and checks each sub-command separately:
+Alran's PreToolUse hook intercepts compound commands (those containing `&&`, `||`, or `;`) and checks each sub-command separately:
 
 1. When you run `git status && git describe`, both commands are evaluated independently
 2. If `git status` is allowed but `git describe` is not, you'll be prompted for `git describe`

@@ -6,11 +6,11 @@
  * Usage:
  *
  * ```typescript
- * import { createCollabV3Sync, createSyncedSessionStore } from '@nimbalyst/runtime/sync';
+ * import { createCollabV3Sync, createSyncedSessionStore } from '@alran/runtime/sync';
  *
  * // 1. Create sync provider with JWT auth
  * const syncProvider = createCollabV3Sync({
- *   serverUrl: 'wss://sync.nimbalyst.com',
+ *   serverUrl: 'wss://sync.alran.dev',
  *   jwt: stytchSessionJwt, // User ID extracted from 'sub' claim
  *   encryptionKey: derivedKey, // Required for E2E encryption
  * });
@@ -270,46 +270,46 @@ export type {
   TrackerTransactionRow,
   TrackerItemRow,
   TrackerBodyCacheRow,
-} from '@nimbalyst/tracker-engine';
+} from '@alran/tracker-engine';
 
 export {
   buildTrackerRoomId,
   stripLocalOnlyFields,
   LOCAL_ONLY_PAYLOAD_FIELDS,
   SYNC_ID_INITIAL,
-} from '@nimbalyst/tracker-engine';
+} from '@alran/tracker-engine';
 
 export {
   decodeTrackerSavedViewEnvelopePlaintext,
-} from '@nimbalyst/tracker-engine';
+} from '@alran/tracker-engine';
 
 export {
   IndexedDbTrackerPersistence,
   InMemoryTrackerPersistence,
-} from '@nimbalyst/tracker-engine';
+} from '@alran/tracker-engine';
 
 export type {
   IndexedDbTrackerSavedViewRow,
   StoredTrackerItem,
   TrackerPersistence,
   TrackerRowSnapshot,
-} from '@nimbalyst/tracker-engine';
+} from '@alran/tracker-engine';
 
 export {
   applyLabelDiff,
   mergeLabelMaps,
   normalizeLegacyLabelValues,
   projectLabelsToValues,
-} from '@nimbalyst/tracker-engine';
+} from '@alran/tracker-engine';
 
 export type {
   LabelsMap,
-} from '@nimbalyst/tracker-engine';
+} from '@alran/tracker-engine';
 
 // `CollabLexicalProvider`, `HeadlessLexicalYDoc`, and
 // `MarkdownCollabContentAdapter` are deliberately NOT re-exported here -- they
 // pull the Lexical editor graph, and this barrel is imported by the Electron
-// main process. Import them from `@nimbalyst/runtime/collab-lexical`.
+// main process. Import them from `@alran/runtime/collab-lexical`.
 export {
   createRevisionAdapterFromCollabContent,
   previewRevisionSnapshot,
@@ -318,7 +318,7 @@ export {
 
 export {
   TrackerSyncEngine,
-} from '@nimbalyst/tracker-engine';
+} from '@alran/tracker-engine';
 
 export type {
   TrackerSyncEngineConfig,
@@ -329,7 +329,7 @@ export type {
   RejectedTrackerMutation,
   TrackerNavigationSyncHooks,
   TrackerSchemaSyncHooks,
-} from '@nimbalyst/tracker-engine';
+} from '@alran/tracker-engine';
 
 export {
   isTrackerNavigationEntry,

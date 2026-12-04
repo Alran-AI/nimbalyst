@@ -1,5 +1,5 @@
-export const CSV_AI_CELL_FLASH_EVENT = 'nimbalyst:csv-ai-cell-flash';
-export const CSV_AI_CELL_FLASH_CHANNEL = 'nimbalyst-csv-ai-cell-flash';
+export const CSV_AI_CELL_FLASH_EVENT = 'alran:csv-ai-cell-flash';
+export const CSV_AI_CELL_FLASH_CHANNEL = 'alran-csv-ai-cell-flash';
 
 export interface AICellFlashEventDetail {
   filePath: string;

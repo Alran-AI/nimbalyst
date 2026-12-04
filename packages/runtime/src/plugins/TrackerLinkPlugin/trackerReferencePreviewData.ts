@@ -9,7 +9,7 @@
  * shows no connections.
  */
 
-import type { FieldDefinition } from '@nimbalyst/tracker-schema';
+import type { FieldDefinition } from '@alran/tracker-schema';
 
 import type { TrackerRecord } from '../../core/TrackerRecord';
 import { globalRegistry } from '../TrackerPlugin/models';

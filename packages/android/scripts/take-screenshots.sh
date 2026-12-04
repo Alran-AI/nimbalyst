@@ -1,5 +1,5 @@
 #!/bin/bash
-# Play Store screenshot automation for Nimbalyst Android.
+# Play Store screenshot automation for Alran Android.
 #
 # Builds the debug APK, boots an emulator, and captures each listing screen via
 # the debug-only screenshot mode (see app/src/debug/.../screenshots/).
@@ -10,8 +10,8 @@
 #   bash packages/android/scripts/take-screenshots.sh --avd=Pixel_3a_API_34_extension_level_7_arm64-v8a
 #   bash packages/android/scripts/take-screenshots.sh --device=emulator-5554   # skip boot, use a running device
 #   bash packages/android/scripts/take-screenshots.sh --skip-build
-#   bash packages/android/scripts/take-screenshots.sh --avd=Nimbalyst_Tablet_10in --out=/tmp/tablet-10
-#   bash packages/android/scripts/take-screenshots.sh --avd=Nimbalyst_Tablet_7in --port=5556   # fixed console port for parallel runs
+#   bash packages/android/scripts/take-screenshots.sh --avd=Alran_Tablet_10in --out=/tmp/tablet-10
+#   bash packages/android/scripts/take-screenshots.sh --avd=Alran_Tablet_7in --port=5556   # fixed console port for parallel runs
 #
 # Several AVDs can run at once: a booted AVD gets its own console port, so
 # --avd never captures from a different emulator that happens to be up.
@@ -24,7 +24,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ANDROID_DIR="$(dirname "$SCRIPT_DIR")"
 OUTPUT_DIR="$ANDROID_DIR/screenshots"
 APK="$ANDROID_DIR/app/build/outputs/apk/debug/app-debug.apk"
-APP_ID="com.nimbalyst.app"
+APP_ID="com.alran.app"
 ACTIVITY="$APP_ID/.MainActivity"
 
 ALL_SCREENS="pairing projects sessions detail composer newsession computers files document settings"
@@ -56,7 +56,7 @@ if [ -z "${JAVA_HOME:-}" ] && [ -d "/Applications/Android Studio.app/Contents/jb
     export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 fi
 
-echo "=== Nimbalyst Play Store screenshots ==="
+echo "=== Alran Play Store screenshots ==="
 echo "Screens: $SCREENS"
 mkdir -p "$OUTPUT_DIR"
 
@@ -161,10 +161,10 @@ demo -e command notifications -e visible false
 # Some screens need a tap the launch intent cannot express (a tab, a menu, a
 # collapsed group). Taps find their target by visible text or content
 # description in a uiautomator dump, so they work at any screen size.
-UI_DUMP="$(mktemp -t nimbalyst-ui)"
+UI_DUMP="$(mktemp -t alran-ui)"
 ui_center() { # $1 = text|desc, $2 = value; prints "x y" of the first match
-    "$ADB" -s "$DEVICE" shell uiautomator dump /sdcard/nimbalyst-ui.xml >/dev/null 2>&1 || return 1
-    "$ADB" -s "$DEVICE" exec-out cat /sdcard/nimbalyst-ui.xml > "$UI_DUMP"
+    "$ADB" -s "$DEVICE" shell uiautomator dump /sdcard/alran-ui.xml >/dev/null 2>&1 || return 1
+    "$ADB" -s "$DEVICE" exec-out cat /sdcard/alran-ui.xml > "$UI_DUMP"
     python3 -I - "$UI_DUMP" "$1" "$2" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
 path, kind, value = sys.argv[1:]

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { asPersonalJwt, asPersonalMemberId } from '../../auth/jwtScopes';
 
 import { createCollabV3Sync } from '../CollabV3Sync';
-import { selectSessionsForIndexSync } from '../../../../electron/src/main/services/sync/selectSessionsForIndexSync';
+import { selectSessionsForIndexSync } from '../selectSessionsForIndexSync';
 
 /**
  * Desktop client for the v2 bounded index protocol: bootstrap pages establish
@@ -1073,7 +1073,7 @@ describe('CollabV3 personal index safety on the legacy full-index path', () => {
     await legacyFetch(provider, indexSocket, [await readableRow(mine, 'mine-1', 'Readable')]);
     expect(provider.getPersonalSyncWriteGate!().state).toBe('verified');
 
-    indexSocket.receive({ type: 'error', code: 'update_required', message: 'Nimbalyst 9.9.9 or newer is required for session sync' });
+    indexSocket.receive({ type: 'error', code: 'update_required', message: 'Alran 9.9.9 or newer is required for session sync' });
     expect(provider.getPersonalSyncWriteGate!()).toMatchObject({ state: 'blocked', reason: 'update-required' });
     provider.syncSessionsToIndex?.([localSession()]);
     await settle();

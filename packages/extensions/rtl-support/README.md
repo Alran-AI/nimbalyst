@@ -1,7 +1,7 @@
-# RTL Support — Nimbalyst Extension
+# RTL Support — Alran Extension
 
 > Automatic Right-to-Left (RTL) text direction detection for agent transcripts, user prompts, and markdown content.
-> **Resolves [issue #237](https://github.com/nimbalyst/nimbalyst/issues/237).**
+> **Resolves [issue #237](https://github.com/Alran-AI/nimbalyst/issues/237).**
 
 ## What it does
 
@@ -16,7 +16,7 @@ When prompting agents in RTL languages (Persian, Arabic, Hebrew, etc.), response
 - 🎹 **Keyboard shortcut** — `Ctrl+Shift+R` / `Cmd+Shift+R` to toggle
 - 🌐 Supports: Persian, Arabic, Hebrew, Syriac, Thaana, NKo, and more
 
-## Architecture (official Nimbalyst APIs)
+## Architecture (official Alran APIs)
 
 | Component | Role |
 |-----------|------|
@@ -24,10 +24,10 @@ When prompting agents in RTL languages (Persian, Arabic, Hebrew, etc.), response
 | `rehypeRtlDetect.ts` | rehype plugin (fallback for standard react-markdown) |
 | `RtlTranscriptHost.tsx` | hostComponent — registers the transcript rehype contribution |
 | `inputRtl.ts` | Applies RTL to user input fields (textarea, contenteditable) |
-| `RtlSettingsPanel.tsx` | Settings UI panel inside Nimbalyst Settings |
+| `RtlSettingsPanel.tsx` | Settings UI panel inside Alran Settings |
 | `settings.ts` + `index.ts` | Settings management + activate/deactivate + runtime API |
 
-**Key technical insight:** Direction is applied in the rehype tree and forwarded through Nimbalyst's styled markdown components. This preserves the host's typography, spacing, and table layout while adding `dir` and RTL classes to the rendered DOM.
+**Key technical insight:** Direction is applied in the rehype tree and forwarded through Alran's styled markdown components. This preserves the host's typography, spacing, and table layout while adding `dir` and RTL classes to the rendered DOM.
 
 ## Installation
 
@@ -41,11 +41,11 @@ Then copy the folder to the user extensions directory:
 
 | OS | Path |
 |----|------|
-| Windows | `%APPDATA%\@nimbalyst\electron\extensions\` |
-| macOS | `~/Library/Application Support/@nimbalyst/electron/extensions/` |
-| Linux | `~/.config/@nimbalyst/electron/extensions/` |
+| Windows | `%APPDATA%\@alran\electron\extensions\` |
+| macOS | `~/Library/Application Support/@alran/electron/extensions/` |
+| Linux | `~/.config/@alran/electron/extensions/` |
 
-Restart Nimbalyst. See [INSTALL.md](./INSTALL.md) for detailed methods.
+Restart Alran. See [INSTALL.md](./INSTALL.md) for detailed methods.
 
 ## Settings
 
@@ -63,18 +63,18 @@ Available via **Settings → RTL Support** panel, or configuration keys:
 
 ## Runtime API
 
-After activation, an API is available on `globalThis.nimbalystRtlSupport`:
+After activation, an API is available on `globalThis.alranRtlSupport`:
 
 ```typescript
-window.nimbalystRtlSupport.toggle();
-window.nimbalystRtlSupport.updateSettings({ threshold: 0.4 });
-window.nimbalystRtlSupport.getSettings();
-window.nimbalystRtlSupport.reset();
+window.alranRtlSupport.toggle();
+window.alranRtlSupport.updateSettings({ threshold: 0.4 });
+window.alranRtlSupport.getSettings();
+window.alranRtlSupport.reset();
 ```
 
 ## Verification
 
-Tested on live Nimbalyst: 93 RTL blocks, 88 table cells, 4 tables processed correctly. `direction: rtl` and `text-align: right` confirmed via `getComputedStyle`. 15 unit tests passing.
+Tested on live Alran: 93 RTL blocks, 88 table cells, 4 tables processed correctly. `direction: rtl` and `text-align: right` confirmed via `getComputedStyle`. 15 unit tests passing.
 
 ## Development
 

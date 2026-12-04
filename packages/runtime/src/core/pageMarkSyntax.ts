@@ -1,7 +1,7 @@
 /**
  * Markdown syntax for decision and open-question marks on a sentence.
  *
- *   [Storage lives in [Flagship](nimbalyst://X).]{decided by="Greg Hinkle" email=greg@example.com on=2026-09-30 over="our own engine"}
+ *   [Storage lives in [Flagship](alran://X).]{decided by="Greg Hinkle" email=greg@example.com on=2026-09-30 over="our own engine"}
  *   [Pricing and latency are unknown.]{open by="Spike 6"}
  *
  * The bracketed span is ordinary inline markdown (links, emphasis, code and

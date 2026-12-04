@@ -5,7 +5,7 @@ paths:
   - "packages/electron/src/main/services/sync/**"
   - "packages/electron/src/main/services/ai/MobileSyncHandler.ts"
   - "packages/collab-protocol/**"
-  - "packages/ios/NimbalystNative/Sources/Sync/**"
+  - "packages/ios/AlranNative/Sources/Sync/**"
   - "packages/android/**/sync/**"
 ---
 

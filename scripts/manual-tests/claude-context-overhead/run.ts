@@ -37,7 +37,7 @@ interface McpServerConfig {
 
 const requestedProfile = process.argv[2];
 const profileName = (
-  requestedProfile === "nimbalyst" ? "full" : requestedProfile
+  requestedProfile === "alran" ? "full" : requestedProfile
 ) as ProfileName | undefined;
 const dryRun = process.argv.includes("--dry-run");
 
@@ -112,14 +112,14 @@ const profile = profiles[profileName];
 const workspacePath = process.cwd();
 const homePath = homedir();
 const userDataPath =
-  process.env.NIMBALYST_USER_DATA_DIR ??
+  process.env.ALRAN_USER_DATA_DIR ??
   (process.platform === "darwin"
-    ? join(homePath, "Library/Application Support/@nimbalyst/electron")
+    ? join(homePath, "Library/Application Support/@alran/electron")
     : process.platform === "win32"
-    ? join(process.env.APPDATA ?? homePath, "@nimbalyst/electron")
-    : join(homePath, ".config/@nimbalyst/electron"));
+    ? join(process.env.APPDATA ?? homePath, "@alran/electron")
+    : join(homePath, ".config/@alran/electron"));
 const descriptorPath =
-  process.env.NIMBALYST_MCP_DESCRIPTOR ??
+  process.env.ALRAN_MCP_DESCRIPTOR ??
   join(userDataPath, "mcp-endpoint.json");
 const cliPath =
   process.env.CLAUDE_BIN ?? join(homePath, ".claude/local/claude");
@@ -129,15 +129,15 @@ const model = process.env.CLAUDE_CONTEXT_MODEL ?? "fable";
 const maxBudgetUsd = process.env.CLAUDE_CONTEXT_MAX_BUDGET_USD ?? "2";
 const prompt = process.env.CLAUDE_CONTEXT_PROMPT ?? "Reply with only OK.";
 const toolSearch = process.env.CLAUDE_CONTEXT_TOOL_SEARCH !== "false";
-const configuredMcpSessionId = process.env.NIMBALYST_CONTEXT_SESSION_ID;
+const configuredMcpSessionId = process.env.ALRAN_CONTEXT_SESSION_ID;
 const hasSessionNaming =
-  process.env.NIMBALYST_CONTEXT_HAS_SESSION_NAMING !== "false";
+  process.env.ALRAN_CONTEXT_HAS_SESSION_NAMING !== "false";
 const hasOutOfBandNaming =
-  process.env.NIMBALYST_CONTEXT_OUT_OF_BAND_NAMING !== "false";
+  process.env.ALRAN_CONTEXT_OUT_OF_BAND_NAMING !== "false";
 const trackersEnabled =
-  process.env.NIMBALYST_CONTEXT_TRACKERS_ENABLED !== "false";
-const worktreePath = process.env.NIMBALYST_CONTEXT_WORKTREE_PATH;
-const isVoiceMode = process.env.NIMBALYST_CONTEXT_VOICE_MODE === "true";
+  process.env.ALRAN_CONTEXT_TRACKERS_ENABLED !== "false";
+const worktreePath = process.env.ALRAN_CONTEXT_WORKTREE_PATH;
+const isVoiceMode = process.env.ALRAN_CONTEXT_VOICE_MODE === "true";
 const runLabel = (process.env.CLAUDE_CONTEXT_RUN_LABEL ?? "run").replace(
   /[^a-zA-Z0-9._-]/g,
   "-"
@@ -168,8 +168,8 @@ const defaultExtensionMcpNames = [
   "automations",
 ];
 
-const extensionMcpNames = process.env.NIMBALYST_EXTENSION_MCP_NAMES
-  ? process.env.NIMBALYST_EXTENSION_MCP_NAMES.split(",")
+const extensionMcpNames = process.env.ALRAN_EXTENSION_MCP_NAMES
+  ? process.env.ALRAN_EXTENSION_MCP_NAMES.split(",")
       .map((name) => name.trim())
       .filter(Boolean)
   : defaultExtensionMcpNames;
@@ -181,20 +181,20 @@ const defaultPluginDirs = [
   "excalidraw",
   "ios-dev",
   "mockuplm",
-  "nimbalyst-mindmap",
-  "nimbalyst-slides",
+  "alran-mindmap",
+  "alran-slides",
 ]
   .map((name) => join(userDataPath, "extensions", name, "claude-plugin"))
   .concat([
     join(workspacePath, "packages/extensions/extension-dev-kit/claude-plugin"),
     join(workspacePath, "packages/extensions/feedback/claude-plugin"),
     join(workspacePath, "packages/extensions/planning/claude-plugin"),
-    join(workspacePath, ".claude/plugins/.nimbalyst-generated/electronics"),
+    join(workspacePath, ".claude/plugins/.alran-generated/electronics"),
   ]);
 
 const pluginDirs = (
-  process.env.NIMBALYST_PLUGIN_DIRS
-    ? process.env.NIMBALYST_PLUGIN_DIRS.split(delimiter)
+  process.env.ALRAN_PLUGIN_DIRS
+    ? process.env.ALRAN_PLUGIN_DIRS.split(delimiter)
     : defaultPluginDirs
 ).filter((pluginDir) => pluginDir && existsSync(pluginDir));
 
@@ -203,7 +203,7 @@ function fingerprint(text: string): string {
 }
 
 function resolveExtensionDevPort(): number | undefined {
-  const explicitPort = Number(process.env.NIMBALYST_EXTENSION_DEV_PORT);
+  const explicitPort = Number(process.env.ALRAN_EXTENSION_DEV_PORT);
   if (Number.isInteger(explicitPort) && explicitPort > 0) {
     return explicitPort;
   }
@@ -241,7 +241,7 @@ let extensionDevPort: number | undefined;
 if (profile.coreMcp || profile.platformMcp || profile.extensionMcp) {
   if (!existsSync(descriptorPath)) {
     throw new Error(
-      `Nimbalyst MCP descriptor not found at ${descriptorPath}. Start Nimbalyst first.`
+      `Alran MCP descriptor not found at ${descriptorPath}. Start Alran first.`
     );
   }
 
@@ -260,29 +260,29 @@ if (profile.coreMcp || profile.platformMcp || profile.extensionMcp) {
   });
 
   if (profile.coreMcp) {
-    mcpServers.nimbalyst = makeConfig(descriptor.port, "/mcp/core");
+    mcpServers.alran = makeConfig(descriptor.port, "/mcp/core");
   }
   if (profile.platformMcp) {
-    mcpServers["nimbalyst-host"] = makeConfig(descriptor.port, "/mcp/host");
-    mcpServers["nimbalyst-trackers"] = makeConfig(
+    mcpServers["alran-host"] = makeConfig(descriptor.port, "/mcp/host");
+    mcpServers["alran-trackers"] = makeConfig(
       descriptor.port,
       "/mcp/trackers"
     );
-    mcpServers["nimbalyst-situational"] = makeConfig(
+    mcpServers["alran-situational"] = makeConfig(
       descriptor.port,
       "/mcp/situational"
     );
   }
   if (profile.extensionMcp) {
     for (const shortName of extensionMcpNames) {
-      mcpServers[`nimbalyst-${shortName}`] = makeConfig(
+      mcpServers[`alran-${shortName}`] = makeConfig(
         descriptor.port,
         `/mcp/ext/${shortName}`
       );
     }
     extensionDevPort = resolveExtensionDevPort();
     if (extensionDevPort) {
-      mcpServers["nimbalyst-extension-dev"] = makeConfig(
+      mcpServers["alran-extension-dev"] = makeConfig(
         extensionDevPort,
         "/mcp"
       );
@@ -350,7 +350,7 @@ const experimentKey = `${profileName}:${runLabel}`;
 async function registerExperiment(
   registration: Record<string, unknown>
 ): Promise<void> {
-  const response = await fetch(`${proxyUrl}/__nimbalyst_context_profile`, {
+  const response = await fetch(`${proxyUrl}/__alran_context_profile`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(registration),

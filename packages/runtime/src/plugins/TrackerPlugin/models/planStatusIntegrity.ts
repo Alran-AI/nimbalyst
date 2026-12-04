@@ -3,7 +3,7 @@ export {
   PLAN_STATUS_DRIFT_SIGNAL_KIND,
   derivePlanStatusSignals,
   normalizePlanStatusForProjection,
-} from "@nimbalyst/tracker-core";
+} from "@alran/tracker-core";
 
 export type {
   InvalidPlanStatusSignal,
@@ -12,4 +12,4 @@ export type {
   ProjectedPlanStatusNormalization,
   StalePlanStatus,
   TrackerDerivedSignal,
-} from "@nimbalyst/tracker-core";
+} from "@alran/tracker-core";

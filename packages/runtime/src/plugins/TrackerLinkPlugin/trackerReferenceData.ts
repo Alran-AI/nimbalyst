@@ -10,7 +10,7 @@
  *
  * This keeps the chip platform-agnostic: it depends only on runtime atoms, not
  * on renderer/IPC code. Navigation is dispatched via a window CustomEvent that
- * the host listens for (`nimbalyst:navigate-tracker-item`).
+ * the host listens for (`alran:navigate-tracker-item`).
  */
 
 import { useAtomValue } from 'jotai';
@@ -73,7 +73,7 @@ export function navigateToTrackerReference(
 ): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(
-    new CustomEvent('nimbalyst:navigate-tracker-item', {
+    new CustomEvent('alran:navigate-tracker-item', {
       detail: { itemId: reference.id, ...origin },
     }),
   );

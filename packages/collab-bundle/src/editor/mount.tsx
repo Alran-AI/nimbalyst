@@ -8,18 +8,18 @@ import {
   type LexicalEditor,
 } from 'lexical';
 
-import type { EditorConfig } from '@nimbalyst/runtime/editor/EditorConfig';
-import { $convertFromEnhancedMarkdownString, getEditorTransformers } from '@nimbalyst/runtime/editor/markdown';
-import '@nimbalyst/runtime/editor/extensions/registerBuiltinExtensions';
-import '@nimbalyst/runtime/editor/index.css';
+import type { EditorConfig } from '@alran/runtime/editor/EditorConfig';
+import { $convertFromEnhancedMarkdownString, getEditorTransformers } from '@alran/runtime/editor/markdown';
+import '@alran/runtime/editor/extensions/registerBuiltinExtensions';
+import '@alran/runtime/editor/index.css';
 import { registerBrowserReferenceNodes } from './referenceNodes';
 import { registerBrowserTrackerReferenceInsertion } from './trackerReferenceInsertion';
 import { BrowserPlacedViewInsertionContext, registerBrowserPlacedViewInsertion, type BrowserPlacedViewInsertionValue } from './placedViewInsertion';
 import { BrowserPageLinkContext, registerBrowserPageLinkInsertion } from './pageLinkInsertion';
-import { acquireConsoleReferenceScope } from '@nimbalyst/runtime/plugins/TrackerLinkPlugin/trackerReferenceHref';
-import { TrackerReferenceSourceProvider } from '@nimbalyst/runtime/plugins/TrackerLinkPlugin/trackerReferenceSource';
-import { CollabLexicalProvider } from '@nimbalyst/runtime/sync/CollabLexicalProvider';
-import type { DocumentSyncProvider } from '@nimbalyst/runtime/sync/DocumentSync';
+import { acquireConsoleReferenceScope } from '@alran/runtime/plugins/TrackerLinkPlugin/trackerReferenceHref';
+import { TrackerReferenceSourceProvider } from '@alran/runtime/plugins/TrackerLinkPlugin/trackerReferenceSource';
+import { CollabLexicalProvider } from '@alran/runtime/sync/CollabLexicalProvider';
+import type { DocumentSyncProvider } from '@alran/runtime/sync/DocumentSync';
 
 import {
   BrowserEditorSurface,
@@ -34,7 +34,7 @@ import { BrowserDocumentEmbedContext, BrowserFileEmbedContext, registerBrowserDo
 import {
   TrackerReferenceInlineAppearanceContext,
   TrackerReferenceResolverProvider,
-} from '@nimbalyst/collab-client/trackers-ui/references';
+} from '@alran/collab-client/trackers-ui/references';
 
 import type {
   CollabEditorHandle,

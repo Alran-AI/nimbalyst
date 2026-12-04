@@ -1,9 +1,9 @@
 {
-  "id": "com.nimbalyst.ios-dev",
+  "id": "com.alran.ios-dev",
   "name": "iOS Development Tools",
   "version": "0.1.2",
   "description": "Tools for iOS development including XcodeGen, simulator management, and deployment",
-  "author": "Nimbalyst",
+  "author": "Alran",
   "main": "dist/index.mjs",
   "apiVersion": "1.0.0",
   "requiredReleaseChannel": "alpha",

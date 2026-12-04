@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import { act, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EditorHostProps } from '../../types';
-import type { DiffConfig } from '@nimbalyst/extension-sdk';
+import type { DiffConfig } from '@alran/extension-sdk';
 
 const { getProviders, lifecycleOptions, lifecycleState, navigateToTrackerReference } = vi.hoisted(() => ({
   getProviders: vi.fn(async () => ({})),
@@ -51,7 +51,7 @@ vi.mock('@revolist/react-datagrid', async () => {
   };
 });
 
-vi.mock('@nimbalyst/extension-sdk', () => ({
+vi.mock('@alran/extension-sdk', () => ({
   useEditorLifecycle: (_host: unknown, options: unknown) => {
     lifecycleOptions.current = options as typeof lifecycleOptions.current;
     return {

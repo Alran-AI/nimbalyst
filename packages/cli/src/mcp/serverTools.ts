@@ -4,7 +4,7 @@
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { MARKER_FILE, type LocalWiki } from '@nimbalyst/local-wiki';
+import { MARKER_FILE, type LocalWiki } from '@alran/local-wiki';
 import { usageError } from '../cli/exitCodes.js';
 import { projectRoot, resolveWikiLocation, settingPath, workspaceForFolder, type Workspace } from '../localWiki/locate.js';
 import { initLocalWiki, openLocalWiki } from '../localWiki/open.js';
@@ -27,8 +27,8 @@ export const LOCAL_SERVER_INSTRUCTIONS =
   "These tools read and write this project's local wiki, a folder of markdown pages, if it has one. " +
   'Before design work or a change in an area, call `searchPages` for it and read what matches; a page whose `paths` cover files you are about to change is worth reading first (`pagesForFiles` lists them). ' +
   'For "what did we decide" or "why did we", call `listMarks` first. ' +
-  'After changing code, call `pagesForFiles` and update or flag the pages it returns; after deciding something, follow the `capture` skill from the nimbalyst-wiki plugin. ' +
-  'Before writing or changing any wiki page, including architecture or product maps, diagrams, HTML pages and other visuals, load the `update` skill from the nimbalyst-wiki plugin and follow it. ' +
+  'After changing code, call `pagesForFiles` and update or flag the pages it returns; after deciding something, follow the `capture` skill from the alran-wiki plugin. ' +
+  'Before writing or changing any wiki page, including architecture or product maps, diagrams, HTML pages and other visuals, load the `update` skill from the alran-wiki plugin and follow it. ' +
   'Every result names the wiki folder in use; if the session has moved to another project, call `useLocalWiki` with that project folder first. ' +
   'To open the wiki in a browser, call `openWikiInBrowser`; to see which version of these tools is running and how it was installed, call `wikiDoctor`. ' +
   "A `nim` command on the shell's PATH is a separate install that may be a different version from this server; do not use it for the wiki or to judge what this server runs.";
@@ -61,7 +61,7 @@ function useTool(context: LocalWikiContext): McpTool {
       name: USE_TOOL_NAME,
       description:
         'Point this server at another project\'s local wiki, for the rest of the session. Call it when the session moved to a different project or the wiki tools name the wrong wiki folder. ' +
-        '`folder` is the project folder (its wiki is found the same way as at startup: the main git checkout, then .nimbalyst/local-wiki.json, else nimbalyst-local/wiki) or the wiki folder itself. ' +
+        '`folder` is the project folder (its wiki is found the same way as at startup: the main git checkout, then .alran/local-wiki.json, else alran-local/wiki) or the wiki folder itself. ' +
         `Returns the project root and wiki folder now in use; errors if no wiki exists there yet (\`${INIT_TOOL_NAME}\` creates it).`,
       inputSchema: {
         type: 'object',
@@ -96,14 +96,14 @@ function initTool(context: LocalWikiContext): McpTool {
     definition: {
       name: INIT_TOOL_NAME,
       description:
-        "Create this project's local wiki: a folder of markdown pages with a Home page, which Nimbalyst, `nim` and agents all read and edit. " +
-        'By default it goes in nimbalyst-local/wiki, which is kept out of git (private to this checkout). ' +
+        "Create this project's local wiki: a folder of markdown pages with a Home page, which Alran, `nim` and agents all read and edit. " +
+        'By default it goes in alran-local/wiki, which is kept out of git (private to this checkout). ' +
         'Pass `location` (relative to the project root, e.g. docs/wiki) for a wiki that is checked in and shared through git; ask the user which they want if it is not clear. ' +
         'Safe to call on an existing wiki: it changes nothing but the location setting.',
       inputSchema: {
         type: 'object',
         properties: {
-          location: { type: 'string', description: 'Wiki folder relative to the project root. Default: the configured location, else nimbalyst-local/wiki.' },
+          location: { type: 'string', description: 'Wiki folder relative to the project root. Default: the configured location, else alran-local/wiki.' },
         },
       },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },

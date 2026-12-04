@@ -12,7 +12,7 @@ import { createSpreadsheetEditorAPI } from '../../editorAPI';
 import { aiTools } from '../../aiTools';
 import type { SheetMeta } from '../../commands/sheetState';
 
-vi.mock('@nimbalyst/extension-sdk', () => ({
+vi.mock('@alran/extension-sdk', () => ({
   copyToClipboard: vi.fn(async () => undefined),
 }));
 
@@ -108,7 +108,7 @@ function tool(name: string) {
 describe('formula grid wiring', () => {
   it('round-trips raw formulas while deriving their displayed values', async () => {
     const input = [
-      '# nimbalyst: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":2}',
+      '# alran: {"hasHeaders":true,"headerRowCount":1,"frozenColumnCount":2}',
       'Region,Rep,Q1,Q2,Q3,Q4,Total',
       'North,Alice,100,110,120,130,=SUM(C2:F2)',
     ].join('\n');
@@ -194,7 +194,7 @@ describe('formula grid wiring', () => {
 
   it('returns compact statistics and quality flags for a small sheet', async () => {
     const input = [
-      '# nimbalyst: {"hasHeaders":true,"headerRowCount":1}',
+      '# alran: {"hasHeaders":true,"headerRowCount":1}',
       'Name,Score',
       'A,10',
       'A,11',

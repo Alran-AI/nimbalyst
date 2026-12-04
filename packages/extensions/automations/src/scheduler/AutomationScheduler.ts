@@ -10,7 +10,7 @@ import { parseAutomation, parseAutomationStatus, extractPromptBody, updateAutoma
 import { calculateNextRun, msUntilNextRun } from './scheduleUtils';
 import { inProject, projectRootOf } from '../paths';
 
-const AUTOMATIONS_GLOB = 'nimbalyst-local/automations/*.md';
+const AUTOMATIONS_GLOB = 'alran-local/automations/*.md';
 
 interface ExtensionFileSystem {
   readFile: (path: string) => Promise<string>;

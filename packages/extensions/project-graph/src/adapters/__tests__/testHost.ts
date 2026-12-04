@@ -12,7 +12,7 @@
  * make one statement fail while the others succeed; that partial-failure case
  * is the one adapters get wrong.
  */
-import type { PanelHost } from '@nimbalyst/extension-sdk';
+import type { PanelHost } from '@alran/extension-sdk';
 
 export interface QueryCall {
   sql: string;

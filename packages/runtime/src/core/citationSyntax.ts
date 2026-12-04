@@ -6,7 +6,7 @@
  * teammate without the session can still read it. It comes from the
  * citable-inputs tool, never typed by hand:
  *
- *   [GH](https://console.nimbalyst.com/app/cite/<session>/<prompt|answer|comment>/<key> "by='Greg Hinkle' email=greg@example.com at=2026-09-30T14:02Z quote='Let%27s not kid ourselves'")
+ *   [GH](https://console.alran.dev/app/cite/<session>/<prompt|answer|comment>/<key> "by='Greg Hinkle' email=greg@example.com at=2026-09-30T14:02Z quote='Let%27s not kid ourselves'")
  *
  * A source citation is an ordinary link whose title is `cite`, so an agent can
  * write one freely and any other viewer still shows a working link:
@@ -14,10 +14,10 @@
  *   [TanStack Table docs](https://tanstack.com/table "cite")
  *   [Spec](collab://doc/abc123 "cite")
  *
- * Human citation URLs are console links (`@nimbalyst/collab-protocol`
+ * Human citation URLs are console links (`@alran/collab-protocol`
  * `consoleLinks`), built and read here only through `buildHumanCitationHref` /
  * `parseHumanCitationHref`. Pages written before console links used
- * `nimbalyst://cite/...`; those still read, and an unchanged one is written
+ * `alran://cite/...`; those still read, and an unchanged one is written
  * back as it was. Title tokens are `name=value`, space separated; a value is bare
  * when it is a plain token and otherwise single-quoted with the characters that
  * markdown or the line-based importer would read (quotes, brackets,
@@ -26,12 +26,12 @@
  * Pure: no Lexical, React or DOM.
  */
 
-import { buildConsoleLink, parseConsoleLink, type ConsoleCitationAgent } from '@nimbalyst/collab-protocol';
+import { buildConsoleLink, parseConsoleLink, type ConsoleCitationAgent } from '@alran/collab-protocol';
 
 import { forEachProseLine, maskInlineCode } from './markdownProseLines';
 
 /** The citation URL used before console links; read, never written. */
-const LEGACY_HUMAN_CITATION_BASE = 'nimbalyst://cite/';
+const LEGACY_HUMAN_CITATION_BASE = 'alran://cite/';
 
 /** The title token that makes an ordinary link a source citation. */
 const SOURCE_CITATION_TITLE = 'cite';
@@ -41,7 +41,7 @@ export type CitationInputKind = 'prompt' | 'answer' | 'comment';
 export const CITATION_INPUT_KINDS: readonly CitationInputKind[] = ['prompt', 'answer', 'comment'];
 
 export interface HumanCitationRef {
-  /** Absent for a Nimbalyst session; `claude-code` when `sessionId` is a terminal Claude Code session. */
+  /** Absent for a Alran session; `claude-code` when `sessionId` is a terminal Claude Code session. */
   agent?: ConsoleCitationAgent;
   sessionId: string;
   inputKind: CitationInputKind;
@@ -169,7 +169,7 @@ export function buildHumanCitationHref(ref: HumanCitationRef): string {
 
 /**
  * The input a human citation URL points at, or null when `href` is not one: a
- * console citation link or the legacy `nimbalyst://cite/` form. The only place
+ * console citation link or the legacy `alran://cite/` form. The only place
  * one is read.
  */
 export function parseHumanCitationHref(href: string): HumanCitationRef | null {
@@ -259,7 +259,7 @@ function sameTarget(a: Citation, b: Citation): boolean {
 /**
  * Markdown for a citation. When `rawHref` / `rawTitle` (as they were read)
  * still describe the same citation, they are written back unchanged so the
- * body round-trips byte for byte, including a legacy `nimbalyst://cite/` link.
+ * body round-trips byte for byte, including a legacy `alran://cite/` link.
  */
 export function formatCitationMarkdown(citation: Citation, rawTitle?: string | null, rawHref?: string | null): string {
   const label = cleanLabel(citation.label) || (citation.kind === 'human' ? citationInitials(citation.by) : 'source');

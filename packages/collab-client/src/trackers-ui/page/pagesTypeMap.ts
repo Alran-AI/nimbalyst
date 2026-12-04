@@ -10,7 +10,7 @@
  * types. A field's statements are its values, so the map can show which
  * relations are in use; a predicate written as a page link has no count here.
  */
-import type { FieldDefinition, PredicateDefinition, TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { FieldDefinition, PredicateDefinition, TrackerDataModel } from '@alran/tracker-schema';
 import type { TypeMapModel, TypeMapRelationship, TypeMapStatement, TypeMapType, TypeMapZone } from '../ontology/ontologyLabelMap';
 
 /** Groups smaller than this are pooled into one last zone, as the label map does. */

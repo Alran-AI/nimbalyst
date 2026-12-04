@@ -15,7 +15,7 @@
  * (e.g. `.mockup.html`) are fine; matching is by lowercased suffix.
  */
 
-import { parseConsoleLink } from '@nimbalyst/collab-protocol';
+import { parseConsoleLink } from '@alran/collab-protocol';
 import { parsePlacedViewUrl } from '../../../core/placedViewUrl';
 
 const embeddable = new Set<string>();
@@ -47,7 +47,7 @@ export function isEmbeddableUrl(url: string, embedType?: string): boolean {
   if (!url) return false;
   // A placed view is not a file, so it needs no registered type.
   if (parsePlacedViewUrl(url) !== null) return true;
-  const isCollabReference = /^nimbalyst:\/\/doc\//i.test(url);
+  const isCollabReference = /^alran:\/\/doc\//i.test(url);
   // A Personal page's console link (`/app/page/<id>`) names a page the same way.
   const isPersonalPage = !isCollabReference && isPersonalPageConsoleLink(url);
   // Page references intentionally have no file suffix in the URL. They are

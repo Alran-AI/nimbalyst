@@ -4,8 +4,8 @@
  * an empty bucket that can remove relationship membership.
  */
 
-import type { TrackerRecord } from '@nimbalyst/runtime/core/TrackerRecord';
-import type { TrackerRelationshipValue } from '@nimbalyst/tracker-schema';
+import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
+import type { TrackerRelationshipValue } from '@alran/tracker-schema';
 import {
   addRelationshipValue,
   MANUAL_TRACKER_ORDERING,
@@ -27,10 +27,10 @@ import {
   getRecordSortOrder,
   getRecordStatus,
   resolveRoleFieldName,
-} from '@nimbalyst/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
-import { compareCellValues } from '@nimbalyst/runtime/plugins/TrackerPlugin/components/trackerRowData';
-import { globalRegistry, isTerminalStatus } from '@nimbalyst/tracker-schema';
-import { generateKeyBetween } from '@nimbalyst/runtime/utils/fractionalIndex';
+} from '@alran/runtime/plugins/TrackerPlugin/trackerRecordAccessors';
+import { compareCellValues } from '@alran/runtime/plugins/TrackerPlugin/components/trackerRowData';
+import { globalRegistry, isTerminalStatus } from '@alran/tracker-schema';
+import { generateKeyBetween } from '@alran/runtime/utils/fractionalIndex';
 import type { TrackerStatusScope } from './model';
 
 export interface TrackerBoardColumn {

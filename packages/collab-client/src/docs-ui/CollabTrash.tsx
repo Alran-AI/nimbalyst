@@ -6,7 +6,7 @@
  */
 import React, { useMemo, useState } from 'react';
 import { useAtomValue } from 'jotai';
-import { MaterialSymbol } from '@nimbalyst/runtime/ui/icons/MaterialSymbol';
+import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { listTrashEntries } from '../docs/collabTrash';
 import { useCollabDocsUI } from './CollabDocsUIProvider';
 

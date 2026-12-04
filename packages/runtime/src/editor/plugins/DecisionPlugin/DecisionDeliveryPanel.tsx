@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { $getNodeByKey } from 'lexical';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import type { DecisionBlockSource } from '@nimbalyst/collab-protocol';
+import type { DecisionBlockSource } from '@alran/collab-protocol';
 import { useDecisionConfiguration, useDecisionDeliveries } from '../../decisions/DecisionsContext';
 import { $isDecisionNode } from './DecisionNode';
 import { parseDecisionFence, serializeDecisionFence } from './decisionFence';

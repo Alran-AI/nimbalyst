@@ -4,7 +4,7 @@
  * view for it. Named views are created on purpose and are not derived here.
  */
 
-import { createDefaultViewDefinition, type SavedView } from '@nimbalyst/collab-client/trackers';
+import { createDefaultViewDefinition, type SavedView } from '@alran/collab-client/trackers';
 
 export function createTypePageView(typeId: string): SavedView {
   return {

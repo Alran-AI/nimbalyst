@@ -5,7 +5,7 @@
  * that name both kinds; related types share a zone.
  */
 import { describe, expect, it } from 'vitest';
-import type { PredicateDefinition, TrackerDataModel } from '@nimbalyst/tracker-schema';
+import type { PredicateDefinition, TrackerDataModel } from '@alran/tracker-schema';
 import { buildPagesTypeMap, buildPagesTypeTable } from '../pagesTypeMap';
 
 function model(type: string, fields: TrackerDataModel['fields'] = [], extra: Partial<TrackerDataModel> = {}): TrackerDataModel {

@@ -7,8 +7,8 @@
 import { indexedDB as fakeIndexedDB } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
-import { asTeamJwt, asTeamMemberId } from '@nimbalyst/runtime/auth/jwtScopes';
-import { lexicalYDocToMarkdown, markdownToLexicalYUpdate } from '@nimbalyst/runtime/sync/markdownYDoc';
+import { asTeamJwt, asTeamMemberId } from '@alran/runtime/auth/jwtScopes';
+import { lexicalYDocToMarkdown, markdownToLexicalYUpdate } from '@alran/runtime/sync/markdownYDoc';
 import { createFakeServer } from '../../../../tracker-engine/src/__tests__/fakeTrackerServer';
 import { BrowserTrackerDataSource } from '../browser/BrowserTrackerDataSource';
 import { readDocumentRoomMarkdown, seedTrackerBody } from '../body';

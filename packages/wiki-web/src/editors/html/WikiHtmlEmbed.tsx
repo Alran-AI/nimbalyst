@@ -4,7 +4,7 @@
  * resolve beside the HTML page itself, as when it is opened on its own.
  */
 import { useEffect, useState } from 'react';
-import { HtmlEmbedFrame } from '@nimbalyst/runtime-source/ui/htmlEmbed/HtmlEmbedFrame';
+import { HtmlEmbedFrame } from '@alran/runtime-source/ui/htmlEmbed/HtmlEmbedFrame';
 import { wikiApi, wikiChanges } from '../../api/client';
 import { navigateFromHtml, useWikiHtmlEmbedTheme, WIKI_HTML_EMBED_SHELL_URL } from './htmlPages';
 

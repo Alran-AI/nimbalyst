@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-echo "==> Building @nimbalyst/extension-sdk"
+echo "==> Building @alran/extension-sdk"
 pnpm --dir packages/extension-sdk run build
 
 echo "==> Verifying package contents"

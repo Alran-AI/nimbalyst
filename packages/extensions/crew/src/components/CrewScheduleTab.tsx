@@ -4,7 +4,7 @@
  * backend stores it (the definition file's frontmatter).
  */
 import { useState } from 'react';
-import { MaterialSymbol } from '@nimbalyst/extension-sdk';
+import { MaterialSymbol } from '@alran/extension-sdk';
 import type { CrewMemberSnapshot, CrewScheduleSpec, CrewWeekday } from '../shared/types';
 import { CrewError, CrewToggle } from './CrewBits';
 import { useCrew, useCrewAction, useCrewQuery } from './CrewContext';

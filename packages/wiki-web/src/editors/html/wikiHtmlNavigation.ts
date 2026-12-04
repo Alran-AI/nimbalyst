@@ -1,11 +1,11 @@
 /**
  * Where a link clicked inside an HTML page goes in the browser view. The
- * embed's bridge has already refused anything but web, `nimbalyst:` and
+ * embed's bridge has already refused anything but web, `alran:` and
  * relative hrefs. A relative path opens the wiki page it names, a tracker key
  * opens the item, and a web link opens in a new browser tab.
  */
-import type { HtmlEmbedNavigateOptions } from '@nimbalyst/runtime-source/ui/htmlEmbed/HtmlEmbedFrame';
-import { trackerReferenceKeyFromHref } from '@nimbalyst/runtime-source/plugins/TrackerLinkPlugin/trackerReferenceHref';
+import type { HtmlEmbedNavigateOptions } from '@alran/runtime-source/ui/htmlEmbed/HtmlEmbedFrame';
+import { trackerReferenceKeyFromHref } from '@alran/runtime-source/plugins/TrackerLinkPlugin/trackerReferenceHref';
 import type { LinkTarget } from '../../host/links';
 
 export interface WikiHtmlNavigationDeps {

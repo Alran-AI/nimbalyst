@@ -6,7 +6,7 @@
 
 import type { JSX } from 'react';
 import { FloatingPortal, autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/react';
-import { windowControlsClearance } from '@nimbalyst/runtime/ui/floating/windowControlsClearance';
+import { windowControlsClearance } from '@alran/runtime/ui/floating/windowControlsClearance';
 
 import type { TrackerItem } from '../../trackers/dataSource';
 import { displayKey } from './TrackerReferenceParts';

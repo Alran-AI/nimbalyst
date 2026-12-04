@@ -1,6 +1,6 @@
 /**
  * The browser's tracker reference renderer. A reference whose link names the
- * author's own items (`https://console.nimbalyst.com/app/item/<KEY>`, a typed
+ * author's own items (`https://console.alran.dev/app/item/<KEY>`, a typed
  * page in their Personal pages) is kept on the author's device: its key means
  * nothing in this team project, so it is never resolved here. It shows as an
  * "on the author's device" chip that opens the console's open-in-app page.
@@ -8,9 +8,9 @@
  */
 
 import React from 'react';
-import { parseConsoleLink } from '@nimbalyst/collab-protocol';
-import type { TrackerReferenceNodeRendererProps } from '@nimbalyst/runtime/plugins/TrackerLinkPlugin/TrackerReferenceNodeRenderer';
-import { LiveTrackerReferenceRenderer } from '@nimbalyst/collab-client/trackers-ui/references';
+import { parseConsoleLink } from '@alran/collab-protocol';
+import type { TrackerReferenceNodeRendererProps } from '@alran/runtime/plugins/TrackerLinkPlugin/TrackerReferenceNodeRenderer';
+import { LiveTrackerReferenceRenderer } from '@alran/collab-client/trackers-ui/references';
 
 import { openConsoleLink } from './consoleLinkOpener';
 
@@ -27,7 +27,7 @@ export function AuthorDeviceReferenceChip({ referenceKey, href }: { referenceKey
       data-issue-key={referenceKey}
       data-resolved="false"
       href={href}
-      title="A Personal page, kept on its author's device. Opens in Nimbalyst there."
+      title="A Personal page, kept on its author's device. Opens in Alran there."
       onClick={(event) => {
         if (openConsoleLink(href)) event.preventDefault();
       }}

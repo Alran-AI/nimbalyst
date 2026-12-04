@@ -1,11 +1,11 @@
 ---
 name: extension-development
-description: Build, install, and hot-reload Nimbalyst extensions using MCP tools. Use when developing, testing, or iterating on Nimbalyst extensions.
+description: Build, install, and hot-reload Alran extensions using MCP tools. Use when developing, testing, or iterating on Alran extensions.
 ---
 
-# Extension Development in Nimbalyst
+# Extension Development in Alran
 
-Nimbalyst provides MCP tools for building, installing, and hot-reloading extensions directly from within the running app. This enables rapid iteration on extension development without manually running build commands.
+Alran provides MCP tools for building, installing, and hot-reloading extensions directly from within the running app. This enables rapid iteration on extension development without manually running build commands.
 
 The recommended in-app scaffold flow uses `File > New Extension Project`, `Developer > New Extension Project`, or the Extension Developer Kit's `/new-extension` command. Enable Extension Dev Tools in Settings > Advanced before using the build/install workflow.
 
@@ -13,7 +13,7 @@ The recommended in-app scaffold flow uses `File > New Extension Project`, `Devel
 
 ### Build Extension
 ```
-mcp__nimbalyst-extension-dev__extension_build
+mcp__alran-extension-dev__extension_build
 ```
 Runs the project's `build` script (usually vite build) with pnpm if the project uses pnpm, npm otherwise.
 
@@ -24,9 +24,9 @@ Runs the project's `build` script (usually vite build) with pnpm if the project 
 
 ### Install Extension
 ```
-mcp__nimbalyst-extension-dev__extension_install
+mcp__alran-extension-dev__extension_install
 ```
-Installs a built extension into the running Nimbalyst instance. The extension must be built first.
+Installs a built extension into the running Alran instance. The extension must be built first.
 
 **Parameters:**
 - `path`: Absolute path to the extension project root
@@ -35,50 +35,50 @@ Installs a built extension into the running Nimbalyst instance. The extension mu
 
 ### Hot Reload Extension
 ```
-mcp__nimbalyst-extension-dev__extension_reload
+mcp__alran-extension-dev__extension_reload
 ```
 Rebuilds and reinstalls an extension in one step. This is the most common tool for iterating on extension development.
 
 **Parameters:**
-- `extensionId`: The extension ID from manifest.json (e.g., "com.nimbalyst.my-extension")
+- `extensionId`: The extension ID from manifest.json (e.g., "com.alran.my-extension")
 - `path`: Absolute path to the extension project root
 
 **Returns:** Build and reload status.
 
 ### Uninstall Extension
 ```
-mcp__nimbalyst-extension-dev__extension_uninstall
+mcp__alran-extension-dev__extension_uninstall
 ```
-Removes an installed extension from the running Nimbalyst instance.
+Removes an installed extension from the running Alran instance.
 
 **Parameters:**
 - `extensionId`: The extension ID to uninstall
 
 ### Get Extension Status
 ```
-mcp__nimbalyst-extension-dev__extension_get_status
+mcp__alran-extension-dev__extension_get_status
 ```
 Gets the current status of an installed extension, including whether it loaded successfully and what it contributes.
 
 **Parameters:**
 - `extensionId`: The extension ID to query
 
-### Restart Nimbalyst
+### Restart Alran
 ```
-mcp__nimbalyst-extension-dev__restart_nimbalyst
+mcp__alran-extension-dev__restart_alran
 ```
-Restarts the entire Nimbalyst application. **Only use when explicitly requested by the user.**
+Restarts the entire Alran application. **Only use when explicitly requested by the user.**
 
 ## Testing Tools
 
 ### Run Playwright Tests
 ```
-mcp__nimbalyst-extension-dev__extension_test_run
+mcp__alran-extension-dev__extension_test_run
 ```
-Execute Playwright scripts against the running Nimbalyst instance via CDP. Supports inline scripts or `.spec.ts` file paths.
+Execute Playwright scripts against the running Alran instance via CDP. Supports inline scripts or `.spec.ts` file paths.
 
 **Parameters:**
-- `script`: Inline Playwright code (runs inside an async test with `page` connected to Nimbalyst)
+- `script`: Inline Playwright code (runs inside an async test with `page` connected to Alran)
 - `testFile`: Absolute path to a `.spec.ts` file
 - `timeout`: Max execution time in ms (default: 30000)
 
@@ -86,9 +86,9 @@ Provide either `script` or `testFile`, not both.
 
 ### Open File for Testing
 ```
-mcp__nimbalyst-extension-dev__extension_test_open_file
+mcp__alran-extension-dev__extension_test_open_file
 ```
-Opens a file in Nimbalyst and waits for the editor to mount. Use before running tests that need a specific file open.
+Opens a file in Alran and waits for the editor to mount. Use before running tests that need a specific file open.
 
 **Parameters:**
 - `filePath`: Absolute path to the file to open
@@ -97,7 +97,7 @@ Opens a file in Nimbalyst and waits for the editor to mount. Use before running 
 
 ### Test AI Tool Handler
 ```
-mcp__nimbalyst-extension-dev__extension_test_ai_tool
+mcp__alran-extension-dev__extension_test_ai_tool
 ```
 Execute an extension's AI tool handler directly and return the result. Bypasses full MCP routing.
 
@@ -114,7 +114,7 @@ Execute an extension's AI tool handler directly and return the result. Bypasses 
 2. Implement the extension code
 3. Build with `extension_build`
 4. Install with `extension_install`
-5. Test in Nimbalyst
+5. Test in Alran
 
 ### Iteration Loop with Testing
 1. Make code changes
@@ -130,7 +130,7 @@ Execute an extension's AI tool handler directly and return the result. Bypasses 
 ```
 extension_test_run({
   script: `
-    const editor = page.locator('[data-extension-id="com.nimbalyst.my-ext"]');
+    const editor = page.locator('[data-extension-id="com.alran.my-ext"]');
     await expect(editor).toBeVisible();
     await editor.locator('.save-btn').click();
     await expect(editor.locator('.status')).toHaveText('Saved');
@@ -145,16 +145,16 @@ extension_test_run({ testFile: "/path/to/extension/tests/basics.spec.ts" })
 
 ### Debugging
 1. Check extension status with `extension_get_status`
-2. Read logs with `mcp__nimbalyst-extension-dev__get_main_process_logs` (filter by component: "EXTENSION")
-3. Check renderer logs with `mcp__nimbalyst-extension-dev__get_renderer_debug_logs`
+2. Read logs with `mcp__alran-extension-dev__get_main_process_logs` (filter by component: "EXTENSION")
+3. Check renderer logs with `mcp__alran-extension-dev__get_renderer_debug_logs`
 
 ## Important Notes
 
 - **Always build before install** - `extension_install` requires a pre-built extension
 - **Use `extension_reload` for iteration** - It combines build + reinstall in one step
 - **Check manifest validation** - Build and install tools validate manifest.json and report warnings
-- **Extensions load on app start** - For full reload, user may need to restart Nimbalyst
-- **Never restart without permission** - Only use `restart_nimbalyst` when the user explicitly asks
+- **Extensions load on app start** - For full reload, user may need to restart Alran
+- **Never restart without permission** - Only use `restart_alran` when the user explicitly asks
 
 ## Common Issues
 
