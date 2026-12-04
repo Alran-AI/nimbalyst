@@ -1978,6 +1978,54 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
 
+  packages/web:
+    devDependencies:
+      '@alran/collab-bundle':
+        specifier: workspace:*
+        version: link:../collab-bundle
+      '@types/react':
+        specifier: ^19.2.17
+        version: 19.2.17
+      '@types/react-dom':
+        specifier: ^19.2.3
+        version: 19.2.3(@types/react@19.2.17)
+      '@vitejs/plugin-react':
+        specifier: ^5.1.2
+        version: 5.2.0(supports-color@10.2.2)(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(terser@5.46.1)(yaml@2.8.3))
+      autoprefixer:
+        specifier: ^10.5.0
+        version: 10.5.0(postcss@8.5.26)
+      lexical:
+        specifier: 0.53.0
+        version: 0.53.0(typescript@6.0.3)
+      postcss:
+        specifier: ^8.5.6
+        version: 8.5.26
+      react:
+        specifier: ^19.2.7
+        version: 19.2.7
+      react-dom:
+        specifier: ^19.2.7
+        version: 19.2.7(patch_hash=deb4722ee3c82ad33cb0e94994ef5fe3562cc03a68d33422d5dbde286b6df13d)(react@19.2.7)
+      tailwindcss:
+        specifier: ^3.4.19
+        version: 3.4.19(yaml@2.8.3)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vite:
+        specifier: 7.3.7
+        version: 7.3.7(@types/node@20.19.43)(jiti@1.21.7)(terser@5.46.1)(yaml@2.8.3)
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@20.19.43)(@vitest/ui@4.1.12)(happy-dom@21.0.4(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jsdom@26.1.0(bufferutil@4.1.0)(supports-color@10.2.2)(utf-8-validate@5.0.10))(vite@7.3.7(@types/node@20.19.43)(jiti@1.21.7)(terser@5.46.1)(yaml@2.8.3))
+      y-protocols:
+        specifier: ^1.0.7
+        version: 1.0.7(yjs@13.6.33)
+      yjs:
+        specifier: 13.6.33
+        version: 13.6.33
+
   packages/web-editors:
     devDependencies:
       '@alran/collab-bundle':
