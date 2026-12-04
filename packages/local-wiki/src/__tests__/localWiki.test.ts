@@ -6,6 +6,9 @@ import { hostname, tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { CsvParseError, initWiki, LocalWiki, openWiki, parseCsv, stringifyCsv } from '../index.js';
 
+// These tests make a file or folder unreadable with chmod; root ignores the mode bits, so the failure they need never happens.
+const RUNS_AS_ROOT = process.getuid?.() === 0;
+
 let root: string;
 let wiki: LocalWiki | null = null;
 
@@ -543,7 +546,7 @@ describe('table types', () => {
     expect((await wiki!.trackerSnapshot('competitor')).items[0].fields).toEqual({ activity: 'active' });
   });
 
-  it('stops a conversion whose activity log cannot be read, before anything goes to trash', async () => {
+  it.skipIf(RUNS_AS_ROOT)('stops a conversion whose activity log cannot be read, before anything goes to trash', async () => {
     const typesDir = await withPartnerType();
     await put('Partners.csv', 'id,title\nR1,Globex\n');
     await put('Partners.activity.jsonl', '{"at":"x","itemId":"R1","action":"create"}\n');
@@ -559,7 +562,7 @@ describe('table types', () => {
     expect(await readFile(path.join(typesDir, 'partner.yaml'), 'utf8')).toContain('storage: table\n');
   });
 
-  it('resumes a conversion that failed at the type file: one page per id, activity copied once', async () => {
+  it.skipIf(RUNS_AS_ROOT)('resumes a conversion that failed at the type file: one page per id, activity copied once', async () => {
     const typesDir = await withPartnerType();
     await put('Partners.csv', 'id,title,tier\nR1,Acme,gold\nR2,Globex,\n');
     await put('Partners.activity.jsonl', '{"at":"x","itemId":"R1","action":"create"}\n');
@@ -581,7 +584,7 @@ describe('table types', () => {
     expect((await wiki!.trackerSnapshot('partner')).items.map((i) => i.id).sort()).toEqual(['R1', 'R2']);
   });
 
-  it('refuses to resume over a partial page whose fields were edited since, naming the page and fields', async () => {
+  it.skipIf(RUNS_AS_ROOT)('refuses to resume over a partial page whose fields were edited since, naming the page and fields', async () => {
     const typesDir = await withPartnerType();
     await put('Partners.csv', 'id,title,tier\nR1,Acme,gold\nR2,Globex,\n');
     await open({ typesDir });
@@ -600,7 +603,7 @@ describe('table types', () => {
     expect(await readFile(path.join(typesDir, 'partner.yaml'), 'utf8')).toContain('storage: table\n');
   });
 
-  it('refuses to resume over a partial page renamed since, rather than undoing the rename', async () => {
+  it.skipIf(RUNS_AS_ROOT)('refuses to resume over a partial page renamed since, rather than undoing the rename', async () => {
     const typesDir = await withPartnerType();
     await put('Partners.csv', 'id,title,tier\nR1,Acme,gold\n');
     await open({ typesDir });

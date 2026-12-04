@@ -1,12 +1,11 @@
 import { beforeEach } from 'vitest';
 import { AgentMessagesRepository } from '../packages/runtime/src/storage/repositories/AgentMessagesRepository';
-import { BaseAgentProvider } from '../packages/runtime/src/ai/server/providers/BaseAgentProvider';
 import type {
   CreateAgentMessageInput,
   AgentMessage,
 } from '../packages/runtime/src/ai/server/types';
 
-// Provider execution fixtures are loaded by the Node project, not every UI test.
+// Agent-message store fixture, loaded by the Node project, not every UI test.
 beforeEach(() => {
   const bySession = new Map<string, AgentMessage[]>();
 
@@ -41,13 +40,5 @@ beforeEach(() => {
       return counts;
     },
   });
-
-  BaseAgentProvider.setTrustChecker(() => ({
-    trusted: true,
-    mode: 'ask',
-  }));
-  BaseAgentProvider.setPermissionPatternSaver(async () => {});
-  BaseAgentProvider.setPermissionPatternChecker(async () => false);
-  BaseAgentProvider.setSecurityLogger(() => {});
 });
 

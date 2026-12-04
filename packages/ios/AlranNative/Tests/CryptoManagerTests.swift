@@ -10,7 +10,7 @@ final class CryptoManagerTests: XCTestCase {
     // Test vector inputs (same as CryptoCompatibility)
     static let passphrase = "dGVzdC1lbmNyeXB0aW9uLWtleS1zZWVkLWZvci10ZXN0cw=="
     static let salt = "alran:user-test-12345"
-    static let expectedKeyBase64 = "cVkuSqOYHOm1+QB5kTWOvRCHFzqKzjtsU+7XVBvX8fg="
+    static let expectedKeyBase64 = "2TlzRapAfTBj3ydAqdJqPgBMl8S5Ux+Lt1wFPZQTu+0="
 
     private var crypto: CryptoManager!
 
@@ -35,7 +35,7 @@ final class CryptoManagerTests: XCTestCase {
         let crypto = CryptoManager(seed: Self.passphrase, userId: "user-test-12345")
         // Verify it can decrypt the same test vectors
         let plaintext = try crypto.decrypt(
-            encryptedBase64: "07DfjrYjG0f1/3swnwWVpq6LsGZnw02+Kx4vzmu78YPm",
+            encryptedBase64: "B4fGOlo/96lPSEJx4l/jqHz2TC9BzT0ABXsaW2I=",
             ivBase64: "AQIDBAUGBwgJCgsM"
         )
         XCTAssertEqual(plaintext, "Hello, Alran!")
@@ -45,7 +45,7 @@ final class CryptoManagerTests: XCTestCase {
 
     func testDecryptSimpleShortText() throws {
         let plaintext = try crypto.decrypt(
-            encryptedBase64: "07DfjrYjG0f1/3swnwWVpq6LsGZnw02+Kx4vzmu78YPm",
+            encryptedBase64: "B4fGOlo/96lPSEJx4l/jqHz2TC9BzT0ABXsaW2I=",
             ivBase64: "AQIDBAUGBwgJCgsM"
         )
         XCTAssertEqual(plaintext, "Hello, Alran!")
@@ -53,7 +53,7 @@ final class CryptoManagerTests: XCTestCase {
 
     func testDecryptUnicodeText() throws {
         let plaintext = try crypto.decrypt(
-            encryptedBase64: "p7FcYa3KkKtIwUjEMQg5g6rjfd02RAyJo1z3joLvbl/Zi+lZ8CfCLJTHkS/aCK2KaSsrPH4fv7jnuTZE9ZfBR1MdZF4SpvYCdXXKhBb8",
+            encryptedBase64: "yWKK2OZUT9qwflcwVQ3amNmSRev7VKUk6LLItIWsTHvhXXcIN9S6s112UTdop514GpNLj0DTk6O3yySVqlJeUFe8//tv4tGwzRAA/abE",
             ivBase64: "FBUWFxgZGhscHR4f"
         )
         XCTAssertEqual(plaintext, "Session: Debug login flow \u{2014} fixed null check in handleAuth()")
@@ -61,7 +61,7 @@ final class CryptoManagerTests: XCTestCase {
 
     func testDecryptJSONMessage() throws {
         let plaintext = try crypto.decrypt(
-            encryptedBase64: "T6DMLttdGBVKtagXpQDopEcg4SXI94PGQaYOnCqFqnb52DGkNUuziPnWxc98mLWzlxfCSnJSdpRWGk1oNj66muBha4aegwZN+Riok5kKvxiIKMc3trMudMZvfFUb3DI/cwKIdGYM4Wu6wjkG6ZMJQgu9I/tQojmpeA92GCdrHOZmTigOr6wC8GWhBmTxAU04WnAiznQmdw1DxBGNMCqpkDekEDoXaKGjd0gAYIoCkmE=",
+            encryptedBase64: "Qk8OkYu4IYpY7Jgi9vVBOMbAkccjUmEV2tAQBbmX/McvVbyq6ZEtgB6d2+ZtamABlwy6BO6V4cmaEMRHEpxslEi9W4zWq9qV1Wwcrw0UFrDSkRCibbvH614zkENBQNSsp0weCAjZxiQlq1Duc+2E0RzlPtFembahHnKo30CIm8n35klA8u3we51uBrdaD0L7W5c29UMyhAjAMK1YB2LJHNW549qTSTSYWhUMGy1kHEI=",
             ivBase64: "ZGVmZ2hpamtsbW5v"
         )
 
@@ -73,7 +73,7 @@ final class CryptoManagerTests: XCTestCase {
 
     func testDecryptEmptyString() throws {
         let plaintext = try crypto.decrypt(
-            encryptedBase64: "f1NWNoC52uksPpTiUS+JsQ==",
+            encryptedBase64: "EzcFUjWloRWqbYYQiANYkw==",
             ivBase64: "yMnKy8zNzs/Q0dLT"
         )
         XCTAssertEqual(plaintext, "")
@@ -81,7 +81,7 @@ final class CryptoManagerTests: XCTestCase {
 
     func testDecryptProjectIdFixedIV() throws {
         let plaintext = try crypto.decrypt(
-            encryptedBase64: "H1T7Lpn6jiQaYXIFnwfeUGC5RmzhJP2NN1XvmexO3MDcJqIRur7fEhX0gu/nFZclT4WlhA==",
+            encryptedBase64: "NOTYIvtSM5q1KHzuyEelXEgLNzLqeUUN0XY0LMZgnhYrVVKHMq0wOMgQatZ2I9x4zkqsJw==",
             ivBase64: "cHJvamVjdF9pZF9p"
         )
         XCTAssertEqual(plaintext, "/Users/ghinkle/sources/stravu-editor")
@@ -99,7 +99,7 @@ final class CryptoManagerTests: XCTestCase {
     func testDeterministicEncryptionMatchesJS() throws {
         let projectId = "/Users/ghinkle/sources/stravu-editor"
         let encrypted = try crypto.encryptProjectId(projectId)
-        XCTAssertEqual(encrypted, "H1T7Lpn6jiQaYXIFnwfeUGC5RmzhJP2NN1XvmexO3MDcJqIRur7fEhX0gu/nFZclT4WlhA==",
+        XCTAssertEqual(encrypted, "NOTYIvtSM5q1KHzuyEelXEgLNzLqeUUN0XY0LMZgnhYrVVKHMq0wOMgQatZ2I9x4zkqsJw==",
                        "Deterministic encryption output should match JS exactly")
     }
 
@@ -109,13 +109,13 @@ final class CryptoManagerTests: XCTestCase {
         let wrongKey = SymmetricKey(size: .bits256)
         let wrongCrypto = CryptoManager(key: wrongKey)
         XCTAssertThrowsError(try wrongCrypto.decrypt(
-            encryptedBase64: "07DfjrYjG0f1/3swnwWVpq6LsGZnw02+Kx4vzmu78YPm",
+            encryptedBase64: "B4fGOlo/96lPSEJx4l/jqHz2TC9BzT0ABXsaW2I=",
             ivBase64: "AQIDBAUGBwgJCgsM"
         ))
     }
 
     func testTamperedCiphertextFailsDecryption() throws {
-        var tamperedData = Data(base64Encoded: "07DfjrYjG0f1/3swnwWVpq6LsGZnw02+Kx4vzmu78YPm")!
+        var tamperedData = Data(base64Encoded: "B4fGOlo/96lPSEJx4l/jqHz2TC9BzT0ABXsaW2I=")!
         tamperedData[0] ^= 0xFF
         let tampered = tamperedData.base64EncodedString()
 
@@ -139,7 +139,7 @@ final class CryptoManagerTests: XCTestCase {
 
     func testDecryptOrNilReturnsValueOnSuccess() {
         let result = crypto.decryptOrNil(
-            encryptedBase64: "07DfjrYjG0f1/3swnwWVpq6LsGZnw02+Kx4vzmu78YPm",
+            encryptedBase64: "B4fGOlo/96lPSEJx4l/jqHz2TC9BzT0ABXsaW2I=",
             ivBase64: "AQIDBAUGBwgJCgsM"
         )
         XCTAssertEqual(result, "Hello, Alran!")

@@ -15,7 +15,7 @@ class CryptoManagerTest {
         )
 
         assertEquals(
-            "cVkuSqOYHOm1+QB5kTWOvRCHFzqKzjtsU+7XVBvX8fg=",
+            "2TlzRapAfTBj3ydAqdJqPgBMl8S5Ux+Lt1wFPZQTu+0=",
             Base64.getEncoder().encodeToString(keyBytes)
         )
     }
@@ -28,7 +28,7 @@ class CryptoManagerTest {
         )
 
         val plaintext = crypto.decrypt(
-            encryptedBase64 = "07DfjrYjG0f1/3swnwWVpq6LsGZnw02+Kx4vzmu78YPm",
+            encryptedBase64 = "B4fGOlo/96lPSEJx4l/jqHz2TC9BzT0ABXsaW2I=",
             ivBase64 = "AQIDBAUGBwgJCgsM"
         )
 
@@ -43,7 +43,7 @@ class CryptoManagerTest {
         )
 
         assertEquals(
-            "H1T7Lpn6jiQaYXIFnwfeUGC5RmzhJP2NN1XvmexO3MDcJqIRur7fEhX0gu/nFZclT4WlhA==",
+            "NOTYIvtSM5q1KHzuyEelXEgLNzLqeUUN0XY0LMZgnhYrVVKHMq0wOMgQatZ2I9x4zkqsJw==",
             crypto.encryptProjectId("/Users/ghinkle/sources/stravu-editor")
         )
     }

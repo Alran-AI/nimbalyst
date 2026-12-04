@@ -4,12 +4,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const theme = 'packages/runtime/src/editor/themes/AlranTheme.css';
-const renderer = 'packages/electron/src/renderer/index.css';
 const projectGraph = 'packages/extensions/project-graph/src/styles.css';
 export const tokenChecks = [
-  { source: 'packages/electron/src/renderer/components/WorkspaceManager/WorkspaceManager.tsx', definitions: [theme, renderer] },
-  { source: 'packages/electron/src/renderer/components/UnifiedOnboarding/UnifiedOnboarding.css', definitions: [theme] },
-  { source: projectGraph, definitions: [theme, renderer] },
+  { source: projectGraph, definitions: [theme] },
 ];
 const stripComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '');
 export function undefinedTokens(source, definitions) {
@@ -26,11 +23,6 @@ export function checkUiInvariants(read = (file) => readFileSync(path.join(root, 
     if (!/var\(\s*--nim-/.test(stripComments(source))) throw new Error(`No theme references found in ${check.source}`);
     const missing = undefinedTokens(source, definitions);
     for (const token of missing) failures.push(`${check.source}: undefined ${token}`);
-  }
-  // A portal root has no hit-test area; descendants must opt out as well or
-  // Windows treats their clicks as title-bar drags.
-  if (!/\[data-floating-ui-portal\],\s*\[data-floating-ui-portal\] \*\s*\{[^}]*-webkit-app-region:\s*no-drag/.test(stripComments(read(renderer)))) {
-    failures.push(`${renderer}: floating portals and descendants must opt out of window drag`);
   }
   const styles = read(projectGraph);
   for (const selector of ['.pg-toolbar-group', '.pg-label-pill', '.pg-canvas-zoom', '.pg-minimap', '.pg-legend', '.pg-canvas-tip', '.pg-node-tooltip']) {

@@ -28,7 +28,6 @@
     "**/dist",
     "**/e2e/**",
     "packages/collabv3",
-    "packages/marketplace",
     "packages/extension-sdk-docs/examples",
     "worktrees",
     "test-utils"

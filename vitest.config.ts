@@ -138,7 +138,13 @@ const include = [
 // its files never reach CI. Collecting them locally means a scratch probe --
 // often written to fail on purpose so it prints a value -- blocks the pre-push
 // gate for unrelated work.
-const baseExclude = ['**/node_modules/**', 'dist', 'build', '.idea', '.git', '.cache', '**/temptests/**'];
+const baseExclude = [
+  '**/node_modules/**', 'dist', 'build', '.idea', '.git', '.cache', '**/temptests/**',
+  // Reads the tutorial session fixtures that shipped in packages/electron/resources,
+  // which left with the desktop shell. Kept out until the browser app owns
+  // tutorial content (the test lives under runtime/src/ui, owned by the web-app work).
+  'packages/runtime/src/ui/AgentTranscript/components/__tests__/TutorialSessionFixtures.test.tsx',
+];
 
 // Paths that must run under the node environment (vitest 4 removed
 // `environmentMatchGlobs`; expressed with `test.projects` instead).
@@ -165,8 +171,6 @@ const nodeOnly = [
   'packages/tracker-schema/src/**',
   // The headless node host is a terminal process with no Electron and no DOM;
   // that is the entire point of the package.
-  'packages/node/src/**',
-  'packages/cloudflare-sandbox/**',
   // The memory engine is host-agnostic with zero app imports, so nothing under
   // it can reach a DOM. The explicit project default complements per-file
   // pragmas. The extension's own `src/` is excluded because it is React.

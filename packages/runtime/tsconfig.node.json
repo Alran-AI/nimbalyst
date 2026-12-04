@@ -21,7 +21,9 @@
     "noEmit": false,
     // The base config sets `allowImportingTsExtensions`, which forces `noEmit`.
     "allowImportingTsExtensions": false,
-    "types": [],
+    // A Node target: the sync timers call `unref()`. The removed agent providers used
+    // to pull @types/node in transitively; name it now that they are gone.
+    "types": ["node"],
     // Select collab-protocol's built declarations instead of pulling its source
     // into this program outside rootDir. Bundler consumers retain source exports.
     "customConditions": ["node"],
@@ -37,9 +39,7 @@
   },
   "include": [],
   "files": [
-    "src/ai/server/SessionManager.ts",
     "src/ai/adapters/sessionStore.ts",
-    "src/ai/server/providers/ClaudeCodeProvider.ts",
     // Personal-sync key derivation. A separate entry point rather than part of
     // the session-execution closure: the headless host needs it, and importing
     // it through `./sync` would drag the whole sync barrel and the Y.js graph
