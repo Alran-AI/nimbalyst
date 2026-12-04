@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { applyEvent, deriveToolName, emptyTranscript, withUserPrompt, type TranscriptState } from '../agentEvents';
+import { applyEvent, deriveToolName, emptyTranscript, liveTurnId, withUserPrompt, type TranscriptState } from '../agentEvents';
 import type { AgentSessionEvent } from '../agentSessions';
 import { unifiedDiff } from '../diff';
 
@@ -99,6 +99,39 @@ describe('agent events -> transcript (ordering and robustness)', () => {
 
   it('shows the user prompt immediately', () => {
     expect(withUserPrompt(emptyTranscript(), 't9', 'hi').items[0]).toMatchObject({ kind: 'user', text: 'hi', turnId: 't9' });
+  });
+});
+
+describe('agent events -> transcript (local runtime: prompts, permissions, lifecycle)', () => {
+  it('replaces the optimistic prompt with the one the runtime recorded, and keeps history prompts on reload', () => {
+    const shown = withUserPrompt(emptyTranscript(), 't9', 'draft text');
+    const live = run([ev('acp.user_message_chunk', { content: { type: 'text', text: 'draft text' } }, { turn_id: 't9' })], shown);
+    expect(live.items.filter((i) => i.kind === 'user')).toHaveLength(1);
+    const reloaded = run([ev('acp.user_message_chunk', { content: { type: 'text', text: 'from history' } }, { turn_id: 't8' })]);
+    expect(reloaded.items[0]).toMatchObject({ kind: 'user', text: 'from history' });
+  });
+
+  it('carries the request id of a permission request and marks it answered by the decision event', () => {
+    const asked = run([
+      ev('acp.request_permission', { requestId: 'r1', toolCall: { toolCallId: 'c1', title: 'rm -rf build' }, options: [{ optionId: 'allow', name: 'Allow', kind: 'allow_once' }] }),
+    ]);
+    expect(asked.items[0]).toMatchObject({ kind: 'permission', requestId: 'r1', decision: null });
+    const answered = run([ev('acp.permission_decision', { requestId: 'r1', outcome: 'selected', optionId: 'allow' })], asked);
+    expect(answered.items[0]).toMatchObject({ decision: { outcome: 'selected', optionId: 'allow' } });
+  });
+
+  it('tracks turn lifecycle from the session events without rendering it, and shows runtime errors', () => {
+    const state = run([
+      ev('alran.session.state_changed.v1', { to: 'warming' }, { turn_id: null }),
+      ev('alran.session.turn.queued.v1', {}, { turn_id: 'tA' }),
+      ev('alran.session.turn.started.v1', {}, { turn_id: 'tA' }),
+    ]);
+    expect(state.items).toHaveLength(0);
+    expect(state.unknownEvents).toEqual({});
+    expect(liveTurnId(state)).toBe('tA');
+    const done = run([ev('acp.error', { message: 'upstream 401' }, { turn_id: 'tA' }), ev('alran.session.turn.failed.v1', {}, { turn_id: 'tA' })], state);
+    expect(liveTurnId(done)).toBeNull();
+    expect(done.items[0]).toMatchObject({ kind: 'error', message: 'upstream 401' });
   });
 });
 

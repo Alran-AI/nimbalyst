@@ -7,14 +7,19 @@ import { SessionsView } from './SessionsView';
 import { DocumentsView } from './DocumentsView';
 import { MemoryView } from './MemoryView';
 import { FilesView } from './FilesView';
+import { SettingsView } from './SettingsView';
+import { LibraryView } from './LibraryView';
+import { setThemeChoice } from '../theme';
 
-type Section = 'sessions' | 'documents' | 'memory' | 'files';
+type Section = 'sessions' | 'documents' | 'memory' | 'files' | 'library' | 'settings';
 
 const SECTIONS: Array<{ id: Section; label: string }> = [
   { id: 'sessions', label: 'Agent sessions' },
   { id: 'documents', label: 'Documents' },
   { id: 'memory', label: 'Memory' },
   { id: 'files', label: 'Files' },
+  { id: 'library', label: 'Library' },
+  { id: 'settings', label: 'Settings' },
 ];
 
 export interface SignedIn {
@@ -29,6 +34,7 @@ export function App() {
   // A document link (`?doc=<id>`) opens the documents section directly.
   const [section, setSection] = useState<Section>(() => (new URLSearchParams(location.search).has('doc') ? 'documents' : 'sessions'));
   const [error, setError] = useState<string | null>(null);
+  const [defaultTemplate, setDefaultTemplate] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -49,6 +55,15 @@ export function App() {
     setSignedOutHandler(() => setAuth({ signedIn: false }));
     void refresh();
   }, [refresh]);
+
+  // The member's saved theme and default template follow them to every browser.
+  useEffect(() => {
+    if (!companyId) return;
+    services.workspace.settings().then((doc) => {
+      setThemeChoice(doc.settings.theme);
+      setDefaultTemplate(doc.settings.default_template);
+    }, () => {});
+  }, [companyId]);
 
   const loginError = new URLSearchParams(location.search).get('login_error');
 
@@ -105,10 +120,12 @@ export function App() {
         </div>
       </nav>
       <main className="alran-main" key={company.company_id}>
-        {section === 'sessions' && <SessionsView signedIn={signedIn} />}
+        {section === 'sessions' && <SessionsView signedIn={signedIn} defaultTemplate={defaultTemplate} />}
         {section === 'documents' && <DocumentsView signedIn={signedIn} />}
         {section === 'memory' && <MemoryView signedIn={signedIn} />}
         {section === 'files' && <FilesView />}
+        {section === 'library' && <LibraryView />}
+        {section === 'settings' && <SettingsView onSaved={(doc) => setDefaultTemplate(doc.settings.default_template)} />}
       </main>
     </div>
   );

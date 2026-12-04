@@ -267,6 +267,19 @@ Twelve built-in provider lanes, plus any agent an extension contributes. Every l
 - Settings > Dictation toggle turns the feature off and hides every mic button, shortcut, and hint
 - Extension editors can accept dictation through `EditorHost.registerDictationTarget`
 
+## Alran Web (browser, Ottili Platform)
+
+`packages/web`: Alran in the browser, served by its own host (`server/server.mjs`) and backed only by the Ottili Platform.
+
+- Sign-in through the Platform (OIDC handoff; a password form only against a local test Platform); one HttpOnly cookie, no credentials in the page
+- Agent sessions run Alran Code on the Platform (in a bubblewrap sandbox on single-host deployments), streamed live over SSE: messages, reasoning, tool cards with input/output and diffs, plans, usage and cost
+- Chat history: every session's full transcript (prompts, answers, tools, permission decisions, errors) is reloaded from the Platform after a reload or restart
+- Permission requests from the agent appear in the transcript with the harness's options (Allow once, Always allow, Deny) and are answered from the page
+- Settings saved per member on the Platform: model, tool permission mode, mode (Default/Plan), memory as context, custom instructions, default template, theme
+- Library: search and enable Plugins and Skills of the Alran store; enabled items are installed into the member's agent sandbox
+- Memory: private and company memory on the Platform, used as context on every prompt when enabled
+- Documents with live collaboration, and Files (upload, download, share) on Ottili Files
+
 ## Mobile (iOS)
 
 - Native SwiftUI app with encrypted sync

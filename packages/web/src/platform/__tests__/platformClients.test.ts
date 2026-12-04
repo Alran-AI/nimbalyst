@@ -5,9 +5,10 @@ import { PlatformApiError, PlatformHttp, buildUrl, unwrapEnvelope } from '../htt
 import { SseParser } from '../sse';
 import { AgentSessionsClient, autonomyForPermissionMode, createSessionBody, eventFromFrameData } from '../agentSessions';
 import { AgentMemoryClient } from '../memory';
-import { FilesClient, fileIdFromReference, fileReference, sha256Hex } from '../files';
+import { FilesClient, fileIdFromReference, fileReference, sha256Hex, sha256HexSync } from '../files';
 import { CollabRoomsClient, collabSocketUrl, documentIdFromRoom, newDocumentId, roomIds, titleFromDocumentId } from '../collab';
 import { isReadOnlyMember } from '../auth';
+import { AlranWorkspaceClient } from '../alranWorkspace';
 
 type Call = { url: string; init: RequestInit };
 
@@ -261,5 +262,39 @@ describe('roles', () => {
     expect(isReadOnlyMember({ roles: ['viewer'] })).toBe(true);
     expect(isReadOnlyMember({ roles: ['viewer', 'employee'] })).toBe(false);
     expect(isReadOnlyMember({ roles: [] })).toBe(false);
+  });
+});
+
+describe('AlranWorkspaceClient (/v2/alran)', () => {
+  it('writes settings with the revision read, searches the library and answers permissions', async () => {
+    const { http, calls } = client(() => json(200, envelope({ ok: true })));
+    const ws = new AlranWorkspaceClient(http);
+    await ws.saveSettings({ theme: 'dark' }, 3);
+    await ws.library({ kind: 'skill', q: 'pdf', enabled: true, offset: 40, limit: 40 });
+    await ws.setEnabled('plugin', 'git-helpers', true);
+    await ws.setEnabled('plugin', 'git-helpers', false);
+    await ws.answerPermission('ses_9', 'req 1', { optionId: 'allow' });
+    await ws.answerPermission('ses_9', 'req2', { cancelled: true });
+    expect(calls[0].init.method).toBe('PUT');
+    expect(body(calls[0])).toEqual({ settings: { theme: 'dark' }, revision: 3 });
+    expect(headers(calls[0])['x-ottili-company']).toBe('cmp_1');
+    const search = new URL(calls[1].url);
+    expect(search.pathname).toBe('/v2/alran/library');
+    expect(Object.fromEntries(search.searchParams)).toEqual({ kind: 'skill', q: 'pdf', enabled: 'true', offset: '40', limit: '40' });
+    expect([calls[2].init.method, new URL(calls[2].url).pathname]).toEqual(['PUT', '/v2/alran/library/plugin/git-helpers']);
+    expect(calls[3].init.method).toBe('DELETE');
+    expect(new URL(calls[4].url).pathname).toBe('/v2/alran/sessions/ses_9/permissions/req%201');
+    expect(body(calls[4])).toEqual({ option_id: 'allow' });
+    expect(body(calls[5])).toEqual({ outcome: 'cancelled' });
+  });
+});
+
+describe('sha256HexSync (plain-http pages have no crypto.subtle)', () => {
+  it('matches WebCrypto for empty, short and multi-block input', async () => {
+    const big = new Uint8Array(1000).map((_, i) => (i * 31) % 256);
+    for (const bytes of [new Uint8Array(0), new TextEncoder().encode('abc'), new Uint8Array(64).fill(7), big]) {
+      expect(sha256HexSync(bytes)).toBe(await sha256Hex(bytes));
+    }
+    expect(sha256HexSync(new TextEncoder().encode('abc'))).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
   });
 });

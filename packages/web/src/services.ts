@@ -6,6 +6,7 @@ import { AgentSessionsClient } from './platform/agentSessions';
 import { AgentMemoryClient } from './platform/memory';
 import { FilesClient } from './platform/files';
 import { CollabRoomsClient } from './platform/collab';
+import { AlranWorkspaceClient } from './platform/alranWorkspace';
 
 /** The active company, chosen in the UI and sent as `x-ottili-company` on every request. */
 let activeCompanyId: string | null = null;
@@ -38,4 +39,5 @@ export const services = {
   memory: new AgentMemoryClient(http),
   files: new FilesClient(http),
   rooms: new CollabRoomsClient(http),
+  workspace: new AlranWorkspaceClient(http),
 };

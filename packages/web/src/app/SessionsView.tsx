@@ -2,23 +2,22 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { services } from '../services';
 import type { SignedIn } from './App';
 import { FINAL_TURN_STATES, type AgentSession, type AgentTemplate, type AgentTurn, type PermissionMode } from '../platform/agentSessions';
-import { applyEvent, emptyTranscript, withUserPrompt, type TranscriptItem, type TranscriptState } from '../platform/agentEvents';
+import { applyEvent, emptyTranscript, liveTurnId, withUserPrompt, type TranscriptItem, type TranscriptState } from '../platform/agentEvents';
 import { isReadOnlyMember } from '../platform/auth';
-import { issueUrl } from '../features';
 import { unifiedDiff } from '../platform/diff';
 
 function errorText(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-export function SessionsView({ signedIn }: { signedIn: SignedIn }) {
+export function SessionsView({ signedIn, defaultTemplate = null }: { signedIn: SignedIn; defaultTemplate?: string | null }) {
   const [sessions, setSessions] = useState<AgentSession[]>([]);
   const [templates, setTemplates] = useState<AgentTemplate[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [title, setTitle] = useState('');
-  const [templateId, setTemplateId] = useState(services.config.defaultTemplateId);
+  const [templateId, setTemplateId] = useState(defaultTemplate ?? services.config.defaultTemplateId);
   const [mode, setMode] = useState<PermissionMode>('ask');
   const [gitUrl, setGitUrl] = useState('');
   const readOnly = isReadOnlyMember(signedIn.company);
@@ -53,6 +52,10 @@ export function SessionsView({ signedIn }: { signedIn: SignedIn }) {
       setError(errorText(err));
     }
   }
+
+  useEffect(() => {
+    if (defaultTemplate) setTemplateId(defaultTemplate);
+  }, [defaultTemplate]);
 
   const current = sessions.find((s) => s.session_id === selected) ?? null;
 
@@ -139,7 +142,10 @@ function SessionPanel({ session, readOnly, onChanged }: { session: AgentSession;
     bottom.current?.scrollIntoView({ block: 'end' });
   }, [transcript.items.length]);
 
-  const running = turn !== null && !FINAL_TURN_STATES.has(turn.state);
+  // After a reload the page has no turn object; the event stream still says which turn is open.
+  const streamTurn = liveTurnId(transcript);
+  const running = (turn !== null && !FINAL_TURN_STATES.has(turn.state) && transcript.turnStates[turn.turn_id] !== 'completed'
+    && transcript.turnStates[turn.turn_id] !== 'failed' && transcript.turnStates[turn.turn_id] !== 'cancelled') || streamTurn !== null;
 
   async function send() {
     const text = prompt.trim();
@@ -156,9 +162,10 @@ function SessionPanel({ session, readOnly, onChanged }: { session: AgentSession;
   }
 
   async function cancel() {
-    if (!turn) return;
+    const turnId = turn && !FINAL_TURN_STATES.has(turn.state) ? turn.turn_id : streamTurn;
+    if (!turnId) return;
     try {
-      setTurn(await services.agent.cancelTurn(session.session_id, turn.turn_id));
+      setTurn(await services.agent.cancelTurn(session.session_id, turnId));
     } catch (err) {
       setError(errorText(err));
     }
@@ -190,7 +197,8 @@ function SessionPanel({ session, readOnly, onChanged }: { session: AgentSession;
       </div>
       <div className="alran-transcript" data-testid="transcript">
         {transcript.items.length === 0 && <p className="alran-note">No events yet.</p>}
-        {transcript.items.map((item) => <TranscriptRow key={item.id} item={item} />)}
+        {transcript.items.map((item) => <TranscriptRow key={item.id} item={item} sessionId={session.session_id} readOnly={readOnly} onError={setError} />)}
+        {running && <p className="alran-note" data-agent-working>The agent is working…</p>}
         {Object.keys(transcript.unknownEvents).length > 0 && (
           <p className="alran-note">Unrendered event types: {Object.entries(transcript.unknownEvents).map(([t, n]) => `${t} (${n})`).join(', ')}</p>
         )}
@@ -212,14 +220,47 @@ function SessionPanel({ session, readOnly, onChanged }: { session: AgentSession;
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="alran-btn alran-btn-primary" onClick={() => void send()} disabled={readOnly || running || !prompt.trim()} data-action="send">Send</button>
           <button className="alran-btn" onClick={() => void cancel()} disabled={!running} data-action="cancel">Stop</button>
-          <span className="alran-note" style={{ alignSelf: 'center' }}>Ctrl/Cmd+Enter to send. The agent runs on the Ottili Platform.</span>
+          <span className="alran-note" style={{ alignSelf: 'center' }}>Ctrl/Cmd+Enter to send. The agent runs in a sandbox on the Ottili Platform; model, permissions and instructions are in Settings.</span>
         </div>
       </div>
     </section>
   );
 }
 
-function TranscriptRow({ item }: { item: TranscriptItem }) {
+function PermissionRow({ item, sessionId, readOnly, onError }: { item: Extract<TranscriptItem, { kind: 'permission' }>; sessionId: string; readOnly: boolean; onError: (message: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  async function answer(optionId: string | null) {
+    if (!item.requestId) return;
+    setBusy(true);
+    try {
+      await services.workspace.answerPermission(sessionId, item.requestId, optionId ? { optionId } : { cancelled: true });
+    } catch (err) {
+      onError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  const chosen = item.decision ? item.options.find((o) => o.optionId === item.decision?.optionId)?.name ?? item.decision.outcome : null;
+  return (
+    <div className="alran-tool alran-permission" data-permission-request={item.requestId ?? ''}>
+      <strong>Permission requested:</strong> {item.title}
+      {chosen ? (
+        <div className="alran-note" data-permission-decision>Answered: {chosen}</div>
+      ) : item.requestId && !readOnly ? (
+        <div className="alran-permission-actions">
+          {item.options.map((o) => (
+            <button key={o.optionId} className={`alran-btn${o.kind.startsWith('allow') ? ' alran-btn-primary' : ''}`} disabled={busy} onClick={() => void answer(o.optionId)} data-permission-option={o.optionId}>{o.name}</button>
+          ))}
+          <button className="alran-btn" disabled={busy} onClick={() => void answer(null)}>Dismiss</button>
+        </div>
+      ) : (
+        <div className="alran-note">Waiting for the session owner.</div>
+      )}
+    </div>
+  );
+}
+
+function TranscriptRow({ item, sessionId, readOnly, onError }: { item: TranscriptItem; sessionId: string; readOnly: boolean; onError: (message: string) => void }) {
   switch (item.kind) {
     case 'user':
       return <div className="alran-msg alran-msg-user">{item.text}</div>;
@@ -257,19 +298,13 @@ function TranscriptRow({ item }: { item: TranscriptItem }) {
         </div>
       );
     case 'permission':
-      return (
-        <div className="alran-tool">
-          <strong>Permission requested:</strong> {item.title}
-          <div className="alran-note">
-            Answering from the browser needs a Platform route (<a href={issueUrl(120)} target="_blank" rel="noreferrer">#120</a>); the session's autonomy setting decides meanwhile.
-          </div>
-        </div>
-      );
+      return <PermissionRow item={item} sessionId={sessionId} readOnly={readOnly} onError={onError} />;
+    case 'error':
+      return <div className="alran-error" data-agent-error>{item.message}</div>;
     case 'turn-summary':
       return item.contentAvailable ? null : (
         <div className="alran-note" data-turn-summary>
-          The agent answered ({item.messageChars} characters{item.thoughtChars ? `, ${item.thoughtChars} characters of reasoning` : ''}). The Platform does not deliver the text yet (
-          <a href={issueUrl(120)} target="_blank" rel="noreferrer">#120</a>).
+          The agent finished this turn without a text answer{item.thoughtChars ? ` (${item.thoughtChars} characters of reasoning)` : ''}.
         </div>
       );
   }

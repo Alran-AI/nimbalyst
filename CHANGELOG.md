@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 <!-- New features go here -->
+- Alran in the browser runs real agent sessions on the Ottili Platform, with the full chat history kept on the Platform, permission requests answered from the page, Settings (model, permissions, mode, memory, instructions, theme) and a Library to enable Plugins and Skills
 - Agent Mode's transcript now groups consecutive technical tool activity into compact rows (e.g. "Ran 3 shell commands", "Read 4 files", "Edited 2 files +18 −4") that expand to the full original tool details, so agent messages stay the focus of the stream
 - Agent Mode's transcript shows real diff statistics per turn and a changes panel with the full diff of every file the agent edited
 - The transcript's tool-activity density can be switched between the grouped Normal Mode and a Verbose Mode that shows each technical tool event individually; the choice is saved with your settings
@@ -22,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 <!-- Bug fixes go here -->
+- Saving a memory and uploading a file in Alran in the browser no longer fail (memory source was refused; uploads over plain http had no checksum function)
 
 ### Removed
 <!-- Removed features go here -->

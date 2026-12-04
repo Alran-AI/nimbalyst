@@ -1,3 +1,4 @@
+import { currentVersionOf } from '../platform/files';
 import { useCallback, useEffect, useState } from 'react';
 import { services } from '../services';
 import type { PlatformFile } from '../platform/files';
@@ -74,8 +75,8 @@ export function FilesView() {
           {files.map((f) => (
             <tr key={f.file_id}>
               <td>{f.name}</td>
-              <td>{f.media_type ?? ''}</td>
-              <td>{typeof f.byte_size === 'number' ? `${Math.ceil(f.byte_size / 1024)} KB` : ''}</td>
+              <td>{currentVersionOf(f).mediaType ?? (f.state && f.state !== 'available' ? f.state : '')}</td>
+              <td>{currentVersionOf(f).byteSize !== null ? `${Math.max(1, Math.ceil(currentVersionOf(f).byteSize! / 1024))} KB` : ''}</td>
               <td style={{ whiteSpace: 'nowrap' }}>
                 <button className="alran-btn" onClick={() => void download(f)}>Download</button>{' '}
                 <button className="alran-btn" onClick={() => void shareWithCompany(f)}>Share with company</button>{' '}

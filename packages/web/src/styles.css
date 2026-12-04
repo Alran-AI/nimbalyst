@@ -73,3 +73,17 @@ body { background: var(--nim-bg); color: var(--nim-text); font: 14px/1.5 system-
 .alran-unavailable li { margin: 2px 0; }
 table.alran-table { border-collapse: collapse; width: 100%; }
 table.alran-table td, table.alran-table th { border-bottom: 1px solid var(--nim-border); padding: 6px 8px; text-align: left; font-size: 13px; }
+
+/* Settings and Library */
+.alran-form { display: grid; grid-template-columns: 180px minmax(0, 560px); gap: 8px 12px; align-items: center; margin-bottom: 8px; }
+.alran-form-hint { grid-column: 2; margin-top: -4px; }
+.alran-check { display: flex; gap: 6px; align-items: center; }
+.alran-settings h3 { margin: 20px 0 8px; font-size: 14px; }
+.alran-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.alran-library-card { border: 1px solid var(--nim-border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: var(--nim-bg-secondary); }
+.alran-library-card[data-enabled="true"] { border-color: var(--nim-primary); }
+.alran-library-card header { display: flex; gap: 6px; align-items: baseline; justify-content: space-between; }
+.alran-library-card footer { display: flex; gap: 8px; align-items: center; margin-top: auto; }
+.alran-library-desc { margin: 0; font-size: 13px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.alran-permission { border-color: var(--nim-primary); }
+.alran-permission-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
