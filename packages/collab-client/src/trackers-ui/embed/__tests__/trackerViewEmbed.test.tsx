@@ -405,7 +405,7 @@ describe('PlacedViewEmbed', () => {
     expect(screen.queryByText('Braze')).toBeNull();
     expect(document.querySelector('revo-grid')).toBeNull();
     fireEvent.click(screen.getByTestId('placed-view-open-link'));
-    expect(onOpenLink).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/console\.alran\.com\/.*\/view\/type\/ev-target$/));
+    expect(onOpenLink).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/console\.alran\.dev\/.*\/view\/type\/ev-target$/));
     expect(source.command).not.toHaveBeenCalled();
   });
 

@@ -115,7 +115,7 @@ const CONSOLE_PATTERN = `${CONSOLE_LINK_ORIGIN.replace(/\./g, '\\.')}/org/[^/\\s
  * title. The lookbehind skips a backslash-escaped `\[`, which renders as text.
  */
 const LINK_RE = new RegExp(`(?<!\\\\)\\[([^\\]]*)\\]\\((?:alran://(${KEY_PATTERN})|(${CONSOLE_PATTERN}))(?:\\s+"([^"]*)")?\\)`, 'g');
-const LINK_HINT_RE = /alran:\/\/|console\.alran\.com\//;
+const LINK_HINT_RE = new RegExp(`alran://|${CONSOLE_LINK_ORIGIN.replace(/^https:\/\//, '').replace(/\./g, '\\.')}/`);
 /** Inline code spans: a run of backticks closed by a run of the same length. */
 const INLINE_CODE_RE = /(`+)[\s\S]*?\1/g;
 /** Fence opener/closer: up to 3 spaces of indent, then 3+ backticks or tildes. */
