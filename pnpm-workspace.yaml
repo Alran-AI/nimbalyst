@@ -2,6 +2,7 @@
 # carries registry/auth.
 packages:
   - packages/runtime
+  - packages/electron
   - packages/cli
   - packages/tracker-core
   - packages/tracker-schema

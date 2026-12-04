@@ -1,0 +1,42 @@
+{
+  "compilerOptions": {
+    "target": "es2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "exactOptionalPropertyTypes": false,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "types": [],
+    "paths": {
+      "@alran/tracker-core": ["../tracker-core/src/index.ts"],
+      "@alran/tracker-core/*": ["../tracker-core/src/*"],
+      "@alran/tracker-schema": ["../tracker-schema/src/index.ts"],
+      "@alran/tracker-schema/*": ["../tracker-schema/src/*"],
+      "@alran/tracker-engine": ["../tracker-engine/src/index.ts"],
+      "@alran/tracker-engine/*": ["../tracker-engine/src/*"],
+      "@alran/local-wiki": ["../local-wiki/src/index.ts"],
+      "@alran/runtime": ["../runtime/src/index.ts"],
+      "@alran/runtime/*": ["../runtime/src/*"],
+      "@alran/extension-sdk": ["../extension-sdk/src/index.ts"],
+      "@alran/extension-sdk/file-tree": ["../extension-sdk/src/fileDirectoryTree.ts"],
+      "@alran/extension-sdk/file-mask": ["../extension-sdk/src/fileMask.ts"],
+      "@alran/extension-sdk/git-operation-log": ["../extension-sdk/src/gitOperationLog.ts"],
+      "@alran/extension-sdk/*": ["../extension-sdk/src/*"]
+    }
+  },
+  "include": ["src", "src/renderer/electron.d.ts", "../runtime/src/editor/types/*.d.ts"],
+  "exclude": ["node_modules", "dist", "out", "e2e"]
+}
