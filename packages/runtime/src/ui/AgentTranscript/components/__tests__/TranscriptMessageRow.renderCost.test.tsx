@@ -35,6 +35,7 @@ const CountingWidget: React.FC<CustomToolWidgetProps> = ({ isExpanded }) => {
 const shared: TranscriptToolShared = { sessionId: 's1', onToggleTool: () => {} };
 const subagentContext: SubagentChildContext = { expandedTools: new Set(), skippedQuestionIds: new Set() };
 const noop = () => {};
+const NO_EXPANDED_GROUPS: ReadonlySet<string> = new Set();
 
 function msg(index: number, overrides: Partial<TranscriptViewMessage>): TranscriptViewMessage {
   return {
@@ -92,6 +93,9 @@ function Rows({ messages, infos }: { messages: TranscriptViewMessage[]; infos: T
           onToggleCollapse={noop}
           onCopy={noop}
           registerMessageRef={noop}
+          verboseToolActivity
+          expandedGroups={NO_EXPANDED_GROUPS}
+          onToggleGroup={noop}
         />
       ))}
     </>

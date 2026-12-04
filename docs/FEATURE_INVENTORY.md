@@ -137,7 +137,8 @@ Twelve built-in provider lanes, plus any agent an extension contributes. Every l
 - Rate limit warning (amber) and blocked (red) widgets
 - Scheduled wakeups (agent self-paces via `schedule_wakeup` MCP tool; persists across restarts; banner with Fire now / Cancel; clock icon on session list rows; OS notification on fire; overdue prompt on launch)
 - Auto-resume after a Claude usage limit resets (opt-in from the blocked card or Agent Features settings; Claude Agent only; uses a scheduled wakeup, cancelled by any new turn)
-- Transcript with collapsible tool call groups
+- Transcript with compact, expandable activity groups: consecutive same-kind tool calls render as one quiet line ("Ran 3 shell commands", "Read 2 files", "Edited 2 files +18 −4") with live status, total duration and failed-command markers; clicking a group opens the full per-tool details (commands, stdout/stderr, exit codes, arguments, diffs) without affecting the run. Internal reasoning text is not shown (explicit agent progress updates still are). A **Verbose tool activity** setting in Agent Features restores the one-card-per-tool view
+- Turn changes overview: a floating button at the transcript's bottom right lists every file the current turn changed with real per-file +/− line statistics and an expandable diff per file, updating live during the run
 - Click-to-copy code blocks
 - Agent file-placement preference -- open file tabs above the transcript or in the right pane
 - Optional MCP status chip showing the session's configured, connected, and missing servers (off by default in Agent Features settings)

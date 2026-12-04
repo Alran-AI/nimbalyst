@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import type { SessionData } from '../../../ai/server/types';
 import type { ToolCallDiffLoadResult } from '../../../ai/server/transcript';
 import type { TranscriptSettings, PromptMarker, FileEditSummary } from '../types';
@@ -6,6 +6,8 @@ import { RichTranscriptView } from './RichTranscriptView';
 import type { TranscriptFileLocation } from './MarkdownRenderer';
 import { TranscriptSidebar } from './TranscriptSidebar';
 import { FileEditsSidebar } from './FileEditsSidebar';
+import { TurnChangesPanel } from './TurnChangesPanel';
+import { extractTurnFileChanges } from '../utils/turnFileChanges';
 import { FloatingTranscriptActions } from './FloatingTranscriptActions';
 import { buildPromptMarkers } from '../utils/promptMarkers';
 import { MaterialSymbol } from '../../icons/MaterialSymbol';
@@ -234,6 +236,13 @@ const AgentTranscriptPanelComponent = React.forwardRef<
     transcriptRef.current?.scrollToMessage(marker.outputIndex, marker.toolCallId);
   }, []);
 
+  // Per-turn file changes for the "Turn changes" overview. Recomputed only
+  // when the message list changes, so the panel stays live during a run.
+  const turnChanges = useMemo(
+    () => extractTurnFileChanges(sessionData.messages),
+    [sessionData.messages]
+  );
+
   // Expose methods to parent via ref
   React.useImperativeHandle(ref, () => ({
     scrollToMessage: (index: number) => {
@@ -328,6 +337,13 @@ const AgentTranscriptPanelComponent = React.forwardRef<
 
         {/* Custom header actions (e.g., for mobile prompts menu in Capacitor) */}
         {renderHeaderActions && renderHeaderActions({ prompts, onNavigateToPrompt: handleNavigateToPrompt })}
+
+        {/* Turn changes overview (floating button + overlay panel) */}
+        <TurnChangesPanel
+          changes={turnChanges}
+          isProcessing={isProcessing}
+          onOpenFile={onFileClick}
+        />
       </div>
 
       {/* Sidebar with tabs - hidden if hideSidebar is true */}
