@@ -26,6 +26,7 @@
  * Accounts: alice / bob, password `correct-horse` (the test world's credential authority), both
  * owners of company "acme". The Alran host runs with ALRAN_DEV_PASSWORD_LOGIN.
  */
+import net from 'node:net';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -194,9 +195,16 @@ export async function startLocalPlatform({
     await spine.seedMember(world, companyId, subjectId, ['owner']);
   }
 
-  const { server: host } = createAlranHost({ platformUrl: gatewayUrl, publicUrl: 'http://127.0.0.1:0', staticDir, devPasswordLogin: true });
-  await new Promise((resolve) => host.listen(port, '127.0.0.1', resolve));
-  const hostUrl = `http://127.0.0.1:${host.address().port}`;
+  // The host must know its own URL (OIDC callback), so pick the port before creating it.
+  const hostPort = port || (await new Promise((resolve) => {
+    const probe = net.createServer().listen(0, '127.0.0.1', () => {
+      const chosen = probe.address().port;
+      probe.close(() => resolve(chosen));
+    });
+  }));
+  const hostUrl = `http://127.0.0.1:${hostPort}`;
+  const { server: host } = createAlranHost({ platformUrl: gatewayUrl, publicUrl: hostUrl, staticDir, devPasswordLogin: true });
+  await new Promise((resolve) => host.listen(hostPort, '127.0.0.1', resolve));
   log(`platform gateway ${gatewayUrl}, Alran web ${hostUrl} (company acme = ${companyId}, events: ${eventsMode})`);
 
   async function close() {

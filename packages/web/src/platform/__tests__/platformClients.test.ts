@@ -106,13 +106,13 @@ describe('AgentSessionsClient', () => {
     const agent = new AgentSessionsClient(http);
     await agent.create({ templateId: 'alran.coding', title: 'T', permissionMode: 'auto', allowedTools: ['Read', 'Read', 'Edit'] });
     expect(calls[0].url).toBe('https://platform.test/v2/agent/sessions');
-    expect(body(calls[0])).toEqual({ template_id: 'alran.coding', title: 'T', autonomy: 'T2', toolset: ['Read', 'Edit'] });
+    expect(body(calls[0])).toEqual({ template_id: 'alran.coding', title: 'T', autonomy: 'T2', toolset: ['Read', 'Edit'], workspace_type: 'scratch' });
     expect(headers(calls[0])['idempotency-key']).toBe('idem-1');
   });
 
   it('maps every permission mode, including auto', () => {
     expect(['ask', 'auto', 'allow-all', 'bypass-all'].map((m) => autonomyForPermissionMode(m as never))).toEqual(['T1', 'T2', 'T3', 'T4']);
-    expect(createSessionBody({ templateId: 't', git: { url: 'https://g/x.git' } })).toEqual({ template_id: 't', workspace_git: { url: 'https://g/x.git' } });
+    expect(createSessionBody({ templateId: 't', git: { url: 'https://g/x.git' } })).toEqual({ template_id: 't', workspace_type: 'git', workspace_git: { url: 'https://g/x.git' } });
   });
 
   it('posts turns and cancels the running turn (the stop button reaches the backend)', async () => {

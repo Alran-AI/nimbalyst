@@ -313,9 +313,10 @@ export function createAlranHost(options) {
     try {
       if (url.pathname.startsWith('/auth/')) return await handleAuth(req, res, url);
       if (url.pathname === '/config.js') {
-        // Same origin: the browser talks to this host, which forwards to ALRAN_PLATFORM_URL.
+        // Same origin: the page talks to this host (whatever name the browser used for it), which
+        // forwards to ALRAN_PLATFORM_URL. The page therefore needs no platformUrl at all.
         res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' });
-        return res.end(`window.__ALRAN_CONFIG__ = ${JSON.stringify({ platformUrl: publicUrl })};\n`);
+        return res.end('window.__ALRAN_CONFIG__ = {};\n');
       }
       if (url.pathname.startsWith('/v2/')) {
         const { row } = current(req);

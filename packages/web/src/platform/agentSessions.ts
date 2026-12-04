@@ -100,7 +100,9 @@ export function createSessionBody(input: CreateSessionInput): Record<string, unk
   if (input.title) body.title = input.title.slice(0, 200);
   if (input.permissionMode) body.autonomy = autonomyForPermissionMode(input.permissionMode);
   if (input.allowedTools && input.allowedTools.length > 0) body.toolset = [...new Set(input.allowedTools)];
-  if (input.workspaceType) body.workspace_type = input.workspaceType;
+  // Without a repository the agent works in a scratch workspace; a template whose default is a
+  // git workspace (alran.coding) otherwise refuses the session for want of `workspace_git.url`.
+  body.workspace_type = input.workspaceType ?? (input.git ? 'git' : 'scratch');
   if (input.git) body.workspace_git = { url: input.git.url, ...(input.git.branch ? { branch: input.git.branch } : {}) };
   if (typeof input.budgetCapMinor === 'number') body.budget_cap_minor = input.budgetCapMinor;
   return body;

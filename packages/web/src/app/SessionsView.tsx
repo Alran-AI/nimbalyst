@@ -20,6 +20,7 @@ export function SessionsView({ signedIn }: { signedIn: SignedIn }) {
   const [title, setTitle] = useState('');
   const [templateId, setTemplateId] = useState(services.config.defaultTemplateId);
   const [mode, setMode] = useState<PermissionMode>('ask');
+  const [gitUrl, setGitUrl] = useState('');
   const readOnly = isReadOnlyMember(signedIn.company);
 
   const load = useCallback(async () => {
@@ -43,8 +44,9 @@ export function SessionsView({ signedIn }: { signedIn: SignedIn }) {
 
   async function create() {
     try {
-      const session = await services.agent.create({ templateId, title: title || undefined, permissionMode: mode });
+      const session = await services.agent.create({ templateId, title: title || undefined, permissionMode: mode, git: gitUrl.trim() ? { url: gitUrl.trim() } : undefined });
       setTitle('');
+      setGitUrl('');
       setSessions((list) => [session, ...list]);
       setSelected(session.session_id);
     } catch (err) {
@@ -72,6 +74,7 @@ export function SessionsView({ signedIn }: { signedIn: SignedIn }) {
               <option value="bypass-all">Bypass</option>
             </select>
           </div>
+          <input className="alran-input" placeholder="Git repository URL (optional)" value={gitUrl} onChange={(e) => setGitUrl(e.target.value)} aria-label="Git repository URL" />
           <button className="alran-btn alran-btn-primary" onClick={() => void create()} disabled={readOnly} data-action="create-session">New session</button>
           <label className="alran-note"><input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Show archived</label>
         </div>
