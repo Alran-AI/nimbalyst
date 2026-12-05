@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback, useSyncExternalStore } from 'react';
+import { ProjectSyncIndicator } from './ProjectSyncIndicator/ProjectSyncIndicator';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { setTitleBarCreateMenuAtom } from '../store/atoms/titleBarCreate';
 import { FlatFileTree } from './FlatFileTree';
@@ -1142,6 +1143,7 @@ export function WorkspaceSidebar({
           <>
             {currentView === 'files' && (
               <>
+                <ProjectSyncIndicator workspacePath={workspacePath} />
                 {/* New file / New folder moved to the title bar's left create
                     control, which sits directly over this tree. The folder
                     context menu still covers "create here". */}

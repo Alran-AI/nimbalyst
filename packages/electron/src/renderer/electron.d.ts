@@ -692,14 +692,7 @@ interface ElectronAPI {
       | { success: false; error: string }
     >;
     open(projectId: string): Promise<{ success: true; workspacePath: string } | { success: false; error: string }>;
-    syncStatus(workspacePath: string): Promise<{
-      projectId: string;
-      workspacePath: string;
-      cursor: number;
-      trackedFiles: number;
-      notices: Array<{ kind: string; path: string; detail?: string }>;
-      failures: Array<{ at: string; message: string }>;
-    } | null>;
+    syncStatus(workspacePath: string): Promise<import('./store/atoms/platformSync').PlatformSyncStatus | null>;
   };
 
   workspaceManager: {

@@ -22,7 +22,7 @@ vi.mock('../../../file/WorkspaceEventBus', () => ({
   unsubscribe: () => undefined,
 }));
 
-import { locateSyncedFile, startProjectSync, stopProjectSync } from '../projectSyncManager';
+import { getProjectSyncStatus, locateSyncedFile, onProjectSyncStatus, startProjectSync, stopProjectSync } from '../projectSyncManager';
 
 let root: string;
 beforeEach(async () => {
@@ -55,5 +55,17 @@ describe('startProjectSync', () => {
     expect(locateSyncedFile(path.join(root, 'notes', 'plan.md'))).toEqual({ workspacePath: root, fileId: 'fil_plan' });
     expect(locateSyncedFile(path.join(root, 'notes', 'other.md'))).toBeNull();
     expect(locateSyncedFile(path.join(path.dirname(root), 'elsewhere.md'))).toBeNull();
+  });
+
+  it('announces a started project as synced once, and answers the same status on request', async () => {
+    const seen: string[] = [];
+    const off = onProjectSyncStatus((status) => { if (status.workspacePath === root) seen.push(status.state); });
+    try {
+      await startProjectSync({ project: { project_id: 'proj_X' } as never, rootFolderId: 'fld_root', workingCopy: root }, 'owner', () => undefined);
+      expect(seen).toEqual(['synced']);
+      expect(getProjectSyncStatus(root)).toEqual(expect.objectContaining({ projectId: 'proj_X', state: 'synced', pendingChanges: 0 }));
+    } finally {
+      off();
+    }
   });
 });

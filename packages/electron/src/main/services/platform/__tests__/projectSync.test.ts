@@ -344,4 +344,33 @@ describe('ProjectSyncQueue', () => {
     expect(queue.drainFailures().map((f) => f.message)).toEqual(['pull: gateway down']);
     queue.stop();
   });
+
+  it('reports pending changes, a failing newest step and its recovery, and tells a listener each time', async () => {
+    const s = sync();
+    await s.load();
+    const clock = manualTimers();
+    let notified = 0;
+    const queue = new ProjectSyncQueue(s, root, { timers: clock.timers, onActivity: () => { notified += 1; } });
+    expect(queue.activity()).toEqual({ pending: 0, running: 0, lastSyncedAt: null, failing: false });
+
+    await write('a.md', 'one');
+    queue.onChanged(path.join(root, 'a.md'));
+    queue.onChanged(path.join(root, 'a.md'));
+    expect(queue.activity().pending).toBe(1);
+    expect(notified).toBe(1);
+
+    const listChanges = remote.listChanges;
+    remote.listChanges = async () => { throw new Error('gateway down'); };
+    await queue.pull();
+    expect(queue.activity().failing).toBe(true);
+
+    remote.listChanges = listChanges;
+    await queue.pull();
+    const after = queue.activity();
+    expect(after.failing).toBe(false);
+    expect(after.lastSyncedAt).not.toBeNull();
+    expect(after.running).toBe(0);
+    expect(notified).toBeGreaterThanOrEqual(5);
+    queue.stop();
+  });
 });

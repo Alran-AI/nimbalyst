@@ -1,14 +1,14 @@
 /**
  * Platform projects in the Project Manager: list the company's projects, open one as a working
- * copy synced with Ottili Files, and report that copy's sync status.
+ * copy synced with Ottili Files, and report that copy's sync status (on request and on every change).
  */
-import { app } from 'electron';
+import { app, BrowserWindow } from 'electron';
 import { safeHandle } from '../utils/ipcRegistry';
 import { logger } from '../utils/logger';
 import { isPlatformConnected } from '../services/platform/platformClient';
 import { getPlatformMember } from '../services/platform/PlatformAccount';
 import { listPlatformProjects, openPlatformProject } from '../services/platform/platformProjects';
-import { getProjectSyncStatus, startProjectSync } from '../services/platform/projectSyncManager';
+import { getProjectSyncStatus, onProjectSyncStatus, startProjectSync } from '../services/platform/projectSyncManager';
 import { startSessionMirror } from '../services/platform/sessionMirrorManager';
 import { openWorkspaceWindow } from '../window/WorkspaceManagerWindow';
 
@@ -58,5 +58,12 @@ export function registerPlatformProjectsHandlers(): void {
   safeHandle('platform-projects:sync-status', async (_event, workspacePath: string) => {
     if (typeof workspacePath !== 'string' || workspacePath.length === 0) throw new Error('platform-projects:sync-status requires workspacePath');
     return getProjectSyncStatus(workspacePath);
+  });
+
+  // Every window learns when a project's sync state changes; each shows only its own projects.
+  onProjectSyncStatus((status) => {
+    for (const window of BrowserWindow.getAllWindows()) {
+      if (!window.isDestroyed()) window.webContents.send('platform-projects:sync-status-changed', status);
+    }
   });
 }

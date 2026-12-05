@@ -128,6 +128,7 @@ import { initFileChangeListeners } from './store/listeners/fileChangeListeners';
 import { initMcpListeners } from './store/listeners/mcpListeners';
 import { initMenuCommandListeners } from './store/listeners/menuCommandListeners';
 import { initNetworkAvailabilityListeners } from './store/listeners/networkAvailabilityListeners';
+import { initPlatformSyncListeners } from './store/listeners/platformSyncListeners';
 import { initTeamInboxListeners } from './store/listeners/teamInboxListeners';
 import { initConversationListeners } from './store/listeners/conversationListeners';
 import { initFeedbackRequestListeners } from './store/listeners/feedbackRequestListeners';
@@ -458,6 +459,7 @@ export default function App() {
     const cleanupDictation = initDictationListeners();
     const cleanupDictationShortcut = installDictationShortcut(getDictationController);
     const cleanupNetworkAvailability = initNetworkAvailabilityListeners();
+    const cleanupPlatformSync = initPlatformSyncListeners();
     const cleanupTeamInbox = initTeamInboxListeners();
     const cleanupConversations = initConversationListeners();
     const cleanupFeedbackRequests = initFeedbackRequestListeners();
@@ -512,6 +514,7 @@ export default function App() {
       cleanupDictation();
       cleanupDictationShortcut();
       cleanupNetworkAvailability?.();
+      cleanupPlatformSync?.();
       cleanupTeamInbox?.();
       cleanupConversations?.();
       cleanupFeedbackRequests?.();

@@ -32,17 +32,33 @@ export class ProjectSyncQueue {
   private readonly pending = new Map<string, { kind: 'push' | 'unlink'; handle: unknown; since: number }>();
   private poller: unknown = null;
   private readonly failures: Array<{ at: Date; message: string }> = [];
+  private inFlight = 0;
+  private lastSuccess: Date | null = null;
+  private lastFailure: Date | null = null;
 
   constructor(
     private readonly sync: ProjectSync,
     private readonly root: string,
-    private readonly options: { debounceMs?: number; maxWaitMs?: number; pollMs?: number; timers?: QueueTimers; now?: () => number; log?: (message: string) => void } = {},
+    private readonly options: { debounceMs?: number; maxWaitMs?: number; pollMs?: number; timers?: QueueTimers; now?: () => number; log?: (message: string) => void; onActivity?: () => void } = {},
   ) {}
 
   private get timers(): QueueTimers { return this.options.timers ?? realTimers; }
   private get debounce(): number { return this.options.debounceMs ?? 5000; }
   private get maxWait(): number { return this.options.maxWaitMs ?? 60_000; }
   private now(): number { return (this.options.now ?? Date.now)(); }
+
+  /**
+   * What a status surface shows: changes waiting or running, when the last step succeeded, and whether the newest
+   * step failed (a later success clears that).
+   */
+  activity(): { pending: number; running: number; lastSyncedAt: Date | null; failing: boolean } {
+    const failing = this.lastFailure !== null && (this.lastSuccess === null || this.lastFailure > this.lastSuccess);
+    return { pending: this.pending.size, running: this.inFlight, lastSyncedAt: this.lastSuccess, failing };
+  }
+
+  private changed(): void {
+    try { this.options.onActivity?.(); } catch { /* a status listener never breaks the sync */ }
+  }
 
   /** Errors since the last call, so a status surface can show them instead of them vanishing. */
   drainFailures(): Array<{ at: Date; message: string }> { return this.failures.splice(0); }
@@ -55,12 +71,21 @@ export class ProjectSyncQueue {
 
   /** Run `work` after everything queued before it. */
   run(label: string, work: () => Promise<unknown>): Promise<void> {
+    this.inFlight += 1;
+    this.changed();
     const next = this.chain.then(work).then(
-      () => undefined,
+      () => {
+        this.inFlight -= 1;
+        this.lastSuccess = new Date(this.now());
+        this.changed();
+      },
       (error: unknown) => {
+        this.inFlight -= 1;
         const message = `${label}: ${error instanceof Error ? error.message : String(error)}`;
-        this.failures.push({ at: new Date(), message });
+        this.lastFailure = new Date(this.now());
+        this.failures.push({ at: this.lastFailure, message });
         this.options.log?.(message);
+        this.changed();
       },
     );
     this.chain = next;
@@ -79,6 +104,7 @@ export class ProjectSyncQueue {
       fire();
     }, delay);
     this.pending.set(rel, { kind, handle, since });
+    if (!previous) this.changed();
   }
 
   onChanged(absolutePath: string): void {

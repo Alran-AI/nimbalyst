@@ -21,7 +21,8 @@ The real Nimbalyst renderer, named Alran, runs in the browser and is coupled ful
   - Platform side: change feed and `base_version` precondition, Ottili-ONE/ottili-platform#122 (draft).
   - File history lists every stored Ottili Files version of a synced file next to the local snapshots and opens its content from Files (`t12-history-files-versions.png`; `filesHistory.ts`). Files versions are read-only in the dialog.
   - A Platform project's window, sidebar and project rail show the project's name, recorded in `.alran-sync/project.json` when the project opens, instead of its id folder (`t12-project-name.png`; `projectDisplayName.ts`).
-  Open in task 4: browser uploads to Files, lazy large files (files over 32 MB stay local and are reported), git bundle, the project name in the Project Manager's recent list, a sync status surface in the UI.
+  - Sync status in the file sidebar header: one icon for synced, syncing (with the number of changes) and failing, and on click the files tracked, the last sync time, recent conflicts and failures (`t12-sync-status.png`, `t12-sync-syncing.png`; `ProjectSyncIndicator.tsx`, pushed by main on every change through `platform-projects:sync-status-changed`).
+  Open in task 4: browser uploads to Files, lazy large files (files over 32 MB stay local and are reported), git bundle, the project name in the Project Manager's recent list.
 - [ ] Settings on the Platform (alran-workspace), persisting across reload and instance restart
 - [ ] Memory (/v2/agent-memory)
 - [ ] Plugin and Skill Library

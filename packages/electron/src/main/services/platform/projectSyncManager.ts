@@ -13,9 +13,15 @@ import { ProjectSyncQueue } from './projectSyncQueue';
 import type { OpenedProject } from './platformProjects';
 import * as workspaceEventBus from '../../file/WorkspaceEventBus';
 
+export type ProjectSyncState = 'synced' | 'syncing' | 'failing';
+
 export interface ProjectSyncStatus {
   projectId: string;
   workspacePath: string;
+  /** syncing: changes wait or run; failing: the newest step failed (see `failures`); synced otherwise. */
+  state: ProjectSyncState;
+  pendingChanges: number;
+  lastSyncedAt: string | null;
   cursor: number;
   trackedFiles: number;
   notices: SyncNotice[];
@@ -31,6 +37,27 @@ interface Running {
 }
 
 const SUBSCRIBER = 'alran-ottili-files-sync';
+const statusListeners = new Set<(status: ProjectSyncStatus) => void>();
+/** The last summary sent per working copy: a poll that changes nothing sends nothing. */
+const lastSent = new Map<string, string>();
+
+/** Called with a project's status whenever its state, pending changes, notices or failures change. */
+export function onProjectSyncStatus(listener: (status: ProjectSyncStatus) => void): () => void {
+  statusListeners.add(listener);
+  return () => { statusListeners.delete(listener); };
+}
+
+function announce(workspacePath: string): void {
+  if (statusListeners.size === 0) return;
+  const status = getProjectSyncStatus(workspacePath);
+  if (!status) return;
+  const summary = `${status.state}|${status.pendingChanges}|${status.notices.length}|${status.failures.at(-1)?.at ?? ''}`;
+  if (lastSent.get(workspacePath) === summary) return;
+  lastSent.set(workspacePath, summary);
+  for (const listener of statusListeners) {
+    try { listener(status); } catch { /* a status listener never breaks the sync */ }
+  }
+}
 const running = new Map<string, Running>();
 /** Starts in progress: a second start of the same working copy waits for the first. */
 const starting = new Map<string, Promise<void>>();
@@ -64,7 +91,7 @@ async function startOnce(
   await sync.load();
   // The first pull decides what the window opens on, so it runs (and may fail) before the window.
   await sync.pull();
-  const queue = new ProjectSyncQueue(sync, opened.workingCopy, { log });
+  const queue = new ProjectSyncQueue(sync, opened.workingCopy, { log, onActivity: () => announce(opened.workingCopy) });
   const state: Running = { projectId: opened.project.project_id, sync, queue, notices: sync.drainNotices(), failures: [] };
   running.set(opened.workingCopy, state);
   await workspaceEventBus.subscribe(opened.workingCopy, SUBSCRIBER, {
@@ -73,12 +100,14 @@ async function startOnce(
     onUnlink: (filePath) => queue.onRemoved(filePath),
   });
   queue.startPolling();
+  announce(opened.workingCopy);
 }
 
 export async function stopProjectSync(workspacePath: string): Promise<void> {
   const state = running.get(workspacePath);
   if (!state) return;
   running.delete(workspacePath);
+  lastSent.delete(workspacePath);
   workspaceEventBus.unsubscribe(workspacePath, SUBSCRIBER);
   state.queue.stop();
   await state.queue.idle();
@@ -92,9 +121,13 @@ export function getProjectSyncStatus(workspacePath: string): ProjectSyncStatus |
   // Bounded: the newest 200 of each are enough to show and to act on.
   state.notices.splice(0, Math.max(0, state.notices.length - 200));
   state.failures.splice(0, Math.max(0, state.failures.length - 200));
+  const activity = state.queue.activity();
   return {
     projectId: state.projectId,
     workspacePath,
+    state: activity.failing ? 'failing' : activity.pending + activity.running > 0 ? 'syncing' : 'synced',
+    pendingChanges: activity.pending + activity.running,
+    lastSyncedAt: activity.lastSyncedAt ? activity.lastSyncedAt.toISOString() : null,
     cursor: state.sync.state.cursor,
     trackedFiles: Object.keys(state.sync.state.files).length,
     notices: [...state.notices],
