@@ -506,6 +506,8 @@ export abstract class HeadlessCliAgentProvider extends BaseAgentProvider {
       isVoiceMode: false,
       enableAgentTeams: false,
       trackersEnabled: areTrackerToolsEnabled(resolveTrackersWorkspacePath(documentContext)),
+      // Only a member instance of the web host has a Platform gate socket.
+      hostSurface: process.env.ALRAN_PLATFORM_SOCKET ? 'web' : undefined,
     });
   }
 
