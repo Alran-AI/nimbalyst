@@ -40,12 +40,20 @@ export interface RemoteFiles {
   deleteFile(fileId: string): Promise<void>;
 }
 
+/** How many unconfirmed upload digests a file remembers. */
+const UNCONFIRMED_KEPT = 8;
+
 export interface ManifestFile {
   fileId: string;
   version: number;
   digest: string | null;
   /** Too large to transfer inline: listed, not downloaded, and reported in the status. */
   remoteOnly?: boolean;
+  /**
+   * Digests of uploads sent but not confirmed (the answer was lost). A version with one of these
+   * digests appearing in Files is this copy's own upload, not another member's change.
+   */
+  unconfirmed?: string[];
 }
 
 export interface Manifest {
@@ -291,6 +299,11 @@ export class ProjectSync {
       current.version = change.current_version;
       return;
     }
+    if (current?.unconfirmed?.includes(change.digest)) {
+      // This copy's own upload whose answer was lost: adopt it; any newer local edit goes up next.
+      await this.adoptOwnUpload(rel, current, change.current_version);
+      return;
+    }
     if ((change.byte_size ?? 0) > MAX_INLINE_BYTES) {
       this.manifest.files[rel] = { fileId: change.file_id, version: change.current_version, digest: change.digest, remoteOnly: true };
       this.notices.push({ kind: 'remote-only', path: rel, detail: `${change.byte_size} bytes` });
@@ -333,11 +346,18 @@ export class ProjectSync {
         entry = { fileId: created.file_id, version: 0, digest: null };
         this.manifest.files[rel] = entry;
       }
+      entry = { ...entry, unconfirmed: [...(entry.unconfirmed ?? []), digest].slice(-UNCONFIRMED_KEPT) };
+      this.manifest.files[rel] = entry;
+      await this.save();
       const uploaded = await this.options.remote.uploadVersion(entry.fileId, bytes, mediaTypeFor(rel, bytes), entry.version);
       this.manifest.files[rel] = { fileId: entry.fileId, version: uploaded.version, digest: uploaded.digest };
       await this.keepBase(entry.fileId, bytes);
     } catch (error) {
       if (error instanceof VersionConflictError && entry) {
+        if (await this.adoptOwnUpload(rel, entry)) {
+          await this.pushPath(rel);
+          return;
+        }
         await this.resolveConflict(rel, entry, bytes);
       } else if (error instanceof EmptyFileNotStorable) {
         this.notices.push({ kind: 'not-stored-empty', path: rel });
@@ -349,6 +369,19 @@ export class ProjectSync {
     } finally {
       await this.save();
     }
+  }
+
+  /**
+   * If the current version in Files is one of this copy's unconfirmed uploads, take it as the
+   * confirmed state (version, digest, merge base) and answer true. Nothing local is written.
+   */
+  private async adoptOwnUpload(rel: string, entry: ManifestFile, version?: number): Promise<boolean> {
+    if (!entry.unconfirmed?.length) return false;
+    const remote = await this.options.remote.downloadVersion(entry.fileId, version);
+    if (!entry.unconfirmed.includes(remote.digest)) return false;
+    this.manifest.files[rel] = { fileId: entry.fileId, version: remote.version, digest: remote.digest };
+    await this.keepBase(entry.fileId, remote.bytes);
+    return true;
   }
 
   private async resolveConflict(rel: string, entry: ManifestFile, localBytes: Buffer): Promise<void> {

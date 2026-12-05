@@ -1,7 +1,8 @@
 /**
  * Turns watcher events of one working copy into ordered sync work.
  *
- * - Debounced per path: an editor saving on every pause produces one version per quiet period.
+ * - Debounced per path: an editor saving on every pause produces one version per quiet period
+ *   (5 s), and a file saved without pause still goes up at least once a minute.
  * - Serialized: one operation at a time, so a pull never interleaves with a push of the same file.
  * - Renames: an unlink followed within the debounce window by an add of identical bytes is sent as
  *   a move, which keeps the file id and its version history in Files.
@@ -28,18 +29,20 @@ const realTimers: QueueTimers = {
 
 export class ProjectSyncQueue {
   private chain: Promise<void> = Promise.resolve();
-  private readonly pending = new Map<string, { kind: 'push' | 'unlink'; handle: unknown }>();
+  private readonly pending = new Map<string, { kind: 'push' | 'unlink'; handle: unknown; since: number }>();
   private poller: unknown = null;
   private readonly failures: Array<{ at: Date; message: string }> = [];
 
   constructor(
     private readonly sync: ProjectSync,
     private readonly root: string,
-    private readonly options: { debounceMs?: number; pollMs?: number; timers?: QueueTimers; log?: (message: string) => void } = {},
+    private readonly options: { debounceMs?: number; maxWaitMs?: number; pollMs?: number; timers?: QueueTimers; now?: () => number; log?: (message: string) => void } = {},
   ) {}
 
   private get timers(): QueueTimers { return this.options.timers ?? realTimers; }
-  private get debounce(): number { return this.options.debounceMs ?? 1500; }
+  private get debounce(): number { return this.options.debounceMs ?? 5000; }
+  private get maxWait(): number { return this.options.maxWaitMs ?? 60_000; }
+  private now(): number { return (this.options.now ?? Date.now)(); }
 
   /** Errors since the last call, so a status surface can show them instead of them vanishing. */
   drainFailures(): Array<{ at: Date; message: string }> { return this.failures.splice(0); }
@@ -67,12 +70,15 @@ export class ProjectSyncQueue {
   private schedule(rel: string, kind: 'push' | 'unlink', fire: () => void): void {
     const previous = this.pending.get(rel);
     if (previous) this.timers.clearTimeout(previous.handle);
+    // Continuous saves keep postponing the upload, but never past maxWait from the first one.
+    const since = previous?.kind === kind ? previous.since : this.now();
+    const delay = Math.max(0, Math.min(this.debounce, since + this.maxWait - this.now()));
     const handle = this.timers.setTimeout(() => {
       if (this.pending.get(rel)?.handle !== handle) return;
       this.pending.delete(rel);
       fire();
-    }, this.debounce);
-    this.pending.set(rel, { kind, handle });
+    }, delay);
+    this.pending.set(rel, { kind, handle, since });
   }
 
   onChanged(absolutePath: string): void {

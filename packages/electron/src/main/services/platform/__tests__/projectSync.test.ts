@@ -39,8 +39,16 @@ class FakeFiles implements RemoteFiles {
     this.files.set(id, this.stamp({ folder, name, deleted: false, versions: [], seq: 0 }));
     return { file_id: id, folder_id: folder, name, state: 'draft', current_version: null, revision: 'r' };
   }
+  /** The next upload is stored, but its answer never reaches the client (a dropped connection). */
+  loseNextAnswer = false;
   async uploadVersion(fileId: string, bytes: Buffer, _type: string, base: number) {
     const file = this.files.get(fileId)!;
+    if (this.loseNextAnswer && file.versions.length === base) {
+      this.loseNextAnswer = false;
+      file.versions.push(Buffer.from(bytes));
+      this.stamp(file);
+      throw new Error('socket hang up');
+    }
     if (file.versions.length !== base && sha256Digest(file.versions.at(-1) ?? Buffer.alloc(0)) !== sha256Digest(bytes)) {
       throw new VersionConflictError(fileId, 'version_conflict');
     }
@@ -138,6 +146,49 @@ describe('ProjectSync', () => {
     expect(s.drainNotices()[0]).toMatchObject({ kind: 'conflict-copy', path: copy, detail: 'plan.md' });
   });
 
+  it('recognises its own stored upload whose answer was lost, instead of treating it as a conflict', async () => {
+    const s = sync();
+    await s.load();
+    await write('leckeier.md', 'line one\n');
+    await s.pushPath('leckeier.md');
+    const [fileId] = remote.byName('leckeier.md')!;
+
+    remote.loseNextAnswer = true;
+    await write('leckeier.md', 'line one\nline two\n');
+    await expect(s.pushPath('leckeier.md')).rejects.toThrow('socket hang up');
+
+    // The poll sees the stored version before the member types again: nothing is rewritten.
+    await s.pull();
+    expect(await read('leckeier.md')).toBe('line one\nline two\n');
+
+    // The member keeps typing: the next save is just the next version.
+    await write('leckeier.md', 'line one\nline two changed\nline three\n');
+    await s.pushPath('leckeier.md');
+    expect(await read('leckeier.md')).toBe('line one\nline two changed\nline three\n');
+    expect(remote.files.get(fileId)!.versions.map(String)).toEqual([
+      'line one\n', 'line one\nline two\n', 'line one\nline two changed\nline three\n',
+    ]);
+    expect(remote.byName(conflictName('leckeier.md', 'owner', NOW))).toBeUndefined();
+    expect(s.drainNotices()).toEqual([]);
+  });
+
+  it('recognises its own lost upload when the member typed again before the next poll', async () => {
+    const s = sync();
+    await s.load();
+    await write('a.md', 'x\n');
+    await s.pushPath('a.md');
+    const [fileId] = remote.byName('a.md')!;
+    remote.loseNextAnswer = true;
+    await write('a.md', 'x\ny\n');
+    await expect(s.pushPath('a.md')).rejects.toThrow('socket hang up');
+    await write('a.md', 'X\ny\nz\n');
+    await s.pushPath('a.md');
+    await s.pull();
+    expect(await read('a.md')).toBe('X\ny\nz\n');
+    expect(remote.files.get(fileId)!.versions.map(String)).toEqual(['x\n', 'x\ny\n', 'X\ny\nz\n']);
+    expect(s.drainNotices()).toEqual([]);
+  });
+
   it('sends a rename as a rename, keeping the file id and its versions', async () => {
     const s = sync();
     await s.load();
@@ -211,17 +262,18 @@ describe('isIgnoredPath', () => {
 /** Timers the test fires by hand. */
 function manualTimers() {
   let next = 0;
+  const delays: number[] = [];
   const timeouts = new Map<number, () => void>();
   const intervals = new Map<number, () => void>();
   const timers: QueueTimers = {
-    setTimeout: (fn) => { const id = ++next; timeouts.set(id, fn); return id; },
+    setTimeout: (fn, ms) => { const id = ++next; timeouts.set(id, fn); delays.push(ms); return id; },
     clearTimeout: (id) => { timeouts.delete(id as number); },
     setInterval: (fn) => { const id = ++next; intervals.set(id, fn); return id; },
     clearInterval: (id) => { intervals.delete(id as number); },
   };
   const fireAll = () => { const due = [...timeouts.values()]; timeouts.clear(); for (const fn of due) fn(); };
   const tick = () => { for (const fn of intervals.values()) fn(); };
-  return { timers, fireAll, tick, pendingTimeouts: () => timeouts.size };
+  return { timers, fireAll, tick, delays, pendingTimeouts: () => timeouts.size };
 }
 
 describe('ProjectSyncQueue', () => {
@@ -239,6 +291,21 @@ describe('ProjectSyncQueue', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     await queue.idle();
     expect(remote.byName('draft.md')![1].versions.map(String)).toEqual(['abc']);
+  });
+
+  it('waits 5 s of quiet, but uploads a file saved without pause at least once a minute', async () => {
+    const s = sync();
+    await s.load();
+    const clock = manualTimers();
+    let now = 0;
+    const queue = new ProjectSyncQueue(s, root, { timers: clock.timers, now: () => now });
+    await write('long.md', 'a');
+    queue.onChanged(path.join(root, 'long.md'));
+    now = 57_000;
+    queue.onChanged(path.join(root, 'long.md'));
+    now = 61_000;
+    queue.onChanged(path.join(root, 'long.md'));
+    expect(clock.delays).toEqual([5000, 3000, 0]);
   });
 
   it('sends an unlink plus an add of the same bytes as a move', async () => {
