@@ -1,6 +1,6 @@
 # Alran files on Ottili Files: sync design (for approval, not built)
 
-Status: proposal, 2026-12-04. Nothing in this document is implemented yet.
+Status: approved by the owner on 2026-12-04; being built. Platform gaps checked on 2026-12-05 (below).
 
 ## Rule
 
@@ -68,3 +68,11 @@ Not uploaded: `node_modules/`, build output listed in `.gitignore`, `.alran-sync
 - A project-root binding: which folder belongs to which `/v2/projects` project.
 
 These are recorded in the inventory's "exists / partial / missing" column once checked.
+
+### Gap check (2026-12-05, Ottili-ONE/ottili-platform `origin/main` 3fc6c9030)
+
+| Gap | Result | Evidence | Plan |
+| --- | --- | --- | --- |
+| Change feed / "changed since" | missing | `GET /v2/files` accepts only `folder_id`; no cursor, no time filter, deleted files not listed (`services/gateway/src/domains/files.mjs`) | Add `GET /v2/files/changes?root_folder_id=&after=&limit=`: files and folders under one root (recursive), ordered by `(updated_at, id)`, deleted ones included as tombstones, `next_cursor`. Same read ACL and company scope as the listing. |
+| Optimistic concurrency on upload complete | missing | `POST /v2/files/{id}/uploads` takes media type and size; `.../complete` takes digest and parts only. No precondition anywhere. | Add optional `base_version` (integer, 0 = no version yet) to upload initiate, kept on the session; `complete` refuses with 409 `version_conflict` when the file's `current_version` moved. The precondition is the content version, not `revision`: `revision` also changes when a scan finishes (`services/files/src/index.mjs`, scan update), which would make every save after a scan look like a conflict. |
+| Project to root-folder binding | partial | `/v2/projects` has a free-form `metadata` object and an optimistic `revision` (`project_revision_required`); no Files link. | Reuse it: `metadata.alran.files_root_folder_id`, written with the project revision. Alran validates the folder through `GET /v2/files/folders/{id}` (company scope and ACL) every time it opens the project, so a stale or foreign id is refused, not trusted. No new table. |
