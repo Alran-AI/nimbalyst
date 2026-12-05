@@ -25,6 +25,7 @@ import {
 } from '../../../utils/appActionLinks';
 import { copyToClipboard } from '../../../utils/clipboard';
 import { MaterialSymbol } from '../../icons/MaterialSymbol';
+import { GenerativeUiWidget } from './GenerativeUiWidget';
 
 // Inject MarkdownRenderer styles once (for syntax highlighting, scrollbar, and overflow wrapper)
 const injectMarkdownRendererStyles = () => {
@@ -683,6 +684,13 @@ export const MarkdownRenderer = React.memo(function MarkdownRenderer({
       // rather than a `single-backtick` inline span - used to gate the
       // hover-visible copy button to fenced blocks only.
       const isFencedBlock = Boolean(isCodeBlock);
+
+      // A `generative-ui` fenced block is a self-contained HTML document the
+      // agent generated for this reply — render it as a sandboxed interactive
+      // widget, not syntax-highlighted source.
+      if (isFencedBlock && (className || '').split(/\s+/).includes('language-generative-ui')) {
+        return <GenerativeUiWidget code={codeString} />;
+      }
 
       // True inline code (backticks in text)
       if (inline) {
