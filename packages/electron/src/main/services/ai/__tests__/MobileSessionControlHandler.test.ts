@@ -11,7 +11,6 @@ const mocks = vi.hoisted(() => {
 
   return {
     provider,
-    deliverCodex: vi.fn(async () => ({ success: true, delivery: 'queued' })),
     getProvider: vi.fn(),
     getSession: vi.fn(),
     createMessage: vi.fn(),
@@ -25,7 +24,6 @@ const mocks = vi.hoisted(() => {
 
 vi.mock('../PromptAnswerReservation', () => ({ reservePromptAnswer: () => true }));
 
-vi.mock('../codexQuestionDelivery', () => ({ deliverCodexQuestionAnswer: mocks.deliverCodex }));
 
 vi.mock('electron', async () => ({
   app: (await import('../../../../../test-stubs/privateUserData')).testApp,
@@ -110,7 +108,7 @@ import { resolveExactVoicePromptResponse, resolveGitCommitWorkspacePath, resolve
 
 describe('MobileSessionControlHandler', () => {
   it('does not claim acceptance when neither persistence nor a provider or waiter accepts it', async () => {
-    mocks.getSession.mockResolvedValue({ provider: 'claude-code' });
+    mocks.getSession.mockResolvedValue({ provider: 'alran-code' });
     mocks.getProvider.mockReturnValue(null);
     mocks.createMessage.mockRejectedValue(new Error('disk unavailable'));
     const result = await resolveExactVoicePromptResponse('session-1', { promptType: 'ask_user_question', promptId: 'missing', response: { answers: { Scope: 'A' } } });
@@ -121,25 +119,13 @@ describe('MobileSessionControlHandler', () => {
     vi.clearAllMocks();
     mocks.provider.resolveAskUserQuestion.mockReturnValue(true);
     mocks.ipcListenerCount.mockReturnValue(0);
-    mocks.getSession.mockResolvedValue({ provider: 'openai-codex' });
+    mocks.getSession.mockResolvedValue({ provider: 'alran-code' });
     mocks.createMessage.mockResolvedValue(undefined);
     mocks.getProvider.mockImplementation((providerType: string, sessionId: string) =>
-      providerType === 'openai-codex' && sessionId === 'session-1' ? mocks.provider : null,
+      providerType === 'alran-code' && sessionId === 'session-1' ? mocks.provider : null,
     );
   });
 
-  it('routes Codex answers through turn-owned delivery instead of provider or IPC listener guesses', async () => {
-    resolveVoicePromptResponse('session-1', {
-      promptType: 'ask_user_question', promptId: 'nimtc|exec-q|100|1',
-      response: { answers: { Scope: 'Everything' }, cancelled: false },
-    });
-    await vi.waitFor(() => expect(mocks.deliverCodex).toHaveBeenCalledWith('session-1', 'nimtc|exec-q|100|1', {
-      answers: { Scope: 'Everything' }, cancelled: false, respondedBy: 'mobile',
-    }));
-    expect(mocks.provider.resolveAskUserQuestion).not.toHaveBeenCalled();
-    expect(mocks.ipcEmit).not.toHaveBeenCalled();
-    expect(mocks.onPromptResolved).toHaveBeenCalledWith('session-1');
-  });
 
   it('uses a native worktree path for mobile commit execution', () => {
     expect(resolveGitCommitWorkspacePath({
@@ -164,7 +150,7 @@ describe('MobileSessionControlHandler', () => {
   });
 
   it('uses the session provider and always persists the mobile response', async () => {
-    mocks.getSession.mockResolvedValue({ provider: 'claude-code' });
+    mocks.getSession.mockResolvedValue({ provider: 'alran-code' });
     mocks.getProvider.mockReturnValue(mocks.provider);
     resolveVoicePromptResponse('session-1', {
       promptType: 'ask_user_question',
@@ -179,7 +165,7 @@ describe('MobileSessionControlHandler', () => {
       expect(mocks.createMessage).toHaveBeenCalledTimes(1);
     });
 
-    expect(mocks.getProvider).toHaveBeenCalledWith('claude-code', 'session-1');
+    expect(mocks.getProvider).toHaveBeenCalledWith('alran-code', 'session-1');
     expect(mocks.provider.resolveAskUserQuestion).toHaveBeenCalledWith(
       'call_question_123',
       { Scope: 'Everything' },
@@ -188,7 +174,7 @@ describe('MobileSessionControlHandler', () => {
     );
     expect(mocks.createMessage).toHaveBeenCalledWith(expect.objectContaining({
       sessionId: 'session-1',
-      source: 'claude-code',
+      source: 'alran-code',
       direction: 'output',
       content: expect.any(String),
     }));
@@ -203,7 +189,7 @@ describe('MobileSessionControlHandler', () => {
   });
 
   it('wakes the MCP waiter even when the provider consumes the response', async () => {
-    mocks.getSession.mockResolvedValue({ provider: 'claude-code' });
+    mocks.getSession.mockResolvedValue({ provider: 'alran-code' });
     mocks.getProvider.mockReturnValue(mocks.provider);
     mocks.ipcListenerCount.mockImplementation((channel: string) =>
       channel === 'ask-user-question-response:session-1:call_question_123' ? 1 : 0,
@@ -233,7 +219,7 @@ describe('MobileSessionControlHandler', () => {
   });
 
   it('persists the response when no in-process provider is available', async () => {
-    mocks.getSession.mockResolvedValue({ provider: 'claude-code' });
+    mocks.getSession.mockResolvedValue({ provider: 'alran-code' });
     mocks.getProvider.mockReturnValue(mocks.provider);
     mocks.getProvider.mockReturnValue(null);
 
@@ -261,9 +247,9 @@ describe('MobileSessionControlHandler', () => {
   it('routes exit_plan_mode through the real provider capability', async () => {
     // ClaudeCodeProvider is currently the only production provider that
     // advertises ExitPlanMode confirmation support.
-    mocks.getSession.mockResolvedValue({ provider: 'claude-code' });
+    mocks.getSession.mockResolvedValue({ provider: 'alran-code' });
     mocks.getProvider.mockImplementation((providerType: string, sessionId: string) =>
-      providerType === 'claude-code' && sessionId === 'session-1' ? mocks.provider : null,
+      providerType === 'alran-code' && sessionId === 'session-1' ? mocks.provider : null,
     );
     resolveVoicePromptResponse('session-1', {
       promptType: 'exit_plan_mode',
@@ -279,7 +265,7 @@ describe('MobileSessionControlHandler', () => {
       expect(mocks.provider.resolveExitPlanModeConfirmation).toHaveBeenCalledTimes(1);
     });
 
-    expect(mocks.getProvider).toHaveBeenCalledWith('claude-code', 'session-1');
+    expect(mocks.getProvider).toHaveBeenCalledWith('alran-code', 'session-1');
     expect(mocks.provider.resolveExitPlanModeConfirmation).toHaveBeenCalledWith(
       'call_plan_123',
       { approved: true, clearContext: true, feedback: 'lgtm' },
@@ -290,7 +276,7 @@ describe('MobileSessionControlHandler', () => {
   });
 
   it('persists before waking provider and IPC consumers', async () => {
-    mocks.getSession.mockResolvedValue({ provider: 'claude-code' });
+    mocks.getSession.mockResolvedValue({ provider: 'alran-code' });
     mocks.getProvider.mockReturnValue(mocks.provider);
     mocks.ipcListenerCount.mockImplementation((channel: string) =>
       channel === 'ask-user-question-response:session-1:call_ordered' ? 1 : 0,
@@ -316,7 +302,7 @@ describe('MobileSessionControlHandler', () => {
   });
 
   it('continues notification cleanup when an IPC listener throws', async () => {
-    mocks.getSession.mockResolvedValue({ provider: 'claude-code' });
+    mocks.getSession.mockResolvedValue({ provider: 'alran-code' });
     mocks.getProvider.mockReturnValue(mocks.provider);
     mocks.ipcListenerCount.mockReturnValue(1);
     mocks.ipcEmit.mockImplementationOnce(() => {
@@ -339,7 +325,7 @@ describe('MobileSessionControlHandler', () => {
     expect(mocks.provider.resolveAskUserQuestion).toHaveBeenCalledTimes(1);
   });
 
-  it('resolves tool_permission against the session provider (not hardcoded claude-code)', async () => {
+  it('resolves tool_permission against the session provider', async () => {
     resolveVoicePromptResponse('session-1', {
       promptType: 'tool_permission',
       promptId: 'call_perm_123',
@@ -353,8 +339,7 @@ describe('MobileSessionControlHandler', () => {
       expect(mocks.provider.resolveToolPermission).toHaveBeenCalledTimes(1);
     });
 
-    expect(mocks.getProvider).toHaveBeenCalledWith('openai-codex', 'session-1');
-    expect(mocks.getProvider).not.toHaveBeenCalledWith('claude-code', 'session-1');
+    expect(mocks.getProvider).toHaveBeenCalledWith('alran-code', 'session-1');
     expect(mocks.provider.resolveToolPermission).toHaveBeenCalledWith(
       'call_perm_123',
       { decision: 'allow', scope: 'once' },
@@ -364,43 +349,15 @@ describe('MobileSessionControlHandler', () => {
     expect(mocks.onPromptResolved).toHaveBeenCalledWith('session-1');
   });
 
-  it('resolves tool_permission against an opencode provider (provider-agnostic guard)', async () => {
-    mocks.getSession.mockResolvedValue({ provider: 'opencode' });
-    mocks.getProvider.mockImplementation((providerType: string, sessionId: string) =>
-      providerType === 'opencode' && sessionId === 'session-1' ? mocks.provider : null,
-    );
 
-    resolveVoicePromptResponse('session-1', {
-      promptType: 'tool_permission',
-      promptId: 'call_perm_oc',
-      response: {
-        decision: 'allow',
-        scope: 'session',
-      },
-    });
-
-    await vi.waitFor(() => {
-      expect(mocks.provider.resolveToolPermission).toHaveBeenCalledTimes(1);
-    });
-
-    expect(mocks.getProvider).toHaveBeenCalledWith('opencode', 'session-1');
-    expect(mocks.getProvider).not.toHaveBeenCalledWith('claude-code', 'session-1');
-    expect(mocks.provider.resolveToolPermission).toHaveBeenCalledWith(
-      'call_perm_oc',
-      { decision: 'allow', scope: 'session' },
-      'session-1',
-      'mobile',
-    );
-  });
-
-  it('recovers ask_user_question on an opencode session via MCP + DB fallback (no in-process resolver)', async () => {
+  it('recovers ask_user_question on an Alran Code session via MCP + DB fallback (no in-process resolver)', async () => {
     // OpenCodeProvider extends BaseAgentProvider but does NOT implement
     // resolveAskUserQuestion — so this prompt must still be delivered by the
     // provider-agnostic MCP waiter + durable DB row, keyed to the real provider.
-    const opencodeProvider = { resolveToolPermission: vi.fn() };
-    mocks.getSession.mockResolvedValue({ provider: 'opencode' });
+    const sessionProvider = { resolveToolPermission: vi.fn() };
+    mocks.getSession.mockResolvedValue({ provider: 'alran-code' });
     mocks.getProvider.mockImplementation((providerType: string, sessionId: string) =>
-      providerType === 'opencode' && sessionId === 'session-1' ? opencodeProvider : null,
+      providerType === 'alran-code' && sessionId === 'session-1' ? sessionProvider : null,
     );
     mocks.ipcListenerCount.mockImplementation((channel: string) =>
       channel === 'ask-user-question-response:session-1:call_question_oc' ? 1 : 0,
@@ -419,7 +376,7 @@ describe('MobileSessionControlHandler', () => {
       expect(mocks.createMessage).toHaveBeenCalledTimes(1);
     });
 
-    // No in-process AskUserQuestion resolver on opencode, so the shared mock's
+    // No in-process AskUserQuestion resolver here, so the shared mock's
     // resolver is never touched.
     expect(mocks.provider.resolveAskUserQuestion).not.toHaveBeenCalled();
     // MCP waiter woken independently...
@@ -430,12 +387,12 @@ describe('MobileSessionControlHandler', () => {
     );
     // ...and the durable row is persisted under the real provider.
     expect(mocks.createMessage).toHaveBeenCalledWith(expect.objectContaining({
-      source: 'opencode',
+      source: 'alran-code',
     }));
   });
 
   it('preserves mobile attribution when cancelling a provider question', async () => {
-    mocks.getSession.mockResolvedValue({ provider: 'claude-code' });
+    mocks.getSession.mockResolvedValue({ provider: 'alran-code' });
     mocks.getProvider.mockReturnValue(mocks.provider);
     resolveVoicePromptResponse('session-1', {
       promptType: 'ask_user_question',

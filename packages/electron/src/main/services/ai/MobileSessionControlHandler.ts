@@ -588,6 +588,15 @@ async function handleToolPermissionResponse(
       provider.resolveToolPermission(promptId, response, sessionId, 'mobile');
       return true;
     },
+    // Also the reservation key: without it the answer is refused before any
+    // stage runs, so a permission answered on the phone never reached the agent.
+    ipcPayload: {
+      requestId: promptId,
+      sessionId,
+      decision: response.decision,
+      scope: response.scope,
+      respondedBy: 'mobile',
+    },
     dbRecord: buildToolPermissionResponseRecord({
       requestId: promptId,
       answer: response,
