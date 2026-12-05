@@ -6,6 +6,7 @@
  * Supports resizable width and collapse/expand functionality.
  */
 
+import { isAvailableAgentProvider } from '../../utils/availableProvider';
 import React, { useRef, useEffect, useState, useCallback, forwardRef, useImperativeHandle, useMemo } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
@@ -259,6 +260,8 @@ export const ChatSidebar = forwardRef<ChatSidebarRef, ChatSidebarProps>(({
             if (s.agentRole === 'meta-agent') return false;
             if (s.worktreeId) return false;
             if (isWorkstreamContainer(s)) return false;
+            // A session of a removed agent is history; continue in a new Alran Code session.
+            if (!isAvailableAgentProvider(s.provider)) return false;
             return true;
           });
 

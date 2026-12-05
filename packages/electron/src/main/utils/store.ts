@@ -28,6 +28,7 @@ import {
 } from '../../shared/orgProjectWalk';
 import { omitModelsField } from '@alran/runtime/ai/server/utils/modelConfigUtils';
 import { planWorkstreamStatePrune } from './workstreamStatePrune';
+import { usableModelId } from './usableModelId';
 import type { WorktreeDefaultBaseSetting } from '../services/worktreeBaseBranch';
 
 // Theme can be a built-in theme or an extension theme ID (format: "extensionId:themeId")
@@ -2088,7 +2089,7 @@ export function setDeveloperMode(enabled: boolean): void {
 
 // Default AI Model Settings
 export function getDefaultAIModel(): string | undefined {
-  return getAppStore().get('defaultAIModel');
+  return usableModelId(getAppStore().get('defaultAIModel'));
 }
 
 export function setDefaultAIModel(model: string): void {
