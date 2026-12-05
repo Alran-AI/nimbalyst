@@ -148,6 +148,36 @@ export const WorkspaceManager: React.FC = () => {
   const [operationInProgress, setOperationInProgress] = useState(false);
   const [operationLabel, setOperationLabel] = useState('Moving project...');
   const [operationError, setOperationError] = useState<string | null>(null);
+  // Projects of the member's company on the Ottili Platform; each opens as a working copy synced
+  // with Ottili Files. Empty and hidden outside the browser build (no Platform connection).
+  const [platformProjects, setPlatformProjects] = useState<Array<{ projectId: string; name: string; description: string }>>([]);
+  const [openingPlatformProject, setOpeningPlatformProject] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const api = window.electronAPI.platformProjects;
+    if (!api) return;
+    api.list().then((result) => {
+      if (!alive) return;
+      if (result.success) setPlatformProjects(result.projects);
+      else setOperationError(`Ottili Platform projects could not be loaded: ${result.error}`);
+    }).catch((error: unknown) => {
+      if (alive) setOperationError(`Ottili Platform projects could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+    });
+    return () => { alive = false; };
+  }, []);
+
+  const handleOpenPlatformProject = async (projectId: string, name: string) => {
+    setOperationError(null);
+    setOpeningPlatformProject(projectId);
+    try {
+      const result = await window.electronAPI.platformProjects.open(projectId);
+      if (!result.success) setOperationError(`Could not open ${name}: ${result.error}`);
+    } catch (error) {
+      setOperationError(`Could not open ${name}: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      setOpeningPlatformProject(null);
+    }
+  };
 
   // Background moves (see projectMoveListeners). A finished job is handled
   // once: refresh the list on success, surface the error on failure.
@@ -660,6 +690,28 @@ export const WorkspaceManager: React.FC = () => {
         </div>
 
         <div className="workspaces-list nim-scrollbar flex-1 overflow-y-auto overflow-x-hidden p-2 [-webkit-app-region:no-drag] flex flex-col">
+          {platformProjects.length > 0 && (
+            <div className="workspace-manager-platform-projects pb-2 mb-2 border-b border-[var(--nim-border)] shrink-0" data-testid="workspace-manager-platform-projects">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--nim-text-faint)] m-0 px-2 py-1">Ottili Platform projects</h3>
+              {platformProjects.map((project) => (
+                <button
+                  type="button"
+                  key={project.projectId}
+                  className="workspace-item workspace-manager-platform-project flex w-full gap-2 py-1.5 px-2 mb-0.5 rounded cursor-pointer transition-colors duration-100 border-none bg-transparent items-center text-left hover:bg-[var(--nim-bg-hover)] disabled:cursor-wait disabled:opacity-60"
+                  data-testid="workspace-manager-platform-project"
+                  disabled={openingPlatformProject !== null}
+                  onClick={() => handleOpenPlatformProject(project.projectId, project.name)}
+                >
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[13px] font-medium text-[var(--nim-text)] truncate">{project.name}</span>
+                    <span className="block text-[11px] text-[var(--nim-text-faint)] truncate">
+                      {openingPlatformProject === project.projectId ? 'Syncing from Ottili Files...' : project.description || 'Files in Ottili Files'}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
           {!loading && workspaces.length > 0 && (
             <div className="search-container pb-2 shrink-0">
               <input

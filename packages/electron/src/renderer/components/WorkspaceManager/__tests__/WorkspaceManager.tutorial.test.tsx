@@ -14,6 +14,8 @@ const startTutorial = vi.fn();
 const getTutorialStatus = vi.fn();
 const getRecentWorkspaces = vi.fn();
 const getWorkspaceStats = vi.fn();
+const listPlatformProjects = vi.fn();
+const openPlatformProject = vi.fn();
 
 (window as unknown as { electronAPI: unknown }).electronAPI = {
   getResolvedThemeSync: () => "dark",
@@ -26,11 +28,16 @@ const getWorkspaceStats = vi.fn();
     getStatus: getTutorialStatus,
     start: startTutorial,
   },
+  platformProjects: {
+    list: listPlatformProjects,
+    open: openPlatformProject,
+  },
 };
 
 const { WorkspaceManager } = await import("../WorkspaceManager");
 
 beforeEach(() => {
+  listPlatformProjects.mockResolvedValue({ success: true, available: false, projects: [] });
   getRecentWorkspaces.mockResolvedValue([]);
   getTutorialStatus.mockResolvedValue({ success: true, exists: false });
   getWorkspaceStats.mockResolvedValue({
@@ -141,5 +148,41 @@ describe("WorkspaceManager tutorial actions", () => {
     expect(
       await screen.findByText("Tutorial template directory does not exist")
     ).not.toBeNull();
+  });
+});
+
+describe("WorkspaceManager Ottili Platform projects", () => {
+  it("lists the company's projects and opens one as a synced working copy", async () => {
+    listPlatformProjects.mockResolvedValue({
+      success: true,
+      available: true,
+      projects: [{ projectId: "proj_01ABCDEFGHJKMNPQRSTV", name: "Website", description: "", updatedAt: "" }],
+    });
+    openPlatformProject.mockResolvedValue({ success: true, workspacePath: "/home/alran/projects/proj_01ABCDEFGHJKMNPQRSTV" });
+
+    render(<WorkspaceManager />);
+    const row = await screen.findByTestId("workspace-manager-platform-project");
+    expect(row.textContent).toContain("Website");
+    fireEvent.click(row);
+    await waitFor(() => expect(openPlatformProject).toHaveBeenCalledWith("proj_01ABCDEFGHJKMNPQRSTV"));
+  });
+
+  it("says why a project did not open instead of doing nothing", async () => {
+    listPlatformProjects.mockResolvedValue({
+      success: true,
+      available: true,
+      projects: [{ projectId: "proj_01ABCDEFGHJKMNPQRSTV", name: "Website", description: "", updatedAt: "" }],
+    });
+    openPlatformProject.mockResolvedValue({ success: false, error: "folder_not_found" });
+
+    render(<WorkspaceManager />);
+    fireEvent.click(await screen.findByTestId("workspace-manager-platform-project"));
+    await screen.findByText("Could not open Website: folder_not_found");
+  });
+
+  it("shows no Platform section when the instance has no Platform connection", async () => {
+    render(<WorkspaceManager />);
+    await waitFor(() => expect(listPlatformProjects).toHaveBeenCalled());
+    expect(screen.queryByTestId("workspace-manager-platform-projects")).toBeNull();
   });
 });

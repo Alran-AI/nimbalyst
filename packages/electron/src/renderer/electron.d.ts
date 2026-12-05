@@ -686,6 +686,22 @@ interface ElectronAPI {
   };
 
   // Workspace Manager operations
+  platformProjects: {
+    list(): Promise<
+      | { success: true; available: boolean; projects: Array<{ projectId: string; name: string; description: string; updatedAt: string }> }
+      | { success: false; error: string }
+    >;
+    open(projectId: string): Promise<{ success: true; workspacePath: string } | { success: false; error: string }>;
+    syncStatus(workspacePath: string): Promise<{
+      projectId: string;
+      workspacePath: string;
+      cursor: number;
+      trackedFiles: number;
+      notices: Array<{ kind: string; path: string; detail?: string }>;
+      failures: Array<{ at: string; message: string }>;
+    } | null>;
+  };
+
   workspaceManager: {
     getRecentWorkspaces: () => Promise<any[]>;
     getWorkspaceStats: (workspacePath: string) => Promise<any>;

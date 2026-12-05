@@ -881,6 +881,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
     getOpenWorkspaces: () => ipcRenderer.invoke('workspace-manager:get-open-workspaces') as Promise<string[]>,
   },
 
+  // Ottili Platform projects, opened as working copies synced with Ottili Files.
+  platformProjects: {
+    list: () => ipcRenderer.invoke('platform-projects:list'),
+    open: (projectId: string) => ipcRenderer.invoke('platform-projects:open', projectId),
+    syncStatus: (workspacePath: string) => ipcRenderer.invoke('platform-projects:sync-status', workspacePath),
+  },
+
   tutorial: {
     getStatus: () =>
       ipcRenderer.invoke('tutorial:get-status') as Promise<TutorialStatusResult>,

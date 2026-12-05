@@ -1,0 +1,92 @@
+/**
+ * Runs the working-copy sync of every Platform project this instance has open.
+ *
+ * Opening a project builds (or resumes) its working copy from Ottili Files before the window opens,
+ * then follows local changes through the shared workspace watcher and remote changes through the
+ * change feed. Status (conflicts, files kept local, failures) is kept per project for the UI.
+ */
+import * as fs from 'node:fs/promises';
+import * as ottiliFiles from './ottiliFiles';
+import { ProjectSync, type SyncNotice } from './projectSync';
+import { ProjectSyncQueue } from './projectSyncQueue';
+import type { OpenedProject } from './platformProjects';
+import * as workspaceEventBus from '../../file/WorkspaceEventBus';
+
+export interface ProjectSyncStatus {
+  projectId: string;
+  workspacePath: string;
+  cursor: number;
+  trackedFiles: number;
+  notices: SyncNotice[];
+  failures: Array<{ at: string; message: string }>;
+}
+
+interface Running {
+  projectId: string;
+  sync: ProjectSync;
+  queue: ProjectSyncQueue;
+  notices: SyncNotice[];
+  failures: Array<{ at: string; message: string }>;
+}
+
+const SUBSCRIBER = 'alran-ottili-files-sync';
+const running = new Map<string, Running>();
+
+export async function startProjectSync(
+  opened: OpenedProject,
+  memberLabel: string,
+  log: (message: string) => void,
+): Promise<void> {
+  if (running.has(opened.workingCopy)) return;
+  await fs.mkdir(opened.workingCopy, { recursive: true });
+  const sync = new ProjectSync({
+    root: opened.workingCopy,
+    rootFolderId: opened.rootFolderId,
+    remote: ottiliFiles,
+    memberLabel,
+    log,
+  });
+  await sync.load();
+  // The first pull decides what the window opens on, so it runs (and may fail) before the window.
+  await sync.pull();
+  const queue = new ProjectSyncQueue(sync, opened.workingCopy, { log });
+  const state: Running = { projectId: opened.project.project_id, sync, queue, notices: sync.drainNotices(), failures: [] };
+  running.set(opened.workingCopy, state);
+  await workspaceEventBus.subscribe(opened.workingCopy, SUBSCRIBER, {
+    onAdd: (filePath) => queue.onChanged(filePath),
+    onChange: (filePath) => queue.onChanged(filePath),
+    onUnlink: (filePath) => queue.onRemoved(filePath),
+  });
+  queue.startPolling();
+}
+
+export async function stopProjectSync(workspacePath: string): Promise<void> {
+  const state = running.get(workspacePath);
+  if (!state) return;
+  running.delete(workspacePath);
+  workspaceEventBus.unsubscribe(workspacePath, SUBSCRIBER);
+  state.queue.stop();
+  await state.queue.idle();
+}
+
+export function getProjectSyncStatus(workspacePath: string): ProjectSyncStatus | null {
+  const state = running.get(workspacePath);
+  if (!state) return null;
+  state.notices.push(...state.sync.drainNotices());
+  state.failures.push(...state.queue.drainFailures().map((failure) => ({ at: failure.at.toISOString(), message: failure.message })));
+  // Bounded: the newest 200 of each are enough to show and to act on.
+  state.notices.splice(0, Math.max(0, state.notices.length - 200));
+  state.failures.splice(0, Math.max(0, state.failures.length - 200));
+  return {
+    projectId: state.projectId,
+    workspacePath,
+    cursor: state.sync.state.cursor,
+    trackedFiles: Object.keys(state.sync.state.files).length,
+    notices: [...state.notices],
+    failures: [...state.failures],
+  };
+}
+
+export function isPlatformProjectWorkspace(workspacePath: string): boolean {
+  return running.has(workspacePath);
+}
