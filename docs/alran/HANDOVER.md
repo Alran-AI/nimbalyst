@@ -39,7 +39,7 @@ Order 0.1, 0.2, 0.3, 0.4, then the rest. Each item has an evidence file here.
 - [x] 0.2 Idle shutdown keeps running agent sessions alive and stops afterwards (`STAGE0-2-IDLE.md`). `ALRAN_HOST_IDLE_SECONDS` is 900.
 - [x] 0.3 Identity: authorship and the Account panel use the Ottili member; the name is saved in the Ottili profile (`STAGE0-3-IDENTITY.md`). Also fixed: the welcome dialog came back on every reload.
 - [x] 0.4 Errors: `onAuthStateChange` gone, tracker items without a shared tracker show "lokal" instead of "Sync pending", the agent names itself Alran in the web app, Platform projects show their name instead of the `proj_` id (`STAGE0-4-ERRORS.md`). The trust dialog was not seen live (unit test only).
-- [ ] 0.5 Memory and start time per instance
+- [x] 0.5 Memory and start time per instance: socket ready in under 1 s, app usable after 8 to 9 s cold and 4 to 5 s on reload; about 0.5 GiB peak at start, 0.2 to 0.45 GiB idle (`STAGE0-5-RESOURCES.md`). Measured while the test gate ran.
 - [ ] 0.6 Task contract proposal (document only, for the owner)
 - [ ] 0.7 Merge into main, remove packages/web
 
@@ -74,7 +74,7 @@ Ottili Files bytes are in Hetzner Object Storage since 2026-12-05: bucket `ott`,
 
 ## Known gaps
 
-- Built-in extensions are not built (`dist/` missing) and extension modules are loaded from disk paths the browser cannot fetch: needs the extension build and an HTTP route for extension assets.
+- Built-in extensions are not built (`dist/` missing) and extension modules are loaded from disk paths the browser cannot fetch: needs the extension build and an HTTP route for extension assets. The host build also lacks `extensionBackendBootstrap.js`, so every built-in extension backend (memory engine, crew runtime, knowledge curator, run manager, GitHub issues importer) fails to start in each instance.
 - Secondary windows (team management, usage report, database browser) open as hidden windows in the instance; the browser has no tab for them yet.
 - Instance state (SQLite, settings store) lives in the member's sandbox directory; chat history and settings move to the Platform in tasks 5 and 6.
 - The instance reaches the Platform only through `platform.sock` in its run directory (`web-host/platformGate.mjs`): the door adds the member's own live session, refuses `/v2/auth/*` and path traversal, and strips cookies. The instance never holds a Platform credential.
