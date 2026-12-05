@@ -355,7 +355,7 @@ Produce a structured plan that:
 
 When you're done, ask me which phase to start with.
 
-## Plan in Fresh Opus Session
+## Plan in Fresh Session
 launch: new-session
 model: alran-code:default
 foreground: true

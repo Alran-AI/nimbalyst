@@ -156,9 +156,9 @@ Look at the file and tell me what you think.
     });
 
     it('parses a full launcher config and strips it from the body', () => {
-      const content = `## Plan in a fresh Opus session
+      const content = `## Plan in a fresh session
 launch: new-session
-model: claude-code:opus
+model: alran-code:default
 foreground: true
 autoSubmit: false
 worktree: true
@@ -170,7 +170,7 @@ Look at the originating session and propose a new plan.
       expect(actions).toHaveLength(1);
       expect(actions[0].config).toEqual({
         launch: 'new-session',
-        model: 'claude-code:opus',
+        model: 'alran-code:default',
         foreground: true,
         autoSubmit: false,
         worktree: true,
@@ -180,13 +180,13 @@ Look at the originating session and propose a new plan.
 
     it('parses effort and falls back with a diagnostic on an unknown level', () => {
       const ok = parseActionPromptsFile(`## A
-model: claude-code:sonnet
+model: alran-code:default
 effort: Medium
 
 Body.
 `);
       expect(ok.diagnostics).toEqual([]);
-      expect(ok.actions[0].config).toMatchObject({ model: 'claude-code:sonnet', effort: 'medium' });
+      expect(ok.actions[0].config).toMatchObject({ model: 'alran-code:default', effort: 'medium' });
 
       const bad = parseActionPromptsFile(`## B
 effort: turbo
@@ -259,20 +259,18 @@ Body here.
       expect(diagnostics.some((d) => d.code === 'invalid-model')).toBe(true);
     });
 
-    it('accepts provider-prefixed model ids that contain slashes (e.g. opencode)', () => {
-      const content = `## OpenCode model
+    it('accepts Alran Code model ids that contain slashes', () => {
+      const content = `## Routed model
 launch: new-session
-model: opencode:anthropic/claude-sonnet-4-5-20250929
+model: alran-code:anthropic/claude-sonnet-4-5-20250929
 
 Body.
 `;
       const { actions, diagnostics } = parseActionPromptsFile(content);
-      // The parser used to hardcode a regex without slashes, which rejected
-      // legitimate opencode-style model ids. Now we defer to
-      // ModelIdentifier.tryParse, which accepts arbitrary model strings for
-      // generic providers.
+      // The parser defers to ModelIdentifier.tryParse, which accepts any
+      // Alran Code model string, slashes included.
       expect(diagnostics.filter((d) => d.code === 'invalid-model')).toEqual([]);
-      expect(actions[0].config?.model).toBe('opencode:anthropic/claude-sonnet-4-5-20250929');
+      expect(actions[0].config?.model).toBe('alran-code:anthropic/claude-sonnet-4-5-20250929');
     });
 
     it('rejects an invalid launch value but keeps other keys', () => {
@@ -316,16 +314,28 @@ More body.
       );
     });
 
-    it('accepts capitalized models like claude-code:Opus-4.6', () => {
+    it('accepts capitalized models like alran-code:GPT-5.1', () => {
       const content = `## Variant model
 launch: new-session
-model: claude-code:opus-4-6
+model: alran-code:GPT-5.1
 
 Body.
 `;
       const { actions, diagnostics } = parseActionPromptsFile(content);
       expect(diagnostics).toEqual([]);
-      expect(actions[0].config?.model).toBe('claude-code:opus-4-6');
+      expect(actions[0].config?.model).toBe('alran-code:GPT-5.1');
+    });
+
+    it('rejects a model of a removed agent and inherits the parent model instead', () => {
+      const content = `## Removed agent
+launch: new-session
+model: claude-code:opus
+
+Body.
+`;
+      const { actions, diagnostics } = parseActionPromptsFile(content);
+      expect(diagnostics.map((d) => d.code)).toEqual(['invalid-model']);
+      expect(actions[0].config?.model).toBeUndefined();
     });
   });
 
@@ -334,10 +344,10 @@ Body.
 
     expect(diagnostics).toEqual([]);
 
-    const planningLauncher = actions.find((action) => action.id === 'plan-in-fresh-opus-session');
+    const planningLauncher = actions.find((action) => action.id === 'plan-in-fresh-session');
     expect(planningLauncher?.config).toEqual({
       launch: 'new-session',
-      model: 'claude-code:opus',
+      model: 'alran-code:default',
       foreground: true,
       autoSubmit: true,
       worktree: false,
