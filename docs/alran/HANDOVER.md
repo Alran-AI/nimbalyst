@@ -1,6 +1,6 @@
 # Alran in the browser on the Ottili Platform: handover
 
-Updated: 2026-12-04 23:55 (Europe/Berlin). Branch `feat/alran-renderer-browser-20261204`, worktree `/ottili/work/worktrees/nimbalyst/alran-renderer-browser-20261204`.
+Updated: 2026-12-05 11:15 (Europe/Berlin). Branch `feat/alran-renderer-browser-20261204`, worktree `/ottili/work/worktrees/nimbalyst/alran-renderer-browser-20261204`.
 
 ## Goal (owner, 2026-12-04)
 
@@ -9,16 +9,20 @@ The real Nimbalyst renderer, named Alran, runs in the browser and is coupled ful
 ## Checklist (done = used in the running app as a signed-in member)
 
 - [x] Real renderer boots in the browser (Milestone 1): Project Manager (`m1-boot.png`), the tutorial project window in Agent mode after onboarding and a reload (`m1-agent-mode-after-reload.png`, onboarding stayed done), Project Manager listing the project (`m1-project-manager-recent.png`). Served over HTTPS at https://ottiliserver02.tailf3a9d6.ts.net:18490 (Tailnet).
-- [ ] Login (Platform OIDC; the local test world uses the door's development password form)
-- [ ] Agent harness: Alran Code only (Claude Code, Codex and the other agents removed, with their settings, onboarding and UI entries)
-- [ ] Agent mode: start a run, see the transcript, answer permissions
-- [ ] Chat histories persist and reappear after reload and after an instance restart
-- [ ] Files mode: project files from Ottili Files (sync design in FILES-SYNC-DESIGN.md, awaiting approval)
-- [ ] Settings persist across reload
-- [ ] Memory
-- [ ] Plugin Library (Alran Code store)
-- [ ] Desktop-only features hidden or disabled by capability flag
-- [ ] App started, URL handed over
+- [x] Login: the door signs the member in with the Platform (the local test world uses the door's development password form). Inside the app the Account panel and the user menu show the Platform member, read live from `GET /v2/profile` through the member's gate (`t3-settings-account-platform.png`, `t3-user-menu-platform-account.png`). Stytch and PostHog are removed from the code; the `posthog-js` and `posthog-node` package entries still have to go (lockfile).
+- [x] Agent harness: Alran Code is the only agent in the runtime, main process and UI; Settings > Agent lists Alran Code only and the chat uses "Alran Code default" (`t2-settings-alran-code-only.png`). Stored models and sessions of removed agents fall back to Alran Code.
+- [ ] Agent mode: start a real Alran Code run in the browser, see the transcript, answer a permission (not yet proven after the harness change)
+- [ ] Chat histories on the Platform (agent-governance sessions, turns, events; permissions via /v2/alran/sessions/{id}/permissions)
+- [ ] Files mode: project files from Ottili Files (FILES-SYNC-DESIGN.md approved; gap check recorded there; Platform additions not built yet)
+- [ ] Settings on the Platform (alran-workspace), persisting across reload and instance restart
+- [ ] Memory (/v2/agent-memory)
+- [ ] Plugin and Skill Library
+- [ ] Desktop-only features hidden or disabled by capability flag (partly: `nimbalystCollab` hides organization, mobile sync, shared links and Cloudflare sandboxes)
+- [ ] Built-in extensions built and served over HTTP; secondary windows as tabs; context menus in the browser
+- [ ] packages/web removed
+- [x] App started, URL handed over (https://ottiliserver02.tailf3a9d6.ts.net:18490, Tailnet only)
+
+Unit test gate (2026-12-05): `pnpm typecheck` passes and the full vitest suite passes (2032 files, 17162 tests). It had hung because the root vitest config had lost the Electron setup, the `electron-log/renderer` stub and the node-only routing when PR #1 removed the desktop package; restored on 2026-12-05. Tests that asserted removed providers, Stytch or PostHog were rewritten for Alran Code or removed with their feature.
 
 ## Architecture as built
 
@@ -41,13 +45,12 @@ cd web-host && ALRAN_PLATFORM_URL=http://127.0.0.1:<gateway> ALRAN_PUBLIC_URL=ht
 
 better-sqlite3 must be built for Node (`npm run build-release` in `node_modules/better-sqlite3`).
 
-## Known gaps after Milestone 1
+## Known gaps
 
 - Built-in extensions are not built (`dist/` missing) and extension modules are loaded from disk paths the browser cannot fetch: needs the extension build and an HTTP route for extension assets.
 - Secondary windows (team management, usage report, database browser) open as hidden windows in the instance; the browser has no tab for them yet.
-- The renderer still lists Claude Code, Codex and other agents; harness removal is the next work item.
-- Instance state (SQLite, settings store) lives in the member's sandbox directory; chat history and settings move to the Platform in the next steps.
-- PostHog analytics code is still present in the restored main process and must be removed (PR #1 had removed it).
+- Instance state (SQLite, settings store) lives in the member's sandbox directory; chat history and settings move to the Platform in tasks 5 and 6.
+- The instance reaches the Platform only through `platform.sock` in its run directory (`web-host/platformGate.mjs`): the door adds the member's own live session, refuses `/v2/auth/*` and path traversal, and strips cookies. The instance never holds a Platform credential.
 
 ## Notes
 
