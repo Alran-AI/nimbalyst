@@ -70,16 +70,24 @@ function deliver(frame: HostFrame) {
 }
 
 /**
+ * Open a link in a new tab. `window.open` with the `noopener` feature always answers null, even
+ * when the tab opened, so the new tab is detached by hand and null means the browser blocked it.
+ */
+export function openExternal(url: string): boolean {
+  const opened = window.open(url, '_blank');
+  if (!opened) throw new Error('The browser blocked the new tab');
+  try { opened.opener = null; } catch { /* a cross-origin tab is already detached */ }
+  return true;
+}
+
+/**
  * What the main process asks of the browser (see `src/web-host/electron`): each command is
  * something Electron did natively and the browser does with its own API.
  */
 async function runCommand(name: string, payload: unknown): Promise<unknown> {
   switch (name) {
-    case 'open-external': {
-      const opened = window.open(String(payload), '_blank', 'noopener,noreferrer');
-      if (!opened) throw new Error('The browser blocked the new tab');
-      return true;
-    }
+    case 'open-external':
+      return openExternal(String(payload));
     case 'title':
       document.title = String(payload);
       return true;
