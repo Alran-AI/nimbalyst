@@ -18,6 +18,9 @@ import { BrowserWindow, windowEvents } from './electron/windows';
 import { decode, encode, type BootSnapshot, type ClientFrame, type HostFrame } from '../web/wire';
 import { BROWSER_CAPABILITIES } from '../web/capabilities';
 import { createWorkspaceManagerWindow } from '../main/window/WorkspaceManagerWindow';
+import { getSessionStateManager } from '@alran/runtime/ai/server/SessionStateManager';
+import { createIdleGuard } from './idleGuard';
+import { getPlatformAccountState } from '../main/services/platform/PlatformAccount';
 
 const INSTANCE_ID = randomBytes(8).toString('hex');
 const socketPath = process.env.ALRAN_HOST_SOCKET;
@@ -246,13 +249,18 @@ async function acceptTab(socket: WebSocket, params: URLSearchParams) {
   for (const frame of queue.splice(0)) void handleFrame(tab, frame);
 }
 
-let idleTimer: NodeJS.Timeout | null = null;
+const idleGuard = createIdleGuard({
+  idleMs: idleSeconds * 1000,
+  openTabs: () => tabs.size,
+  busyReason: () => {
+    const running = getSessionStateManager().getRunningSessionIds().length;
+    return running > 0 ? `${running} agent session(s) running` : null;
+  },
+  onIdle: () => app.quit(),
+  log: (line) => console.log(line),
+});
 function scheduleIdle() {
-  if (idleTimer) clearTimeout(idleTimer);
-  if (tabs.size > 0) return;
-  idleTimer = setTimeout(() => {
-    if (tabs.size === 0) app.quit();
-  }, idleSeconds * 1000);
+  idleGuard.schedule();
 }
 
 hostContext.on('quit', (code: number) => {
@@ -290,4 +298,9 @@ setImmediate(() => {
   app.markReady();
   scheduleIdle();
   console.log(`[alran-host] instance ${INSTANCE_ID} ready for ${hostContext.identity?.subjectId} on ${socketPath}`);
+  // Read the member's profile once, so tracker authorship and settings show the member's name.
+  getPlatformAccountState().then((state) => {
+    if (state.profileError) console.warn(`[alran-host] Ottili profile not read: ${state.profileError}`);
+    else console.log(`[alran-host] Ottili profile read (name ${state.profile?.displayName ? 'set' : 'not set'})`);
+  });
 });
