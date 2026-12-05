@@ -78,7 +78,7 @@ const EMPTY_OUTCOME = (): SupersedeOutcome => ({ superseded: [], skipped: [] });
 
 /**
  * Read the session's unanswered questions. Must run before the new turn
- * reaches the provider: Claude and Codex persist the new user row inside that
+ * reaches the provider: the provider persists the new user row inside that
  * call, so a scan taken here has no row for the new turn yet and nothing in it
  * can belong to that turn. Every unanswered question in it is closed, whether
  * or not it follows the last persisted user message.
@@ -195,13 +195,12 @@ async function supersedeRequestUserInput(sessionId: string, promptId: string, pr
   return true;
 }
 
-function persistTerminalRow(sessionId: string, questionId: string, provider: string): Promise<void> {
+function persistTerminalRow(sessionId: string, questionId: string, _provider: string): Promise<void> {
   return persistInteractivePromptTerminalResult({
     sessionId,
     questionId,
     answers: {},
     cancelled: true,
     reason: 'superseded',
-    source: provider === 'openai-codex' ? 'openai-codex' : undefined,
   });
 }

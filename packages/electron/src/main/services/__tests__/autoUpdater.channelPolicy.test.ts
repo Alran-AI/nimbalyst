@@ -22,7 +22,7 @@ vi.mock('electron-updater', async () => {
     constructor() {
       super(undefined, { version: '0.78.1', name: 'test', isPackaged: true } as never);
     }
-    protected async doDownloadUpdate(): Promise<string[]> { return []; }
+    protected async doDownloadUpdate(): Promise<never> { throw new Error('This test must never download an update'); }
     quitAndInstall(): void { throw new Error('This test must never install an update'); }
   }
   const updater = new TestUpdater();

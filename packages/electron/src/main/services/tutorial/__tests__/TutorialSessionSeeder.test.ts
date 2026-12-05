@@ -2,14 +2,13 @@ import * as path from "path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AgentMessagesRepository,
-  AISessionsRepository,
-  SessionManager,
-  TranscriptMigrationRepository,
   type AgentMessagesStore,
-  type CreateAgentMessageInput,
-  type SessionData,
-  type SessionStore,
-} from "@alran/runtime";
+} from "@alran/runtime/storage/repositories/AgentMessagesRepository";
+import { AISessionsRepository } from "@alran/runtime/storage/repositories/AISessionsRepository";
+import { TranscriptMigrationRepository } from "@alran/runtime/storage/repositories/TranscriptMigrationRepository";
+import { SessionManager } from "@alran/runtime/ai/server/SessionManager";
+import type { CreateAgentMessageInput, SessionData } from "@alran/runtime/ai/server/types";
+import type { SessionStore } from "@alran/runtime/ai/adapters/sessionStore";
 import { seedTutorialSessions } from "../TutorialSessionSeeder";
 
 // Resolve from this file, not process.cwd() — the suite runs from both the

@@ -10,7 +10,7 @@ vi.mock("@alran/runtime/storage/repositories/AgentMessagesRepository", () => ({
   },
 }));
 
-import { buildToolPermissionResponseRecord } from "../../services/ai/claudeCliToolPermission";
+import { buildToolPermissionResponseRecord } from "../../services/ai/toolPermissionResponseRecord";
 import { findGitCommitProposalResponse, findToolPermissionResponse } from "../tools/promptResponsePoll";
 
 const filler = (n: number) => Array.from({ length: n }, (_, i) => ({ content: JSON.stringify({ type: "text", i }) }));

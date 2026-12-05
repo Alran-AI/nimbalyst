@@ -3,24 +3,23 @@ import { ModelIdentifier } from '@alran/runtime/ai/server/types';
 import { resolveSessionModelSelection } from '../sessionModelSelection';
 
 describe('resolveSessionModelSelection', () => {
-  it('derives the provider from a provider-qualified Codex model', () => {
-    expect(resolveSessionModelSelection('claude-code', 'openai-codex:gpt-5.6-sol')).toEqual({
-      provider: 'openai-codex',
-      model: 'openai-codex:gpt-5.6-sol',
+  it('keeps a provider-qualified Alran Code model', () => {
+    expect(resolveSessionModelSelection('alran-code', 'alran-code:m:alran:Alran-Werk:v:thinking')).toEqual({
+      provider: 'alran-code',
+      model: 'alran-code:m:alran:Alran-Werk:v:thinking',
     });
   });
 
-  it('keeps a matching Claude provider and model', () => {
-    expect(resolveSessionModelSelection('claude-code', 'claude-code:sonnet')).toEqual({
-      provider: 'claude-code',
-      model: 'claude-code:sonnet',
+  it('keeps a raw model id under the requested provider', () => {
+    expect(resolveSessionModelSelection('alran-code', 'default')).toEqual({
+      provider: 'alran-code',
+      model: 'default',
     });
   });
 
-  it('uses the requested provider default when no model is provided', () => {
-    const selection = resolveSessionModelSelection('openai-codex');
-
-    expect(selection.provider).toBe('openai-codex');
-    expect(selection.model).toBe(ModelIdentifier.getDefaultModelId('openai-codex'));
+  it('uses the provider default when no model is provided', () => {
+    const selection = resolveSessionModelSelection('alran-code');
+    expect(selection.provider).toBe('alran-code');
+    expect(selection.model).toBe(ModelIdentifier.getDefaultModelId('alran-code'));
   });
 });

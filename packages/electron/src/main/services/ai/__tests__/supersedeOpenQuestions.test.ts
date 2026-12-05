@@ -31,7 +31,7 @@ vi.mock('../../RepositoryManager', () => ({
   getQueuedPromptsStore: () => ({ get: async (id: string) => (h.receipts.has(id) ? { id, status: 'pending' } : null) }),
 }));
 vi.mock('../../../mcp/tools/interactivePromptTranscript', async () => {
-  const seen = await import('../claudeCliToolResultSeen');
+  const seen = await import('../toolResultSeen');
   return {
     buildInteractivePromptToolResultContent: (a: { toolUseId: string; result: unknown }) =>
       JSON.stringify({ type: 'alran_tool_result', tool_use_id: a.toolUseId, result: JSON.stringify(a.result) }),
@@ -52,7 +52,7 @@ vi.mock('@alran/runtime/storage/repositories/AgentMessagesRepository', () => ({
   AgentMessagesRepository: { create: vi.fn(async () => undefined), list: vi.fn(async () => []) },
 }));
 vi.mock('@alran/runtime/storage/repositories/AISessionsRepository', () => ({
-  AISessionsRepository: { get: vi.fn(async () => ({ provider: 'claude-code', workspacePath: '/ws' })) },
+  AISessionsRepository: { get: vi.fn(async () => ({ provider: 'alran-code', workspacePath: '/ws' })) },
 }));
 vi.mock('@alran/runtime/ai/server', () => ({
   ProviderFactory: { getProvider: () => undefined },
@@ -90,11 +90,6 @@ vi.mock('../gitCommitProposalPromptUtils', () => ({
   getGitCommitProposalResponseChannel: vi.fn(),
   resolveGitCommitProposalPromptId: vi.fn(),
 }));
-vi.mock('../codexQuestionDelivery', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../codexQuestionDelivery')>()),
-  deliverCodexQuestionAnswer: vi.fn(async () => ({ success: true, delivery: 'already-answered' })),
-  hasAnswer: vi.fn(async () => false),
-}));
 
 import {
   closeSupersededQuestions,
@@ -106,9 +101,8 @@ import { openPrompt } from '../openPromptRegistry';
 import { registerSessionPromptResponseHandler } from '../../../ipc/sessionPromptResponseHandler';
 import { setSessionPendingPrompt } from '../pendingPromptPersistence';
 import { loadViewMessages } from '../../../utils/transcriptHelpers';
-import { codexQuestionRecoveryId, deliverCodexQuestionAnswer } from '../codexQuestionDelivery';
 import { registerAskUserQuestionAnswerHandler } from '../ipc/registerAskUserQuestionAnswerHandler';
-import { markToolResultPersisted } from '../claudeCliToolResultSeen';
+import { markToolResultPersisted } from '../toolResultSeen';
 import { clearTerminalizedAskUserQuestions } from '../askUserQuestionFallbackResolution';
 import { configureRequestUserInputResume } from '../requestUserInputOrphanedAnswer';
 import { AISessionsRepository } from '@alran/runtime/storage/repositories/AISessionsRepository';
@@ -135,7 +129,7 @@ describe('supersedeOpenQuestions', () => {
     // Production shape: the new turn's user row is not persisted yet.
     h.messages = [user, question('toolu_q1')];
 
-    const outcome = await supersedeOpenQuestions({ sessionId: sid, provider: 'claude-code', context: HUMAN });
+    const outcome = await supersedeOpenQuestions({ sessionId: sid, provider: 'alran-code', context: HUMAN });
 
     expect(outcome.superseded).toEqual(['toolu_q1']);
     expect(h.rows).toHaveLength(1);
@@ -155,7 +149,7 @@ describe('supersedeOpenQuestions', () => {
 
   it('refuses a late answer after a restart from the durable terminal row', async () => {
     h.messages = [user, question('toolu_q1')];
-    await supersedeOpenQuestions({ sessionId: sid, provider: 'claude-code', context: HUMAN });
+    await supersedeOpenQuestions({ sessionId: sid, provider: 'alran-code', context: HUMAN });
     // Restart: the in-memory terminalized set and the reservation store are gone.
     clearTerminalizedAskUserQuestions(sid);
     h.reservations.clear();
@@ -171,7 +165,7 @@ describe('supersedeOpenQuestions', () => {
     expect(open).toEqual({ success: true });
   });
 
-  it('lets a live CLI waiter write the only terminal row', async () => {
+  it('lets a live MCP waiter write the only terminal row', async () => {
     h.messages = [user, question('toolu_live')];
     const payloads: unknown[] = [];
     h.ipcMain.once(`ask-user-question-response:${sid}:toolu_live`, (_e: unknown, payload: any) => {
@@ -180,7 +174,7 @@ describe('supersedeOpenQuestions', () => {
       h.rows.push({ sessionId: sid, toolUseId: 'toolu_live', result: payload });
     });
 
-    await supersedeOpenQuestions({ sessionId: sid, provider: 'claude-code-cli', context: HUMAN });
+    await supersedeOpenQuestions({ sessionId: sid, provider: 'alran-code', context: HUMAN });
 
     expect(payloads).toEqual([expect.objectContaining({ cancelled: true, reason: 'superseded' })]);
     expect(h.rows).toHaveLength(1);
@@ -195,7 +189,7 @@ describe('supersedeOpenQuestions', () => {
   ])('supersedes nothing for %s', async (_label, context) => {
     h.messages = [user, question('toolu_q1')];
 
-    const outcome = await supersedeOpenQuestions({ sessionId: sid, provider: 'claude-code', context });
+    const outcome = await supersedeOpenQuestions({ sessionId: sid, provider: 'alran-code', context });
 
     expect(outcome.superseded).toEqual([]);
     expect(loadViewMessages).not.toHaveBeenCalled();
@@ -208,10 +202,10 @@ describe('supersedeOpenQuestions', () => {
     h.messages = [question('toolu_old', 'PromptForUserInput'), user, question('toolu_mid')];
     const snapshot = await snapshotQuestionsToSupersede({
       sessionId: sid,
-      provider: 'claude-code-cli',
+      provider: 'alran-code',
       context: { promptProvenance: { actor: 'human', origin: 'mobile' } },
     });
-    // The CLI submit logs the new user row and the new turn asks again.
+    // The provider logs the new user row and the new turn asks again.
     h.messages = [...h.messages, user, question('toolu_new')];
 
     const outcome = await closeSupersededQuestions(snapshot);
@@ -224,7 +218,7 @@ describe('supersedeOpenQuestions', () => {
     h.messages = [user, question('toolu_sdk', 'AskUserQuestion')];
     openPrompt(sid, 'toolu_sdk', 'decision');
 
-    const outcome = await supersedeOpenQuestions({ sessionId: sid, provider: 'claude-code', context: HUMAN });
+    const outcome = await supersedeOpenQuestions({ sessionId: sid, provider: 'alran-code', context: HUMAN });
 
     expect(outcome).toEqual({ superseded: [], skipped: ['toolu_sdk'] });
     expect(h.rows).toHaveLength(0);
@@ -234,13 +228,13 @@ describe('supersedeOpenQuestions', () => {
     vi.mocked(loadViewMessages).mockRejectedValueOnce(new Error('projection failed'));
 
     await expect(
-      supersedeOpenQuestions({ sessionId: sid, provider: 'claude-code', context: HUMAN }),
+      supersedeOpenQuestions({ sessionId: sid, provider: 'alran-code', context: HUMAN }),
     ).resolves.toEqual({ superseded: [], skipped: [] });
   });
 
   it('refuses an old form answer so it cannot settle a newer form through the fallback', async () => {
     h.messages = [user, question('form_old', 'mcp__alran__PromptForUserInput')];
-    await supersedeOpenQuestions({ sessionId: sid, provider: 'claude-code', context: HUMAN });
+    await supersedeOpenQuestions({ sessionId: sid, provider: 'alran-code', context: HUMAN });
     // Restart, then a newer form becomes the session's only waiter.
     clearTerminalizedAskUserQuestions(sid);
     const newForm = vi.fn();
@@ -295,8 +289,7 @@ describe('supersedeOpenQuestions', () => {
   });
 
   it.each([
-    ['a cancel', 'claude-code', { answers: {}, cancelled: true }, true],
-    ['a claude-code-cli answer', 'claude-code-cli', { answers: { ok: { type: 'confirm', value: true } } }, false],
+    ['a cancel', 'alran-code', { answers: {}, cancelled: true }, true],
   ])('closes the form without resuming for %s', async (_label, provider, response, cancelled) => {
     vi.mocked(AISessionsRepository.get).mockResolvedValue({ provider, workspacePath: '/ws' } as any);
     const resume = vi.fn(async () => undefined);
@@ -307,23 +300,6 @@ describe('supersedeOpenQuestions', () => {
     expect(h.rows).toEqual([expect.objectContaining({ toolUseId: 'form_quiet', result: expect.objectContaining({ cancelled }) })]);
     await new Promise((resolve) => setImmediate(resolve));
     expect(resume).not.toHaveBeenCalled();
-    vi.mocked(AISessionsRepository.get).mockResolvedValue({ provider: 'claude-code', workspacePath: '/ws' } as any);
-  });
-
-  it('skips a Codex question whose answer recovery is already queued', async () => {
-    const queued = 'nimtc|call_a|1000|0';
-    const open = 'nimtc|call_b|2000|0';
-    h.receipts.add(codexQuestionRecoveryId(sid, queued));
-    h.messages = [user, question(queued), question(open)];
-
-    const outcome = await supersedeOpenQuestions({ sessionId: sid, provider: 'openai-codex', context: HUMAN });
-
-    expect(outcome).toEqual({ superseded: [open], skipped: [queued] });
-    expect(deliverCodexQuestionAnswer).toHaveBeenCalledTimes(1);
-    expect(deliverCodexQuestionAnswer).toHaveBeenCalledWith(
-      sid,
-      open,
-      expect.objectContaining({ cancelled: true, reason: 'superseded' }),
-    );
+    vi.mocked(AISessionsRepository.get).mockResolvedValue({ provider: 'alran-code', workspacePath: '/ws' } as any);
   });
 });

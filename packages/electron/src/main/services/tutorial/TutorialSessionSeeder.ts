@@ -19,14 +19,7 @@ const TUTORIAL_ROOT_PLACEHOLDER = "{{TUTORIAL_ROOT}}";
 const SESSION_ID_PLACEHOLDER = /\{\{SESSION_ID:([A-Z0-9_]+)\}\}/g;
 const TRACKER_ID_PLACEHOLDER = /\{\{TRACKER_ID:([A-Z0-9_]+)\}\}/g;
 const TRACKER_ISSUE_KEY_PLACEHOLDER = /\{\{TRACKER_ISSUE_KEY:([A-Z0-9_]+)\}\}/g;
-const KNOWN_TRANSCRIPT_PROVIDERS = new Set([
-  "claude-code",
-  "codex",
-  "codex-acp",
-  "copilot",
-  "opencode",
-  "voice",
-]);
+const KNOWN_TRANSCRIPT_PROVIDERS = new Set(["alran-code", "voice"]);
 
 export interface TutorialSessionFixture {
   session: {

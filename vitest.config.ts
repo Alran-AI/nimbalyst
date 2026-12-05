@@ -140,10 +140,6 @@ const include = [
 // gate for unrelated work.
 const baseExclude = [
   '**/node_modules/**', 'dist', 'build', '.idea', '.git', '.cache', '**/temptests/**',
-  // Reads the tutorial session fixtures that shipped in packages/electron/resources,
-  // which left with the desktop shell. Kept out until the browser app owns
-  // tutorial content (the test lives under runtime/src/ui, owned by the web-app work).
-  'packages/runtime/src/ui/AgentTranscript/components/__tests__/TutorialSessionFixtures.test.tsx',
 ];
 
 // Paths that must run under the node environment (vitest 4 removed

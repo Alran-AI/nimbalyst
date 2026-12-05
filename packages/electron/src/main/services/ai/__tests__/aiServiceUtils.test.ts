@@ -31,12 +31,11 @@ vi.mock('@alran/runtime/ai/server/types', () => ({
   ModelIdentifier: {
     tryParse: (id: string) => {
       const colon = id.indexOf(':');
-      if (colon < 0) return null;
+      if (colon < 0 || id.slice(0, colon) !== 'alran-code') return null;
       return { provider: id.slice(0, colon), model: id.slice(colon + 1) };
     },
   },
-  CLAUDE_CODE_VARIANTS: ['opus', 'sonnet', 'haiku'] as const,
-  AI_PROVIDER_TYPES: ['claude', 'claude-code', 'openai', 'openai-codex', 'lmstudio'] as const,
+  AI_PROVIDER_TYPES: ['alran-code'] as const,
 }));
 
 vi.mock('../../../utils/logger', () => ({
@@ -76,7 +75,6 @@ import {
   getFileExtensionForAnalytics,
   extractModelForProvider,
   extractFileMentions,
-  formatCodexTestError,
   categorizeAIError,
   isCreateLikeChangeKind,
   detectAlranSlashCommand,
@@ -88,14 +86,8 @@ import {
 
 describe('aiServiceUtils', () => {
   describe('extensionPromptRequiresConfiguredApiKey', () => {
-    it.each([
-      ['claude-code', false],
-      ['openai-codex', false],
-      ['claude', true],
-      ['openai', true],
-      ['openai-codex-acp', true],
-    ] as const)('%s requires a configured key: %s', (provider, expected) => {
-      expect(extensionPromptRequiresConfiguredApiKey(provider)).toBe(expected);
+    it('Alran Code signs in on its own and needs no host-held key', () => {
+      expect(extensionPromptRequiresConfiguredApiKey('alran-code')).toBe(false);
     });
   });
 
@@ -278,43 +270,21 @@ describe('aiServiceUtils', () => {
   });
 
   describe('extractModelForProvider', () => {
-    it('strips the openai-codex: prefix', () => {
-      expect(extractModelForProvider('openai-codex:gpt-5', 'openai-codex')).toBe('gpt-5');
-    });
-
-    it('maps legacy openai-codex default aliases through provider normalization', () => {
-      expect(extractModelForProvider('openai-codex:openai-codex-cli', 'openai-codex')).toBe('gpt-5.6-sol');
-      expect(extractModelForProvider('openai-codex:default', 'openai-codex')).toBe('gpt-5.6-sol');
-    });
-
-    it('normalizes legacy Codex aliases for ACP sessions', () => {
-      expect(extractModelForProvider('openai-codex-acp:default', 'openai-codex-acp')).toBe('gpt-5.6-sol');
-    });
-
-    it('returns the full model unchanged for claude-code', () => {
-      expect(extractModelForProvider('claude-code:opus-1m', 'claude-code')).toBe('claude-code:opus-1m');
-    });
-
-    it('returns the model part for combined IDs on matching providers', () => {
-      expect(extractModelForProvider('claude:claude-3-5-sonnet', 'claude')).toBe('claude-3-5-sonnet');
-      expect(extractModelForProvider('openai:gpt-5', 'openai')).toBe('gpt-5');
-    });
-
-    it('returns null when a Claude Code variant is paired with a non-claude-code provider', () => {
-      expect(extractModelForProvider('claude-code:opus', 'claude')).toBeNull();
-    });
-
-    it('returns null when a bare Claude Code variant is paired with the claude provider', () => {
-      expect(extractModelForProvider('opus', 'claude')).toBeNull();
-      expect(extractModelForProvider('SONNET', 'claude')).toBeNull();
+    it('keeps a full Alran Code model id', () => {
+      expect(extractModelForProvider('alran-code:m:alran:Alran-Werk:v:thinking', 'alran-code')).toBe('alran-code:m:alran:Alran-Werk:v:thinking');
     });
 
     it('returns null when the model string is just a provider name', () => {
-      expect(extractModelForProvider('openai', 'claude')).toBeNull();
+      expect(extractModelForProvider('alran-code', 'alran-code')).toBeNull();
+    });
+
+    it('returns null for a model of a removed provider so the default is used', () => {
+      expect(extractModelForProvider('claude-code:opus', 'alran-code')).toBeNull();
+      expect(extractModelForProvider('openai-codex:gpt-5', 'alran-code')).toBeNull();
     });
 
     it('returns the raw model when no provider prefix is present', () => {
-      expect(extractModelForProvider('gpt-5-turbo', 'openai')).toBe('gpt-5-turbo');
+      expect(extractModelForProvider('default', 'alran-code')).toBe('default');
     });
   });
 
@@ -333,32 +303,6 @@ describe('aiServiceUtils', () => {
 
     it('extracts multiple mentions in order', () => {
       expect(extractFileMentions('@a.md and @b.ts and @"c d.md"')).toEqual(['a.md', 'b.ts', 'c d.md']);
-    });
-  });
-
-  describe('formatCodexTestError', () => {
-    it('returns invalid-key copy when an api key is configured', () => {
-      expect(formatCodexTestError('Unauthorized 401', true)).toMatch(/Invalid API key/);
-    });
-
-    it('returns CLI-login copy when no api key is configured', () => {
-      expect(formatCodexTestError('Unauthorized 401', false)).toMatch(/log.*in.*Codex CLI|API key/);
-    });
-
-    it('translates exit-code crashes into user-friendly copy', () => {
-      expect(formatCodexTestError('Codex Exec exited with code 1: ...', true)).toMatch(/Connection failed/);
-    });
-
-    it('translates network errors', () => {
-      expect(formatCodexTestError('fetch failed: ECONNREFUSED', true)).toMatch(/Network error/);
-    });
-
-    it('translates rate-limit errors', () => {
-      expect(formatCodexTestError('429 Too Many Requests', true)).toMatch(/Rate limited/);
-    });
-
-    it('falls through to the raw error when no rule matches', () => {
-      expect(formatCodexTestError('something weird', true)).toBe('something weird');
     });
   });
 

@@ -130,6 +130,7 @@ function buildToolResult(update: Record<string, unknown>, status: 'completed' | 
   const changes = extractDiffChanges(update.content);
   const exitCode = finiteNumber(asRecord(asRecord(rawOutput?.details)?.execution)?.exitCode);
   const providerName = readAlranCodeToolName(update);
+  const images = readImageBlocks(rawOutput, update.content);
   return {
     type: 'tool_result',
     toolResult: {
@@ -141,6 +142,10 @@ function buildToolResult(update: Record<string, unknown>, status: 'completed' | 
         output: readOutputText(rawOutput) ?? update.rawOutput ?? null,
         ...(exitCode !== undefined ? { exit_code: exitCode } : {}),
         ...(changes.length > 0 ? { changes } : {}),
+        // MCP image results (capture_editor_screenshot and friends) keep their
+        // blocks under `content`, where the screenshot widget and the
+        // transcript gallery read them.
+        ...(images.length > 0 ? { content: images } : {}),
       },
     },
   };
@@ -196,6 +201,31 @@ function readOutputText(rawOutput: Record<string, unknown> | undefined): string 
     })
     .join('');
   return text || undefined;
+}
+
+/**
+ * Image blocks of a tool result: MCP blocks in `rawOutput.content`, and ACP
+ * `{type: 'content', content: {type: 'image', data, mimeType}}` wrappers in the
+ * update's `content`. Returned in the MCP shape.
+ */
+function readImageBlocks(rawOutput: Record<string, unknown> | undefined, content: unknown): Array<Record<string, unknown>> {
+  const blocks: Array<Record<string, unknown>> = [];
+  const add = (block: Record<string, unknown> | undefined) => {
+    if (block?.type !== 'image') return;
+    const source = asRecord(block.source);
+    const data = asString(source?.data) ?? asString(block.data);
+    if (!data) return;
+    const mediaType = asString(source?.media_type) ?? asString(block.mimeType) ?? 'image/png';
+    blocks.push({ type: 'image', source: { type: 'base64', media_type: mediaType, data } });
+  };
+  if (Array.isArray(rawOutput?.content)) for (const part of rawOutput.content) add(asRecord(part));
+  if (Array.isArray(content)) {
+    for (const part of content) {
+      const wrapper = asRecord(part);
+      if (wrapper?.type === 'content') add(asRecord(wrapper.content));
+    }
+  }
+  return blocks;
 }
 
 function readACPText(value: unknown): string {

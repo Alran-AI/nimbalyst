@@ -43,7 +43,6 @@ import {
     getAttachmentStagingConfig,
     setAttachmentStagingConfig,
     setClaudeCodeProjectCommandsEnabled, setClaudeCodeUserCommandsEnabled,
-    setClaudeCodeApiUpstreamUrl,
     getAgentWorkflowSourceSettings, getAgentWorkflowExportSettings,
     setAgentWorkflowSourceSettings, setAgentWorkflowExportSettings,
 } from '../utils/store';
@@ -808,21 +807,6 @@ export function registerSettingsHandlers() {
         };
     });
 
-    // Claude Code user-level environment variables (~/.claude/settings.json)
-    safeHandle('claudeSettings:get-env', async () => {
-        const { ClaudeSettingsManager } = await import('../services/ClaudeSettingsManager');
-        const claudeSettingsManager = ClaudeSettingsManager.getInstance();
-        return claudeSettingsManager.getUserLevelEnv();
-    });
-
-    safeHandle('claudeSettings:set-env', async (_event, env: Record<string, string>) => {
-        const { ClaudeSettingsManager } = await import('../services/ClaudeSettingsManager');
-        const claudeSettingsManager = ClaudeSettingsManager.getInstance();
-        await claudeSettingsManager.setUserLevelEnv(env);
-        logger.store.info('[SettingsHandlers] Claude Code user-level env vars updated');
-        return { success: true };
-    });
-
     safeHandle('claudeCode:set-project-commands-enabled', async (_event, enabled: boolean) => {
         setClaudeCodeProjectCommandsEnabled(enabled);
         logger.store.info(`[SettingsHandlers] Claude Code project commands ${enabled ? 'enabled' : 'disabled'}`);
@@ -831,16 +815,6 @@ export function registerSettingsHandlers() {
     safeHandle('claudeCode:set-user-commands-enabled', async (_event, enabled: boolean) => {
         setClaudeCodeUserCommandsEnabled(enabled);
         logger.store.info(`[SettingsHandlers] Claude Code user commands ${enabled ? 'enabled' : 'disabled'}`);
-    });
-
-    safeHandle('claudeCode:set-api-upstream-url', async (_event, url: string) => {
-        try {
-            setClaudeCodeApiUpstreamUrl(url ?? '');
-            logger.store.info(`[SettingsHandlers] Claude Code API upstream URL ${url?.trim() ? 'set' : 'cleared'}`);
-            return { success: true as const };
-        } catch (err) {
-            return { success: false as const, error: err instanceof Error ? err.message : String(err) };
-        }
     });
 
     safeHandle('agentWorkflows:set-source-settings', async (_event, updates: {

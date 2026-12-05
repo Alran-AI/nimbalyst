@@ -51,7 +51,7 @@ describe('trust-gated headless MCP loading', () => {
   const load = (trustMode: 'ask' | 'allow-all' | 'bypass-all' | null) =>
     loadTrustGatedMcpServers({
       service,
-      providerId: 'grok',
+      providerId: 'alran-code',
       displayName: 'Grok',
       workspacePath: workspace,
       getTrustMode: () => trustMode,
@@ -129,7 +129,7 @@ describe('trust-gated headless MCP loading', () => {
 
     const servers = await loadTrustGatedMcpServers({
       service,
-      providerId: 'grok',
+      providerId: 'alran-code',
       displayName: 'Grok',
       workspacePath: workspace,
       getTrustMode: () => {

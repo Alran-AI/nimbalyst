@@ -213,6 +213,33 @@ describe('Alran Code helpers', () => {
     expect(bareAlranCodeModelId('alran-code:m:alran:Alran-Werk:v:')).toBe('m:alran:Alran-Werk:v:');
     expect(bareAlranCodeModelId('m:alran:Alran-Werk:v:')).toBe('m:alran:Alran-Werk:v:');
   });
+
+  it('keeps the image of an MCP tool result where the screenshot widget reads it', () => {
+    const mcpImage = { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'AAAA' } };
+    const fromRawOutput = mapAlranCodeAcpSessionUpdate({
+      sessionUpdate: 'tool_call_update',
+      toolCallId: 'shot-1',
+      name: 'mcp__alran__capture_editor_screenshot',
+      status: 'completed',
+      rawOutput: { content: [{ type: 'text', text: 'Captured.' }, mcpImage] },
+    }, '/workspace');
+    expect(fromRawOutput).toContainEqual(expect.objectContaining({
+      type: 'tool_result',
+      toolResult: expect.objectContaining({ result: expect.objectContaining({ output: 'Captured.', content: [mcpImage] }) }),
+    }));
+
+    // ACP wraps image content as {type: 'content', content: {type: 'image', data, mimeType}}.
+    const fromAcpContent = mapAlranCodeAcpSessionUpdate({
+      sessionUpdate: 'tool_call_update',
+      toolCallId: 'shot-2',
+      name: 'mcp__alran__capture_editor_screenshot',
+      status: 'completed',
+      content: [{ type: 'content', content: { type: 'image', data: 'AAAA', mimeType: 'image/jpeg' } }],
+    }, '/workspace');
+    expect(fromAcpContent).toContainEqual(expect.objectContaining({
+      toolResult: expect.objectContaining({ result: expect.objectContaining({ content: [mcpImage] }) }),
+    }));
+  });
 });
 
 describe('captured Alran Code traffic', () => {
