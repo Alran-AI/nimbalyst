@@ -11,7 +11,7 @@ vi.mock('../../../help', () => ({ getHelpContent: () => undefined }));
 
 // inputTokens > 0 makes the breakdown panel eligible (enableTooltip).
 const props = {
-  provider: 'claude-code',
+  provider: 'alran-code',
   inputTokens: 80_000,
   outputTokens: 20_000,
   totalTokens: 100_000,
@@ -79,7 +79,7 @@ describe('ContextUsageDisplay - cumulative rows are labeled as session totals (#
     // window-fill total renders, so there is no second quantity to label.
     render(
       <ContextUsageDisplay
-        provider="openai"
+        provider="alran-code"
         inputTokens={80_000}
         outputTokens={20_000}
         totalTokens={100_000}
@@ -88,39 +88,5 @@ describe('ContextUsageDisplay - cumulative rows are labeled as session totals (#
     );
     fireEvent.click(screen.getByTestId('context-indicator'));
     expect(screen.queryByText('Session totals (cumulative)')).toBeNull();
-  });
-});
-
-describe('ContextUsageDisplay - measured provider support (#914)', () => {
-  it('does not render an indicator for a provider that reports no usage', () => {
-    render(
-      <ContextUsageDisplay
-        provider="copilot-cli"
-        inputTokens={0}
-        outputTokens={0}
-        totalTokens={0}
-        contextWindow={200_000}
-        currentContext={{ tokens: 0, contextWindow: 200_000 }}
-      />
-    );
-
-    expect(screen.queryByTestId('context-indicator')).toBeNull();
-  });
-
-  it('shows cumulative counts without inventing a percentage for count-only providers', () => {
-    // contextWindow is deliberately non-zero: a catalog window must not turn
-    // cumulative spend into a fill, whatever else is passed in.
-    render(
-      <ContextUsageDisplay
-        provider="grok-build"
-        inputTokens={80_000}
-        outputTokens={20_000}
-        totalTokens={100_000}
-        contextWindow={200_000}
-      />
-    );
-
-    // #914: never a fill percentage without a real denominator.
-    expect(screen.getByTestId('context-indicator').textContent).not.toMatch(/%|\//);
   });
 });

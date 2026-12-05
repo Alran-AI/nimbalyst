@@ -832,7 +832,7 @@ export const sessionWorktreeIdAtom = atomFamily((sessionId: string) =>
  */
 export const sessionModelAtom = atomFamily((sessionId: string) =>
   atom(
-    (get) => get(sessionStoreAtom(sessionId))?.model || 'claude-code:sonnet',
+    (get) => get(sessionStoreAtom(sessionId))?.model || 'alran-code:default',
     (get, set, newModel: string) => {
       const current = get(sessionStoreAtom(sessionId));
       if (current) {
@@ -1294,7 +1294,7 @@ export const createChildSessionAtom = atom(
 
       // Derive provider from model ID to prevent provider/model mismatches
       // (e.g., codex provider with opus model when default model differs from parent's provider)
-      let resolvedProvider = provider || 'claude-code';
+      let resolvedProvider = provider || 'alran-code';
       if (model) {
         const modelId = ModelIdentifier.tryParse(model);
         if (modelId) {
@@ -1328,7 +1328,7 @@ export const createChildSessionAtom = atom(
           ...(result.remoteHostDeviceId ? {metadata: {remoteHostDeviceId: result.remoteHostDeviceId}} : {}),
           title: 'New Session',
           provider: resolvedProvider,
-          model: model || 'claude-code:sonnet',
+          model: model || 'alran-code:default',
           mode: 'agent',
           messages: [],
           parentSessionId,
@@ -1502,7 +1502,7 @@ export const createWorkstreamAtom = atom(
     const result = await window.electronAPI.invoke('sessions:create', {
       session: {
         id,
-        provider: 'claude-code',
+        provider: 'alran-code',
         title: name,
         sessionType: 'workstream',
         metadata: { isWorkstreamRoot: true, userWorkstream: true },
@@ -1518,7 +1518,7 @@ export const createWorkstreamAtom = atom(
     // Show the row now; the list refresh below replaces it with the stored one.
     const now = Date.now();
     set(sessionRegistryAtom, new Map(get(sessionRegistryAtom)).set(id, {
-      id, title: name, provider: 'claude-code', sessionType: 'workstream', userWorkstream: true,
+      id, title: name, provider: 'alran-code', sessionType: 'workstream', userWorkstream: true,
       workspaceId: workspacePath, worktreeId: null, parentSessionId: null, childCount: 0, uncommittedCount: 0,
       createdAt: now, updatedAt: now, messageCount: 0, isArchived: false, isPinned: false,
     }));
@@ -2224,8 +2224,8 @@ export const addSessionFullAtom = atom(
       set(sessionStoreAtom(session.id), {
         id: session.id,
         title: session.title || 'Untitled Session',
-        provider: session.provider || 'claude-code',
-        model: session.model || 'claude-code:sonnet',
+        provider: session.provider || 'alran-code',
+        model: session.model || 'alran-code:default',
         mode: 'agent',
         messages: [],
         createdAt: session.createdAt,

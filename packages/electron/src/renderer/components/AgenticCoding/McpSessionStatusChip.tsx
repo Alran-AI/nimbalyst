@@ -39,7 +39,7 @@ interface McpSessionStatusChipProps {
 }
 
 /** Providers whose sessions can report MCP status. Mirrors the main-process set. */
-const MCP_STATUS_PROVIDERS = new Set(['claude-code']);
+const MCP_STATUS_PROVIDERS = new Set(['alran-code']);
 
 function formatRelativeTime(timestamp: number): string {
   const seconds = Math.max(0, Math.round((Date.now() - timestamp) / 1000));

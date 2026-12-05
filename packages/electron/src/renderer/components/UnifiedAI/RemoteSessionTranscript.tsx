@@ -311,15 +311,15 @@ export const RemoteSessionTranscript = forwardRef<
             !snapshot?.hostOnline
           }
           sessionHasMessages
-          currentProvider={snapshot?.session.provider ?? "claude-code"}
+          currentProvider={snapshot?.session.provider ?? "alran-code"}
           currentModel={
-            turnOptions.model ?? snapshot?.session.model ?? "claude-code:sonnet"
+            turnOptions.model ?? snapshot?.session.model ?? "alran-code:default"
           }
           mode={turnOptions.mode}
           onModeChange={(mode) => updateOptions({ mode })}
           onModelChange={(model) => {
-            if (!model.startsWith("claude-code:")) {
-              setError("This machine currently runs Claude Code models.");
+            if (!model.startsWith("alran-code:")) {
+              setError("This machine runs Alran Code models only.");
               return;
             }
             updateOptions({ model });

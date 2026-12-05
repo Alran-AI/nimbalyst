@@ -24,7 +24,7 @@ export async function fetchSlashCommandEntries(options: {
   provider?: string | null;
 }): Promise<SlashCommandEntry[]> {
   const { workspacePath, sessionId, provider } = options;
-  const resolvedProvider = provider ?? 'claude-code';
+  const resolvedProvider = provider ?? 'alran-code';
 
   if (!workspacePath || !supportsWorkspaceSlashCommands(resolvedProvider)) {
     return [];

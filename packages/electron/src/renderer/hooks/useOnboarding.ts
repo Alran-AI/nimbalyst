@@ -3,14 +3,13 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import { usePostHog } from 'posthog-js/react';
 import { dialogRef, dialogReadyAtom } from '../contexts/DialogContext';
 import { DIALOG_IDS } from '../dialogs';
-import type { OnboardingData, UnifiedOnboardingData, WindowsClaudeCodeWarningData, RosettaWarningData, MigrationConsentData } from '../dialogs';
+import type { OnboardingData, UnifiedOnboardingData, RosettaWarningData, MigrationConsentData } from '../dialogs';
 import type { OnboardingIntent } from '../components/UnifiedOnboarding/UnifiedOnboarding';
 import OnboardingService from '../services/OnboardingService';
 import type { ContentMode } from '../types/WindowModeTypes';
 import { setDeveloperFeatureSettingsAtom } from '../store/atoms/appSettings';
 import {
   unifiedOnboardingRequestAtom,
-  windowsClaudeCodeWarningRequestAtom,
 } from '../store/atoms/appCommands';
 import { persistOnboardingCompletion } from '../utils/onboardingCompletion';
 
@@ -31,7 +30,6 @@ interface UseOnboardingReturn {
  *
  * This includes:
  * - Unified onboarding dialog (first-time user flow)
- * - Windows Claude Code warning (Windows-specific)
  * - Claude commands install toast checking
  * - IPC listeners for developer menu triggers
  */
@@ -47,7 +45,6 @@ export function useOnboarding({
 
   // Track state for onboarding flow
   const onboardingOpenRef = useRef(false);
-  const windowsWarningOpenRef = useRef(false);
   const forcedModeRef = useRef<'new' | 'existing' | null>(null);
 
   // Handle unified onboarding completion
@@ -74,9 +71,6 @@ export function useOnboarding({
     }
 
     onboardingOpenRef.current = false;
-
-    // After onboarding closes, check if we need to show Windows warning
-    checkWindowsWarning();
   }, [workspacePath, updateDeveloperSettings, setActiveMode]);
 
   // Handle unified onboarding skip
@@ -95,57 +89,9 @@ export function useOnboarding({
     onboardingOpenRef.current = false;
 
     // After onboarding closes, check if we need to show platform warnings
-    checkWindowsWarning();
     checkRosettaWarning();
     checkMigrationConsent();
   }, [posthog]);
-
-  // Check if we should show the Windows Claude Code warning
-  const checkWindowsWarning = useCallback(async () => {
-    // Only run on Windows
-    if (navigator.platform !== 'Win32') return;
-
-    // Skip in Playwright tests
-    if ((window as any).PLAYWRIGHT) return;
-
-    // Only show in workspace mode windows
-    if (!workspaceMode) return;
-
-    try {
-      // Check if we should show the warning (Windows only, not dismissed)
-      const shouldShow = await window.electronAPI.invoke('claude-code:should-show-windows-warning');
-      if (!shouldShow) return;
-
-      // Check if Claude Code is installed
-      const installation = await window.electronAPI.cliCheckClaudeCodeWindowsInstallation();
-      if (installation.claudeCodeVersion) {
-        // Claude Code is installed, no warning needed
-        return;
-      }
-
-      // Show the warning via DialogProvider
-      if (dialogRef.current) {
-        windowsWarningOpenRef.current = true;
-        dialogRef.current.open<WindowsClaudeCodeWarningData>(DIALOG_IDS.WINDOWS_CLAUDE_CODE_WARNING, {
-          onClose: () => {
-            posthog?.capture('windows_claude_code_warning_closed');
-            windowsWarningOpenRef.current = false;
-          },
-          onDismiss: () => {
-            posthog?.capture('windows_claude_code_warning_dismissed_forever');
-            windowsWarningOpenRef.current = false;
-          },
-          onOpenSettings: () => {
-            posthog?.capture('windows_claude_code_warning_shown');
-            windowsWarningOpenRef.current = false;
-            setActiveMode('settings');
-          },
-        });
-      }
-    } catch (error) {
-      console.error('[useOnboarding] Error checking Windows Claude Code warning:', error);
-    }
-  }, [workspaceMode, posthog, setActiveMode]);
 
   // Check if we should show the Rosetta warning (x64 build on Apple Silicon)
   const checkRosettaWarning = useCallback(async () => {
@@ -261,7 +207,6 @@ export function useOnboarding({
       // Only check the new unified onboarding flag
       if (state?.unifiedOnboardingCompleted) {
         // Onboarding already done, check platform warnings
-        checkWindowsWarning();
         checkRosettaWarning();
         checkMigrationConsent();
         return;
@@ -279,7 +224,7 @@ export function useOnboarding({
     };
 
     checkUnifiedOnboarding();
-  }, [isInitializing, dialogReady, workspaceMode, handleOnboardingComplete, handleOnboardingSkip, checkWindowsWarning]);
+  }, [isInitializing, dialogReady, workspaceMode, handleOnboardingComplete, handleOnboardingSkip]);
 
   // React to "show unified onboarding" command from the Developer menu. The
   // IPC subscription lives in store/listeners/appCommandListeners.ts.
@@ -305,31 +250,6 @@ export function useOnboarding({
     }
   }, [unifiedOnboardingRequest, handleOnboardingComplete, handleOnboardingSkip]);
 
-  // React to "show Windows Claude Code warning" from the Developer menu. The
-  // IPC subscription lives in store/listeners/appCommandListeners.ts.
-  const windowsWarningVersion = useAtomValue(windowsClaudeCodeWarningRequestAtom);
-  const windowsWarningInitialVersionRef = useRef(windowsWarningVersion);
-  useEffect(() => {
-    if (windowsWarningVersion === windowsWarningInitialVersionRef.current) return;
-    if (!dialogRef.current) return;
-    windowsWarningOpenRef.current = true;
-    dialogRef.current.open<WindowsClaudeCodeWarningData>(DIALOG_IDS.WINDOWS_CLAUDE_CODE_WARNING, {
-      onClose: () => {
-        posthog?.capture('windows_claude_code_warning_closed');
-        windowsWarningOpenRef.current = false;
-      },
-      onDismiss: () => {
-        posthog?.capture('windows_claude_code_warning_dismissed_forever');
-        windowsWarningOpenRef.current = false;
-      },
-      onOpenSettings: () => {
-        posthog?.capture('windows_claude_code_warning_shown');
-        windowsWarningOpenRef.current = false;
-        setActiveMode('settings');
-      },
-    });
-  }, [windowsWarningVersion, posthog, setActiveMode]);
-
   // Check and show commands toast
   const checkAndShowCommandsToast = useCallback(async (): Promise<boolean> => {
     if (!workspacePath || !workspaceMode) return false;
@@ -337,8 +257,8 @@ export function useOnboarding({
     // Skip in Playwright tests
     if ((window as any).PLAYWRIGHT) return false;
 
-    // Don't show if onboarding or Windows warning is open
-    if (onboardingOpenRef.current || windowsWarningOpenRef.current) return false;
+    // Don't show while onboarding is open
+    if (onboardingOpenRef.current) return false;
 
     try {
       const needsInstall = await OnboardingService.needsCommandInstallation(workspacePath);

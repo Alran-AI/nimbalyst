@@ -293,27 +293,20 @@ class AIApi {
     });
   }
 
-  // Provider management (deprecated - provider should be specified explicitly)
-  setDefaultProvider(_provider: 'claude' | 'claude-code' | 'openai') {
-    // No-op - defaultProvider has been removed
-    console.warn('setDefaultProvider is deprecated - provider should be specified explicitly');
+  /** Alran Code is the only provider. */
+  getDefaultProvider(): 'alran-code' {
+    return 'alran-code';
   }
 
-  getDefaultProvider(): 'claude' | 'claude-code' | 'openai' {
-    // Return claude-code as default for backward compatibility
-    return 'claude-code';
-  }
-
-  // Initialize with optional provider selection
-  async initialize(apiKey?: string, provider?: 'claude' | 'claude-code' | 'openai'): Promise<{ success: boolean }> {
-    return window.electronAPI.aiInitialize(provider || 'claude-code', apiKey);
+  async initialize(apiKey?: string): Promise<{ success: boolean }> {
+    return window.electronAPI.aiInitialize('alran-code', apiKey);
   }
 
   // Create session with provider and model selection
   async createSession(
     documentContext?: DocumentContext,
     workspacePath?: string,
-    provider?: 'claude' | 'claude-code' | 'claude-code-cli' | 'openai' | 'lmstudio',
+    provider?: 'alran-code',
     modelId?: string,
     sessionType?: string
   ): Promise<SessionData> {
@@ -326,7 +319,7 @@ class AIApi {
 
   // New method specifically for creating session with provider
   async createSessionWithProvider(
-    provider: 'claude' | 'claude-code' | 'claude-code-cli' | 'openai',
+    provider: 'alran-code',
     documentContext?: DocumentContext,
     workspacePath?: string,
     modelId?: string,
@@ -478,7 +471,7 @@ class AIApi {
 
   // Settings management
   async getSettings(): Promise<{
-    defaultProvider: 'claude' | 'claude-code';
+    defaultProvider: 'alran-code';
     apiKeys: Record<string, string>;
     providerSettings: any;
   }> {
@@ -486,7 +479,7 @@ class AIApi {
   }
 
   async saveSettings(settings: {
-    defaultProvider?: 'claude' | 'claude-code';
+    defaultProvider?: 'alran-code';
     apiKeys?: Record<string, string>;
     providerSettings?: any;
   }): Promise<{ success: boolean }> {
@@ -495,7 +488,7 @@ class AIApi {
   }
 
   // Test connection for a specific provider
-  async testConnection(provider: 'claude' | 'claude-code'): Promise<{ success: boolean; error?: string }> {
+  async testConnection(provider: 'alran-code'): Promise<{ success: boolean; error?: string }> {
     return window.electronAPI.testAIConnection(provider);
   }
 

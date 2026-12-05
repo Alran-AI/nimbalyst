@@ -180,7 +180,7 @@ const SuperIterationRow: React.FC<{
     <div className={`shrink-0 flex items-center justify-center ${
       isActive ? 'text-[var(--nim-primary)]' : 'text-[var(--nim-text-muted)]'
     }`}>
-      <ProviderIcon provider="claude-code" size={14} />
+      <ProviderIcon provider="alran-code" size={14} />
     </div>
     <span className={`flex-1 text-xs text-[var(--nim-text)] whitespace-nowrap overflow-hidden text-ellipsis ${
       isActive ? 'font-medium' : ''

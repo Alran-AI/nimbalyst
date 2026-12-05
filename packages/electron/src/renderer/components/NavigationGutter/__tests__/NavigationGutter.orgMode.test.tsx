@@ -43,9 +43,6 @@ vi.mock('../../ThemeToggleButton/ThemeToggleButton', () => ({ ThemeToggleButton:
 vi.mock('../../SyncStatusButton/SyncStatusButton', () => ({ SyncStatusButton: () => null }));
 vi.mock('../../TrustIndicator', () => ({ TrustIndicator: () => null }));
 vi.mock('../../ExtensionDevIndicator', () => ({ ExtensionDevIndicator: () => null }));
-vi.mock('../../ClaudeUsageIndicator', () => ({ ClaudeUsageIndicator: () => null }));
-vi.mock('../../CodexUsageIndicator', () => ({ CodexUsageIndicator: () => null }));
-vi.mock('../../GeminiUsageIndicator', () => ({ GeminiUsageIndicator: () => null }));
 vi.mock('../../UnifiedAI/VoiceModeButton', () => ({ VoiceModeButton: () => null }));
 
 import { NavigationGutter, ORG_MODE_GUTTER_BUTTON_ENABLED } from '../NavigationGutter';
@@ -144,7 +141,7 @@ describe('App-wide gutter items with the multi-project rail', () => {
     store.set(projectRailGlobalSlotAtom, slot);
     renderGutter(store);
 
-    for (const id of ['claude-usage', 'codex-usage', 'extension-dev', 'theme-toggle', 'feedback']) {
+    for (const id of ['extension-dev', 'theme-toggle', 'feedback']) {
       expect(placementOf(document.body, id)).toBe('project-rail-global-items');
     }
     for (const id of ['voice-mode', 'trust-indicator']) {
@@ -156,7 +153,7 @@ describe('App-wide gutter items with the multi-project rail', () => {
 
   it('keeps everything in the gutter when the rail is hidden', () => {
     renderGutter();
-    for (const id of ['claude-usage', 'feedback', 'trust-indicator']) {
+    for (const id of ['feedback', 'trust-indicator']) {
       expect(placementOf(document.body, id)).toBe('navigation-gutter');
     }
     expect(screen.getByTestId('gutter-user-button').closest('.navigation-gutter')).not.toBeNull();

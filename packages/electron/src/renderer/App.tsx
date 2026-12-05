@@ -120,14 +120,10 @@ import { initWorkspaceStatePruner } from './store/workspaceStatePruner';
 import { initActionPromptListeners } from './store/listeners/actionPromptListeners';
 import { initAiCommandListeners } from './store/listeners/aiCommandListeners';
 import { initAppCommandListeners } from './store/listeners/appCommandListeners';
-import { initClaudeUsageListeners } from './store/listeners/claudeUsageListeners';
 import { initPromptSuggestionListeners } from './store/listeners/promptSuggestionListeners';
-import { initClaudeCliTerminalListeners } from './store/listeners/claudeCliTerminalListeners';
 import { initWindowFocusListeners } from './store/listeners/windowFocusListeners';
 import { initRailProjectListeners } from './store/listeners/railProjectListeners';
 import { initProjectMoveListeners } from './store/listeners/projectMoveListeners';
-import { initCodexUsageListeners } from './store/listeners/codexUsageListeners';
-import { initGeminiUsageListeners } from './store/listeners/geminiUsageListeners';
 import { initFileOpenListeners } from './store/listeners/fileOpenListeners';
 import { initFileChangeListeners } from './store/listeners/fileChangeListeners';
 import { initMcpListeners } from './store/listeners/mcpListeners';
@@ -153,7 +149,6 @@ import { initStytchAuthListeners } from './store/listeners/stytchAuthListeners';
 import { initSyncListeners } from './store/listeners/syncListeners';
 import { DatabaseMaintenanceNotice } from './components/DatabaseMaintenanceNotice';
 import { initDbMigrationListeners } from './store/listeners/dbMigrationListeners';
-import { initOpenAICodexAuthListeners } from './store/listeners/openAICodexAuthListeners';
 import { initThemeListener } from './store/listeners/themeListeners';
 import { initWindowMenuListener } from './store/listeners/windowMenuListeners';
 import { initProjectAppearanceListener } from './store/listeners/projectAppearanceListeners';
@@ -230,7 +225,6 @@ import { UpdateToast } from './components/UpdateToast';
 import { ProjectTrustToast } from './components/ProjectTrustToast';
 import { StartupSkeleton } from './components/StartupSkeleton';
 import { getTextSelection } from './components/UnifiedAI/TextSelectionIndicator';
-import { isClaudeCliTerminalSession } from './components/UnifiedAI/claudeCliInputRouting';
 // NOTE: FeedbackIntakeDialog now managed by DialogProvider
 import { buildFeedbackInitialDraft, type FeedbackIntakeLaunchOptions } from './components/Feedback';
 import OnboardingService from './services/OnboardingService';
@@ -433,14 +427,10 @@ export default function App() {
     const cleanupActionPrompts = initActionPromptListeners();
     const cleanupAiCommands = initAiCommandListeners();
     const cleanupAppCommands = initAppCommandListeners();
-    const cleanupClaude = initClaudeUsageListeners();
     const cleanupPromptSuggestion = initPromptSuggestionListeners();
-    const cleanupClaudeCliTerminal = initClaudeCliTerminalListeners();
     const cleanupWindowFocus = initWindowFocusListeners();
     const cleanupRailProjects = initRailProjectListeners();
     const cleanupProjectMoves = initProjectMoveListeners();
-    const cleanupCodex = initCodexUsageListeners();
-    const cleanupGemini = initGeminiUsageListeners();
     const cleanupFileOpen = initFileOpenListeners();
     const cleanupFileChange = initFileChangeListeners();
     const cleanupMcp = initMcpListeners();
@@ -454,7 +444,6 @@ export default function App() {
     const cleanupStytchAuth = initStytchAuthListeners();
     const cleanupSync = initSyncListeners();
     const cleanupDbMigration = initDbMigrationListeners();
-    const cleanupOpenAICodexAuth = initOpenAICodexAuthListeners();
     const cleanupTheme = initThemeListener();
     const cleanupThemeFallback = initThemeFallbackListener();
     const cleanupTrackerSync = initTrackerSyncListeners();
@@ -492,14 +481,10 @@ export default function App() {
       cleanupActionPrompts?.();
       cleanupAiCommands?.();
       cleanupAppCommands?.();
-      cleanupClaude?.();
       cleanupPromptSuggestion?.();
-      cleanupClaudeCliTerminal?.();
       cleanupWindowFocus?.();
       cleanupRailProjects?.();
       cleanupProjectMoves?.();
-      cleanupCodex?.();
-      cleanupGemini?.();
       cleanupFileOpen();
       cleanupFileChange?.();
       cleanupMcp?.();
@@ -513,7 +498,6 @@ export default function App() {
       cleanupStytchAuth?.();
       cleanupSync?.();
       cleanupDbMigration?.();
-      cleanupOpenAICodexAuth?.();
       cleanupTheme?.();
       cleanupThemeFallback?.();
       cleanupTrackerSync?.();
@@ -980,8 +964,8 @@ export default function App() {
           const result = await window.electronAPI.invoke('sessions:create', {
             session: {
               id: sessionId,
-              provider: 'claude-code',
-              model: 'claude-code:sonnet',
+              provider: 'alran-code',
+              model: 'alran-code:default',
               title: 'Multi-editor Test Session',
             },
             workspaceId: workspacePath,
@@ -994,8 +978,8 @@ export default function App() {
             title: 'Multi-editor Test Session',
             createdAt: Date.now(),
             updatedAt: Date.now(),
-            provider: 'claude-code',
-            model: 'claude-code:sonnet',
+            provider: 'alran-code',
+            model: 'alran-code:default',
             sessionType: 'session',
             messageCount: 0,
             workspaceId: workspacePath,
@@ -1878,22 +1862,6 @@ export default function App() {
     }
   }, [openSettingsCommand, setSettingsDestination, setSettingsInitialCategory, setSettingsInitialScope, incrementSettingsKey]);
 
-  // Custom event dispatched by the runtime-side CodexAuthRequiredWidget. Lives
-  // in renderer because the widget cannot reach the renderer's jotai store
-  // directly across the package boundary.
-  useEffect(() => {
-    const handler = (event: Event) => {
-      const detail = (event as CustomEvent<{ anchor?: string }>).detail;
-      store.set(openSettingsCommandAtom, {
-        category: 'openai-codex',
-        scope: 'application',
-        anchor: detail?.anchor ?? 'codex-auth-section',
-        timestamp: Date.now(),
-      });
-    };
-    window.addEventListener('alran:open-codex-auth-settings', handler);
-    return () => window.removeEventListener('alran:open-codex-auth-settings', handler);
-  }, []);
 
   // React to unified navigation back/forward commands. The IPC subscriptions
   // live in store/listeners/appCommandListeners.ts.
@@ -2423,11 +2391,7 @@ export default function App() {
           inputType: 'user' as const,
         };
 
-        if (isClaudeCliTerminalSession(provider)) {
-          await window.electronAPI.invoke('ai:createQueuedPrompt', sessionId, message, [], docContext);
-        } else {
-          await window.electronAPI.invoke('ai:sendMessage', message, docContext, sessionId, sessionWorkspacePath);
-        }
+        await window.electronAPI.invoke('ai:sendMessage', message, docContext, sessionId, sessionWorkspacePath);
       } catch (error) {
         console.error('[App] Commit with AI failed:', error);
         errorNotificationService.showError(

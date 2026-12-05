@@ -14,27 +14,19 @@ import { windowControlsClearance } from '@alran/runtime/ui/floating/windowContro
 import { useAtomValue, useSetAtom } from 'jotai';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { getProviderIcon } from '@alran/runtime/ui/icons/ProviderIcons';
-import { isAgentProvider, shouldBlockStartedSessionProviderSwitch, type AIModel } from '@alran/runtime/ai/server/types';
-import { registerClaudeCustomModelsFromCatalog } from '@alran/runtime/ai/claudeCustomModels';
-import { getClaudeCodeModelLabel } from '../../utils/modelUtils';
-import { advancedSettingsAtom, aiProviderSettingsAtom } from '../../store/atoms/appSettings';
+import { shouldBlockStartedSessionProviderSwitch } from '@alran/runtime/ai/server/types';
+import { getAlranCodeModelLabel } from '../../utils/modelUtils';
+import { aiProviderSettingsAtom } from '../../store/atoms/appSettings';
 import { setWindowModeAtom } from '../../store/atoms/windowMode';
 import { navigateToSettingsAtom } from '../../store/atoms/settingsNavigation';
-import type { SettingsCategory } from '../Settings/SettingsSidebar';
-import { AlphaBadge } from '../common/AlphaBadge';
 import { HelpTooltip } from '../../help';
-import { isDirectChatProvider, isProviderVisible } from '../../utils/chatProviderVisibility';
 import { useMenuTypeahead } from '../../hooks/useMenuTypeahead';
-
-const ALPHA_PROVIDERS = new Set(['opencode', 'copilot-cli', 'grok-build', 'cursor-agent', 'antigravity-gemini-agent']);
 
 interface Model {
   id: string;
   name: string;
   provider: string;
 }
-
-type ProviderType = 'agent' | 'model';
 
 interface ModelSelectorProps {
   open?: boolean;
@@ -44,9 +36,8 @@ interface ModelSelectorProps {
   sessionHasMessages?: boolean;  // Whether current session has any messages
   currentProvider?: string | null;  // Current session provider
   /**
-   * Render the current model as a non-interactive chip (no dropdown). Used for
-   * committed claude-code-cli sessions where the model is fixed at spawn — we
-   * still want to SHOW which provider/model is running, just not let it change.
+   * Render the current model as a non-interactive chip (no dropdown), for a
+   * session whose model is fixed: show what runs, without letting it change.
    */
   readOnly?: boolean;
   /** Tooltip shown on the read-only chip explaining why it can't change. */
@@ -79,11 +70,8 @@ export function ModelSelector({
     else onOpenChange?.(value);
   }, [open, onOpenChange]);
   const [models, setModels] = useState<Record<string, Model[]>>({});
-  const [providerLabels, setProviderLabels] = useState<Record<string, string>>({});
-  const [providerIcons, setProviderIcons] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const aiProviderSettings = useAtomValue(aiProviderSettingsAtom);
-  const advancedSettings = useAtomValue(advancedSettingsAtom);
   const { providers } = aiProviderSettings;
   const setWindowMode = useSetAtom(setWindowModeAtom);
   const navigateToSettings = useSetAtom(navigateToSettingsAtom);
@@ -117,14 +105,6 @@ export function ModelSelector({
       const response = await window.electronAPI.aiGetModels();
       if (response.success && response.grouped) {
         setModels(response.grouped);
-        // Labels and effort/thinking support for custom Claude gateway models.
-        registerClaudeCustomModelsFromCatalog(Object.values(response.grouped).flat() as AIModel[]);
-        const meta = response as {
-          providerLabels?: Record<string, string>;
-          providerIcons?: Record<string, string>;
-        };
-        if (meta.providerLabels) setProviderLabels(meta.providerLabels);
-        if (meta.providerIcons) setProviderIcons(meta.providerIcons);
       }
     } catch (error) {
       console.error('Failed to load models:', error);
@@ -217,32 +197,10 @@ export function ModelSelector({
     options[match]?.focus();
   };
 
-  const getSettingsCategoryForModel = (modelId: string): SettingsCategory => {
-    const provider = modelId.split(':')[0];
-    switch (provider) {
-      case 'claude':
-      case 'claude-code':
-      case 'openai':
-      case 'openai-codex':
-      case 'opencode':
-      case 'copilot-cli':
-      case 'grok-build':
-      case 'cursor-agent':
-      case 'antigravity-gemini-agent':
-      case 'lmstudio':
-        return provider;
-      case 'openai-codex-acp':
-        // Settings still live under the OpenAI Codex panel.
-        return 'openai-codex';
-      default:
-        return 'claude-code';
-    }
-  };
-
   const handleConfigureModels = () => {
     setIsOpen(false);
     navigateToSettings({
-      category: getSettingsCategoryForModel(currentModel),
+      category: 'alran-code',
       scope: 'application',
     });
     setWindowMode('settings');
@@ -262,92 +220,18 @@ export function ModelSelector({
       if (model) return model.name;
     }
 
-    // Fallback - strip provider prefix for display
-    if (currentModel.startsWith('claude-code')) {
-      return getClaudeCodeModelLabel(currentModel);
-    }
-    const [, ...modelParts] = currentModel.split(':');
-    return modelParts.join(':') || currentModel;
+    // Not in the loaded catalog (still loading, or hidden): label it from the id.
+    return getAlranCodeModelLabel(currentModel);
   };
 
-  const getProviderLabel = (provider: string) => {
-    // Extension-contributed providers carry their manifest displayName from
-    // ai:getModels; prefer it over the prettified-id fallback below.
-    if (providerLabels[provider]) return providerLabels[provider];
-    switch (provider) {
-      case 'claude': return 'Claude Chat';
-      // The default agent, and the one a Claude subscription runs on without any
-      // extra setup. What it's built on lives in the hover help, so the
-      // parenthetical here is spent steering the choice instead.
-      case 'claude-code': return 'Claude Agent (Recommended)';
-      case 'claude-code-cli': return 'Claude Code CLI';
-      case 'openai': return 'OpenAI';
-      case 'openai-codex': return 'OpenAI Codex';
-      case 'openai-codex-acp': return 'OpenAI Codex (ACP)';
-      case 'opencode': return 'OpenCode';
-      case 'copilot-cli': return 'GitHub Copilot';
-      case 'grok-build': return 'Grok Build';
-      case 'cursor-agent': return 'Cursor Agent';
-      case 'antigravity-gemini-agent': return 'Gemini';
-      case 'lmstudio': return 'LMStudio';
-      default: {
-        // Extension-contributed providers carry their contribution id here
-        // (e.g. "antigravity-gemini-agent"). Prettify it for the group header
-        // rather than showing the raw id; the per-model names already come
-        // from the extension manifest.
-        const cleaned = provider.replace(/-agent$/, '').replace(/[-_]+/g, ' ').trim();
-        return cleaned.replace(/\b\w/g, (c) => c.toUpperCase()) || provider;
-      }
-    }
-  };
-
-  // Built-in chat-model providers are a small closed set. Built-in agent CLIs
-  // are matched by isAgentProvider. Anything left over is an extension-
-  // contributed agent provider id (e.g. antigravity-gemini-agent), which we
-  // group under "Agents" so it surfaces the same way Codex / Claude Code do --
-  // without the renderer needing the main-process AgentProviderRegistry.
-  // Extension providers ship a Material icon name in their manifest; prefer it
-  // so the picker header matches the Agent Providers sidebar. Built-ins fall
-  // back to getProviderIcon.
-  const renderProviderIcon = (provider: string, size: number) => {
-    const ext = providerIcons[provider];
-    if (ext) return <MaterialSymbol icon={ext} size={size} />;
-    return getProviderIcon(provider, { size });
-  };
-
-  const getProviderType = (provider: string): ProviderType => {
-    if (isAgentProvider(provider)) return 'agent';
-    if (isDirectChatProvider(provider)) return 'model';
-    return 'agent';
-  };
+  const getProviderLabel = (provider: string) =>
+    provider === 'alran-code' ? 'Alran Code' : provider;
 
   const isProviderSwitchDisabled = (targetProvider: string): boolean => {
     return shouldBlockStartedSessionProviderSwitch(currentProvider, targetProvider, sessionHasMessages);
   };
 
-  const isSectionDisabled = (sectionType: 'agent' | 'model'): boolean => {
-    if (!sessionHasMessages || !currentProvider) return false;
-    const currentProviderType = getProviderType(currentProvider);
-    return sectionType !== currentProviderType;
-  };
-
-  const preservedProvider = sessionHasMessages ? currentProvider : null;
-  const visibleModels = Object.fromEntries(
-    Object.entries(models).filter(([provider]) => isProviderVisible(provider, {
-      revealAll: advancedSettings.showDirectChatProviders,
-      settings: aiProviderSettings,
-      preserveProviderId: preservedProvider,
-    })),
-  );
-
-  // Group providers by type (agents vs models)
-  const groupedProviders = Object.entries(visibleModels).reduce((acc, [provider, providerModels]) => {
-    const isAgent = getProviderType(provider) === 'agent';
-    const type = isAgent ? 'agents' : 'models';
-    if (!acc[type]) acc[type] = {};
-    acc[type][provider] = providerModels;
-    return acc;
-  }, {} as Record<'agents' | 'models', Record<string, Model[]>>);
+  const visibleModels = models;
 
   // Capture focus as soon as the popup opens, including while models are still
   // loading. Once options exist, move focus to the active model (or the first
@@ -405,29 +289,15 @@ export function ModelSelector({
             <div className="model-selector-empty p-3 text-center text-xs text-[var(--nim-text-faint)]">No models available</div>
           ) : (
             <>
-              {/* Agents Section */}
-              {groupedProviders.agents && Object.keys(groupedProviders.agents).length > 0 && (
-                <>
-                  <div className="model-selector-section-header px-2 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.5px] text-[var(--nim-text-faint)]">Agents</div>
-                  {isSectionDisabled('agent') && (
-                    <div className="model-selector-disabled-notice px-2 pt-1 pb-1.5 text-[11px] italic text-[var(--nim-text-faint)]">
-                      Start a new session to use agents
-                    </div>
-                  )}
-                  {Object.entries(groupedProviders.agents).map(([provider, providerModels]) => (
+              {Object.entries(visibleModels).map(([provider, providerModels]) => (
                     <div key={provider} className="model-selector-provider-group mb-1">
-                      {/* Hover help (NIM-825): providers with a
-                          model-picker-provider-<id> HelpContent entry get a
-                          tooltip explaining what they are (e.g. Claude Agent
-                          vs Claude Code CLI); others render unchanged. */}
                       <HelpTooltip testId={`model-picker-provider-${provider}`} placement="right">
                         <div
                           className="model-selector-provider-header flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium text-[var(--nim-text-muted)]"
                           data-testid={`model-picker-provider-${provider}`}
                         >
-                          {renderProviderIcon(provider, 12)}
+                          {getProviderIcon(provider, { size: 12 })}
                           <span>{getProviderLabel(provider)}</span>
-                          {ALPHA_PROVIDERS.has(provider) && <AlphaBadge size="xs" />}
                         </div>
                       </HelpTooltip>
                       {providerModels.map(model => {
@@ -455,56 +325,7 @@ export function ModelSelector({
                         );
                       })}
                     </div>
-                  ))}
-                </>
-              )}
-
-              {/* Chat with open document Section */}
-              {groupedProviders.models && Object.keys(groupedProviders.models).length > 0 && (
-                <>
-                  {groupedProviders.agents && Object.keys(groupedProviders.agents).length > 0 && (
-                    <div className="model-selector-divider h-px my-1 bg-[var(--nim-border)]" />
-                  )}
-                  <div className="model-selector-section-header px-2 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.5px] text-[var(--nim-text-faint)]">Chat with open document</div>
-                  {isSectionDisabled('model') && (
-                    <div className="model-selector-disabled-notice px-2 pt-1 pb-1.5 text-[11px] italic text-[var(--nim-text-faint)]">
-                      Start a new session to use chat models
-                    </div>
-                  )}
-                  {Object.entries(groupedProviders.models).map(([provider, providerModels]) => (
-                    <div key={provider} className="model-selector-provider-group mb-1">
-                      <div className="model-selector-provider-header flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium text-[var(--nim-text-muted)]">
-                        {renderProviderIcon(provider, 12)}
-                        {getProviderLabel(provider)}
-                      </div>
-                      {providerModels.map(model => {
-                        const isCurrent = model.id === currentModel;
-                        const isDisabled = isProviderSwitchDisabled(provider);
-                        const disabledTooltip = 'Start a new session to switch providers after the session has started';
-                        return (
-                          <button
-                            key={model.id}
-                            className={`model-selector-option flex items-center justify-between gap-2 pl-6 pr-2 py-1.5 w-full border-none rounded text-xs cursor-pointer transition-[background] duration-150 text-left text-[var(--nim-text)] ${isCurrent ? 'selected bg-[var(--nim-bg-secondary)] text-[var(--nim-primary)]' : ''} ${isDisabled ? 'disabled opacity-50 cursor-not-allowed' : 'hover:bg-[var(--nim-bg-hover)]'}`}
-                            onClick={() => !isDisabled && handleModelSelect(model.id)}
-                            onKeyDown={handleOptionKeyDown}
-                            title={isDisabled ? disabledTooltip : undefined}
-                            aria-disabled={isDisabled}
-                            data-model-id={model.id}
-                            data-model-name={model.name}
-                          >
-                            <span className={`model-selector-option-name flex-1 overflow-hidden text-ellipsis whitespace-nowrap ${isDisabled ? 'text-[var(--nim-text-faint)]' : ''}`}>{model.name}</span>
-                            {isDisabled ? (
-                              <MaterialSymbol icon="block" size={14} className="disabled-icon text-[var(--nim-text-faint)]" />
-                            ) : isCurrent ? (
-                              <MaterialSymbol icon="check" size={14} />
-                            ) : null}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </>
-              )}
+              ))}
 
               {/* Configure Models */}
               <div className="model-selector-divider h-px my-1 bg-[var(--nim-border)]" />

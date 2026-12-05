@@ -1,7 +1,9 @@
+import type { BrowserCapability } from '../../../web/capabilities';
+import { hasCapability } from '../../utils/webCapabilities';
+
 export type SettingsScope = 'application' | 'account' | 'project';
 
 export type ApplicationSettingsCategory =
-  | 'provider-credentials'
   | 'notifications'
   | 'themes'
   | 'voice-mode'
@@ -11,16 +13,7 @@ export type ApplicationSettingsCategory =
   | 'agent-features'
   | 'cloudflare-sandboxes'
   | 'beta-features'
-  | 'claude-code'
-  | 'claude'
-  | 'openai'
-  | 'openai-codex'
-  | 'opencode'
-  | 'copilot-cli'
-  | 'grok-build'
-  | 'cursor-agent'
-  | 'antigravity-gemini-agent'
-  | 'lmstudio'
+  | 'alran-code'
   | 'marketplace'
   | 'installed-extensions'
   | 'privileged-extensions'
@@ -104,7 +97,6 @@ export type SettingsDestination =
 
 export interface SettingsAvailabilityContext {
   developerMode: boolean;
-  showDirectChatProviders: boolean;
   /** Teams beta gate — see `teamsConfiguredAtom`. Hides org/sharing routes. */
   teamsConfigured: boolean;
   /**
@@ -123,6 +115,8 @@ export interface BuiltinSettingsRoute {
   icon: string;
   isAlpha?: boolean;
   isAvailable?: (context: SettingsAvailabilityContext) => boolean;
+  /** The build capability the panel needs; without it the route is not offered. */
+  capability?: BrowserCapability;
 }
 
 export interface ExtensionSettingsRoute {
@@ -140,8 +134,6 @@ export interface ExtensionSettingsRoute {
 export type SettingsRoute = BuiltinSettingsRoute | ExtensionSettingsRoute;
 
 const developerOnly = ({ developerMode }: SettingsAvailabilityContext) => developerMode;
-const directChatProvidersVisible = ({ showDirectChatProviders }: SettingsAvailabilityContext) =>
-  showDirectChatProviders;
 const developerOrPglite = ({ developerMode, pgliteActive }: SettingsAvailabilityContext) =>
   developerMode || pgliteActive === true;
 const teamsVisible = ({ teamsConfigured }: SettingsAvailabilityContext) => teamsConfigured;
@@ -149,24 +141,14 @@ const teamsVisible = ({ teamsConfigured }: SettingsAvailabilityContext) => teams
 const builtinSettingsRouteDefinitions: readonly Omit<BuiltinSettingsRoute, 'source'>[] = [
   { id: 'notifications', scope: 'application', group: 'Application', label: 'Notifications', icon: 'notifications' },
   { id: 'themes', scope: 'application', group: 'Application', label: 'Themes', icon: 'palette' },
-  { id: 'dictation', scope: 'application', group: 'Application', label: 'Dictation', icon: 'keyboard_voice' },
-  { id: 'voice-mode', scope: 'application', group: 'Application', label: 'Voice Mode', icon: 'mic', isAlpha: true },
+  { id: 'dictation', scope: 'application', group: 'Application', label: 'Dictation', icon: 'keyboard_voice', capability: 'voiceMode' },
+  { id: 'voice-mode', scope: 'application', group: 'Application', label: 'Voice Mode', icon: 'mic', isAlpha: true, capability: 'voiceMode' },
   { id: 'agent-features', scope: 'application', group: 'Application', label: 'Agent Features', icon: 'science', isAlpha: true },
   { id: 'cloudflare-sandboxes', scope: 'application', group: 'Application', label: 'Cloudflare Sandboxes', icon: 'cloud', isAlpha: true, isAvailable: developerOnly },
   { id: 'advanced', scope: 'application', group: 'Application', label: 'Advanced', icon: 'settings' },
-  { id: 'database', scope: 'application', group: 'Application', label: 'Database', icon: 'database', isAvailable: developerOrPglite },
+  { id: 'database', scope: 'application', group: 'Application', label: 'Database', icon: 'database', isAvailable: developerOrPglite, capability: 'databaseTools' },
   { id: 'beta-features', scope: 'application', group: 'Application', label: 'Beta Features', icon: 'biotech', isAvailable: () => false },
-  { id: 'provider-credentials', scope: 'application', group: 'Agent Providers', label: 'Saved API keys', icon: 'key' },
-  { id: 'claude-code', scope: 'application', group: 'Agent Providers', label: 'Claude Agent', icon: 'smart_toy' },
-  { id: 'openai-codex', scope: 'application', group: 'Agent Providers', label: 'OpenAI Codex', icon: 'smart_toy' },
-  { id: 'opencode', scope: 'application', group: 'Agent Providers', label: 'OpenCode', icon: 'terminal', isAlpha: true },
-  { id: 'copilot-cli', scope: 'application', group: 'Agent Providers', label: 'GitHub Copilot', icon: 'terminal', isAlpha: true },
-  { id: 'grok-build', scope: 'application', group: 'Agent Providers', label: 'Grok Build', icon: 'terminal', isAlpha: true },
-  { id: 'cursor-agent', scope: 'application', group: 'Agent Providers', label: 'Cursor Agent', icon: 'terminal', isAlpha: true },
-  { id: 'antigravity-gemini-agent', scope: 'application', group: 'Agent Providers', label: 'Gemini', icon: 'smart_toy', isAlpha: true },
-  { id: 'claude', scope: 'application', group: 'Chat Providers', label: 'Claude Chat', icon: 'chat', isAvailable: directChatProvidersVisible },
-  { id: 'openai', scope: 'application', group: 'Chat Providers', label: 'OpenAI', icon: 'chat', isAvailable: directChatProvidersVisible },
-  { id: 'lmstudio', scope: 'application', group: 'Chat Providers', label: 'LM Studio', icon: 'memory', isAvailable: directChatProvidersVisible },
+  { id: 'alran-code', scope: 'application', group: 'Agent', label: 'Alran Code', icon: 'smart_toy' },
   { id: 'marketplace', scope: 'application', group: 'Extensions', label: 'Marketplace', icon: 'storefront' },
   { id: 'installed-extensions', scope: 'application', group: 'Extensions', label: 'Installed', icon: 'extension' },
   { id: 'privileged-extensions', scope: 'application', group: 'Extensions', label: 'Privileged Capabilities', icon: 'shield_lock' },
@@ -183,7 +165,7 @@ const builtinSettingsRouteDefinitions: readonly Omit<BuiltinSettingsRoute, 'sour
   { id: 'project-sharing', scope: 'project', group: 'Project', label: 'Sharing', icon: 'group', isAlpha: true, isAvailable: teamsVisible },
   { id: 'project-agent-permissions', scope: 'project', group: 'Project', label: 'Agent Permissions', icon: 'shield' },
   { id: 'project-trackers', scope: 'project', group: 'Project', label: 'Trackers', icon: 'assignment' },
-  { id: 'project-ai-providers', scope: 'project', group: 'Project', label: 'AI Providers', icon: 'smart_toy' },
+  { id: 'project-ai-providers', scope: 'project', group: 'Project', label: 'Agent', icon: 'smart_toy' },
   { id: 'project-mcp-servers', scope: 'project', group: 'Project', label: 'MCP Servers', icon: 'dns' },
   { id: 'project-worktrees', scope: 'project', group: 'Project', label: 'Worktrees', icon: 'account_tree' },
   { id: 'project-github', scope: 'project', group: 'Project', label: 'GitHub', icon: 'merge', isAvailable: developerOnly },
@@ -210,7 +192,9 @@ export function getSettingsRoutesForScope(
   extensionRoutes: readonly ExtensionSettingsRoute[] = [],
 ): SettingsRoute[] {
   const builtins = settingsRoutes.filter((route) =>
-    route.scope === scope && (route.isAvailable?.(context) ?? true));
+    route.scope === scope
+    && (route.isAvailable?.(context) ?? true)
+    && (route.capability === undefined || hasCapability(route.capability)));
   const extensions = extensionRoutes
     .filter((route) => route.scope === scope)
     .sort((a, b) =>

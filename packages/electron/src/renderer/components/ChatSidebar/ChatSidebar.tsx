@@ -129,7 +129,7 @@ export const ChatSidebar = forwardRef<ChatSidebarRef, ChatSidebarProps>(({
     const newSessionId = crypto.randomUUID();
     // Parse provider from defaultModel using ModelIdentifier
     const modelId = defaultModel ? ModelIdentifier.tryParse(defaultModel) : null;
-    const provider = modelId?.provider || 'claude-code';
+    const provider = modelId?.provider || 'alran-code';
     const result = await window.electronAPI.invoke(
       'sessions:create',
       {
@@ -274,7 +274,7 @@ export const ChatSidebar = forwardRef<ChatSidebarRef, ChatSidebarProps>(({
         const newSessionId = crypto.randomUUID();
         // Parse provider from defaultModel using ModelIdentifier
         const modelId = defaultModel ? ModelIdentifier.tryParse(defaultModel) : null;
-        const provider = modelId?.provider || 'claude-code';
+        const provider = modelId?.provider || 'alran-code';
         const result = await window.electronAPI.invoke(
           'sessions:create',
           {

@@ -41,7 +41,6 @@ describe('settings route registry', () => {
     for (const scope of ['application', 'account', 'project'] as const) {
       for (const route of getSettingsRoutesForScope(scope, {
         developerMode: true,
-        showDirectChatProviders: true,
         teamsConfigured: true,
       })) {
         expect(seen.has(route.id)).toBe(false);
@@ -60,7 +59,6 @@ describe('settings route registry', () => {
   it('keeps project-level MCP server configuration reachable', () => {
     const projectRoutes = getSettingsRoutesForScope('project', {
       developerMode: false,
-      showDirectChatProviders: false,
       teamsConfigured: true,
     });
 
@@ -88,7 +86,7 @@ describe('settings route registry', () => {
   it('shows the Database route to installs still on PGLite, and otherwise only to developers', () => {
     const ids = (context: Parameters<typeof getSettingsRoutesForScope>[1]) =>
       getSettingsRoutesForScope('application', context).map((route) => route.id);
-    const base = { developerMode: false, showDirectChatProviders: false, teamsConfigured: false };
+    const base = { developerMode: false, teamsConfigured: false };
 
     expect(ids({ ...base, pgliteActive: true })).toContain('database');
     expect(ids({ ...base, pgliteActive: false })).not.toContain('database');
@@ -99,12 +97,10 @@ describe('settings route registry', () => {
   it('hides the project Sharing route until the account has a team (invite-only beta)', () => {
     const withoutTeams = getSettingsRoutesForScope('project', {
       developerMode: true,
-      showDirectChatProviders: false,
       teamsConfigured: false,
     });
     const withTeams = getSettingsRoutesForScope('project', {
       developerMode: false,
-      showDirectChatProviders: false,
       teamsConfigured: true,
     });
 
@@ -112,24 +108,33 @@ describe('settings route registry', () => {
     expect(withTeams.map((route) => route.id)).toContain('project-sharing');
   });
 
-  it('hides direct chat providers until the visibility policy reveals the group', () => {
-    const hiddenRoutes = getSettingsRoutesForScope('application', {
-      developerMode: false,
-      showDirectChatProviders: false,
-      teamsConfigured: true,
-    });
-    const visibleRoutes = getSettingsRoutesForScope('application', {
-      developerMode: false,
-      showDirectChatProviders: true,
-      teamsConfigured: true,
-    });
+  it('leaves out routes whose capability the browser build lacks', () => {
+    const context = { developerMode: true, teamsConfigured: true };
+    const desktop = getSettingsRoutesForScope('application', context).map((route) => route.id);
+    expect(desktop).toEqual(expect.arrayContaining(['voice-mode', 'dictation', 'database']));
 
-    expect(hiddenRoutes.map((route) => route.id)).not.toEqual(
-      expect.arrayContaining(['claude', 'openai', 'lmstudio']),
-    );
-    expect(visibleRoutes.map((route) => route.id)).toEqual(
-      expect.arrayContaining(['claude', 'openai', 'lmstudio']),
-    );
+    (globalThis as { ALRAN_WEB_CAPABILITIES?: Record<string, boolean> }).ALRAN_WEB_CAPABILITIES = {
+      voiceMode: false,
+      databaseTools: false,
+    };
+    try {
+      const browser = getSettingsRoutesForScope('application', context).map((route) => route.id);
+      expect(browser).not.toContain('voice-mode');
+      expect(browser).not.toContain('dictation');
+      expect(browser).not.toContain('database');
+      expect(browser).toContain('alran-code');
+    } finally {
+      delete (globalThis as { ALRAN_WEB_CAPABILITIES?: unknown }).ALRAN_WEB_CAPABILITIES;
+    }
+  });
+
+  it('offers Alran Code as the only agent route', () => {
+    const agentRoutes = getSettingsRoutesForScope('application', {
+      developerMode: true,
+      teamsConfigured: true,
+    }).filter((route) => route.group === 'Agent');
+
+    expect(agentRoutes.map((route) => route.id)).toEqual(['alran-code']);
   });
 
   it('requires explicit project context', () => {
@@ -148,12 +153,12 @@ describe('settings route registry', () => {
   it('merges extension routes only into their declared scope', () => {
     const projectRoutes = getSettingsRoutesForScope(
       'project',
-      { developerMode: false, showDirectChatProviders: false, teamsConfigured: true },
+      { developerMode: false, teamsConfigured: true },
       extensionRoutes,
     );
     const applicationRoutes = getSettingsRoutesForScope(
       'application',
-      { developerMode: false, showDirectChatProviders: false, teamsConfigured: true },
+      { developerMode: false, teamsConfigured: true },
       extensionRoutes,
     );
 

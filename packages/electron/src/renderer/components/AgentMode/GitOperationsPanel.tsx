@@ -12,7 +12,6 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
-import { ModelIdentifier } from '@alran/runtime/ai/server/types';
 import {
   gitStatusAtom,
   gitCommitsAtom,
@@ -46,7 +45,6 @@ import { isPathInWorkspace } from '../../../shared/pathUtils';
 import { SuperFilesPanel } from './SuperFilesPanel';
 import { defaultAgentModelAtom } from '../../store/atoms/appSettings';
 import { type AgentModelOption } from './AgentModelPicker';
-import { isClaudeCliTerminalSession } from '../UnifiedAI/claudeCliInputRouting';
 import { buildCommitPrompt } from '@alran/runtime/ui/AgentTranscript/utils/commitPromptBuilder';
 
 // Types for worktree mode (copied from DiffModeView)
@@ -252,8 +250,7 @@ export const GitOperationsPanel: React.FC<GitOperationsPanelProps> = React.memo(
       modelId?: string
     ): Promise<void> => {
       const resolvedModel = modelId || defaultModel;
-      const parsedModel = resolvedModel ? ModelIdentifier.tryParse(resolvedModel) : null;
-      const provider = parsedModel?.provider === 'openai-codex' ? 'openai-codex' : 'claude-code';
+      const provider = 'alran-code';
 
       // Create the session in the MAIN REPO workspace (so it appears in session list)
       // but associate it with the worktree via worktreeId
@@ -509,11 +506,7 @@ export const GitOperationsPanel: React.FC<GitOperationsPanelProps> = React.memo(
           /* fall through to the SDK send path */
         }
 
-        if (isClaudeCliTerminalSession(provider)) {
-          await window.electronAPI.invoke('ai:createQueuedPrompt', sessionId, message, [], docContext);
-        } else {
-          await window.electronAPI.invoke('ai:sendMessage', message, docContext, sessionId, workspacePath);
-        }
+        await window.electronAPI.invoke('ai:sendMessage', message, docContext, sessionId, workspacePath);
       } catch (error) {
         console.error('[GitOperationsPanel] Failed to send smart commit message:', error);
       }
@@ -552,7 +545,7 @@ export const GitOperationsPanel: React.FC<GitOperationsPanelProps> = React.memo(
         if (response.success && response.grouped) {
           const agents: AgentModelOption[] = [];
           for (const [provider, models] of Object.entries(response.grouped)) {
-            if (provider !== 'claude-code' && provider !== 'openai-codex') continue;
+            if (provider !== 'alran-code') continue;
             for (const model of models as AgentModelOption[]) {
               agents.push(model);
             }

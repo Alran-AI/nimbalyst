@@ -8,7 +8,6 @@
 import React from 'react';
 import { registerDialog } from '../contexts/DialogContext';
 import type { DialogConfig } from '../contexts/DialogContext.types';
-import { WindowsClaudeCodeWarning } from '../components/WindowsClaudeCodeWarning/WindowsClaudeCodeWarning';
 import { RosettaWarning } from '../components/RosettaWarning/RosettaWarning';
 import { MigrationConsentDialog } from '../components/MigrationConsent/MigrationConsentDialog';
 import {
@@ -20,12 +19,6 @@ import { ExtensionProjectIntroModal } from '../components/ExtensionProjectIntroM
 import { DIALOG_IDS } from './registry';
 
 // Type definitions for dialog data
-
-export interface WindowsClaudeCodeWarningData {
-  onClose: () => void;
-  onDismiss: () => void;
-  onOpenSettings: () => void;
-}
 
 export interface RosettaWarningData {
   onClose: () => void;
@@ -53,34 +46,6 @@ export interface ExtensionProjectIntroData {
 export type { OnboardingData };
 
 // Wrapper components that bridge DialogComponentProps to the original component props
-
-function WindowsClaudeCodeWarningWrapper({
-  isOpen,
-  onClose,
-  data,
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-  data: WindowsClaudeCodeWarningData;
-}) {
-  return (
-    <WindowsClaudeCodeWarning
-      isOpen={isOpen}
-      onClose={() => {
-        data.onClose();
-        onClose();
-      }}
-      onDismiss={() => {
-        data.onDismiss();
-        onClose();
-      }}
-      onOpenSettings={() => {
-        data.onOpenSettings();
-        onClose();
-      }}
-    />
-  );
-}
 
 function UnifiedOnboardingWrapper({
   isOpen,
@@ -177,14 +142,6 @@ function ExtensionProjectIntroWrapper({
 
 // Register all onboarding dialogs
 export function registerOnboardingDialogs() {
-  registerDialog<WindowsClaudeCodeWarningData>({
-    id: DIALOG_IDS.WINDOWS_CLAUDE_CODE_WARNING,
-    group: 'onboarding',
-    component:
-      WindowsClaudeCodeWarningWrapper as DialogConfig<WindowsClaudeCodeWarningData>['component'],
-    priority: 200, // Onboarding dialogs have medium priority
-  });
-
   registerDialog<UnifiedOnboardingData>({
     id: DIALOG_IDS.ONBOARDING,
     group: 'onboarding',

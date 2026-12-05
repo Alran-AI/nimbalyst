@@ -34,7 +34,6 @@ export {
 export { registerConfirmDialog, type ConfirmDialogData } from './confirmDialogRegistration';
 export {
   registerOnboardingDialogs,
-  type WindowsClaudeCodeWarningData,
   type RosettaWarningData,
   type MigrationConsentData,
   type UnifiedOnboardingData,

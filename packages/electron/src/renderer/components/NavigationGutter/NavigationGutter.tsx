@@ -10,9 +10,6 @@ import { KeyboardShortcuts, getShortcutDisplay } from '../../../shared/KeyboardS
 import { ThemeToggleButton } from '../ThemeToggleButton/ThemeToggleButton';
 import { TrustIndicator } from '../TrustIndicator';
 import { ExtensionDevIndicator } from '../ExtensionDevIndicator';
-import { ClaudeUsageIndicator } from '../ClaudeUsageIndicator';
-import { CodexUsageIndicator } from '../CodexUsageIndicator';
-import { GeminiUsageIndicator } from '../GeminiUsageIndicator';
 import { VoiceModeButton } from '../UnifiedAI/VoiceModeButton';
 import { useExtensionGutterButtons, useExtensionBottomPanelButtons } from '../../extensions/panels/usePanels';
 import { PanelGutterBadgeBubble } from '../../extensions/panels/PanelGutterBadgeBubble';
@@ -481,18 +478,6 @@ export const NavigationGutter: React.FC<NavigationGutterProps> = ({
     {
       id: 'voice-mode', section: 'indicators', icon: 'mic', label: 'Voice Mode', hideable: true,
       render: () => <VoiceModeButton workspacePath={workspacePath} />,
-    },
-    {
-      id: 'claude-usage', section: 'indicators', icon: 'speed', label: 'Claude Usage', hideable: true, scope: 'app',
-      render: () => <ClaudeUsageIndicator />,
-    },
-    {
-      id: 'codex-usage', section: 'indicators', icon: 'speed', label: 'Codex Usage', hideable: true, scope: 'app',
-      render: () => <CodexUsageIndicator />,
-    },
-    {
-      id: 'gemini-usage', section: 'indicators', icon: 'gemini', label: 'Gemini Usage', hideable: true, scope: 'app',
-      render: () => <GeminiUsageIndicator />,
     },
     {
       id: 'extension-dev', section: 'indicators', icon: 'extension', label: 'Extension Dev', hideable: true, scope: 'app',

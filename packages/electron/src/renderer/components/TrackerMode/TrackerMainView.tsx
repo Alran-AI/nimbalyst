@@ -464,7 +464,7 @@ export const TrackerMainView: React.FC<TrackerMainViewProps> = ({
       // See alran#176.
       const sessionId = crypto.randomUUID();
       const parsedModel = defaultModel ? ModelIdentifier.tryParse(defaultModel) : null;
-      const provider = parsedModel?.provider || 'claude-code';
+      const provider = parsedModel?.provider || 'alran-code';
       const result = await window.electronAPI.invoke('sessions:create', {
         session: {
           id: sessionId,

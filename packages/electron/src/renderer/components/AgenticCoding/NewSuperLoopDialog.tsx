@@ -13,7 +13,7 @@ import {
   upsertSuperLoopAtom,
 } from '../../store/atoms/superLoop';
 import { SUPER_LOOP_DEFAULTS } from '../../../shared/types/superLoop';
-import { getClaudeCodeModelLabel } from '../../utils/modelUtils';
+import { getAlranCodeModelLabel } from '../../utils/modelUtils';
 
 interface AgentModel {
   id: string;
@@ -26,7 +26,7 @@ interface NewSuperLoopDialogProps {
   onSuperLoopCreated?: (superLoopId: string, worktreeId: string) => void;
 }
 
-const DEFAULT_MODEL = 'claude-code:opus';
+const DEFAULT_MODEL = 'alran-code:default';
 
 export const NewSuperLoopDialog: React.FC<NewSuperLoopDialogProps> = ({
   workspacePath,
@@ -52,10 +52,10 @@ export const NewSuperLoopDialog: React.FC<NewSuperLoopDialogProps> = ({
       try {
         const response = await window.electronAPI.aiGetModels();
         if (response.success && response.grouped) {
-          // Only include agent providers (claude-code, openai-codex)
+          // Alran Code is the only agent provider
           const agents: AgentModel[] = [];
           for (const [provider, models] of Object.entries(response.grouped)) {
-            if (provider === 'claude-code' || provider === 'openai-codex') {
+            if (provider === 'alran-code') {
               for (const model of models as AgentModel[]) {
                 agents.push(model);
               }
@@ -146,14 +146,7 @@ export const NewSuperLoopDialog: React.FC<NewSuperLoopDialogProps> = ({
     const model = agentModels.find(m => m.id === modelId);
     if (model) return model.name;
 
-    // Fallback for claude-code models
-    if (modelId.startsWith('claude-code')) {
-      return getClaudeCodeModelLabel(modelId);
-    }
-
-    // Strip provider prefix
-    const [, ...parts] = modelId.split(':');
-    return parts.join(':') || modelId;
+    return getAlranCodeModelLabel(modelId);
   };
 
   if (!isOpen) return null;

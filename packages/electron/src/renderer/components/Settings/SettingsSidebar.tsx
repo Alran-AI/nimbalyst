@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useAtomValue } from 'jotai';
 import {
   FloatingPortal,
@@ -30,19 +30,16 @@ interface SettingsSidebarProps {
   onSelectCategory: (category: SettingsCategory | string) => void;
   providerStatus?: Record<string, { enabled: boolean; testStatus?: string }>;
   scope?: SettingsScope;
-  showDirectChatProviders: boolean;
   extensionRoutes?: readonly ExtensionSettingsRoute[];
 }
 
 const GROUP_DESCRIPTIONS: Record<string, string> = {
-  'Agent Providers': 'Agents can use tools and project files for multi-step work.',
-  'Chat Providers': 'Chat providers make direct model calls for focused conversations.',
+  Agent: 'Alran Code uses tools and project files for multi-step work.',
 };
 
 function routeIcon(route: SettingsRoute): React.ReactNode {
-  if (['claude-code', 'claude', 'openai', 'openai-codex', 'opencode', 'copilot-cli', 'grok-build', 'cursor-agent', 'antigravity-gemini-agent', 'lmstudio'].includes(route.id)) {
-    const providerId = route.id === 'openai-codex' ? 'openai' : route.id;
-    return getProviderIcon(providerId, { size: 16 });
+  if (route.id === 'alran-code') {
+    return getProviderIcon(route.id, { size: 16 });
   }
   return <MaterialSymbol icon={route.icon} size={16} />;
 }
@@ -52,15 +49,11 @@ export const SettingsSidebar: React.FC<SettingsSidebarProps> = ({
   onSelectCategory,
   providerStatus = {},
   scope = 'application',
-  showDirectChatProviders,
   extensionRoutes = [],
 }) => {
   const developerMode = useAtomValue(developerModeAtom);
   const teamsConfigured = useAtomValue(teamsConfiguredAtom);
   const pgliteActive = useAtomValue(dbActiveBackendAtom) === 'pglite';
-  const [extAgentProviders, setExtAgentProviders] = useState<
-    Array<{ id: string; name: string; icon?: string; status: string }>
-  >([]);
   const [tooltipText, setTooltipText] = useState<string | null>(null);
   const { refs, floatingStyles } = useFloating({
     open: tooltipText !== null,
@@ -68,36 +61,19 @@ export const SettingsSidebar: React.FC<SettingsSidebarProps> = ({
     middleware: [offset(8), flip({ padding: 8 }), shift({ padding: 8 }), windowControlsClearance()],
   });
 
-  useEffect(() => {
-    let cancelled = false;
-    const invoke = window.electronAPI?.invoke;
-    if (!invoke) return;
-    invoke('agent-providers:list')
-      .then((res: { success?: boolean; data?: Array<{ id: string; name: string; icon?: string; status: string }> }) => {
-        if (!cancelled && res?.success && Array.isArray(res.data)) setExtAgentProviders(res.data);
-      })
-      .catch(() => undefined);
-    return () => { cancelled = true; };
-  }, []);
-
   const groups = useMemo(() => {
-    const grouped = new Map<string, Array<SettingsRoute | { id: string; label: string; icon?: string; status: string }>>();
+    const grouped = new Map<string, SettingsRoute[]>();
     for (const route of getSettingsRoutesForScope(
       scope,
-      { developerMode, showDirectChatProviders, teamsConfigured, pgliteActive },
+      { developerMode, teamsConfigured, pgliteActive },
       extensionRoutes,
     )) {
       const entries = grouped.get(route.group) ?? [];
       entries.push(route);
       grouped.set(route.group, entries);
     }
-    if (scope === 'application' && extAgentProviders.length > 0) {
-      const entries = grouped.get('Agent Providers') ?? [];
-      entries.push(...extAgentProviders.map((provider) => ({ ...provider, label: provider.name })));
-      grouped.set('Agent Providers', entries);
-    }
     return [...grouped.entries()];
-  }, [developerMode, extAgentProviders, extensionRoutes, scope, showDirectChatProviders, teamsConfigured, pgliteActive]);
+  }, [developerMode, extensionRoutes, scope, teamsConfigured, pgliteActive]);
 
   return (
     <aside
@@ -131,12 +107,9 @@ export const SettingsSidebar: React.FC<SettingsSidebarProps> = ({
               )}
             </div>
             {routes.map((route) => {
-              const isSettingsRoute = 'source' in route;
               const id = route.id;
-              const providerState = providerStatus[id];
-              const status = !isSettingsRoute
-                ? route.status
-                : providerState?.enabled ? providerState.testStatus : undefined;
+              // Alran Code is always on, so its last connection check is its status.
+              const status = providerStatus[id]?.testStatus;
               return (
                 <button
                   key={id}
@@ -150,12 +123,10 @@ export const SettingsSidebar: React.FC<SettingsSidebarProps> = ({
                   onClick={() => onSelectCategory(id)}
                 >
                   <span className="settings-sidebar-item-icon flex items-center justify-center w-5 h-5 shrink-0 text-[var(--nim-text-muted)]">
-                    {isSettingsRoute
-                      ? routeIcon(route)
-                      : route.icon ? <MaterialSymbol icon={route.icon} size={16} /> : getProviderIcon(id, { size: 16 })}
+                    {routeIcon(route)}
                   </span>
                   <span className="settings-sidebar-item-name flex-1 truncate">{route.label}</span>
-                  {isSettingsRoute && route.source === 'builtin' && route.isAlpha && (
+                  {route.source === 'builtin' && route.isAlpha && (
                     <AlphaBadge
                       size="xs"
                       // Sharing is the org/Teams entry point, so it is labelled
@@ -164,8 +135,8 @@ export const SettingsSidebar: React.FC<SettingsSidebarProps> = ({
                       tooltip={route.id === 'project-sharing' ? TEAM_BETA_TOOLTIP : SETTINGS_ALPHA_TOOLTIP}
                     />
                   )}
-                  {(status === 'success' || status === 'active' || status === 'error' || status === 'denied') && (
-                    <span className={`settings-sidebar-item-status h-2 w-2 rounded-full ${status === 'success' || status === 'active' ? 'bg-[var(--nim-success)]' : 'bg-[var(--nim-error)]'}`} />
+                  {(status === 'success' || status === 'error') && (
+                    <span className={`settings-sidebar-item-status h-2 w-2 rounded-full ${status === 'success' ? 'bg-[var(--nim-success)]' : 'bg-[var(--nim-error)]'}`} />
                   )}
                 </button>
               );

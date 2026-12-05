@@ -1078,7 +1078,7 @@ export interface AgentModeSettings {
  * Default agent mode settings.
  */
 const defaultAgentModeSettings: AgentModeSettings = {
-  defaultModel: 'claude-code:opus-1m',
+  defaultModel: 'alran-code:default',
   defaultEffortLevel: DEFAULT_EFFORT_LEVEL,
   defaultThinkingMode: DEFAULT_THINKING_MODE,
 };
@@ -1219,34 +1219,14 @@ export interface AIProviderSettings {
  * Default provider configurations.
  */
 const defaultProviders: Record<string, ProviderConfig> = {
-  claude: { enabled: false, testStatus: 'idle' },
-  'claude-code': { enabled: true, testStatus: 'idle', installStatus: 'not-installed' },
-  // Subscription CLI. Off by default; listed here so the renderer toggle renders
-  // in the correct state.
-  'claude-code-cli': { enabled: false, testStatus: 'idle' },
-  openai: { enabled: false, testStatus: 'idle' },
-  // Codex app server. On by default.
-  'openai-codex': { enabled: true, testStatus: 'idle', installStatus: 'not-installed' },
-  'openai-codex-acp': { enabled: false, testStatus: 'idle', installStatus: 'not-installed' },
-  opencode: { enabled: false, testStatus: 'idle', installStatus: 'not-installed' },
-  'copilot-cli': { enabled: false, testStatus: 'idle', installStatus: 'not-installed' },
-  'grok-build': { enabled: false, testStatus: 'idle', installStatus: 'not-installed' },
-  'cursor-agent': { enabled: false, testStatus: 'idle', installStatus: 'not-installed' },
-  'antigravity-gemini-agent': { enabled: false, testStatus: 'idle', installStatus: 'not-installed' },
-  lmstudio: { enabled: false, baseUrl: 'http://127.0.0.1:8234', testStatus: 'idle' },
+  // Alran Code is the only harness (owner decision 2026-12-04).
+  'alran-code': { enabled: true, testStatus: 'idle', installStatus: 'not-installed' },
 };
 
 /**
  * Default API keys.
  */
-const defaultApiKeys: Record<string, string> = {
-  anthropic: '',
-  'claude-code': '',
-  openai: '',
-  'openai-codex': '',
-  opencode: '',
-  lmstudio_url: 'http://127.0.0.1:8234',
-};
+const defaultApiKeys: Record<string, string> = {};
 
 /**
  * Default AI provider settings.

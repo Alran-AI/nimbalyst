@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { getProviderIcon } from '@alran/runtime/ui/icons/ProviderIcons';
-import { getClaudeCodeModelLabel } from '../../utils/modelUtils';
+import { getAlranCodeModelLabel } from '../../utils/modelUtils';
 
 interface Model {
   id: string;
@@ -31,7 +31,7 @@ export const BlitzDialog: React.FC<BlitzDialogProps> = ({
 }) => {
   const [prompt, setPrompt] = useState('');
   const [modelSelections, setModelSelections] = useState<ModelSelection[]>([]);
-  const [analysisModel, setAnalysisModel] = useState<string>('claude-code:opus');
+  const [analysisModel, setAnalysisModel] = useState<string>('alran-code:default');
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,9 +48,9 @@ export const BlitzDialog: React.FC<BlitzDialogProps> = ({
         if (response.success && response.grouped) {
           const selections: ModelSelection[] = [];
 
-          // Only show agent-type providers (claude-code, openai-codex)
+          // Alran Code is the only agent provider
           for (const [provider, models] of Object.entries(response.grouped as Record<string, Model[]>)) {
-            if (provider === 'claude-code' || provider === 'openai-codex') {
+            if (provider === 'alran-code') {
               for (const model of models) {
                 selections.push({
                   id: model.id,
@@ -72,7 +72,7 @@ export const BlitzDialog: React.FC<BlitzDialogProps> = ({
 
           // Default analysis model to opus if available, otherwise first model
           const opusModel = selections.find(s => s.id.includes('opus'));
-          setAnalysisModel(opusModel?.id || selections[0]?.id || 'claude-code:opus');
+          setAnalysisModel(opusModel?.id || selections[0]?.id || 'alran-code:default');
         }
       } catch (err) {
         console.error('[BlitzDialog] Failed to load models:', err);
@@ -115,11 +115,7 @@ export const BlitzDialog: React.FC<BlitzDialogProps> = ({
   const isValid = prompt.trim().length > 0 && selectedModels.length > 0 && totalWorktrees <= 10;
 
   const getModelDisplayName = (model: ModelSelection): string => {
-    // Use claude code label for claude-code models
-    if (model.provider === 'claude-code') {
-      return getClaudeCodeModelLabel(model.id);
-    }
-    return model.name;
+    return model.name || getAlranCodeModelLabel(model.id);
   };
 
   const handleSubmit = useCallback(async () => {

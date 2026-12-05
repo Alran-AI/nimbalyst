@@ -55,7 +55,6 @@ import { defaultAgentModelAtom, defaultEffortLevelAtom } from '../store/atoms/ap
 import { errorNotificationService } from '../services/ErrorNotificationService';
 import { createTrackerItem, isLocalWikiType } from '../services/localWikiTrackerRecords';
 import { activeWorkspacePathAtom } from '../store/atoms/openProjects';
-import { isClaudeCliTerminalSession } from '../components/UnifiedAI/claudeCliInputRouting';
 import { buildSetPageTypeDependencies, type SetPageTypeContext } from '../components/CollabMode/useSetPageType';
 import { isTeamTrackerSharing } from '../components/Settings/panels/trackerConfigUpgrade';
 import { agentPageTitle, openAgentEditedPage } from '../utils/agentEditedPage';
@@ -198,13 +197,8 @@ export async function startSessionFromButton(launch: Readonly<SessionLaunch>): P
     inputType: 'user' as const,
   };
   try {
-    const result = (await window.electronAPI.invoke('sessions:get', sessionId)) as { session?: { provider?: string } } | null;
-    if (isClaudeCliTerminalSession(result?.session?.provider ?? null)) {
-      await window.electronAPI.invoke('ai:createQueuedPrompt', sessionId, prompt, [], documentContext);
-    } else {
-      const sent = (await window.electronAPI.invoke('ai:sendMessage', prompt, documentContext, sessionId, workspacePath)) as { success?: boolean; error?: string } | undefined;
-      if (sent?.success === false) return fail(sent.error || 'The session did not start.');
-    }
+    const sent = (await window.electronAPI.invoke('ai:sendMessage', prompt, documentContext, sessionId, workspacePath)) as { success?: boolean; error?: string } | undefined;
+    if (sent?.success === false) return fail(sent.error || 'The session did not start.');
   } catch (error) {
     return fail(`The session was created but its prompt was not sent: ${message(error)}`);
   }

@@ -559,7 +559,7 @@ export const WorkstreamGroup: React.FC<WorkstreamGroupProps> = ({
   const sessionCount = sessions.length || childCount || 0;
 
   if (['workstream'].includes(type)) {
-    const root = registry.get(id) ?? { id, title, provider: provider || 'claude-code', isPinned: isPinned ?? false, isArchived: isArchived ?? false, childCount: childCount ?? 0, sessionType: 'workstream' as const, workspaceId: projectPath || '', createdAt: 0, updatedAt: 0, messageCount: 0, parentSessionId: null, worktreeId: null, uncommittedCount: 0 };
+    const root = registry.get(id) ?? { id, title, provider: provider || 'alran-code', isPinned: isPinned ?? false, isArchived: isArchived ?? false, childCount: childCount ?? 0, sessionType: 'workstream' as const, workspaceId: projectPath || '', createdAt: 0, updatedAt: 0, messageCount: 0, parentSessionId: null, worktreeId: null, uncommittedCount: 0 };
     return <SessionTree root={root} sessions={sessions} activeSessionId={activeSessionId} projectPath={projectPath}
       onSessionSelect={onSessionSelect} onSessionDelete={onSessionDelete} onSessionArchive={onSessionArchive}
       onSessionUnarchive={onSessionUnarchive} onSessionPinToggle={onSessionPinToggle}

@@ -170,7 +170,7 @@ export const VoiceModePanel: React.FC<VoiceModePanelProps> = ({
     setSummaryError(null);
 
     const parsed = ModelIdentifier.tryParse(defaultAgentModel);
-    const provider = parsed?.provider || 'claude-code';
+    const provider = parsed?.provider || 'alran-code';
 
     const confirmed = await dialog.confirm({
       title: 'Generate project summary?',
@@ -690,7 +690,7 @@ export const VoiceModePanel: React.FC<VoiceModePanelProps> = ({
                   No agent is configured.{' '}
                   <button
                     type="button"
-                    onClick={() => navigateToSettings({ category: 'claude-code' })}
+                    onClick={() => navigateToSettings({ category: 'alran-code' })}
                     className="bg-transparent border-none p-0 cursor-pointer text-[var(--nim-primary)] underline"
                   >
                     Configure one in AI Models settings

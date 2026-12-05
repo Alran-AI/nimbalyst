@@ -133,7 +133,6 @@ export {
   sessionDocumentContextAtom,
   sessionEffortLevelRawAtom,
   sessionThinkingModeRawAtom,
-  sessionOpenCodeRoleAtom,
   sessionLoadingAtom,
   sessionLoadErrorAtom,
   sessionModeAtom,

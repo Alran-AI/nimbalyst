@@ -12,8 +12,7 @@
  * This is the desktop's answer to "start a session and give it this prompt," and
  * it is deliberately the same answer the smart-commit flow already gives:
  * `createNewSessionActionAtom` to create and register the session, then
- * `ai:sendMessage`, with the genuine-CLI provider routed through the prompt
- * queue instead because it has no in-process SDK loop to send into.
+ * `ai:sendMessage`.
  *
  * The session is created but **not** selected. The user asked for work from
  * inside a board they are reading; yanking their view to a transcript is not
@@ -33,7 +32,6 @@ import type { CanvasAgentDispatch } from '@alran/runtime/canvas';
 import { createNewSessionActionAtom } from '../../store/actions/sessionHistoryActions';
 import { activeWorkspacePathAtom } from '../../store/atoms/openProjects';
 import { errorNotificationService } from '../../services/ErrorNotificationService';
-import { isClaudeCliTerminalSession } from '../UnifiedAI/claudeCliInputRouting';
 
 const MAX_SESSION_TITLE = 80;
 
@@ -73,35 +71,14 @@ export async function dispatchCanvasAgentThread(
     inputType: 'user' as const,
   };
 
-  let provider: string | null = null;
   try {
-    const result = (await window.electronAPI.invoke(
-      'sessions:get',
+    await window.electronAPI.invoke(
+      'ai:sendMessage',
+      request.prompt,
+      documentContext,
       sessionId,
-    )) as { session?: { provider?: string } } | null;
-    provider = result?.session?.provider ?? null;
-  } catch {
-    /* fall through to the SDK send path */
-  }
-
-  try {
-    if (isClaudeCliTerminalSession(provider)) {
-      await window.electronAPI.invoke(
-        'ai:createQueuedPrompt',
-        sessionId,
-        request.prompt,
-        [],
-        documentContext,
-      );
-    } else {
-      await window.electronAPI.invoke(
-        'ai:sendMessage',
-        request.prompt,
-        documentContext,
-        sessionId,
-        workspacePath,
-      );
-    }
+      workspacePath,
+    );
     errorNotificationService.showInfo(
       'Session started for this comment',
       `${title}. It will reply in the thread when it is done.`,

@@ -109,11 +109,6 @@ export interface AIInputProps {
   reasoningControlsDisabled?: boolean;
   reasoningControlsDisabledTitle?: string;
 
-  // OpenCode session role (an `app.agents` primary agent). Only supplied for
-  // OpenCode sessions; the selector hides itself when no roles are known.
-  openCodeRole?: string | null;
-  onOpenCodeRoleChange?: (role: string | null) => void;
-
   // Token usage display support (for Claude Code)
   tokenUsage?: {
     inputTokens: number;
@@ -207,8 +202,6 @@ export const AIInput = forwardRef<AIInputRef, AIInputProps>(
     showThinkingToggle,
     reasoningControlsDisabled = false,
     reasoningControlsDisabledTitle,
-    openCodeRole = null,
-    onOpenCodeRoleChange,
     tokenUsage,
     provider,
     onQueue,
@@ -1031,7 +1024,7 @@ export const AIInput = forwardRef<AIInputRef, AIInputProps>(
       }
 
       // Handle Shift+Tab to toggle plan mode (only for Claude Code provider)
-      if (e.key === 'Tab' && e.shiftKey && provider === 'claude-code' && onModeChange && mode) {
+      if (e.key === 'Tab' && e.shiftKey && provider === 'alran-code' && onModeChange && mode) {
         e.preventDefault();
         onModeChange(mode === 'planning' ? 'agent' : 'planning');
         return;
@@ -1534,7 +1527,7 @@ export const AIInput = forwardRef<AIInputRef, AIInputProps>(
         />
 
         {/* Inline controls row - hidden in memory mode */}
-        {!isMemoryMode && (onModeChange || onModelChange || readOnlyModel || workspacePath || (tokenUsage && provider === 'claude-code')) && (
+        {!isMemoryMode && (onModeChange || onModelChange || readOnlyModel || workspacePath || (tokenUsage && provider === 'alran-code')) && (
           <AIInputControls
             onModeChange={onModeChange}
             provider={provider}
@@ -1545,9 +1538,7 @@ export const AIInput = forwardRef<AIInputRef, AIInputProps>(
             sessionHasMessages={sessionHasMessages}
             currentProvider={currentProvider}
             readOnlyModelTitle={readOnlyModelTitle}
-            onOpenCodeRoleChange={onOpenCodeRoleChange}
             workspacePath={workspacePath}
-            openCodeRole={openCodeRole}
             isLoading={isLoading}
             showEffortLevel={showEffortLevel}
             onEffortLevelChange={onEffortLevelChange}

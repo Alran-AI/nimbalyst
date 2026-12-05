@@ -74,7 +74,7 @@ export const CommandPillPopover: React.FC<CommandPillPopoverProps> = ({
       .invoke('slash-command:get', {
         workspacePath,
         commandName: command.name,
-        provider: provider ?? 'claude-code',
+        provider: provider ?? 'alran-code',
       })
       .then((entry: { content?: string; filePath?: string } | null) => {
         if (cancelled || !entry) return;

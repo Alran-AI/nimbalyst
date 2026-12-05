@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
-import { getClaudeCodeModelLabel } from '../../utils/modelUtils';
+import { getAlranCodeModelLabel } from '../../utils/modelUtils';
 
 export interface AgentModelOption {
   id: string;
@@ -17,17 +17,12 @@ interface AgentModelPickerProps {
 }
 
 const providerLabels: Record<string, string> = {
-  'claude-code': 'Claude Agent',
-  'claude-code-cli': 'Claude Code CLI',
-  'openai-codex': 'OpenAI Codex',
-  'openai-codex-acp': 'OpenAI Codex (ACP)',
+  'alran-code': 'Alran Code',
 };
 
 function getModelLabel(model: AgentModelOption): string {
   if (model.name) return model.name;
-  if (model.id.startsWith('claude-code')) return getClaudeCodeModelLabel(model.id);
-  const [, ...parts] = model.id.split(':');
-  return parts.join(':') || model.id;
+  return getAlranCodeModelLabel(model.id);
 }
 
 export function AgentModelPicker({

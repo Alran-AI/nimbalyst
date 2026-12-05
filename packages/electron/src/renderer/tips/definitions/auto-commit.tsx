@@ -28,11 +28,11 @@ export const autoCommitTip: TipDefinition = {
   content: {
     icon: CommitIcon,
     title: 'Auto-commit after every AI turn',
-    body: 'Enable auto-commit in the Claude Code panel and every turn ends with a checkpoint commit. Easy to revert, hard to lose work to a runaway agent.',
+    body: 'Enable auto-commit in Agent Features and every turn ends with a checkpoint commit. Easy to revert, hard to lose work to a runaway agent.',
     action: {
-      label: 'Open Claude Code Settings',
+      label: 'Open Agent Features',
       onClick: () => {
-        store.set(openSettingsCommandAtom, { category: 'claude-code', timestamp: Date.now() });
+        store.set(openSettingsCommandAtom, { category: 'agent-features', timestamp: Date.now() });
       },
       variant: 'primary',
     },

@@ -162,7 +162,7 @@ async function createPairedStandardChat({
 }): Promise<string | null> {
   const chatSessionId = crypto.randomUUID();
   const modelId = defaultModel ? ModelIdentifier.tryParse(defaultModel) : null;
-  const provider = modelId?.provider || 'claude-code';
+  const provider = modelId?.provider || 'alran-code';
   const cleanTitle = targetSessionTitle.trim() || 'Session';
   const result = await window.electronAPI.invoke('sessions:create', {
     session: {
@@ -684,7 +684,7 @@ const WorkstreamHeader: React.FC<{
           ) : hasChildren ? (
             <MaterialSymbol icon="account_tree" size={20} />
           ) : (
-            <ProviderIcon provider={sessionData?.provider || 'claude-code'} size={20} />
+            <ProviderIcon provider={sessionData?.provider || 'alran-code'} size={20} />
           )}
         </div>
 

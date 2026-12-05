@@ -27,7 +27,6 @@ import {
   type EffortLevel,
   type ThinkingMode,
 } from '../../utils/modelUtils';
-import { isClaudeCliTerminalSession } from './claudeCliInputRouting';
 import { trackSendWallEvent } from '../../utils/sendWallAnalytics';
 import {
   bucketPromptLength,
@@ -59,29 +58,6 @@ export async function launchSessionPrompt({
   mode,
   attachments,
 }: LaunchPromptOptions): Promise<void> {
-  if (isClaudeCliTerminalSession(provider)) {
-    const ensured = await window.electronAPI.terminal.ensureClaudeCliSession({
-      sessionId,
-      workspacePath,
-      model,
-    });
-    if (!ensured.success) {
-      throw new Error(
-        ensured.claudeNotInstalled
-          ? 'Claude Code CLI is not installed.'
-          : ensured.error || 'Failed to start the Claude Code CLI session.',
-      );
-    }
-    const result = await window.electronAPI.terminal.submitClaudeCliPrompt({
-      sessionId,
-      workspacePath,
-      prompt,
-      attachments,
-    });
-    if (!result.success) throw new Error('Failed to submit the Claude Code CLI prompt.');
-    return;
-  }
-
   const result = await window.electronAPI.invoke(
     'ai:sendMessage',
     prompt,
@@ -119,7 +95,7 @@ export const SessionLaunchPopup: React.FC<SessionLaunchPopupProps> = ({ workspac
 
   const selectedModel = draft.model ?? defaultModel;
   const parsedModel = selectedModel ? ModelIdentifier.tryParse(selectedModel) : null;
-  const provider = parsedModel?.provider ?? 'claude-code';
+  const provider = parsedModel?.provider ?? 'alran-code';
   const effortLevel = draft.effortLevel ?? defaultEffortLevel;
   const thinkingMode = resolveThinkingMode(draft.thinkingMode, defaultThinkingMode);
 

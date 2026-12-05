@@ -28,11 +28,6 @@ interface FileTreeItem {
   omittedChildCountIsMinimum?: boolean;
 }
 
-interface ClaudeForWindowsInstallation {
-  isPlatformWindows: boolean;
-  gitVersion?: string;
-  claudeCodeVersion?: string;
-}
 
 interface StytchAuthFlowOptions {
   intent: 'sign-in' | 'add-account' | 'reauth';
@@ -526,7 +521,7 @@ interface ElectronAPI {
   // AI operations (flat methods)
   aiHasApiKey: () => Promise<boolean>;
   aiInitialize: (provider?: string, apiKey?: string) => Promise<any>;
-  aiCreateSession: (provider: 'claude' | 'claude-code' | 'claude-code-cli' | 'openai' | 'openai-codex' | 'opencode' | 'copilot-cli' | 'lmstudio', documentContext?: any, workspacePath?: string, modelId?: string, sessionType?: string, worktreeId?: string) => Promise<any>;
+  aiCreateSession: (provider: 'alran-code', documentContext?: any, workspacePath?: string, modelId?: string, sessionType?: string, worktreeId?: string) => Promise<any>;
   aiSendMessage: (message: string, documentContext?: any, sessionId?: string, workspacePath?: string) => Promise<any>;
   aiGetSessions: (workspacePath?: string) => Promise<any>;
   aiLoadSession: (sessionId: string, workspacePath?: string, trackAsResume?: boolean) => Promise<any>;
@@ -547,7 +542,7 @@ interface ElectronAPI {
 
   getAISettings: () => Promise<any>;
   saveAISettings: (settings: any) => Promise<void>;
-  testAIConnection: (provider: 'claude' | 'claude-code' | 'openai' | 'lmstudio') => Promise<any>;
+  testAIConnection: (provider: 'alran-code') => Promise<any>;
   getAIModels: () => Promise<{ success: boolean; models: any[]; grouped: Record<string, any[]> }>;
   aiGetSettings: () => Promise<any>;
   aiGetHeadlessAgentAvailability: () => Promise<Record<string, {
@@ -593,18 +588,6 @@ interface ElectronAPI {
   sendAICreateDocumentResult: (resultChannel: string, result: any) => void;
 
   // CLI management
-  cliCheckInstallation: (tool: string) => Promise<{ installed: boolean; version?: string; path?: string }>;
-  cliGetInstallStrategy: (tool: string) => Promise<
-    | { kind: 'npm'; package: string }
-    | { kind: 'script'; command: string; docsUrl: string }
-    | null
-  >;
-  cliInstall: (tool: string, options?: any) => Promise<{ success: boolean; error?: string }>;
-  cliUninstall: (tool: string) => Promise<{ success: boolean; error?: string }>;
-  cliUpgrade: (tool: string) => Promise<{ success: boolean; error?: string }>;
-  cliCheckNpmAvailable: () => Promise<{ available: boolean; version?: string }>;
-  cliInstallNodeJs: () => Promise<{ success: boolean; error?: string }>;
-  cliCheckClaudeCodeWindowsInstallation: () => Promise<ClaudeForWindowsInstallation>;
 
   // MCP Server operations
   onMcpApplyDiff: (callback: (data: { replacements: any[], resultChannel: string, targetFilePath?: string, workspacePath?: string, agent?: { sessionId: string; sessionName: string } }) => void) => () => void;
@@ -677,7 +660,7 @@ interface ElectronAPI {
   ai: {
     hasApiKey: () => Promise<boolean>;
     initialize: (provider?: string, apiKey?: string) => Promise<any>;
-    createSession: (provider: 'claude' | 'claude-code' | 'claude-code-cli' | 'openai' | 'openai-codex' | 'lmstudio', documentContext?: any, workspacePath?: string, modelId?: string, sessionType?: string, worktreeId?: string) => Promise<any>;
+    createSession: (provider: 'alran-code', documentContext?: any, workspacePath?: string, modelId?: string, sessionType?: string, worktreeId?: string) => Promise<any>;
     sendMessage: (message: string, documentContext?: any, sessionId?: string, workspacePath?: string) => Promise<any>;
     getSessions: (workspacePath?: string) => Promise<any>;
     getSessionList: (workspacePath?: string) => Promise<any>;

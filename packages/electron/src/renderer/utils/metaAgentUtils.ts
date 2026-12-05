@@ -15,7 +15,7 @@ export async function createMetaAgentSession(
 ): Promise<MetaAgentSessionResult | null> {
   const sessionId = crypto.randomUUID();
   const parsedModel = defaultModel ? ModelIdentifier.tryParse(defaultModel) : null;
-  const provider = parsedModel?.provider || 'claude-code';
+  const provider = parsedModel?.provider || 'alran-code';
 
   try {
     const result = await window.electronAPI.invoke('sessions:create', {

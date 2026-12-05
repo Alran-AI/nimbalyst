@@ -4,7 +4,6 @@ import { ModeTag } from './ModeTag';
 import { ModelSelector } from './ModelSelector';
 import { EffortLevelSelector } from './EffortLevelSelector';
 import { ThinkingModeSelector } from './ThinkingModeSelector';
-import { OpenCodeRoleSelector } from './OpenCodeRoleSelector';
 import { ContextUsageDisplay } from './ContextUsageDisplay';
 import { ActionPromptsDropdown } from './ActionPromptsDropdown';
 import type { ActionPickerSettings } from '../../store/atoms/actionPrompts';
@@ -24,9 +23,7 @@ interface AIInputControlsProps
     | 'sessionHasMessages'
     | 'currentProvider'
     | 'readOnlyModelTitle'
-    | 'onOpenCodeRoleChange'
     | 'workspacePath'
-    | 'openCodeRole'
     | 'isLoading'
     | 'showEffortLevel'
     | 'onEffortLevelChange'
@@ -54,9 +51,7 @@ export function AIInputControls({
   sessionHasMessages,
   currentProvider,
   readOnlyModelTitle,
-  onOpenCodeRoleChange,
   workspacePath,
-  openCodeRole = null,
   isLoading,
   showEffortLevel,
   onEffortLevelChange,
@@ -130,7 +125,7 @@ export function AIInputControls({
         gap: '8px',
       }}
     >
-      {onModeChange && provider === 'claude-code' && mode && (
+      {onModeChange && provider === 'alran-code' && mode && (
         <ModeTag mode={mode} onModeChange={onModeChange} />
       )}
 
@@ -151,16 +146,6 @@ export function AIInputControls({
             onKeyboardDismiss={() => focusInput()}
           />
         </span>
-      )}
-      {onOpenCodeRoleChange && workspacePath && (
-        <OpenCodeRoleSelector
-          workspacePath={workspacePath}
-          role={openCodeRole}
-          onRoleChange={onOpenCodeRoleChange}
-          currentModel={currentModel}
-          onModelChange={onModelChange}
-          turnActive={isLoading}
-        />
       )}
       {showEffortLevel && onEffortLevelChange && effortLevel && (
         <EffortLevelSelector

@@ -23,8 +23,6 @@ export interface UnifiedOnboardingRequest {
 }
 export const unifiedOnboardingRequestAtom = atom<UnifiedOnboardingRequest | null>(null);
 
-export const windowsClaudeCodeWarningRequestAtom = atom(0);
-
 export interface OpenNavigationDialogRequest {
   version: number;
   dialogId: string;
