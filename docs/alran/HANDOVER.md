@@ -54,6 +54,9 @@ cd web-host && ALRAN_PLATFORM_URL=http://127.0.0.1:<gateway> ALRAN_PUBLIC_URL=ht
 
 better-sqlite3 must be built for Node (`npm run build-release` in `node_modules/better-sqlite3`).
 
+Ottili Files bytes are in Hetzner Object Storage since 2026-12-05: bucket `ott`, prefix `alran-dev/` (the bucket's `test/` and `openrouter-*` prefixes belong to other uses and are never touched). The Platform reads `FILES_OBJECT_STORE=s3` and `FILES_S3_*` from `/root/.config/ottili-secrets/alran-dev-files-s3.env` (0600, outside every repository), sourced by the start script. The Platform's S3 client sends path-style requests without a bucket name, so `FILES_S3_ENDPOINT` is the bucket host `https://ott.nbg1.your-objectstorage.com` and `FILES_S3_REGION=nbg1`. The 344 objects written before the switch were copied with their keys unchanged and each was read back and compared; the filesystem copy under `runtime-live/files` was kept.
+
+
 ## Known gaps
 
 - Built-in extensions are not built (`dist/` missing) and extension modules are loaded from disk paths the browser cannot fetch: needs the extension build and an HTTP route for extension assets.
