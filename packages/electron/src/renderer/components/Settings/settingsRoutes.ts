@@ -191,15 +191,24 @@ export function getDefaultSettingsCategory(scope: SettingsScope): RegisteredSett
   return scope === 'project' ? projectFallback() : defaults[scope];
 }
 
+/** Whether a built-in route may render now: its availability check and capability both pass. */
+export function isBuiltinSettingsRouteAvailable(
+  id: BuiltinSettingsRoute['id'],
+  context: SettingsAvailabilityContext,
+): boolean {
+  const route = settingsRoutes.find((candidate) => candidate.id === id);
+  if (!route) return false;
+  return (route.isAvailable?.(context) ?? true)
+    && (route.capability === undefined || hasCapability(route.capability));
+}
+
 export function getSettingsRoutesForScope(
   scope: SettingsScope,
   context: SettingsAvailabilityContext,
   extensionRoutes: readonly ExtensionSettingsRoute[] = [],
 ): SettingsRoute[] {
   const builtins = settingsRoutes.filter((route) =>
-    route.scope === scope
-    && (route.isAvailable?.(context) ?? true)
-    && (route.capability === undefined || hasCapability(route.capability)));
+    route.scope === scope && isBuiltinSettingsRouteAvailable(route.id, context));
   const extensions = extensionRoutes
     .filter((route) => route.scope === scope)
     .sort((a, b) =>

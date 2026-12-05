@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { getDefaultStore } from 'jotai';
+import { stytchAuthAtom } from '../../../../store/atoms/stytchAuth';
 
 const openDialog = vi.hoisted(() => vi.fn());
 // `organizationCreationEnabled` is a build-time constant (dev true, packaged
@@ -145,9 +147,7 @@ describe('WorkspaceProjectSharingPanel entry points', () => {
       value: {
         collabAccount: {
           getAuthState: vi.fn(async () => ({ isAuthenticated: false, user: null })),
-          refreshSession: vi.fn(),
           subscribeAuthState: vi.fn(),
-          onAuthStateChange: vi.fn(() => () => {}),
           getAccounts: vi.fn(async () => []),
         },
         team: {
@@ -159,7 +159,10 @@ describe('WorkspaceProjectSharingPanel entry points', () => {
     });
   });
 
-  afterEach(() => cleanup());
+  afterEach(() => {
+    cleanup();
+    getDefaultStore().set(stytchAuthAtom, null);
+  });
 
   it('gives a signed-out user a button into the wizard, not instructions', async () => {
     render(<WorkspaceProjectSharingPanel workspacePath="/tmp/acme-app" />);
@@ -194,10 +197,11 @@ describe('WorkspaceProjectSharingPanel entry points', () => {
   });
 
   it('routes the signed-in create action into the same wizard', async () => {
-    (window as any).electronAPI.collabAccount.getAuthState = vi.fn(async () => ({
+    // The panel reads the auth snapshot the central listener keeps in the atom.
+    getDefaultStore().set(stytchAuthAtom, {
       isAuthenticated: true,
       user: { user_id: 'u1', emails: [{ email: 'a@example.com' }] },
-    }));
+    });
 
     render(<WorkspaceProjectSharingPanel workspacePath="/tmp/acme-app" />);
 

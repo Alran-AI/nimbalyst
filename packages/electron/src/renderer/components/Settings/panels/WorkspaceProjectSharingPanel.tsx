@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useAtomValue } from 'jotai';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { dialogRef, useDialogState } from '../../../contexts/DialogContext';
 import { DIALOG_IDS } from '../../../dialogs/registry';
@@ -19,6 +20,7 @@ import {
 } from '../../../../shared/analytics/teamAnalytics';
 import { trackTeamAnalyticsEvent } from '../../../utils/teamAnalytics';
 import { organizationCreationEnabled } from '../../../store/atoms/settingsDomains';
+import { stytchAuthAtom } from '../../../store/atoms/stytchAuth';
 
 // ============================================================================
 // Types
@@ -560,10 +562,9 @@ export function WorkspaceProjectSharingPanel({ workspacePath }: WorkspaceProject
   const [adminOrgs, setAdminOrgs] = useState<{ orgId: string; name: string }[]>([]);
   const [addingProject, setAddingProject] = useState(false);
   const surfaceOpenedRef = useRef(false);
-  const [stytchAuth, setStytchAuth] = useState<{
-    isAuthenticated: boolean;
-    user: { user_id: string; emails: Array<{ email: string }>; name?: { first_name?: string; last_name?: string } } | null;
-  }>({ isAuthenticated: false, user: null });
+  // The central listener (store/listeners/stytchAuthListeners.ts) owns the auth
+  // subscription; this panel only reads the snapshot.
+  const stytchAuth = useAtomValue(stytchAuthAtom) ?? { isAuthenticated: false, user: null };
 
   const orgWizardDialog = useDialogState<OrgCreationWizardData>(DIALOG_IDS.ORG_CREATION_WIZARD);
   const accountLoginDialog = useDialogState<AccountLoginData>(DIALOG_IDS.ACCOUNT_LOGIN);
@@ -579,28 +580,6 @@ export function WorkspaceProjectSharingPanel({ workspacePath }: WorkspaceProject
     if (initialLoading || surfaceOpenedRef.current) return;
     surfaceOpenedRef.current = true;
   }, [analyticsCallerRole, initialLoading, team]);
-
-  // Load Stytch auth state on mount
-  useEffect(() => {
-    if (!(window as any).electronAPI?.collabAccount) return;
-
-    (window as any).electronAPI.collabAccount.getAuthState().then((state: any) => {
-      setStytchAuth({ isAuthenticated: state.isAuthenticated, user: state.user });
-      // Validate session is alive server-side; if dead, signOut broadcasts
-      // auth state change and the listener below updates the UI
-      if (state.isAuthenticated) {
-        (window as any).electronAPI.collabAccount.refreshSession();
-      }
-    });
-
-    // Subscribe to auth state changes
-    (window as any).electronAPI.collabAccount.subscribeAuthState();
-    const unsubscribe = (window as any).electronAPI.collabAccount.onAuthStateChange((state: any) => {
-      setStytchAuth({ isAuthenticated: state.isAuthenticated, user: state.user });
-    });
-
-    return unsubscribe;
-  }, []);
 
   // Load git remote on mount
   useEffect(() => {

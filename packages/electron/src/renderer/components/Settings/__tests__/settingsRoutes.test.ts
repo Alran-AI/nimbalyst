@@ -1,9 +1,10 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   getDefaultSettingsCategory,
   getSettingsRoutesForScope,
+  isBuiltinSettingsRouteAvailable,
   isExtensionSettingsRouteId,
   normalizeSettingsDestination,
   type ExtensionSettingsRoute,
@@ -247,5 +248,23 @@ describe('settings route registry', () => {
       category: 'project-github',
       target: { kind: 'workspace', workspacePath: '/workspace' },
     });
+  });
+});
+
+describe('built-in route availability', () => {
+  const capabilities = globalThis as { ALRAN_WEB_CAPABILITIES?: Record<string, boolean> };
+  afterEach(() => {
+    delete capabilities.ALRAN_WEB_CAPABILITIES;
+  });
+
+  it('refuses project sharing in a build without Nimbalyst collaboration, even with teams configured', () => {
+    capabilities.ALRAN_WEB_CAPABILITIES = { nimbalystCollab: false };
+    expect(isBuiltinSettingsRouteAvailable('project-sharing', { developerMode: true, teamsConfigured: true })).toBe(false);
+    expect(getDefaultSettingsCategory('project')).toBe('project-appearance');
+  });
+
+  it('allows project sharing where collaboration exists and teams are configured', () => {
+    expect(isBuiltinSettingsRouteAvailable('project-sharing', { developerMode: false, teamsConfigured: true })).toBe(true);
+    expect(isBuiltinSettingsRouteAvailable('project-sharing', { developerMode: false, teamsConfigured: false })).toBe(false);
   });
 });

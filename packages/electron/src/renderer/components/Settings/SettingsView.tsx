@@ -8,6 +8,7 @@ import { SettingsSidebar, type SettingsCategory } from './SettingsSidebar';
 import {
   getDefaultSettingsCategory,
   getSettingsRoutesForScope,
+  isBuiltinSettingsRouteAvailable,
   isExtensionSettingsRouteId,
   normalizeSettingsDestination,
   type SettingsDestination,
@@ -582,7 +583,11 @@ export function SettingsView({
           : <p className="text-sm text-[var(--nim-text-muted)]">Open a local project to customize its appearance.</p>;
       case 'project-sharing':
       case 'team':
-        return <ProjectSharingPanel target={projectTarget} />;
+        // The category can be requested before the route check below redirects it
+        // (deep links, the account menu); never mount the panel without the route.
+        return isBuiltinSettingsRouteAvailable('project-sharing', { developerMode, teamsConfigured, pgliteActive })
+          ? <ProjectSharingPanel target={projectTarget} />
+          : null;
       case 'project-agent-permissions':
         return workspacePath
           ? <ProjectPermissionsPanel workspacePath={workspacePath} workspaceName={workspaceName ?? 'this project'} />
