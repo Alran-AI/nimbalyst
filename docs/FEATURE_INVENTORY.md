@@ -96,6 +96,7 @@ Twelve built-in provider lanes, plus any agent an extension contributes. Every l
 - AI auto-naming of sessions after first turn
 - Drag-and-drop session reparenting and searchable move actions, with Undo; moves are organizational only and never make a session another session's manager or message either session
 - Session launch history links orchestrating sessions to the sessions they created
+- Generative UI: agents can emit a self-contained interactive HTML interface (a `generative-ui` fenced block) that renders as a sandboxed interactive widget in the transcript — isolated iframe (scripts only, no same-origin) under an app-owned CSP, auto-sized to its content, with a generating state during streaming, a source view toggle, and graceful fallback to a code block; the system prompt instructs the model when to use it
 
 ## Workstreams
 
