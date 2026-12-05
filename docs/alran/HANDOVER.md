@@ -40,7 +40,7 @@ Order 0.1, 0.2, 0.3, 0.4, then the rest. Each item has an evidence file here.
 - [x] 0.3 Identity: authorship and the Account panel use the Ottili member; the name is saved in the Ottili profile (`STAGE0-3-IDENTITY.md`). Also fixed: the welcome dialog came back on every reload.
 - [x] 0.4 Errors: `onAuthStateChange` gone, tracker items without a shared tracker show "lokal" instead of "Sync pending", the agent names itself Alran in the web app, Platform projects show their name instead of the `proj_` id (`STAGE0-4-ERRORS.md`). The trust dialog was not seen live (unit test only).
 - [x] 0.5 Memory and start time per instance: socket ready in under 1 s, app usable after 8 to 9 s cold and 4 to 5 s on reload; about 0.5 GiB peak at start, 0.2 to 0.45 GiB idle (`STAGE0-5-RESOURCES.md`). Measured while the test gate ran.
-- [ ] 0.6 Task contract proposal (document only, for the owner)
+- [x] 0.6 Task contract proposal (document only, for the owner): written in [TASK-CONTRACT-PROPOSAL.md](./TASK-CONTRACT-PROPOSAL.md), waiting for the owner. Nothing implemented, no Platform contract changed.
 - [ ] 0.7 Merge into main, remove packages/web
 
 Unit test gate (2026-12-05): `pnpm typecheck` passes and the full vitest suite passes (2032 files, 17162 tests). It had hung because the root vitest config had lost the Electron setup, the `electron-log/renderer` stub and the node-only routing when PR #1 removed the desktop package; restored on 2026-12-05. Tests that asserted removed providers, Stytch or PostHog were rewritten for Alran Code or removed with their feature.
