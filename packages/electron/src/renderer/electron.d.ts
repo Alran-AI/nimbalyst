@@ -186,6 +186,14 @@ interface SemanticSearchResult {
   similarity?: { cosine?: number; bm25?: number };
 }
 
+/** The Ottili Platform member of this instance and their profile. */
+interface PlatformAccountStateWire {
+  signedIn: boolean;
+  member: { subjectId: string; companyId: string; displayName: string | null } | null;
+  profile: { displayName: string | null; locale: string | null; timeZone: string | null } | null;
+  profileError: string | null;
+}
+
 interface ElectronAPI {
   team: {
     list: (options?: { forceRefresh?: boolean }) => Promise<OrganizationDirectoryResult>;
@@ -913,12 +921,9 @@ interface ElectronAPI {
 
   /** The Ottili Platform member of this instance. */
   account: {
-    getState: () => Promise<{
-      signedIn: boolean;
-      member: { subjectId: string; companyId: string; displayName: string | null } | null;
-      profile: { displayName: string | null; locale: string | null; timeZone: string | null } | null;
-      profileError: string | null;
-    }>;
+    getState: () => Promise<PlatformAccountStateWire>;
+    /** Set the display name in the member's Ottili profile; resolves to the new state. */
+    setDisplayName: (name: string) => Promise<PlatformAccountStateWire>;
   };
 
   /** Nimbalyst collaboration account. Read only; never signed in on the Ottili Platform. */

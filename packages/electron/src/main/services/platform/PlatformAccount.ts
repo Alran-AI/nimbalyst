@@ -46,6 +46,67 @@ interface ProfileWire {
   time_zone: string | null;
 }
 
+/**
+ * The member's identity as other services read it synchronously (tracker authorship, settings):
+ * the member from the web host plus the display name from the last profile this instance read or
+ * wrote. The Platform has no email for a member, so there is none here.
+ */
+export interface PlatformIdentity {
+  subjectId: string;
+  companyId: string;
+  displayName: string | null;
+}
+
+let lastDisplayName: { subjectId: string; value: string | null } | null = null;
+
+export function getPlatformIdentity(env: NodeJS.ProcessEnv = process.env): PlatformIdentity | null {
+  let member: PlatformMember | null;
+  try {
+    member = getPlatformMember(env);
+  } catch {
+    return null;
+  }
+  if (!member) return null;
+  const known = lastDisplayName?.subjectId === member.subjectId ? lastDisplayName.value : null;
+  return { subjectId: member.subjectId, companyId: member.companyId, displayName: known ?? member.displayName };
+}
+
+/** Reset between tests. */
+export function __resetPlatformIdentityForTests(): void {
+  lastDisplayName = null;
+}
+
+function toState(member: PlatformMember, profile: ProfileWire): PlatformAccountState {
+  if (profile.subject_id && profile.subject_id !== member.subjectId) {
+    // The gate only ever uses this member's session; a different subject is a broken door.
+    throw new Error('The Platform answered for a different member');
+  }
+  const displayName = profile.display_name?.trim() ? profile.display_name.trim() : null;
+  lastDisplayName = { subjectId: member.subjectId, value: displayName };
+  return {
+    signedIn: true,
+    member,
+    profile: { displayName, locale: profile.locale ?? null, timeZone: profile.time_zone ?? null },
+    profileError: null,
+  };
+}
+
+export const DISPLAY_NAME_MAX = 120;
+
+/**
+ * Set the member's display name in their Ottili profile (`PATCH /v2/profile`). The Platform owns
+ * the profile; Alran only writes the one field the member typed.
+ */
+export async function setPlatformDisplayName(name: string): Promise<PlatformAccountState> {
+  const member = getPlatformMember();
+  if (!member) throw new Error('This Alran instance is not signed in to the Ottili Platform');
+  const trimmed = typeof name === 'string' ? name.trim() : '';
+  if (!trimmed) throw new Error('The name is empty');
+  if (trimmed.length > DISPLAY_NAME_MAX) throw new Error(`The name is longer than ${DISPLAY_NAME_MAX} characters`);
+  const wire = await platformJson<{ profile?: ProfileWire } & Partial<ProfileWire>>('PATCH', '/v2/profile', { display_name: trimmed });
+  return toState(member, (wire.profile ?? wire) as ProfileWire);
+}
+
 export async function getPlatformAccountState(): Promise<PlatformAccountState> {
   const member = getPlatformMember();
   if (!member) return { signedIn: false, member: null, profile: null, profileError: null };
@@ -54,17 +115,7 @@ export async function getPlatformAccountState(): Promise<PlatformAccountState> {
   }
   try {
     const wire = await platformJson<{ profile?: ProfileWire } & Partial<ProfileWire>>('GET', '/v2/profile');
-    const profile = (wire.profile ?? wire) as ProfileWire;
-    if (profile.subject_id && profile.subject_id !== member.subjectId) {
-      // The gate only ever uses this member's session; a different subject is a broken door.
-      throw new Error('The Platform answered for a different member');
-    }
-    return {
-      signedIn: true,
-      member,
-      profile: { displayName: profile.display_name ?? null, locale: profile.locale ?? null, timeZone: profile.time_zone ?? null },
-      profileError: null,
-    };
+    return toState(member, (wire.profile ?? wire) as ProfileWire);
   } catch (error) {
     return { signedIn: true, member, profile: null, profileError: error instanceof Error ? error.message : String(error) };
   }

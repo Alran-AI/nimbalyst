@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 /**
  * Every Account sub-nav item used to render the same stacked panel, so the
@@ -46,11 +46,33 @@ describe('Account settings panels', () => {
     };
     render(<AccountSettingsPanel />);
 
-    expect((await screen.findByTestId('platform-account-name')).textContent).toBe('Ada Member');
+    expect(((await screen.findByTestId('platform-account-name-input')) as HTMLInputElement).value).toBe('Ada Member');
     expect(screen.getByTestId('platform-account-subject').textContent).toBe('usr_A');
     expect(screen.getByTestId('platform-account-company').textContent).toBe('co_B');
     expect(screen.queryByTestId('sync-panel')).toBeNull();
     expect(screen.queryByTestId('shared-links-panel')).toBeNull();
+  });
+
+  it('saves the name the member types into their Ottili profile', async () => {
+    const base = { signedIn: true, member: { subjectId: 'usr_A', companyId: 'co_B', displayName: null }, profileError: null };
+    const setDisplayName = vi.fn().mockResolvedValue({ ...base, profile: { displayName: 'Ada Lovelace', locale: null, timeZone: null } });
+    (window as any).electronAPI = {
+      account: {
+        getState: vi.fn().mockResolvedValue({ ...base, profile: { displayName: null, locale: null, timeZone: null } }),
+        setDisplayName,
+      },
+    };
+    render(<AccountSettingsPanel />);
+
+    const input = (await screen.findByTestId('platform-account-name-input')) as HTMLInputElement;
+    const save = screen.getByTestId('platform-account-name-save') as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.change(input, { target: { value: '  Ada Lovelace ' } });
+    fireEvent.click(save);
+
+    await waitFor(() => expect(setDisplayName).toHaveBeenCalledWith('Ada Lovelace'));
+    await waitFor(() => expect(save.disabled).toBe(true));
+    expect(input.value).toBe('Ada Lovelace');
   });
 
   it('says so when the instance has no Platform account, instead of showing an empty account', async () => {

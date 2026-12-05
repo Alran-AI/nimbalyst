@@ -1731,6 +1731,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // The Ottili Platform member of this instance (replaces the Stytch account).
   account: {
     getState: () => ipcRenderer.invoke('account:get-state'),
+    setDisplayName: (name: string) => ipcRenderer.invoke('account:set-display-name', name),
   },
 
   // Collaboration account of the Nimbalyst cloud. Read only; Alran on the Ottili Platform has

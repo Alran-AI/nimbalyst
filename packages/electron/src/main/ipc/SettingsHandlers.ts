@@ -64,7 +64,7 @@ import {
 import { getDocSyncStatusForWorkspace } from '../file/WorkspaceWatcher';
 import { transcriptBackfill } from '../services/sync/transcriptBackfill';
 import * as CollabSession from '../services/auth/collabSession';
-import { getPlatformAccountState } from '../services/platform/PlatformAccount';
+import { getPlatformAccountState, setPlatformDisplayName } from '../services/platform/PlatformAccount';
 import { getRestartSignalPath } from '../utils/appPaths';
 import { TrayManager } from '../tray/TrayManager';
 import { type EffortLevel, parseEffortLevel, parseThinkingMode } from '@alran/runtime/ai/server/effortLevels';
@@ -1285,6 +1285,10 @@ export function registerSettingsHandlers() {
     // ============================================================
 
     safeHandle('account:get-state', () => getPlatformAccountState());
+    safeHandle('account:set-display-name', (_event, name: unknown) => {
+      if (typeof name !== 'string') throw new Error('account:set-display-name needs a name');
+      return setPlatformDisplayName(name);
+    });
 
     // ============================================================
     // Collaboration account (Nimbalyst cloud). Read only: Alran on the Ottili Platform has no

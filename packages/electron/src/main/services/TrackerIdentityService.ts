@@ -1,6 +1,6 @@
 /**
  * TrackerIdentityService -- resolves the current user's TrackerIdentity
- * using a priority chain: Stytch auth > git config > anonymous.
+ * using a priority chain: Ottili Platform member > collaboration account > git config > anonymous.
  *
  * Also provides the `isMyItem()` utility for filtering "my items".
  */
@@ -8,6 +8,7 @@
 import { execFileSync } from 'child_process';
 import type { TrackerIdentity, TrackerItem } from '@alran/runtime/core/DocumentService';
 import { getUserEmail, getAuthState } from './auth/collabSession';
+import { getPlatformIdentity } from './platform/PlatformAccount';
 
 interface GitUserConfig {
   gitName: string | null;
@@ -72,6 +73,19 @@ function getGitUserConfig(workspacePath?: string): GitUserConfig {
  */
 export function getCurrentIdentity(workspacePath?: string): TrackerIdentity {
   const { gitName, gitEmail } = getGitUserConfig(workspacePath);
+
+  // Priority 0: the Ottili Platform member this instance runs for. The Platform keeps no email
+  // for a member, so attribution is by name: the profile's display name, else git user.name,
+  // else the member id (real and stable, shown until the member sets a name in Settings).
+  const member = getPlatformIdentity();
+  if (member) {
+    return {
+      email: null,
+      displayName: member.displayName ?? gitName ?? member.subjectId,
+      gitName,
+      gitEmail,
+    };
+  }
 
   // Priority 1: Stytch auth (logged in)
   const stytchEmail = getUserEmail();

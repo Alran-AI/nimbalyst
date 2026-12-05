@@ -99,3 +99,60 @@ describe('getCurrentIdentity git config caching', () => {
     expect(identity.gitEmail).toBe('ada@example.com');
   });
 });
+
+describe('getCurrentIdentity for an Ottili Platform member', () => {
+  const saved = process.env.ALRAN_HOST_IDENTITY;
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    stytchEmail = null;
+    execFileSync.mockImplementation(() => { throw new Error('git not configured'); });
+    (await import('../TrackerIdentityService')).__resetGitIdentityCacheForTests();
+    (await import('../platform/PlatformAccount')).__resetPlatformIdentityForTests();
+    process.env.ALRAN_HOST_IDENTITY = JSON.stringify({ subjectId: 'usr_A1', companyId: 'co_1', displayName: null });
+  });
+  afterEach(() => {
+    if (saved === undefined) delete process.env.ALRAN_HOST_IDENTITY;
+    else process.env.ALRAN_HOST_IDENTITY = saved;
+  });
+
+  it('attributes to the member, never to "Local User", before a name is set', async () => {
+    const { getCurrentIdentity } = await import('../TrackerIdentityService');
+    expect(getCurrentIdentity('/m')).toEqual({ email: null, displayName: 'usr_A1', gitName: null, gitEmail: null });
+  });
+
+  it('uses the display name from the Platform profile once it was read', async () => {
+    const http = await import('node:http');
+    const { mkdtempSync, rmSync } = await import('node:fs');
+    const os = await import('node:os');
+    const path = await import('node:path');
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'alran-ident-'));
+    const socketPath = path.join(dir, 'platform.sock');
+    const bodies: string[] = [];
+    const server = http.createServer((req, res) => {
+      let body = '';
+      req.on('data', (c) => { body += c; });
+      req.on('end', () => {
+        bodies.push(`${req.method} ${body}`);
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ data: { profile: { subject_id: 'usr_A1', display_name: 'Ada Lovelace', locale: null, time_zone: null } } }));
+      });
+    });
+    await new Promise<void>((r) => server.listen(socketPath, () => r()));
+    const savedSocket = process.env.ALRAN_PLATFORM_SOCKET;
+    process.env.ALRAN_PLATFORM_SOCKET = socketPath;
+    try {
+      const { setPlatformDisplayName } = await import('../platform/PlatformAccount');
+      await expect(setPlatformDisplayName('   ')).rejects.toThrow(/empty/);
+      const state = await setPlatformDisplayName('  Ada Lovelace ');
+      expect(state.profile?.displayName).toBe('Ada Lovelace');
+      expect(bodies).toEqual(['PATCH {"display_name":"Ada Lovelace"}']);
+      const { getCurrentIdentity } = await import('../TrackerIdentityService');
+      expect(getCurrentIdentity('/m').displayName).toBe('Ada Lovelace');
+    } finally {
+      if (savedSocket === undefined) delete process.env.ALRAN_PLATFORM_SOCKET;
+      else process.env.ALRAN_PLATFORM_SOCKET = savedSocket;
+      await new Promise<void>((r) => server.close(() => r()));
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
