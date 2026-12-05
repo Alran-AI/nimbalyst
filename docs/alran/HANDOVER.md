@@ -1,6 +1,6 @@
 # Alran in the browser on the Ottili Platform: handover
 
-Updated: 2026-12-05 12:05 (Europe/Berlin). Branch `feat/alran-renderer-browser-20261204`, worktree `/ottili/work/worktrees/nimbalyst/alran-renderer-browser-20261204`.
+Updated: 2026-12-05 22:30 (Europe/Berlin). Branch `feat/alran-renderer-browser-20261204`, worktree `/ottili/work/worktrees/nimbalyst/alran-renderer-browser-20261204`.
 
 ## Goal (owner, 2026-12-04)
 
@@ -30,6 +30,18 @@ The real Nimbalyst renderer, named Alran, runs in the browser and is coupled ful
 - [ ] Built-in extensions built and served over HTTP; secondary windows as tabs; context menus in the browser
 - [ ] packages/web removed
 - [x] App started, URL handed over (https://ottiliserver02.tailf3a9d6.ts.net:18490, Tailnet only)
+
+## Stage 0 of the architecture proposal (2026-12-05)
+
+Order 0.1, 0.2, 0.3, 0.4, then the rest. Each item has an evidence file here.
+
+- [x] 0.1 Sandbox isolation: own uid, namespaces, no capabilities, resource limits, own disk, egress only through the proxy (`STAGE0-1-SANDBOX.md`).
+- [x] 0.2 Idle shutdown keeps running agent sessions alive and stops afterwards (`STAGE0-2-IDLE.md`). `ALRAN_HOST_IDLE_SECONDS` is 900.
+- [x] 0.3 Identity: authorship and the Account panel use the Ottili member; the name is saved in the Ottili profile (`STAGE0-3-IDENTITY.md`). Also fixed: the welcome dialog came back on every reload.
+- [ ] 0.4 Errors: `onAuthStateChange is not a function`, "Sync pending", the agent calling itself "Alran Code Terminal", raw `proj_` ids (also in the trust dialog).
+- [ ] 0.5 Memory and start time per instance
+- [ ] 0.6 Task contract proposal (document only, for the owner)
+- [ ] 0.7 Merge into main, remove packages/web
 
 Unit test gate (2026-12-05): `pnpm typecheck` passes and the full vitest suite passes (2032 files, 17162 tests). It had hung because the root vitest config had lost the Electron setup, the `electron-log/renderer` stub and the node-only routing when PR #1 removed the desktop package; restored on 2026-12-05. Tests that asserted removed providers, Stytch or PostHog were rewritten for Alran Code or removed with their feature.
 
