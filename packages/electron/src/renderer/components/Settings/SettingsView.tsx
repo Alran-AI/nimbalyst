@@ -489,6 +489,16 @@ export function SettingsView({
             })}
           />
         );
+      case 'advanced':
+        return <AdvancedPanel />;
+      case 'database':
+        return <DatabasePanel />;
+      case 'agent-features':
+        return <AgentFeaturesPanel />;
+      case 'cloudflare-sandboxes':
+        return <CloudflareSandboxesPanel workspacePath={workspacePath ?? undefined} />;
+      case 'beta-features':
+        return <BetaFeaturesPanel />;
       case 'notifications':
         // NotificationsPanel is now self-contained - uses Jotai atoms directly
         return <NotificationsPanel />;
