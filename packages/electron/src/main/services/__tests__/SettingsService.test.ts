@@ -216,22 +216,16 @@ describe('SettingsService', () => {
     const { getSettingsService } = await import('../SettingsService');
     const svc = getSettingsService();
 
-    // openai-codex and copilot-cli use dynamic model discovery: persisting
-    // a `models` array would let stale lists outlive the user's actual
-    // entitlements. SettingsService must strip them at the boundary.
-    svc.set('ai.provider.openai-codex', {
+    // Alran Code discovers its models from the agent at runtime: persisting a
+    // `models` array would let a stale list outlive the member's actual
+    // catalog. SettingsService must strip it at the boundary.
+    svc.set('ai.provider.alran-code', {
       enabled: true,
-      models: ['gpt-stale-1', 'gpt-stale-2'],
+      models: ['stale-1', 'stale-2'],
     } as any);
-    expect(svc.get('ai.provider.openai-codex')).not.toHaveProperty('models');
+    expect(svc.get('ai.provider.alran-code')).not.toHaveProperty('models');
 
-    svc.set('ai.provider.copilot-cli', {
-      enabled: true,
-      models: ['old-model'],
-    } as any);
-    expect(svc.get('ai.provider.copilot-cli')).not.toHaveProperty('models');
-
-    // Static-model providers keep their `models` field.
+    // Any other provider key keeps its `models` field.
     svc.set('ai.provider.claude', {
       enabled: true,
       models: ['claude-opus-4-7'],

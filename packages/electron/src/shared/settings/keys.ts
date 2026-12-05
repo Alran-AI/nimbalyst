@@ -93,6 +93,13 @@ export const SETTINGS_REGISTRY = {
     false,
   ),
   // ---- AI providers (per-key) ----
+  // Alran Code is the only agent this app runs. Its catalog is discovered at
+  // runtime, so `models` is never persisted (see SettingsService).
+  'ai.provider.alran-code': setting(
+    ProviderConfigSchema,
+    { store: 'ai-settings', path: 'providerSettings.alran-code' },
+    { enabled: true, testStatus: 'idle', installStatus: 'not-installed' },
+  ),
   'ai.provider.claude': setting(
     ProviderConfigSchema,
     { store: 'ai-settings', path: 'providerSettings.claude' },
