@@ -43,7 +43,8 @@ const CONSOLE_ITEM_PATTERN = `${CONSOLE_LINK_ORIGIN.replace(/\./g, '\\.')}/(?:or
  * markdown renders as text.
  */
 const LINK_RE = new RegExp(`(?<!\\\\)\\[([^\\]]*)\\]\\((?:alran://(${KEY_PATTERN})|(${CONSOLE_ITEM_PATTERN}))(?:\\s+"([^"]*)")?\\)`, 'g');
-const LINK_HINT_RE = /alran:\/\/|console\.alran\.com\//;
+// Derived from the shared origin so a domain change cannot make the hint skip console links.
+const LINK_HINT_RE = new RegExp(`alran://|${CONSOLE_LINK_ORIGIN.replace(/^https:\/\//, '').replace(/\./g, '\\.')}/`);
 
 export interface BodyLinkScopeOptions {
   /**
