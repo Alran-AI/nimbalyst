@@ -8,7 +8,7 @@ import { agentRightPanelOptions } from './components/AgentMode/agentRightPanelOp
 import { revealWorkstreamEditorAtom } from './store/atoms/agentFileViewer';
 
 import React, { Activity, useCallback, useEffect, useRef, useState, useMemo } from 'react';
-import { getDefaultStore, useAtomValue, useSetAtom } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { workspaceDisplayNameAtom } from './store/atoms/workspaceDisplayName';
 import { logger } from './utils/logger';
 import type { LexicalCommand } from '@alran/runtime';
@@ -2509,9 +2509,10 @@ export default function App() {
   }, [addOpenProject]);
 
   // Headers deeper in the tree (sidebars, session history) name the project from this atom.
+  const setWorkspaceDisplayName = useSetAtom(workspaceDisplayNameAtom(workspacePath ?? ''));
   useEffect(() => {
-    if (workspacePath && workspaceName) getDefaultStore().set(workspaceDisplayNameAtom(workspacePath), workspaceName);
-  }, [workspacePath, workspaceName]);
+    if (workspacePath && workspaceName) setWorkspaceDisplayName(workspaceName);
+  }, [workspacePath, workspaceName, setWorkspaceDisplayName]);
 
   // Multi-project rail switch: when the rail's active path changes, mirror
   // it into the legacy `workspacePath` useState so the rest of the App
