@@ -128,6 +128,19 @@ describe('settings route registry', () => {
     }
   });
 
+  it('keeps only the Platform account route when Nimbalyst collaboration is unavailable', () => {
+    const context = { developerMode: true, teamsConfigured: true };
+    expect(getSettingsRoutesForScope('account', context).map((route) => route.id)).toEqual([
+      'account', 'account-mobile', 'account-devices', 'account-shared-links',
+    ]);
+    (globalThis as { ALRAN_WEB_CAPABILITIES?: Record<string, boolean> }).ALRAN_WEB_CAPABILITIES = { nimbalystCollab: false };
+    try {
+      expect(getSettingsRoutesForScope('account', context).map((route) => route.id)).toEqual(['account']);
+    } finally {
+      delete (globalThis as { ALRAN_WEB_CAPABILITIES?: unknown }).ALRAN_WEB_CAPABILITIES;
+    }
+  });
+
   it('offers Alran Code as the only agent route', () => {
     const agentRoutes = getSettingsRoutesForScope('application', {
       developerMode: true,

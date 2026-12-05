@@ -31,7 +31,7 @@ const getPersonalSessionJwt = vi.fn(() => "personal.jwt.value");
 /** Not wired to anything. Its job is to prove it is never reached. */
 const getSessionJwt = vi.fn(() => "team.jwt.value");
 
-vi.mock("../../StytchAuthService", () => ({
+vi.mock("../../auth/collabSession", () => ({
   getPersonalSessionJwt: (...args: unknown[]) => getPersonalSessionJwt(...(args as [])),
   getSessionJwt: (...args: unknown[]) => getSessionJwt(...(args as [])),
   getPersonalOrgId: () => "org-7",

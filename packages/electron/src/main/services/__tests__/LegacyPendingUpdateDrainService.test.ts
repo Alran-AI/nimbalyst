@@ -14,7 +14,7 @@ vi.mock('../../utils/store', () => ({
 vi.mock('../CollabDocumentReplicaStore', () => ({
   getCollabDocumentReplicaStore: () => ({ migrateLegacyPendingUpdate }),
 }));
-vi.mock('../StytchAuthService', () => ({
+vi.mock('../auth/collabSession', () => ({
   getPersonalUserId: () => accountId,
   getStytchUserId: () => null,
 }));

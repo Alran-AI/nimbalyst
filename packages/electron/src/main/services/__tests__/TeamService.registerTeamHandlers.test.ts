@@ -79,7 +79,7 @@ vi.mock('../jwtOrg', () => ({
   AuthContextMismatchError: class AuthContextMismatchError extends Error {},
 }));
 
-vi.mock('../StytchAuthService', () => ({
+vi.mock('../auth/collabSession', () => ({
   getAccounts: accountsMock,
   getPersonalSessionJwt: vi.fn(() => 'personal-jwt'),
   getPersonalSessionJwtForAccount: vi.fn(() => 'personal-jwt'),
@@ -123,7 +123,7 @@ import {
   pendingInviteForEmail,
   registerTeamHandlers,
 } from '../TeamService';
-import { getPersonalSessionJwtForAccount } from '../StytchAuthService';
+import { getPersonalSessionJwtForAccount } from '../auth/collabSession';
 import type { TeamDetails } from '../TeamService';
 import { registerTeamCustodyHandlers } from '../TeamCustodyService';
 import { registerOrgProjectWalkHandlers } from '../OrgProjectWalkService';

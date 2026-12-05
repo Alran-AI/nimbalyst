@@ -83,7 +83,7 @@ vi.mock('../jwtOrg', () => ({
   AuthContextMismatchError: class AuthContextMismatchError extends Error {},
 }));
 
-vi.mock('../StytchAuthService', () => ({
+vi.mock('../auth/collabSession', () => ({
   getAccounts: vi.fn(() => [{ personalOrgId: 'personal-1', email: 'user@test.com' }]),
   getPersonalSessionJwt: vi.fn(() => 'personal-jwt'),
   getPersonalSessionJwtForAccount: vi.fn(() => 'personal-jwt'),
@@ -132,7 +132,7 @@ import {
   getPersonalSessionJwtForAccount,
   getSessionTokenForAccount,
   refreshPersonalSessionForAccount,
-} from '../StytchAuthService';
+} from '../auth/collabSession';
 import { logger } from '../../utils/logger';
 import { getJwtExp } from '../jwtOrg';
 import {

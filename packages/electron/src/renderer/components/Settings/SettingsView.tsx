@@ -1,3 +1,4 @@
+import { hasCapability } from '../../utils/webCapabilities';
 import { ProjectAppearancePanel } from './panels/ProjectAppearancePanel';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
@@ -670,7 +671,7 @@ export function SettingsView({
             {scope === 'application'
               ? 'These settings apply to all projects'
               : scope === 'account'
-                ? 'Accounts, personal sync, devices, and shared links'
+                ? (hasCapability('nimbalystCollab') ? 'Accounts, personal sync, devices, and shared links' : 'Your Ottili Platform account')
                 : `Settings for ${panelWorkspaceName || 'this project'}`}
           </span>
         </div>

@@ -902,34 +902,28 @@ interface ElectronAPI {
     getEnhancedPath: () => Promise<string>;
   };
 
-  // Stytch Authentication (for account-based sync)
-  stytch: {
+  /** The Ottili Platform member of this instance. */
+  account: {
+    getState: () => Promise<{
+      signedIn: boolean;
+      member: { subjectId: string; companyId: string; displayName: string | null } | null;
+      profile: { displayName: string | null; locale: string | null; timeZone: string | null } | null;
+      profileError: string | null;
+    }>;
+  };
+
+  /** Nimbalyst collaboration account. Read only; never signed in on the Ottili Platform. */
+  collabAccount: {
     getAuthState: () => Promise<{
       isAuthenticated: boolean;
       user: {
         user_id: string;
-        emails: Array<{ email_id: string; email: string; verified: boolean }>;
+        emails: Array<{ email: string }>;
         name?: { first_name?: string; last_name?: string };
-        created_at: string;
-        status: 'active' | 'pending';
       } | null;
-      sessionToken: string | null;
-      sessionJwt: string | null;
     }>;
     isAuthenticated: () => Promise<boolean>;
-    signInWithGoogle: (options?: StytchAuthFlowOptions) => Promise<{ success: boolean; error?: string }>;
-    sendMagicLink: (email: string, options?: StytchAuthFlowOptions) => Promise<{ success: boolean; error?: string }>;
-    signOut: (forceOfflinePurge?: boolean) => Promise<{
-      success: boolean;
-      requiresOfflinePurgeConfirmation?: boolean;
-      pendingDocumentCount?: number;
-    }>;
-    deleteAccount: (personalOrgId?: string) => Promise<{ success: boolean; error?: string }>;
-    getSessionJwt: () => Promise<string | null>;
-    refreshSession: () => Promise<boolean>;
     subscribeAuthState: () => Promise<any>;
-    onAuthStateChange: (callback: (state: any) => void) => () => void;
-    switchEnvironment: (environment: 'development' | 'production') => Promise<{ success: boolean; error?: string }>;
     getAccounts: () => Promise<Array<{
       personalOrgId: string;
       personalUserId: string | null;
@@ -946,13 +940,6 @@ interface ElectronAPI {
       isSyncAccount: boolean;
       sessionStatus: 'active' | 'expired';
     } | null>;
-    setSyncAccount: (personalOrgId: string) => Promise<{ success: boolean }>;
-    removeAccount: (personalOrgId: string, forceOfflinePurge?: boolean) => Promise<{
-      success: boolean;
-      error?: string;
-      requiresOfflinePurgeConfirmation?: boolean;
-      pendingDocumentCount?: number;
-    }>;
   };
 
   // Extensions API

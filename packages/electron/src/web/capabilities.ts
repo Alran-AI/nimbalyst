@@ -27,6 +27,11 @@ export const BROWSER_CAPABILITIES = Object.freeze({
   personalSync: false,
   /** Window chrome controls (full screen, traffic lights, menu bar). */
   windowChrome: false,
+  /**
+   * Nimbalyst cloud collaboration (teams, shared documents, share links, mobile pairing, devices).
+   * The Ottili Platform is the system of record and has no Nimbalyst collaboration server.
+   */
+  nimbalystCollab: false,
   /** Importing agent logs from other tools on the local disk. */
   externalSessionImport: false,
 });

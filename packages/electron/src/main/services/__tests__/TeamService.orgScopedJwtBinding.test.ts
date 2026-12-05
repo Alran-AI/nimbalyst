@@ -49,7 +49,7 @@ vi.mock('../jwtOrg', () => ({
 const SYNC_ACCOUNT = 'personal-sync';
 const SECONDARY_ACCOUNT = 'personal-secondary';
 
-vi.mock('../StytchAuthService', () => ({
+vi.mock('../auth/collabSession', () => ({
   getAccounts: vi.fn(() => [
     { personalOrgId: SYNC_ACCOUNT, email: 'sync@test.com' },
     { personalOrgId: SECONDARY_ACCOUNT, email: 'second@test.com' },
@@ -101,7 +101,7 @@ import {
   getSessionTokenForAccount,
   updateSessionToken,
   updateSessionTokenForAccount,
-} from '../StytchAuthService';
+} from '../auth/collabSession';
 
 const SECONDARY_ORG = 'org-owned-by-secondary';
 

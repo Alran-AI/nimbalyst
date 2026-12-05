@@ -15,7 +15,7 @@ import {
   getPersonalSessionJwtForAccount,
   getSyncAccount,
   refreshPersonalSessionForAccount,
-} from '../services/StytchAuthService';
+} from '../services/auth/collabSession';
 import { findTeamForWorkspace } from '../services/TeamService';
 import { store } from '../utils/store';
 import { createTtlCache } from '../utils/asyncCache';

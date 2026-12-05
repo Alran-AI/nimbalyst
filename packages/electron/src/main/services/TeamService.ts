@@ -52,7 +52,7 @@ import {
   getPersonalOrgId,
   getPersonalUserId,
   getSyncAccount,
-} from './StytchAuthService';
+} from './auth/collabSession';
 import {
   asTeamJwt,
   asTeamMemberId,

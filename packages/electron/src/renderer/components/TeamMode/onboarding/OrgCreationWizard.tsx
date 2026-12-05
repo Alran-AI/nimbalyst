@@ -318,7 +318,7 @@ export function OrgCreationWizard({
   useEffect(() => {
     if (!isOpen || !hydrated || !auth?.isAuthenticated) return;
     let cancelled = false;
-    void Promise.resolve(window.electronAPI?.stytch?.getAccounts?.())
+    void Promise.resolve(window.electronAPI?.collabAccount?.getAccounts?.())
       .then((result) => {
         if (cancelled) return;
         const rows: PersonalAccount[] = Array.isArray(result) ? result : [];

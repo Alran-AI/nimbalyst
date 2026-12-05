@@ -170,7 +170,7 @@ describe('SyncPanel', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Set as sync account' }));
 
       await waitFor(() => {
-        expect((window as any).electronAPI.stytch.setSyncAccount).toHaveBeenCalledWith('personal-2');
+        expect((window as any).electronAPI.collabAccount.setSyncAccount).toHaveBeenCalledWith('personal-2');
       });
     });
   });

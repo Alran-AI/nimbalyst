@@ -61,7 +61,7 @@ vi.mock('../../utils/logger', () => ({
 
 vi.mock('../CollabAssetUploader', () => ({ uploadCollabAsset: vi.fn() }));
 vi.mock('../CollabAssetStore', () => ({ getCollabAssetStore: vi.fn(() => ({})) }));
-vi.mock('../StytchAuthService', () => ({ getPersonalUserId: vi.fn(() => 'account-1') }));
+vi.mock('../auth/collabSession', () => ({ getPersonalUserId: vi.fn(() => 'account-1') }));
 vi.mock('../../protocols/collabAssetProtocol', () => ({ readCollabAsset: vi.fn() }));
 vi.mock('../../HistoryManager', () => ({
   historyManager: { createSnapshot: mocks.createSnapshot },

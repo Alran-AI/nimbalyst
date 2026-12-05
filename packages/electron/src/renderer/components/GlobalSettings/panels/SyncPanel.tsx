@@ -85,7 +85,7 @@ export function SyncPanel({ section }: { section: PersonalSyncSection }) {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const isStytchAvailable = !!window.electronAPI?.stytch;
+  const isStytchAvailable = !!window.electronAPI?.collabAccount;
 
   const enabledProjects = config.enabledProjects ?? [];
   const enabledProjectCount = enabledProjects.length;
@@ -102,20 +102,15 @@ export function SyncPanel({ section }: { section: PersonalSyncSection }) {
 
   // Load accounts list
   const loadAccounts = async () => {
-    if (!window.electronAPI?.stytch?.getAccounts) return;
+    if (!window.electronAPI?.collabAccount?.getAccounts) return;
     try {
-      const accts = await window.electronAPI.stytch.getAccounts();
+      const accts = await window.electronAPI.collabAccount.getAccounts();
       setAllAccounts(accts || []);
     } catch (err) {
       console.warn('Failed to load accounts:', err);
     }
   };
 
-  // Validate the sync account server-side. Centralized Stytch listeners own
-  // auth/account state and refresh the atoms used by this panel.
-  useEffect(() => {
-    if (stytchAuth.isAuthenticated) void window.electronAPI?.stytch?.refreshSession();
-  }, [stytchAuth.isAuthenticated]);
 
   // Load projects from workspace store
   useEffect(() => {
@@ -278,41 +273,11 @@ export function SyncPanel({ section }: { section: PersonalSyncSection }) {
       return;
     }
 
-    // Switch Stytch environment (this will sign out the user)
-    if (!window.electronAPI?.stytch?.switchEnvironment) {
-      console.error('Stytch API not available - cannot switch environment');
-      setAuthError('Stytch API not available. Try restarting the app.');
-      return;
-    }
-
-    try {
-      await window.electronAPI.stytch.switchEnvironment(newEnv);
-    } catch (err) {
-      console.error('Failed to switch Stytch environment:', err);
-      setAuthError(`Failed to switch environment: ${err}`);
-    }
+    setAuthError('Collaboration accounts are not available in Alran on the Ottili Platform.');
   };
 
   const handleSignOut = async () => {
-    if (!window.electronAPI?.stytch) return;
-    try {
-      let result = await window.electronAPI.stytch.signOut();
-      if (result.requiresOfflinePurgeConfirmation) {
-        const count = result.pendingDocumentCount ?? 0;
-        const approved = await confirm({
-          title: 'Delete unsynced offline work?',
-          message: `You have unsynced offline edits or attachments in ${count} ${count === 1 ? 'document' : 'documents'}. Signing out will permanently delete that local work.`,
-          confirmLabel: 'Sign out and delete',
-          cancelLabel: 'Cancel',
-          destructive: true,
-        });
-        if (!approved) return;
-        result = await window.electronAPI.stytch.signOut(true);
-      }
-      if (result.success) posthog?.capture('sync_sign_out');
-    } catch (err) {
-      console.error('Sign out error:', err);
-    }
+    setAuthError('Collaboration accounts are not available in Alran on the Ottili Platform.');
   };
 
   const handleAddAccount = async () => {
@@ -320,52 +285,12 @@ export function SyncPanel({ section }: { section: PersonalSyncSection }) {
     dialogRef.current?.open(DIALOG_IDS.ACCOUNT_LOGIN, { mode: 'add-account' });
   };
 
-  const handleRemoveAccount = async (personalOrgId: string) => {
-    if (!window.electronAPI?.stytch?.removeAccount) return;
-    try {
-      let result = await window.electronAPI.stytch.removeAccount(personalOrgId);
-      if (result.requiresOfflinePurgeConfirmation) {
-        const count = result.pendingDocumentCount ?? 0;
-        const approved = await confirm({
-          title: 'Remove account and delete unsynced work?',
-          message: `This account has unsynced offline edits or attachments in ${count} ${count === 1 ? 'document' : 'documents'}. Removing it will permanently delete that local work.`,
-          confirmLabel: 'Remove and delete',
-          cancelLabel: 'Cancel',
-          destructive: true,
-        });
-        if (!approved) return;
-        result = await window.electronAPI.stytch.removeAccount(personalOrgId, true);
-      }
-      if (result.success) {
-        posthog?.capture('sync_remove_account');
-        loadAccounts();
-      }
-    } catch (err) {
-      console.error('Remove account error:', err);
-    }
+  const handleRemoveAccount = async (_personalOrgId: string) => {
+    setAuthError('Collaboration accounts are not available in Alran on the Ottili Platform.');
   };
 
   const handleDeleteAccount = async () => {
-    if (!window.electronAPI?.stytch) return;
-    setDeleteLoading(true);
-    setDeleteError(null);
-    posthog?.capture('account_deletion_confirmed');
-    try {
-      const result = await window.electronAPI.stytch.deleteAccount(config.personalOrgId);
-      if (result.success) {
-        posthog?.capture('account_deletion_completed');
-        setShowDeleteConfirm(false);
-        setDeleteConfirmText('');
-      } else {
-        posthog?.capture('account_deletion_failed', { error: result.error });
-        setDeleteError(result.error || 'Failed to delete account');
-      }
-    } catch (err) {
-      posthog?.capture('account_deletion_failed', { error: String(err) });
-      setDeleteError(String(err));
-    } finally {
-      setDeleteLoading(false);
-    }
+    setDeleteError('Collaboration accounts are not available in Alran on the Ottili Platform.');
   };
 
   const allProjectPaths = projects.map((project) => project.path);
@@ -539,13 +464,7 @@ export function SyncPanel({ section }: { section: PersonalSyncSection }) {
                       {!isSyncAccount && account.sessionStatus !== 'expired' && (
                         <button
                           type="button"
-                          onClick={async () => {
-                            const result = await window.electronAPI?.stytch?.setSyncAccount(account.personalOrgId);
-                            if (!result?.success) return;
-                            const freshConfig = await window.electronAPI.invoke('sync:get-config');
-                            if (freshConfig) setConfig(freshConfig);
-                            await loadAccounts();
-                          }}
+                          onClick={() => setAuthError('Collaboration accounts are not available in Alran on the Ottili Platform.')}
                           className="rounded border border-[var(--nim-border)] bg-transparent px-2.5 py-1.5 text-xs text-[var(--nim-text)] hover:bg-[var(--nim-bg-hover)]"
                         >
                           Set as sync account

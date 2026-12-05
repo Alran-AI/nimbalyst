@@ -7,7 +7,7 @@ import {
   getPersonalSessionJwt,
   refreshPersonalSessionDetailed,
   getPersonalUserId,
-} from "./StytchAuthService";
+} from "./auth/collabSession";
 import type { PersonalJwt } from "@alran/runtime/auth/jwtScopes";
 
 export interface PersonalSyncDevice {

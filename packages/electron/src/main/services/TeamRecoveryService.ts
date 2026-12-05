@@ -7,7 +7,7 @@ import { safeHandle } from '../utils/ipcRegistry';
 import PrivateSettingsStore from '../utils/privateSettingsStore';
 import { getCollabSyncHttpUrl } from '../utils/collabSyncUrl';
 import { getDatabase } from '../database/initialize';
-import { getAccounts, isAuthenticated, onAuthStateChange } from './StytchAuthService';
+import { getAccounts, isAuthenticated, onAuthStateChange } from './auth/collabSession';
 import { getOrgScopedIdentity, resolveTeamForWorkspace } from './TeamService';
 import { getCollabDocumentReplicaStore } from './CollabDocumentReplicaStore';
 import { getCollabAssetStore } from './CollabAssetStore';

@@ -385,7 +385,7 @@ describe('OrgCreationWizard', () => {
    * the wizard's picker took whichever row the directory returned first.
    */
   it('owns the organization with the sync account by default', async () => {
-    (window.electronAPI.stytch.getAccounts as ReturnType<typeof vi.fn>).mockResolvedValue([
+    (window.electronAPI.collabAccount.getAccounts as ReturnType<typeof vi.fn>).mockResolvedValue([
       { personalOrgId: 'work', email: 'work@example.com', isSyncAccount: false, sessionStatus: 'active' },
       { personalOrgId: 'personal', email: 'a@example.com', isSyncAccount: true, sessionStatus: 'active' },
     ]);
@@ -409,7 +409,7 @@ describe('OrgCreationWizard', () => {
    * account without the user touching anything.
    */
   it('creates under the only account without showing a picker', async () => {
-    (window.electronAPI.stytch.getAccounts as ReturnType<typeof vi.fn>).mockResolvedValue([
+    (window.electronAPI.collabAccount.getAccounts as ReturnType<typeof vi.fn>).mockResolvedValue([
       { personalOrgId: 'solo', email: 'solo@example.com', isSyncAccount: true, sessionStatus: 'active' },
     ]);
     const api = fakeApi();
@@ -440,7 +440,7 @@ describe('OrgCreationWizard', () => {
       emails: [],
       invitedEmails: [],
     });
-    (window.electronAPI.stytch.getAccounts as ReturnType<typeof vi.fn>).mockResolvedValue([
+    (window.electronAPI.collabAccount.getAccounts as ReturnType<typeof vi.fn>).mockResolvedValue([
       { personalOrgId: 'work', email: 'work@example.com', isSyncAccount: false, sessionStatus: 'active' },
       { personalOrgId: 'personal', email: 'a@example.com', isSyncAccount: true, sessionStatus: 'active' },
     ]);

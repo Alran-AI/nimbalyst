@@ -42,7 +42,7 @@ vi.mock('../../services/FileHtmlExporter', () => ({
   exportFileToHtml: vi.fn(() => '<html></html>'),
 }));
 
-vi.mock('../../services/StytchAuthService', () => ({
+vi.mock('../../services/auth/collabSession', () => ({
   getAccounts: vi.fn(() => [
     { personalOrgId: 'personal-sync', email: 'sync@example.com', isSyncAccount: true },
     ...(accountState.includeBound

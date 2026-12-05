@@ -9,7 +9,7 @@ export async function createHydratedOrgStore() {
     entries: directory.teams, status: directory.success ? 'ready' : 'error', complete: directory.success,
     error: directory.success ? undefined : directory.error,
   });
-  const accounts = await window.electronAPI.stytch?.getAccounts?.();
+  const accounts = await window.electronAPI.collabAccount?.getAccounts?.();
   store.set(personalAccountsAtom, accounts ?? []);
   return store;
 }

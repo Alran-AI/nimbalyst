@@ -106,7 +106,7 @@ import {
   getPersonalOrgId,
   getPersonalSessionJwt,
   getPersonalUserId,
-} from "../StytchAuthService";
+} from "../auth/collabSession";
 import { getSyncProvider } from "../SyncManager";
 import { getSessionSyncConfig } from "../../utils/store";
 import { logger } from "../../utils/logger";

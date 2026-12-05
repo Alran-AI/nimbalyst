@@ -13,7 +13,7 @@ import { getCollabSyncHttpUrl } from '../utils/collabSyncUrl';
 import { logger } from '../utils/logger';
 import { getSettingsService } from './SettingsService';
 import { getSubFromJwt } from './jwtOrg';
-import { isAuthenticated, onAuthStateChange } from './StytchAuthService';
+import { isAuthenticated, onAuthStateChange } from './auth/collabSession';
 import {
   getOrgScopedJwt,
   listTeamDirectory,

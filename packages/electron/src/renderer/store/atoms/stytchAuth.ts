@@ -2,7 +2,7 @@
  * Stytch Auth State Atom
  *
  * Holds the latest auth snapshot pushed from the main process via the
- * `stytch:auth-state-change` IPC event (wired through `electronAPI.stytch.onAuthStateChange`).
+ * `stytch:auth-state-change` IPC event (wired through `electronAPI.collabAccount.onAuthStateChange`).
  *
  * Updated by store/listeners/stytchAuthListeners.ts -- components MUST NOT
  * subscribe to onAuthStateChange directly. Read from this atom instead.

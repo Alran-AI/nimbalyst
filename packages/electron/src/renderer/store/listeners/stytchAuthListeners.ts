@@ -1,7 +1,7 @@
 /**
  * Central Stytch Auth State Listener
  *
- * Subscribes to `electronAPI.stytch.onAuthStateChange` ONCE at app startup
+ * Subscribes to `electronAPI.collabAccount.onAuthStateChange` ONCE at app startup
  * and writes the latest snapshot to `stytchAuthAtom`. Components read from
  * the atom and MUST NOT subscribe to the IPC event directly (see IPC_LISTENERS.md).
  *
@@ -54,7 +54,7 @@ async function trackMembershipSignInCompleted(userId: string | null): Promise<vo
 }
 
 export async function refreshPersonalAccountsDirectory(): Promise<PersonalAccountSummary[]> {
-  const stytch = window.electronAPI?.stytch;
+  const stytch = window.electronAPI?.collabAccount;
   if (!stytch) {
     store.set(personalAccountsAtom, []);
     return [];
@@ -73,7 +73,7 @@ export function initStytchAuthListeners(): () => void {
   }
   initialized = true;
 
-  const stytch = window.electronAPI?.stytch;
+  const stytch = window.electronAPI?.collabAccount;
   if (!stytch) {
     return () => {
       initialized = false;
@@ -98,19 +98,8 @@ export function initStytchAuthListeners(): () => void {
   });
   directoryLoader = loader;
 
-  const unsubscribe = stytch.onAuthStateChange?.((state: { isAuthenticated?: boolean; user?: StytchAuthSnapshot['user'] }) => {
-    const wasAuthenticated = store.get(stytchAuthAtom)?.isAuthenticated ?? false;
-    const isAuthenticated = !!state?.isAuthenticated;
-    store.set(stytchAuthAtom, {
-      isAuthenticated,
-      user: state?.user ?? null,
-    });
-    if (isAuthenticated && !wasAuthenticated) {
-      void trackMembershipSignInCompleted(state?.user?.user_id ?? null).catch(() => {});
-    }
-    loader.authChanged({ isAuthenticated, user: state.user ?? null });
-  });
-
+  // The collaboration identity never changes on the Ottili Platform (never signed in), so there
+  // is no auth-state stream to follow.
   void stytch.subscribeAuthState?.();
   const handleOrganizationsChanged = () => { loader.organizationsChanged(); };
   window.addEventListener('alran:organizations-changed', handleOrganizationsChanged);
@@ -119,7 +108,6 @@ export function initStytchAuthListeners(): () => void {
     initialized = false;
     loader.dispose();
     if (directoryLoader === loader) directoryLoader = undefined;
-    unsubscribe?.();
     window.removeEventListener('alran:organizations-changed', handleOrganizationsChanged);
   };
 }

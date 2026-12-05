@@ -18,7 +18,7 @@
 import { net } from 'electron';
 import { logger } from '../utils/logger';
 import { getCollabSyncHttpUrl } from '../utils/collabSyncUrl';
-import { isAuthenticated } from './StytchAuthService';
+import { isAuthenticated } from './auth/collabSession';
 import { getOrgScopedJwt } from './TeamService';
 import { safeHandle } from '../utils/ipcRegistry';
 import { createTtlCache } from '../utils/asyncCache';

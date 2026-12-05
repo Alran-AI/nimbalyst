@@ -63,10 +63,10 @@ import {
 } from '../services/SyncManager';
 import { getDocSyncStatusForWorkspace } from '../file/WorkspaceWatcher';
 import { transcriptBackfill } from '../services/sync/transcriptBackfill';
-import * as StytchAuth from '../services/StytchAuthService';
+import * as CollabSession from '../services/auth/collabSession';
+import { getPlatformAccountState } from '../services/platform/PlatformAccount';
 import { getRestartSignalPath } from '../utils/appPaths';
 import { TrayManager } from '../tray/TrayManager';
-import { STYTCH_CONFIG } from '@alran/runtime';
 import { type EffortLevel, parseEffortLevel, parseThinkingMode } from '@alran/runtime/ai/server/effortLevels';
 import { repositoryManager } from '../services/RepositoryManager';
 import {
@@ -76,7 +76,6 @@ import {
 } from '../services/PersonalSyncProfiles';
 import { purgeOfflineCollabAccounts } from '../services/CollabOfflineAccountLifecycle';
 import { listPersonalSyncDevices, updatePersonalSyncDevices } from '../services/PersonalSyncDevicesService';
-import { recordProjectWalkOriginator } from '../services/ProjectWalkClaim';
 import {
   getDefaultBackendModuleLifecycleDeps,
   syncDeveloperModeBackendModules,
@@ -84,66 +83,6 @@ import {
 
 // Track if we've subscribed to sync status changes
 let syncStatusListenerSetup = false;
-
-// Track if Stytch has been initialized
-let stytchInitialized = false;
-
-/**
- * Ensure Stytch is initialized based on current sync config.
- * This is called lazily when any Stytch IPC is invoked.
- */
-function ensureStytchInitialized(): void {
-    if (stytchInitialized) return;
-
-    const config = STYTCH_CONFIG.live;
-
-    logger.main.info('[SettingsHandlers] Lazy-initializing Stytch');
-
-    StytchAuth.initializeStytchAuth({
-        projectId: config.projectId,
-        publicToken: config.publicToken,
-        apiBase: config.apiBase,
-    });
-
-    stytchInitialized = true;
-}
-
-/**
- * Note the window a sign-in was started from, so the post-sign-in project walk
- * comes back to it. Sign-in finishes in an external browser, so by the time the
- * auth broadcast lands there is no focused window to infer this from.
- */
-function rememberSignInWindow(event: Electron.IpcMainInvokeEvent): void {
-    const window = BrowserWindow.fromWebContents(event.sender);
-    if (window) recordProjectWalkOriginator(window.id, Date.now());
-}
-
-function parseAuthFlowOptions(
-    value: unknown,
-    fallbackIntent: StytchAuth.AuthIntent,
-): StytchAuth.AuthFlowOptions {
-    if (value === undefined) return { intent: fallbackIntent };
-    if (!value || typeof value !== 'object') {
-        throw new Error('Auth flow options must be an object');
-    }
-    const options = value as { intent?: unknown; targetPersonalOrgId?: unknown };
-    if (!['sign-in', 'add-account', 'reauth'].includes(String(options.intent))) {
-        throw new Error('Auth flow intent must be sign-in, add-account, or reauth');
-    }
-    if (options.targetPersonalOrgId !== undefined && typeof options.targetPersonalOrgId !== 'string') {
-        throw new Error('targetPersonalOrgId must be a string');
-    }
-    if (options.intent === 'reauth' && !options.targetPersonalOrgId) {
-        throw new Error('Reauth requires targetPersonalOrgId');
-    }
-    if (options.intent !== 'reauth' && options.targetPersonalOrgId) {
-        throw new Error('targetPersonalOrgId is only valid for reauth');
-    }
-    return {
-        intent: options.intent as StytchAuth.AuthIntent,
-        targetPersonalOrgId: options.targetPersonalOrgId as string | undefined,
-    };
-}
 
 /**
  * Get the local network IP address (for LAN access from mobile devices)
@@ -956,14 +895,10 @@ export function registerSettingsHandlers() {
     // Switch which account's personalOrgId is used for session sync.
     // This persists the choice and reinitializes sync to connect to the new index room.
     safeHandle('sync:switch-sync-account', async (_event, personalOrgId: string) => {
-        ensureStytchInitialized();
-        const accounts = StytchAuth.getAccounts();
+        const accounts = CollabSession.getAccounts();
         const account = accounts.find(a => a.personalOrgId === personalOrgId);
         if (!account) {
             return { success: false, error: 'Account not found' };
-        }
-        if (!StytchAuth.setSyncAccount(personalOrgId)) {
-            return { success: false, error: 'Unable to select sync account' };
         }
 
         const currentConfig = getSessionSyncConfig();
@@ -1005,8 +940,8 @@ export function registerSettingsHandlers() {
             return { success: false, error: 'Server URL is required' };
         }
 
-        // Require Stytch authentication
-        const jwt = StytchAuth.getSessionJwt();
+        // Requires a collaboration session (none on the Ottili Platform)
+        const jwt = CollabSession.getPersonalSessionJwt();
         if (!jwt) {
             return { success: false, error: 'Not authenticated. Please sign in first.' };
         }
@@ -1055,13 +990,12 @@ export function registerSettingsHandlers() {
     safeHandle('sync:get-status', async (_event, workspacePath?: string) => {
         const config = getSessionSyncConfig();
 
-        // Lazy init Stytch to check auth status
-        ensureStytchInitialized();
+        // Collaboration sign-in status
 
-        // Sync is "configured" if the user is authenticated with Stytch
+        // Sync is "configured" only with a collaboration session
         // The serverUrl is derived from environment (defaults to wss://sync.alran.dev)
         // so we don't need to check config.serverUrl anymore
-        if (!StytchAuth.isAuthenticated()) {
+        if (!CollabSession.isAuthenticated()) {
             return {
                 appConfigured: false,
                 projectEnabled: false,
@@ -1127,7 +1061,7 @@ export function registerSettingsHandlers() {
                 lastSyncedAt,
             },
             docSyncStats,
-            userEmail: StytchAuth.getUserEmail(),
+            userEmail: CollabSession.getUserEmail(),
         };
     });
 
@@ -1309,10 +1243,10 @@ export function registerSettingsHandlers() {
         }
         // Include the sync email so mobile can validate it matches their login.
         // Include personalOrgId/personalUserId so mobile uses the same room IDs as desktop.
-        const authState = StytchAuth.getAuthState();
+        const authState = CollabSession.getAuthState();
         const syncEmail = authState.user?.emails?.[0]?.email;
-        const personalOrgId = StytchAuth.getPersonalOrgId() ?? undefined;
-        const personalUserId = StytchAuth.getPersonalUserId() ?? undefined;
+        const personalOrgId = CollabSession.getPersonalOrgId() ?? undefined;
+        const personalUserId = CollabSession.getPersonalUserId() ?? undefined;
 
         // Persist the sync identity at pairing time -- this is the authoritative
         // moment for which org sessions should sync to. Survives logout/re-login
@@ -1347,189 +1281,21 @@ export function registerSettingsHandlers() {
     });
 
     // ============================================================
-    // Stytch Authentication (for account-based sync)
+    // Account: the Ottili Platform member of this instance
     // ============================================================
 
-    // Get current Stytch auth state
-    safeHandle('stytch:get-auth-state', () => {
-        ensureStytchInitialized();
-        return StytchAuth.getAuthState();
-    });
+    safeHandle('account:get-state', () => getPlatformAccountState());
 
-    // Get all signed-in accounts (public info, no JWTs)
-    safeHandle('stytch:get-accounts', () => {
-        ensureStytchInitialized();
-        return StytchAuth.getAccounts();
-    });
+    // ============================================================
+    // Collaboration account (Nimbalyst cloud). Read only: Alran on the Ottili Platform has no
+    // collaboration session, so these report "not signed in" (services/auth/collabSession.ts).
+    // ============================================================
 
-    safeHandle('stytch:get-sync-account', () => {
-        ensureStytchInitialized();
-        return StytchAuth.getSyncAccount();
-    });
-
-    safeHandle('stytch:set-sync-account', (_event, personalOrgId: string) => {
-        ensureStytchInitialized();
-        return { success: StytchAuth.setSyncAccount(personalOrgId) };
-    });
-
-    // Check if user is authenticated with Stytch
-    safeHandle('stytch:is-authenticated', () => {
-        ensureStytchInitialized();
-        return StytchAuth.isAuthenticated();
-    });
-
-    // Sign in with Google OAuth
-    safeHandle('stytch:sign-in-google', async (event, rawOptions?: unknown) => {
-        ensureStytchInitialized();
-        rememberSignInWindow(event);
-        const options = parseAuthFlowOptions(rawOptions, 'sign-in');
-        // Get the sync server URL from settings
-        const syncConfig = getSessionSyncConfig();
-        const isDev = process.env.NODE_ENV !== 'production';
-
-        // Only honor environment config in dev builds - production builds always use production
-        const effectiveEnvironment = isDev ? syncConfig?.environment : undefined;
-
-        // Derive server URL from environment - don't rely on persisted serverUrl
-        let serverUrl: string;
-        if (effectiveEnvironment === 'development') {
-            serverUrl = 'ws://localhost:8790';
-        } else {
-            // Production is the default (for both prod builds and when not explicitly set in dev)
-            serverUrl = 'wss://sync.alran.dev';
-        }
-
-        // Convert WebSocket URLs to HTTP: wss:// -> https://, ws:// -> http://
-        const httpUrl = serverUrl.replace(/^wss:/, 'https:').replace(/^ws:/, 'http:');
-        logger.main.info('[stytch:sign-in-google] Auth URL:', httpUrl, 'effectiveEnvironment:', effectiveEnvironment);
-        return StytchAuth.signInWithGoogle(httpUrl, options);
-    });
-
-    // Send magic link for passwordless authentication
-    safeHandle('stytch:send-magic-link', async (event, email: string, rawOptions?: unknown) => {
-        ensureStytchInitialized();
-        if (!email) {
-            return { success: false, error: 'Email is required' };
-        }
-        rememberSignInWindow(event);
-        const options = parseAuthFlowOptions(rawOptions, 'sign-in');
-        // Get the sync server URL from settings
-        const syncConfig = getSessionSyncConfig();
-        const isDev = process.env.NODE_ENV !== 'production';
-
-        // Only honor environment config in dev builds - production builds always use production
-        const effectiveEnvironment = isDev ? syncConfig?.environment : undefined;
-
-        // Derive server URL from environment - don't rely on persisted serverUrl
-        let serverUrl: string;
-        if (effectiveEnvironment === 'development') {
-            serverUrl = 'ws://localhost:8790';
-        } else {
-            // Production is the default (for both prod builds and when not explicitly set in dev)
-            serverUrl = 'wss://sync.alran.dev';
-        }
-
-        // Convert WebSocket URLs to HTTP: wss:// -> https://, ws:// -> http://
-        const httpUrl = serverUrl.replace(/^wss:/, 'https:').replace(/^ws:/, 'http:');
-        logger.main.info('[stytch:send-magic-link] Sending to:', httpUrl, 'effectiveEnvironment:', effectiveEnvironment);
-        return StytchAuth.sendMagicLink(email, httpUrl, options);
-    });
-
-    // Sign out (all accounts)
-    safeHandle('stytch:sign-out', async (_event, forceOfflinePurge = false) => {
-        ensureStytchInitialized();
-        const accountIds = StytchAuth.getAccounts()
-            .map((account) => account.personalUserId)
-            .filter((accountId): accountId is string => !!accountId);
-        try {
-            const purge = await purgeOfflineCollabAccounts(accountIds, {
-                force: forceOfflinePurge,
-            });
-            if (!purge.purged) {
-                return {
-                    success: false,
-                    requiresOfflinePurgeConfirmation: true,
-                    pendingDocumentCount: purge.pendingDocumentCount,
-                };
-            }
-        } catch (error) {
-            // Authentication must remain usable even when the local database
-            // is unavailable. A failed purge preserves the local rows/key.
-            logger.main.warn('[stytch:sign-out] Offline collaboration purge failed; preserving local data', error);
-        }
-        await StytchAuth.signOut();
-        return { success: true };
-    });
-
-    // Remove a specific account by personalOrgId
-    safeHandle('stytch:remove-account', async (
-        _event,
-        personalOrgId: string,
-        forceOfflinePurge = false,
-    ) => {
-        ensureStytchInitialized();
-        const accountId = StytchAuth.getAccounts()
-            .find((account) => account.personalOrgId === personalOrgId)
-            ?.personalUserId;
-        if (accountId) {
-            try {
-                const purge = await purgeOfflineCollabAccounts([accountId], {
-                    force: forceOfflinePurge,
-                });
-                if (!purge.purged) {
-                    return {
-                        success: false,
-                        requiresOfflinePurgeConfirmation: true,
-                        pendingDocumentCount: purge.pendingDocumentCount,
-                    };
-                }
-            } catch (error) {
-                logger.main.warn('[stytch:remove-account] Offline collaboration purge failed; preserving local data', error);
-            }
-        }
-        await StytchAuth.removeAccount(personalOrgId);
-        return { success: true };
-    });
-
-    // Delete account and all associated data
-    safeHandle('stytch:delete-account', async (_event, personalOrgId?: string) => {
-        ensureStytchInitialized();
-        // Derive server URL same as other Stytch handlers
-        const syncConfig = getSessionSyncConfig();
-        const isDev = process.env.NODE_ENV !== 'production';
-        const effectiveEnvironment = isDev ? syncConfig?.environment : undefined;
-        let serverUrl: string;
-        if (effectiveEnvironment === 'development') {
-            serverUrl = 'ws://localhost:8790';
-        } else {
-            serverUrl = 'wss://sync.alran.dev';
-        }
-        return StytchAuth.deleteAccount(personalOrgId, serverUrl);
-    });
-
-    // Get session JWT for server authentication
-    safeHandle('stytch:get-session-jwt', () => {
-        ensureStytchInitialized();
-        return StytchAuth.getSessionJwt();
-    });
-
-    // Validate and refresh the current session
-    safeHandle('stytch:refresh-session', async () => {
-        ensureStytchInitialized();
-        return StytchAuth.validateAndRefreshSession();
-    });
-
-    // Subscribe to auth state changes
-    safeHandle('stytch:subscribe-auth-state', () => {
-        ensureStytchInitialized();
-        // Set up listener to broadcast auth state changes to all windows
-        StytchAuth.onAuthStateChange((state) => {
-            for (const window of BrowserWindow.getAllWindows()) {
-                window.webContents.send('stytch:auth-state-changed', state);
-            }
-        });
-        return StytchAuth.getAuthState();
-    });
+    safeHandle('collab-account:get-auth-state', () => CollabSession.getAuthState());
+    safeHandle('collab-account:get-accounts', () => CollabSession.getAccounts());
+    safeHandle('collab-account:get-sync-account', () => CollabSession.getSyncAccount());
+    safeHandle('collab-account:is-authenticated', () => CollabSession.isAuthenticated());
+    safeHandle('collab-account:subscribe-auth-state', () => CollabSession.getAuthState());
 
     // ============================================================
     // System Tray Settings
@@ -1563,17 +1329,4 @@ export function registerSettingsHandlers() {
         logger.store.info(`[SettingsHandlers] External editor settings updated: ${settings.editorType}`);
     });
 
-    // Switch Stytch environment (dev only - signs out and switches to test/live)
-    safeHandle('stytch:switch-environment', async (_event, environment: 'development' | 'production') => {
-        try {
-            // Reset initialized flag so next call re-initializes with new environment
-            stytchInitialized = false;
-            await StytchAuth.switchStytchEnvironment(environment);
-            stytchInitialized = true; // Mark as initialized after switch
-            return { success: true };
-        } catch (error) {
-            logger.main.error('[Settings] Failed to switch Stytch environment:', error);
-            return { success: false, error: String(error) };
-        }
-    });
 }

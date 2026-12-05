@@ -6,7 +6,7 @@ import {
 import { getCollabAssetStore } from "./CollabAssetStore";
 import { uploadCollabAsset } from "./CollabAssetUploader";
 import { getCollabSyncHttpUrl } from "../utils/collabSyncUrl";
-import { getPersonalUserId, onAuthStateChange } from "./StytchAuthService";
+import { getPersonalUserId, onAuthStateChange } from "./auth/collabSession";
 import { onNetworkAvailable } from "./NetworkAvailability";
 import { logger } from "../utils/logger";
 

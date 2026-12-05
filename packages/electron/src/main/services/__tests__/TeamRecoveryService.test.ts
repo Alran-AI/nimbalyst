@@ -2,7 +2,7 @@
 import { expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ authenticated: false, authorize: vi.fn(), handlers: new Map<string, Function>(), authListeners: [] as Array<(state: { isAuthenticated: boolean }) => void>, created: [] as string[], phase: null as string | null }));
 vi.mock('electron', () => ({ net: { fetch: vi.fn() }, dialog: {} }));
-vi.mock('../StytchAuthService', () => ({ isAuthenticated: () => mocks.authenticated, getAccounts: () => [],
+vi.mock('../auth/collabSession', () => ({ isAuthenticated: () => mocks.authenticated, getAccounts: () => [],
   onAuthStateChange: (listener: (state: { isAuthenticated: boolean }) => void) => { mocks.authListeners.push(listener); return () => {}; } }));
 // Counts constructions so a test can observe when decrypted recovery state was dropped.
 vi.mock('../TeamRecoveryClient', async importOriginal => ({ ...(await importOriginal<typeof import('../TeamRecoveryClient')>()),

@@ -37,7 +37,7 @@ import { drainAllLegacyPendingUpdates } from './LegacyPendingUpdateDrainService'
 import { initializeSync, shutdownSync, isSyncEnabled, reinitializeSync, getSyncProvider } from './SyncManager';
 import { shutdownTrackerSync, initializeTrackerSync } from './TrackerSyncManager';
 import { ensureWorkspaceLocalNumbersInBackground } from './tracker/ensureWorkspaceLocalNumbers';
-import { onAuthStateChange } from './StytchAuthService';
+import { onAuthStateChange } from './auth/collabSession';
 import { windows } from '../window/WindowManager';
 import { listOpenWorkspacePaths } from '../window/windowState';
 

@@ -44,7 +44,7 @@ import {
   type AppTheme,
   type SessionSyncConfig,
 } from '../utils/store';
-import * as StytchAuth from './StytchAuthService';
+import * as StytchAuth from './auth/collabSession';
 import { logger } from '../utils/logger';
 import { resolveSpellCheckerLanguages } from '../utils/spellcheckLanguages';
 import {

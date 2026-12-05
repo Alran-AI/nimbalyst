@@ -35,7 +35,7 @@ vi.mock('../../utils/store', () => ({
   updateWorkspaceState: vi.fn(),
 }));
 
-vi.mock('../StytchAuthService', () => ({
+vi.mock('../auth/collabSession', () => ({
   isAuthenticated: vi.fn(() => false),
   getUserEmail: vi.fn(() => null),
   getPersonalOrgId: vi.fn(() => null),

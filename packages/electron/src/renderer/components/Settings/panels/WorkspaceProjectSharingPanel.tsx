@@ -597,20 +597,20 @@ export function WorkspaceProjectSharingPanel({ workspacePath }: WorkspaceProject
 
   // Load Stytch auth state on mount
   useEffect(() => {
-    if (!(window as any).electronAPI?.stytch) return;
+    if (!(window as any).electronAPI?.collabAccount) return;
 
-    (window as any).electronAPI.stytch.getAuthState().then((state: any) => {
+    (window as any).electronAPI.collabAccount.getAuthState().then((state: any) => {
       setStytchAuth({ isAuthenticated: state.isAuthenticated, user: state.user });
       // Validate session is alive server-side; if dead, signOut broadcasts
       // auth state change and the listener below updates the UI
       if (state.isAuthenticated) {
-        (window as any).electronAPI.stytch.refreshSession();
+        (window as any).electronAPI.collabAccount.refreshSession();
       }
     });
 
     // Subscribe to auth state changes
-    (window as any).electronAPI.stytch.subscribeAuthState();
-    const unsubscribe = (window as any).electronAPI.stytch.onAuthStateChange((state: any) => {
+    (window as any).electronAPI.collabAccount.subscribeAuthState();
+    const unsubscribe = (window as any).electronAPI.collabAccount.onAuthStateChange((state: any) => {
       setStytchAuth({ isAuthenticated: state.isAuthenticated, user: state.user });
     });
 
@@ -669,7 +669,7 @@ export function WorkspaceProjectSharingPanel({ workspacePath }: WorkspaceProject
       invitedAt: m.status === 'pending' ? 'recently' : undefined,
     }));
 
-    const accounts = await window.electronAPI.stytch.getAccounts();
+    const accounts = await window.electronAPI.collabAccount.getAccounts();
     setTeam({
       orgId,
       name: teamName,

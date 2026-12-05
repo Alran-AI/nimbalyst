@@ -23,7 +23,7 @@ import {
 import { drainLegacyPendingUpdates } from '../ipc/legacyPendingUpdateDrain';
 import { getCollabDocumentReplicaStore } from './CollabDocumentReplicaStore';
 import { resolveCollabDocumentType } from '../ipc/collabDocumentTypeResolver';
-import { getPersonalUserId, getStytchUserId } from './StytchAuthService';
+import { getPersonalUserId, getStytchUserId } from './auth/collabSession';
 
 let drainCompleted = false;
 

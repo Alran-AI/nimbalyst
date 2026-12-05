@@ -23,7 +23,7 @@ import {
   hasLocalOrgBinding,
   resolveTeamForWorkspace,
 } from '../TeamService';
-import { getPersonalUserId, isAuthenticated } from '../StytchAuthService';
+import { getPersonalUserId, isAuthenticated } from '../auth/collabSession';
 import { getCollabAssetStore } from '../CollabAssetStore';
 import { getCollabAssetOutboxDrainCoordinator } from '../CollabAssetOutboxDrainCoordinator';
 import {

@@ -100,7 +100,7 @@ describe('organization directory startup', () => {
     dispose = initStytchAuthListeners();
     await settle();
     const signedOut = { isAuthenticated: false, user: null };
-    vi.mocked(window.electronAPI.stytch.getAuthState).mockResolvedValue(signedOut as never);
+    vi.mocked(window.electronAPI.collabAccount.getAuthState).mockResolvedValue(signedOut as never);
     onAuth(signedOut);
     resolveList({ success: true, complete: true, teams: [org] });
     await act(async () => { await vi.advanceTimersByTimeAsync(120000); });
@@ -113,7 +113,7 @@ describe('organization directory startup', () => {
     list.mockImplementationOnce(() => new Promise((resolve) => { resolveList = resolve; }));
     dispose = initStytchAuthListeners();
     await settle();
-    vi.mocked(window.electronAPI.stytch.getAccounts).mockResolvedValue([{ ...account, personalOrgId: 'account-b' }] as never);
+    vi.mocked(window.electronAPI.collabAccount.getAccounts).mockResolvedValue([{ ...account, personalOrgId: 'account-b' }] as never);
     list.mockResolvedValue({ success: false, complete: false, teams: [], retryable: false, error: 'New account unavailable' });
     refreshOrganizationDirectory();
     resolveList({ success: true, complete: true, teams: [org] });
@@ -138,7 +138,7 @@ describe('organization directory startup', () => {
   });
 
   it('keeps failed auth hydration unknown and recovers on its own', async () => {
-    vi.mocked(window.electronAPI.stytch.getAuthState).mockRejectedValueOnce(new Error('Auth unavailable'));
+    vi.mocked(window.electronAPI.collabAccount.getAuthState).mockRejectedValueOnce(new Error('Auth unavailable'));
     list.mockResolvedValue({ success: true, complete: true, teams: [org] });
     dispose = initStytchAuthListeners();
     await settle();
@@ -150,7 +150,7 @@ describe('organization directory startup', () => {
 
   it('disposes retries and prevents old initialization from overwriting a remount', async () => {
     let resolveAuth!: (value: unknown) => void;
-    vi.mocked(window.electronAPI.stytch.getAuthState).mockImplementationOnce(() => new Promise((resolve) => { resolveAuth = resolve; }) as never);
+    vi.mocked(window.electronAPI.collabAccount.getAuthState).mockImplementationOnce(() => new Promise((resolve) => { resolveAuth = resolve; }) as never);
     list.mockResolvedValue({ success: true, complete: true, teams: [org] });
     dispose = initStytchAuthListeners();
     dispose();

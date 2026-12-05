@@ -20,7 +20,7 @@ import { getPersonalDocSyncConfig } from './SyncManager';
 import { timeStartupPhase } from '../utils/startupTiming';
 import { database } from '../database/PGLiteDatabaseWorker';
 import { dirtyEditorRegistry } from './DirtyEditorRegistry';
-import { getPersonalSessionJwt } from './StytchAuthService';
+import { getPersonalSessionJwt } from './auth/collabSession';
 import { hashProjectFiles, scanProjectSyncCandidates } from './ProjectManifestHasher';
 import { exceedsProjectSyncLimit, OversizedFileWarnings, projectSyncTitle, storedSyncIds } from './projectFileSyncLimits';
 import { keepDivergedRemoteCopy } from './projectFileSyncConflicts';

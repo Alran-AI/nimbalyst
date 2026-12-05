@@ -61,7 +61,7 @@ vi.mock('../jwtOrg', () => ({
   AuthContextMismatchError: class AuthContextMismatchError extends Error {},
 }));
 
-vi.mock('../StytchAuthService', () => ({
+vi.mock('../auth/collabSession', () => ({
   getAccounts: accountsMock,
   getPersonalSessionJwt: vi.fn(() => 'personal-jwt'),
   getPersonalSessionJwtForAccount: vi.fn(() => 'personal-jwt'),

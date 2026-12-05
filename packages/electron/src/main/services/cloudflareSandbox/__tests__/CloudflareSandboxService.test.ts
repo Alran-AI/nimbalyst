@@ -31,7 +31,7 @@ vi.mock("../deploymentStore", () => ({
 // their own module paths — never through the runtime barrel, which drags the
 // whole editor tree in for nothing.
 vi.mock("../../SyncManager", () => ({ getSyncProvider: vi.fn(() => null) }));
-vi.mock("../../StytchAuthService", () => ({
+vi.mock("../../auth/collabSession", () => ({
   getPersonalSessionJwt: vi.fn(() => "personal.jwt"),
   getPersonalOrgId: vi.fn(() => "org-7"),
   getPersonalUserId: vi.fn(() => "member-9"),

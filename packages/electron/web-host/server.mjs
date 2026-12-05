@@ -46,6 +46,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer, WebSocket } from 'ws';
 import { createInstanceManager } from './instances.mjs';
+import { createPlatformGate } from './platformGate.mjs';
 
 export const COOKIE_NAME = 'alran_sid';
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
@@ -104,6 +105,15 @@ export function createSessionStore({ now = () => Date.now() } = {}) {
     },
     destroy(id) {
       rows.delete(id);
+    },
+    /** The member's most recent live session (several tabs or browsers may hold one each). */
+    findLive(companyId, subjectId) {
+      let found = null;
+      for (const id of [...rows.keys()]) {
+        const row = this.get(id);
+        if (row && row.subjectId === subjectId && row.companyId === companyId) found = row;
+      }
+      return found;
     },
     size: () => rows.size,
   };
@@ -467,7 +477,10 @@ if (isMain) {
   const port = Number(process.env.PORT ?? 8080);
   const host = process.env.HOST ?? '127.0.0.1';
   const here = path.dirname(fileURLToPath(import.meta.url));
+  const sessions = createSessionStore();
+  const gate = createPlatformGate({ platformUrl: String(process.env.ALRAN_PLATFORM_URL ?? '').replace(/\/+$/, ''), sessions, log: (line) => console.log(line) });
   const { server } = createAlranHost({
+    sessions,
     platformUrl: process.env.ALRAN_PLATFORM_URL,
     platformBrowserUrl: process.env.ALRAN_PLATFORM_BROWSER_URL,
     publicUrl: process.env.ALRAN_PUBLIC_URL ?? `http://${host}:${port}`,
@@ -482,6 +495,7 @@ if (isMain) {
       appRoot: path.resolve(here, '..', '..', '..'),
       bwrap: process.env.ALRAN_HOST_SANDBOX === 'none' ? null : (process.env.ALRAN_HOST_BWRAP ?? '/usr/bin/bwrap'),
       idleSeconds: Number(process.env.ALRAN_HOST_IDLE_SECONDS ?? 900),
+      platformGate: gate,
       log: (line) => console.log(line),
     }),
   });

@@ -23,7 +23,7 @@ import { getCollabSyncHttpUrl, getCollabSyncWsUrl } from '../utils/collabSyncUrl
 import { logger } from '../utils/logger';
 import { uploadCollabAsset } from './CollabAssetUploader';
 import { getCollabAssetStore } from './CollabAssetStore';
-import { getPersonalUserId } from './StytchAuthService';
+import { getPersonalUserId } from './auth/collabSession';
 import { findTeamForWorkspace, getOrgScopedIdentity, getOrgScopedJwt } from './TeamService';
 import {
   getLocalOriginTeamOverride,

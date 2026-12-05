@@ -252,12 +252,9 @@ import { registerAnalyticsHandlers } from "./ipc/AnalyticsHandlers.ts";
 import { registerFeatureUsageHandlers } from "./ipc/FeatureUsageHandlers.ts";
 import { FeatureUsageService, FEATURES } from "./services/FeatureUsageService.ts";
 import {
-  shutdownStytchAuth,
-  handleAuthCallbackUrl,
   isAuthenticated,
   getPersonalUserId,
-  setAuthCallbackSuccessHandler,
-} from './services/StytchAuthService';
+} from './services/auth/collabSession';
 import { requestMobilePush } from './services/ai/mobilePushRequest';
 import { registerTrackerSyncHandlers, initializeTrackerSync } from './services/TrackerSyncManager';
 import { ensureWorkspaceLocalNumbersInBackground } from './services/tracker/ensureWorkspaceLocalNumbers';
@@ -324,14 +321,6 @@ import {
 } from './deepLinks/registerDeepLinkRouting';
 import { parseSharedDocumentDeepLink, parseSharedFolderDeepLink } from './deepLinks/sharedDocumentRouting';
 
-setAuthCallbackSuccessHandler(async () => {
-  try {
-    await repositoryManager.reinitializeSyncWithNewConfig();
-    logger.main.info('[AuthCallback] Sync reinitialized after auth');
-  } catch (error) {
-    logger.main.error('[AuthCallback] Failed to reinitialize sync after auth:', error);
-  }
-});
 
 // Register before any startup path can create a partition session. Browsed web
 // content stays microphone-denied even after Voice Mode receives an OS grant.
@@ -964,7 +953,9 @@ async function handleDeepLink(url: string): Promise<void> {
         // rejects everything except a nonce-bearing 127.0.0.1 callback whose
         // port matches the pending-flow ledger.
         if (parsed.host === 'auth' && parsed.pathname === '/callback') {
-            await handleAuthCallbackUrl(url);
+            // Sign-in is the Ottili Platform's, handled by the web host before this instance
+            // starts; there is no in-app sign-in callback to accept.
+            logger.main.warn('[DeepLink] Ignoring an auth callback: Alran signs in through the Ottili Platform');
         } else if (parsed.host === 'console') {
             // A console link the web console handed back: alran://console/<console path>
             openConsoleDeepLink(url, getMostRecentlyFocusedWorkspaceWindow());
@@ -2644,13 +2635,6 @@ app.on('before-quit', ownerOnly('quit cleanup', async (event) => {
         TrayManager.getInstance().shutdown();
     } catch (error) {
         console.error('[QUIT] Error shutting down TrayManager:', error);
-    }
-
-    // Shutdown Stytch auth service
-    try {
-        await shutdownStytchAuth();
-    } catch (error) {
-        console.error('[QUIT] Error shutting down Stytch auth:', error);
     }
 
     try {

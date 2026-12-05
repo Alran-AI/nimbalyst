@@ -66,7 +66,7 @@ async function resolveFlowOptions(
     }
     return { intent: 'reauth', targetPersonalOrgId: account.personalOrgId };
   }
-  const accounts = await window.electronAPI.stytch.getAccounts();
+  const accounts = await window.electronAPI.collabAccount.getAccounts();
   return { intent: accounts?.length ? 'add-account' : 'sign-in' };
 }
 
@@ -101,26 +101,12 @@ export function AccountLoginForm({ mode, account }: AccountLoginFormProps) {
     method: SignInAttempt['method'],
     targetEmail: string,
   ): Promise<boolean> => {
-    setLoading(true);
-    setError(null);
-    try {
-      const options = await resolveFlowOptions(mode, account);
-      const result = method === 'google'
-        ? await window.electronAPI.stytch.signInWithGoogle(options)
-        : await window.electronAPI.stytch.sendMagicLink(targetEmail, options);
-      if (!result?.success) {
-        setError(result?.error ?? (
-          method === 'google' ? 'Could not start sign-in.' : 'Could not send the sign-in link.'
-        ));
-        return false;
-      }
-      return true;
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
-      return false;
-    } finally {
-      setLoading(false);
-    }
+    void method;
+    void targetEmail;
+    // Alran on the Ottili Platform signs in with the Platform account before the app opens; the
+    // Nimbalyst collaboration sign-in (Google, magic link) has no backend here.
+    setError('Collaboration sign-in is not available in Alran on the Ottili Platform. You are signed in with your Ottili Platform account.');
+    return false;
   };
 
   const handleGoogle = async () => {

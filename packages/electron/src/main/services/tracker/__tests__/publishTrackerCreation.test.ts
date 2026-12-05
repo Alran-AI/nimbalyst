@@ -49,7 +49,7 @@ vi.mock('../../TeamService', () => ({
   resolveTeamForWorkspace: mocks.resolveTeam,
   hasLocalOrgBinding: mocks.binding,
 }));
-vi.mock('../../StytchAuthService', () => ({
+vi.mock('../../auth/collabSession', () => ({
   getPersonalUserId: () => 'account-1',
   isAuthenticated: mocks.authenticated,
 }));

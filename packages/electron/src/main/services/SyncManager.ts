@@ -15,7 +15,7 @@ import { deriveEncryptionKey, personalSyncEncryptionSalt } from '@alran/runtime/
 import { getSessionSyncConfig, setSessionSyncConfig, getReleaseChannel, getDefaultAIModel, getAlphaFeatures, getPreferredAgentLanguage, getAttachmentStagingConfig, store, type SessionSyncConfig } from '../utils/store';
 import { logger } from '../utils/logger';
 import { getCredentials } from './CredentialService';
-import { getStytchUserId, isAuthenticated, getPersonalOrgId, getPersonalUserId, resolvePersonalUserId, getPersonalSessionJwt, refreshPersonalSessionDetailed } from './StytchAuthService';
+import { getStytchUserId, isAuthenticated, getPersonalOrgId, getPersonalUserId, resolvePersonalUserId, getPersonalSessionJwt, refreshPersonalSessionDetailed } from './auth/collabSession';
 import { describePersonalJwtFailure, type PersonalRefreshFailureReason } from './auth/personalJwtFailure';
 import { app } from 'electron';
 import * as os from 'os';
@@ -522,24 +522,6 @@ export async function initializeSync(baseStore: SessionStore): Promise<SessionSt
       outbox: {},
       shouldSync: createLiveSessionSyncFilter(async (sessionId) => (await baseStore.get(sessionId))?.workspacePath),
     });
-
-    // Keep the Stytch session token alive while sync is active.
-    // The WebSocket only refreshes JWT on reconnect, so if it stays connected
-    // for hours the session token can expire. This breaks HTTP endpoints
-    // (share links, shared links list) that need a fresh JWT via refresh.
-    // Refresh every 30 minutes to keep the session token valid.
-    if (state.sessionKeepAliveInterval) {
-      clearInterval(state.sessionKeepAliveInterval);
-    }
-    state.sessionKeepAliveInterval = setInterval(async () => {
-      try {
-        const { refreshSession: doRefresh } = await import('./StytchAuthService');
-        await doRefresh(serverUrl);
-      } catch {
-        // Refresh failure is non-fatal here -- just means the session token
-        // may expire if this keeps failing, but sync stays connected.
-      }
-    }, 30 * 60 * 1000);
 
     // Store state
     state.provider = provider;

@@ -62,7 +62,7 @@ vi.mock('../../utils/collabSyncUrl', () => ({
   getCollabSyncHttpUrl: () => 'https://sync.test',
 }));
 
-vi.mock('../../services/StytchAuthService', () => ({
+vi.mock('../../services/auth/collabSession', () => ({
   isAuthenticated: vi.fn(() => true),
   getStytchUserId: vi.fn(() => 'user-1'),
   getUserEmail: vi.fn(() => 'user@test.com'),
@@ -118,7 +118,7 @@ vi.mock('../../services/CollabOutboxDrainerService', () => ({
 
 import { registerDocumentSyncHandlers } from '../DocumentSyncHandlers';
 import { getOrgScopedJwt } from '../../services/TeamService';
-import { getPersonalSessionJwt, refreshPersonalSessionDetailed } from '../../services/StytchAuthService';
+import { getPersonalSessionJwt, refreshPersonalSessionDetailed } from '../../services/auth/collabSession';
 import { getJwtExp } from '../../services/jwtOrg';
 
 // @vitest-environment node

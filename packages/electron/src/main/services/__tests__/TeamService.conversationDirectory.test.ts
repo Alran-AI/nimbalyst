@@ -40,7 +40,7 @@ vi.mock('../jwtOrg', () => ({
   getJwtExp: vi.fn(() => Math.floor(Date.now() / 1000) + 300),
   AuthContextMismatchError: class AuthContextMismatchError extends Error {},
 }));
-vi.mock('../StytchAuthService', () => ({
+vi.mock('../auth/collabSession', () => ({
   getAccounts: vi.fn(() => [{
     personalOrgId: 'personal-1',
     email: 'user@test.com',

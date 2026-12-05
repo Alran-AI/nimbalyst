@@ -45,7 +45,7 @@ vi.mock('../../utils/logger', () => ({ logger: { main: { info: vi.fn(), debug: v
 vi.mock('../../utils/privateSettingsStore', () => ({ default: class { get(_key: string, fallback?: unknown) { return fallback; } } }));
 vi.mock('../credentials/providerCredentials', () => ({ subscribeProviderCredentialChanges: vi.fn(), getProviderCredentials: () => ({ availableKeys: () => ({}), mobileOpenAIKey: vi.fn() }) }));
 vi.mock('../CredentialService', () => ({ getCredentials: h.credentials }));
-vi.mock('../StytchAuthService', () => ({ isAuthenticated: () => true, getStytchUserId: () => 'member', resolvePersonalUserId: async () => h.member, getPersonalOrgId: () => 'org' }));
+vi.mock('../auth/collabSession', () => ({ isAuthenticated: () => true, getStytchUserId: () => 'member', resolvePersonalUserId: async () => h.member, getPersonalOrgId: () => 'org' }));
 vi.mock('../ai/remoteSessions', () => ({ remoteSessions: { setProvider: vi.fn() } }));
 vi.mock('../ProjectFileSyncService', () => ({ getProjectFileSyncService: vi.fn() }));
 vi.mock('../../file/WorkspaceWatcher', () => ({ startProjectFileSync: vi.fn(), stopAllProjectFileSync: vi.fn() }));

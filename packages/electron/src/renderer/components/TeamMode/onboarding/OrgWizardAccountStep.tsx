@@ -68,7 +68,7 @@ export function OrgWizardAccountStep({
      * accounts and advance on any usable one.
      */
     let cancelled = false;
-    void Promise.resolve(window.electronAPI?.stytch?.getAccounts?.())
+    void Promise.resolve(window.electronAPI?.collabAccount?.getAccounts?.())
       .then((result) => {
         if (cancelled) return;
         const rows: PersonalAccountSummary[] = Array.isArray(result) ? result : [];

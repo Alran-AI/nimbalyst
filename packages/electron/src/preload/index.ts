@@ -33,11 +33,6 @@ import type {
 } from '../shared/feedbackRequest.ts';
 import type { TutorialEntryPoint, TutorialStartResult, TutorialStatusResult } from '../shared/tutorial.ts';
 
-type StytchAuthFlowOptions = {
-  intent: 'sign-in' | 'add-account' | 'reauth';
-  targetPersonalOrgId?: string;
-};
-
 // Alran is an IDE-like application with many concurrent IPC listeners:
 // - File watching, git status, AI sessions, terminals, extensions, etc.
 // The default limit of 10 is far too low. Setting to 100 is reasonable for
@@ -1726,34 +1721,19 @@ contextBridge.exposeInMainWorld('electronAPI', {
     getEnhancedPath: () => ipcRenderer.invoke('environment:get-enhanced-path') as Promise<string>,
   },
 
-  // Stytch Authentication (for account-based sync)
-  stytch: {
-    getAuthState: () => ipcRenderer.invoke('stytch:get-auth-state'),
-    getAccounts: () => ipcRenderer.invoke('stytch:get-accounts'),
-    getSyncAccount: () => ipcRenderer.invoke('stytch:get-sync-account'),
-    setSyncAccount: (personalOrgId: string) =>
-      ipcRenderer.invoke('stytch:set-sync-account', personalOrgId),
-    isAuthenticated: () => ipcRenderer.invoke('stytch:is-authenticated'),
-    signInWithGoogle: (options?: StytchAuthFlowOptions) =>
-      ipcRenderer.invoke('stytch:sign-in-google', options),
-    sendMagicLink: (email: string, options?: StytchAuthFlowOptions) =>
-      ipcRenderer.invoke('stytch:send-magic-link', email, options),
-    signOut: (forceOfflinePurge = false) =>
-      ipcRenderer.invoke('stytch:sign-out', forceOfflinePurge),
-    removeAccount: (personalOrgId: string, forceOfflinePurge = false) =>
-      ipcRenderer.invoke('stytch:remove-account', personalOrgId, forceOfflinePurge),
-    deleteAccount: (personalOrgId?: string) => ipcRenderer.invoke('stytch:delete-account', personalOrgId),
-    getSessionJwt: () => ipcRenderer.invoke('stytch:get-session-jwt'),
-    refreshSession: () => ipcRenderer.invoke('stytch:refresh-session'),
-    subscribeAuthState: () => ipcRenderer.invoke('stytch:subscribe-auth-state'),
-    onAuthStateChange: (callback: (state: any) => void) => {
-      const handler = (_event: any, state: any) => callback(state);
-      ipcRenderer.on('stytch:auth-state-changed', handler);
-      return () => ipcRenderer.removeListener('stytch:auth-state-changed', handler);
-    },
-    // Dev only: switch between test and live Stytch environments
-    switchEnvironment: (environment: 'development' | 'production') =>
-      ipcRenderer.invoke('stytch:switch-environment', environment),
+  // The Ottili Platform member of this instance (replaces the Stytch account).
+  account: {
+    getState: () => ipcRenderer.invoke('account:get-state'),
+  },
+
+  // Collaboration account of the Nimbalyst cloud. Read only; Alran on the Ottili Platform has
+  // no collaboration session, so it reports "not signed in".
+  collabAccount: {
+    getAuthState: () => ipcRenderer.invoke('collab-account:get-auth-state'),
+    getAccounts: () => ipcRenderer.invoke('collab-account:get-accounts'),
+    getSyncAccount: () => ipcRenderer.invoke('collab-account:get-sync-account'),
+    isAuthenticated: () => ipcRenderer.invoke('collab-account:is-authenticated'),
+    subscribeAuthState: () => ipcRenderer.invoke('collab-account:subscribe-auth-state'),
   },
 
   // Team Management (all member ops take explicit orgId -- per-workspace, not global)

@@ -6,7 +6,7 @@
 import { safeHandle } from '../utils/ipcRegistry';
 import { logger } from '../utils/logger';
 import { getRecentItems } from '../utils/store';
-import { isAuthenticated } from '../services/StytchAuthService';
+import { isAuthenticated } from '../services/auth/collabSession';
 import { findTeamForWorkspace } from '../services/TeamService';
 import {
   createWindow,

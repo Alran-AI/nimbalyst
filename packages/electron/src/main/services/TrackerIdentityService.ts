@@ -7,7 +7,7 @@
 
 import { execFileSync } from 'child_process';
 import type { TrackerIdentity, TrackerItem } from '@alran/runtime/core/DocumentService';
-import { getUserEmail, getAuthState } from './StytchAuthService';
+import { getUserEmail, getAuthState } from './auth/collabSession';
 
 interface GitUserConfig {
   gitName: string | null;

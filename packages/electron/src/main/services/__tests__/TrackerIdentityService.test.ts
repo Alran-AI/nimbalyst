@@ -18,7 +18,7 @@ vi.mock('child_process', () => ({
   execSync: vi.fn(() => { throw new Error('execSync must not be used on this path'); }),
   execFileSync: (...args: unknown[]) => execFileSync(...args),
 }));
-vi.mock('../StytchAuthService', () => ({
+vi.mock('../auth/collabSession', () => ({
   getUserEmail: () => stytchEmail,
   getAuthState: () => ({ user: { name: { first_name: 'Ada', last_name: 'L' } } }),
 }));

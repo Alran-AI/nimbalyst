@@ -19,7 +19,7 @@ vi.mock('../../utils/collabSyncUrl', () => ({
   getCollabSyncWsUrl: mocks.getCollabSyncWsUrl,
 }));
 
-vi.mock('../StytchAuthService', () => ({
+vi.mock('../auth/collabSession', () => ({
   getPersonalSessionJwt: mocks.getPersonalSessionJwt,
   getPersonalUserId: mocks.getPersonalUserId,
   refreshPersonalSessionDetailed: mocks.refreshPersonalSessionDetailed,

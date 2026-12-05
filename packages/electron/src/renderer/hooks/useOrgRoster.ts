@@ -104,8 +104,8 @@ export function useOrgRoster(orgId: string | null | undefined): OrgRoster {
     setState(EMPTY_ROSTER);
     void Promise.all([
       window.electronAPI?.organization?.listMembers?.(orgId),
-      window.electronAPI?.stytch?.getAccounts?.(),
-      window.electronAPI?.stytch?.getSyncAccount?.(),
+      window.electronAPI?.collabAccount?.getAccounts?.(),
+      window.electronAPI?.collabAccount?.getSyncAccount?.(),
     ]).then(([roster, accounts, syncAccount]) => {
       if (cancelled) return;
       const members: OrgRosterMember[] = roster?.success && Array.isArray(roster.members)

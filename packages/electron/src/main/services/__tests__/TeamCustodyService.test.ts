@@ -21,7 +21,7 @@ vi.mock('../../utils/logger', () => ({
 
 vi.mock('../../utils/collabSyncUrl', () => ({ getCollabSyncHttpUrl: () => 'https://sync.test' }));
 vi.mock('../../utils/ipcRegistry', () => ({ safeHandle: vi.fn() }));
-vi.mock('../StytchAuthService', () => ({ isAuthenticated: vi.fn(() => true) }));
+vi.mock('../auth/collabSession', () => ({ isAuthenticated: vi.fn(() => true) }));
 vi.mock('../TeamService', () => ({ getOrgScopedJwt: vi.fn(async () => 'org-jwt') }));
 
 import {

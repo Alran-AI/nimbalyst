@@ -156,10 +156,10 @@ const builtinSettingsRouteDefinitions: readonly Omit<BuiltinSettingsRoute, 'sour
   { id: 'mcp-servers', scope: 'application', group: 'Extensions', label: 'MCP Servers', icon: 'dns' },
   { id: 'tools-mcp', scope: 'application', group: 'Extensions', label: 'Tools & Token Cost', icon: 'data_usage' },
 
-  { id: 'account', scope: 'account', group: 'Account', label: 'Accounts', icon: 'account_circle' },
-  { id: 'account-mobile', scope: 'account', group: 'Account', label: 'Mobile App', icon: 'smartphone' },
-  { id: 'account-devices', scope: 'account', group: 'Account', label: 'Devices', icon: 'devices' },
-  { id: 'account-shared-links', scope: 'account', group: 'Account', label: 'Shared Links', icon: 'link' },
+  { id: 'account', scope: 'account', group: 'Account', label: 'Account', icon: 'account_circle' },
+  { id: 'account-mobile', scope: 'account', group: 'Account', label: 'Mobile App', icon: 'smartphone', capability: 'nimbalystCollab' },
+  { id: 'account-devices', scope: 'account', group: 'Account', label: 'Devices', icon: 'devices', capability: 'nimbalystCollab' },
+  { id: 'account-shared-links', scope: 'account', group: 'Account', label: 'Shared Links', icon: 'link', capability: 'nimbalystCollab' },
 
   { id: 'project-appearance', scope: 'project', group: 'Project', label: 'Appearance', icon: 'palette' },
   { id: 'project-sharing', scope: 'project', group: 'Project', label: 'Sharing', icon: 'group', isAlpha: true, isAvailable: teamsVisible },

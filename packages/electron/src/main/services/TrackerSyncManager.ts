@@ -48,7 +48,7 @@ import WebSocket from 'ws';
 
 import { safeHandle } from '../utils/ipcRegistry';
 import { logger } from '../utils/logger';
-import { isAuthenticated } from './StytchAuthService';
+import { isAuthenticated } from './auth/collabSession';
 import { getOrgScopedIdentity, getOrgScopedJwt, listMembers, resolveTeamForWorkspace } from './TeamService';
 import { getCollabSyncWsUrl } from '../utils/collabSyncUrl';
 import { getDatabase } from '../database/initialize';

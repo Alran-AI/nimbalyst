@@ -194,7 +194,7 @@ describe('WorkspaceProjectSharingPanel entry points', () => {
   });
 
   it('routes the signed-in create action into the same wizard', async () => {
-    (window as any).electronAPI.stytch.getAuthState = vi.fn(async () => ({
+    (window as any).electronAPI.collabAccount.getAuthState = vi.fn(async () => ({
       isAuthenticated: true,
       user: { user_id: 'u1', emails: [{ email: 'a@example.com' }] },
     }));

@@ -37,7 +37,7 @@ function useOrgIdentity(orgId: string): OrgIdentity {
     setIdentity(UNRESOLVED_IDENTITY);
     void Promise.all([
       window.electronAPI?.organization?.list?.(),
-      window.electronAPI?.stytch?.getAccounts?.(),
+      window.electronAPI?.collabAccount?.getAccounts?.(),
     ]).then(([directory, accounts]) => {
       if (cancelled) return;
       const organizations = directory?.success && Array.isArray(directory.teams)

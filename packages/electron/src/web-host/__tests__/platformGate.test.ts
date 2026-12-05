@@ -1,0 +1,105 @@
+// @vitest-environment node
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import http from 'node:http';
+import { mkdtempSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+// @ts-expect-error plain ESM module of the web host, no type declarations
+import { allowedPlatformPath, createPlatformGate } from '../../../web-host/platformGate.mjs';
+// @ts-expect-error plain ESM module of the web host, no type declarations
+import { createSessionStore } from '../../../web-host/server.mjs';
+
+interface Seen { path: string; session: string | undefined; authorization: string | undefined; cookie: string | undefined }
+
+function request(socketPath: string, method: string, reqPath: string, headers: Record<string, string> = {}) {
+  return new Promise<{ status: number; body: string }>((resolve, reject) => {
+    const req = http.request({ socketPath, method, path: reqPath, headers }, (res) => {
+      let body = '';
+      res.on('data', (c) => { body += c; });
+      res.on('end', () => resolve({ status: res.statusCode ?? 0, body }));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+describe('allowedPlatformPath', () => {
+  it('accepts Platform API paths with a query', () => {
+    expect(allowedPlatformPath('/v2/profile')).toBe(true);
+    expect(allowedPlatformPath('/v2/files/folders?cursor=abc')).toBe(true);
+  });
+
+  it('refuses session management, other prefixes and traversal', () => {
+    expect(allowedPlatformPath('/v2/auth/sessions')).toBe(false);
+    expect(allowedPlatformPath('/v1/profile')).toBe(false);
+    expect(allowedPlatformPath('/v2/files/../auth/sessions')).toBe(false);
+    expect(allowedPlatformPath('/v2/files/%2e%2e/auth/sessions')).toBe(false);
+    expect(allowedPlatformPath('/v2/files/%2e%2e/projects')).toBe(false);
+    expect(allowedPlatformPath('/v2/files%2F..%2Fauth')).toBe(false);
+    expect(allowedPlatformPath('/v2\\auth')).toBe(false);
+  });
+});
+
+describe('platform gate', () => {
+  let dir: string;
+  let upstream: http.Server;
+  let seen: Seen[];
+  let close: (() => Promise<void>) | null;
+
+  beforeEach(async () => {
+    dir = mkdtempSync(path.join(os.tmpdir(), 'alran-gate-'));
+    seen = [];
+    upstream = http.createServer((req, res) => {
+      seen.push({ path: req.url ?? '', session: req.headers['x-ottili-session'] as string | undefined, authorization: req.headers.authorization, cookie: req.headers.cookie });
+      res.writeHead(200, { 'content-type': 'application/json', 'set-cookie': 'leak=1' });
+      res.end('{"ok":true}');
+    });
+    await new Promise<void>((r) => upstream.listen(0, '127.0.0.1', () => r()));
+    close = null;
+  });
+
+  afterEach(async () => {
+    await close?.();
+    await new Promise<void>((r) => upstream.close(() => r()));
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  async function startGate(sessions: ReturnType<typeof createSessionStore>, member = { companyId: 'co1', subjectId: 'alice' }) {
+    const { port } = upstream.address() as { port: number };
+    const gate = createPlatformGate({ platformUrl: `http://127.0.0.1:${port}`, sessions });
+    const socket = path.join(dir, 'platform.sock');
+    const handle = await gate.listen(socket, member);
+    close = handle.close;
+    return socket;
+  }
+
+  it('forwards as the member with their own session and drops the caller credentials', async () => {
+    const sessions = createSessionStore();
+    sessions.create({ sessionId: 'sess-bob', companyId: 'co1', subjectId: 'bob' });
+    sessions.create({ sessionId: 'sess-alice', companyId: 'co1', subjectId: 'alice' });
+    const socket = await startGate(sessions);
+    const res = await request(socket, 'GET', '/v2/profile', { authorization: 'Bearer stolen', cookie: 'alran_sid=x', 'x-ottili-session': 'forged' });
+    expect(res.status).toBe(200);
+    expect(seen).toEqual([{ path: '/v2/profile', session: 'sess-alice', authorization: undefined, cookie: undefined }]);
+  });
+
+  it('answers 401 and forwards nothing when the member has no live session', async () => {
+    const sessions = createSessionStore();
+    sessions.create({ sessionId: 'sess-bob', companyId: 'co1', subjectId: 'bob' });
+    sessions.create({ sessionId: 'sess-alice-other-co', companyId: 'co2', subjectId: 'alice' });
+    const socket = await startGate(sessions);
+    const res = await request(socket, 'GET', '/v2/profile');
+    expect(res.status).toBe(401);
+    expect(JSON.parse(res.body).code).toBe('member_signed_out');
+    expect(seen).toEqual([]);
+  });
+
+  it('refuses session management paths before looking up a session', async () => {
+    const sessions = createSessionStore();
+    sessions.create({ sessionId: 'sess-alice', companyId: 'co1', subjectId: 'alice' });
+    const socket = await startGate(sessions);
+    const res = await request(socket, 'POST', '/v2/auth/sessions/sign-out');
+    expect(res.status).toBe(403);
+    expect(seen).toEqual([]);
+  });
+});

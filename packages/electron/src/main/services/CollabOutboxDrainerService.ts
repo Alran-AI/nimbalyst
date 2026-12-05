@@ -16,7 +16,7 @@ import { getOrgScopedJwt } from "./TeamService";
 import {
   getPersonalUserId,
   onAuthStateChange,
-} from "./StytchAuthService";
+} from "./auth/collabSession";
 import { onNetworkAvailable } from "./NetworkAvailability";
 import { logger } from "../utils/logger";
 import {

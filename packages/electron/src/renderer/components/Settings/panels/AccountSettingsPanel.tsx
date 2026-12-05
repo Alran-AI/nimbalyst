@@ -2,6 +2,7 @@ import React from 'react';
 
 import { SharedLinksPanel } from '../../GlobalSettings/panels/SharedLinksPanel';
 import { SyncPanel } from '../../GlobalSettings/panels/SyncPanel';
+import { PlatformAccountPanel } from './PlatformAccountPanel';
 
 /**
  * One Account nav item, one panel. These used to be a single stacked panel
@@ -13,7 +14,7 @@ import { SyncPanel } from '../../GlobalSettings/panels/SyncPanel';
 export function AccountSettingsPanel() {
   return (
     <section className="account-settings-panel" data-testid="account-settings-panel" data-component="AccountSettingsPanel">
-      <SyncPanel section="accounts" />
+      <PlatformAccountPanel />
     </section>
   );
 }
