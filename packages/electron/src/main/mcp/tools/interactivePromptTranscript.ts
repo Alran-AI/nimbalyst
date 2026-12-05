@@ -1,7 +1,6 @@
 /**
- * Synthetic transcript rows that make MCP interactive-prompt widgets render in
- * sessions that have NO SDK-streamed assistant `tool_use` block — chiefly the
- * genuine `claude-code-cli` path (NIM-806).
+ * Synthetic transcript rows that make MCP interactive-prompt widgets render for
+ * Alran Code sessions (first built for the external Claude CLI, NIM-806).
  *
  * Why this exists
  * ---------------
@@ -11,15 +10,13 @@
  * projects it into a `tool_call_started` canonical event and the durable-prompt
  * widget renders from it.
  *
- * The genuine `claude` CLI is an external process talking to our in-process MCP
- * server over HTTP — it NEVER writes to `ai_agent_messages`. So when the model
- * (forced off the built-in via `--disallowedTools AskUserQuestion`) calls our
- * `mcp__alran__AskUserQuestion`, the handler blocks but nothing renders
- * a widget, and the CLI hangs. We close that gap by persisting the same
- * `alran_tool_use` / `alran_tool_result` rows the SDK path would have
- * produced — keyed by the CLI's `claudecode/toolUseId` (resolved upstream).
+ * Alran Code is an external process talking to our in-process MCP server. Its
+ * ACP `tool_call` id is not the MCP request id the prompt widget answers on, so
+ * when the model calls `mcp__alran__AskUserQuestion` the handler blocks and
+ * nothing renders an answerable widget. We close that gap by persisting
+ * `alran_tool_use` / `alran_tool_result` rows keyed by the MCP request id.
  *
- * Contract (must match `ClaudeCodeRawParser`):
+ * Contract (must match `AlranCodeRawParser`):
  *   - `alran_tool_use`  → `parseAlranToolUse` reads `name` (→ toolName),
  *     `input` (→ arguments), `id` (→ providerToolCallId). The widget reads
  *     `toolCall.arguments` for its prompt and `toolCall.providerToolCallId` as
@@ -27,13 +24,11 @@
  *   - `alran_tool_result` → `parseToolResult` reads `tool_use_id`, `result`,
  *     `is_error`, producing the `tool_call_completed` that clears the widget.
  *
- * Scope guard: only the CLI path needs these (see `isClaudeCliSession`). The
- * existing `findByProviderToolCallId` dedup would also protect SDK/Codex, but
- * gating keeps the change strictly additive for the heavily-used paths.
+ * Scope guard: see `needsSyntheticPromptRows`.
  */
 
 import { AgentMessagesRepository, AISessionsRepository } from "@alran/runtime";
-import { markToolResultPersisted } from "../../services/ai/claudeCliToolResultSeen";
+import { markToolResultPersisted } from "../../services/ai/toolResultSeen";
 
 /** JSON content for a synthetic `alran_tool_use` row (see contract above). */
 export function buildInteractivePromptToolUseContent(args: {
@@ -67,17 +62,17 @@ export function buildInteractivePromptToolResultContent(args: {
 }
 
 /**
- * True when the session is the genuine subscription CLI (`claude-code-cli`),
- * the only path that needs synthetic interactive-prompt rows. Best-effort:
- * returns false if the session can't be loaded (callers then skip the write).
+ * True when the session's agent is Alran Code, whose MCP tool calls the host
+ * cannot tie to a streamed tool_use. Best-effort: returns false if the session
+ * can't be loaded (callers then skip the write).
  */
-export async function isClaudeCliSession(
+export async function needsSyntheticPromptRows(
   sessionId: string | undefined,
 ): Promise<boolean> {
   if (!sessionId) return false;
   try {
     const session = await AISessionsRepository.get(sessionId);
-    return session?.provider === "claude-code-cli";
+    return session?.provider === "alran-code";
   } catch {
     return false;
   }
@@ -85,7 +80,7 @@ export async function isClaudeCliSession(
 
 /**
  * Persist the synthetic `tool_use` row so the interactive-prompt widget renders
- * for a CLI session. Best-effort; logs and continues on failure.
+ * for an Alran Code session. Best-effort; logs and continues on failure.
  */
 export async function persistInteractivePromptToolUse(args: {
   sessionId: string;
@@ -93,13 +88,13 @@ export async function persistInteractivePromptToolUse(args: {
   toolName: string;
   input: unknown;
   createdAt?: Date;
-  /** Row source. Defaults to the CLI path this was written for. */
+  /** Row source. Defaults to Alran Code. */
   source?: string;
 }): Promise<void> {
   try {
     await AgentMessagesRepository.create({
       sessionId: args.sessionId,
-      source: args.source ?? "claude-code",
+      source: args.source ?? "alran-code",
       direction: "output",
       content: buildInteractivePromptToolUseContent(args),
       hidden: false,
@@ -115,7 +110,7 @@ export async function persistInteractivePromptToolUse(args: {
 
 /**
  * Persist the synthetic `tool_result` row so the widget transitions out of its
- * pending state (and `ClaudeCliPromptSurface` drops it). Best-effort.
+ * pending state. Best-effort.
  */
 export async function persistInteractivePromptToolResult(args: {
   sessionId: string;
@@ -123,17 +118,15 @@ export async function persistInteractivePromptToolResult(args: {
   result: unknown;
   isError?: boolean;
   createdAt?: Date;
-  /** Row source. Defaults to the CLI path this was written for. */
+  /** Row source. Defaults to Alran Code. */
   source?: string;
 }): Promise<void> {
-  // Mark this tool_use_id as persisted BEFORE the await so the proxy observation
-  // (which scrapes the CLI's echoed tool_result from the continuation request
-  // body) skips the duplicate — regardless of DB commit timing (NIM-806 Defect B).
+  // Mark before the await so a concurrent supersede skips its own write.
   markToolResultPersisted(args.sessionId, args.toolUseId);
   try {
     await AgentMessagesRepository.create({
       sessionId: args.sessionId,
-      source: args.source ?? "claude-code",
+      source: args.source ?? "alran-code",
       direction: "output",
       content: buildInteractivePromptToolResultContent(args),
       hidden: false,

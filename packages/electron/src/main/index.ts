@@ -135,12 +135,10 @@ import {
     getAppSetting,
     getClaudeCodeSettings,
     getAttachmentStagingConfig,
-    getOpenCodeModelCatalogCache,
     getAiSettingsStore,
     getProviderApiKeyFromSettings,
     isSettingsAgentToolsDisabled,
     isTrackersAgentToolsEnabled,
-    setOpenCodeModelCatalogCache,
     store
 } from './utils/store';
 import { shouldShowFirstLaunchOnboarding } from './utils/firstLaunchOnboarding';

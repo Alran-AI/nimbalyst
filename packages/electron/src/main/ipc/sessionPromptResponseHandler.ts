@@ -13,7 +13,6 @@ import {
   resolveGitCommitProposalPromptId,
 } from "../services/ai/gitCommitProposalPromptUtils";
 import { setSessionPendingPrompt } from "../services/ai/pendingPromptPersistence";
-import { deliverCodexQuestionAnswer } from "../services/ai/codexQuestionDelivery";
 import { isInteractivePromptClosed } from "../services/ai/questionTerminalResultLookup";
 import { settleOrphanedRequestUserInput } from "../services/ai/requestUserInputOrphanedAnswer";
 import {
@@ -47,24 +46,6 @@ export function registerSessionPromptResponseHandler(): void {
       try {
         const { sessionId, promptId, promptType, response, respondedBy } =
           params;
-        if (
-          promptType === "ask_user_question_request" &&
-          (await AISessionsRepository.get(sessionId))?.provider ===
-            "openai-codex"
-        ) {
-          const result = await deliverCodexQuestionAnswer(sessionId, promptId, {
-            answers: response.answers ?? response,
-            cancelled: response.cancelled === true,
-            respondedBy,
-          });
-          if (!hasLiveInteractivePrompt(sessionId)) {
-            event.sender.send("ai:askUserQuestionAnswered", {
-              sessionId,
-              questionId: promptId,
-            });
-          }
-          return result;
-        }
         // A form closed by a newer user turn (or already answered) must not be
         // answered again, and must never reach the session fallback channel
         // where it could settle a newer form with these answers.

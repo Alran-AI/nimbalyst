@@ -20,11 +20,7 @@ import {
   ModelRegistry,
   AIProvider,
   isAskUserQuestionProvider,
-  ClaudeCodeProvider,
-  OpenCodeProvider,
 } from '@alran/runtime/ai/server';
-import { CLAUDE_CODE_SAFE_FALLBACK_MODEL } from '@alran/runtime/ai/modelConstants';
-import { reconcileClaudeCodeModels } from './claudeCodeModelReconcile';
 import { getSessionStateManager } from '@alran/runtime/ai/server/SessionStateManager';
 import { parseContextUsageMessage } from '@alran/runtime/ai/server/utils/contextUsage';
 import { resolveEffortLevel, resolveThinkingMode } from '@alran/runtime/ai/server/effortLevels';
@@ -42,7 +38,6 @@ import {
 // MCP imports removed - no longer using MCP HTTP server
 import { ToolExecutor, toolRegistry, BUILT_IN_TOOLS } from './tools';
 import { getTerminalSessionManager } from '../TerminalSessionManager';
-import { flushNextClaudeCliQueuedPromptForSession } from './claudeCliQueueFlushSingleton';
 import { logger } from '../../utils/logger';
 import { getSettingsService } from '../SettingsService';
 import { subscribeProviderSettingsInvalidation } from './providerSettingsCacheInvalidation';
@@ -93,13 +88,10 @@ import { wakeParentAfterChildSettle } from './wakeParentAfterChildSettle';
 import { clearStuckRunningState } from './clearStuckRunningState';
 import { publishQueuedPromptsToSync } from './queuedPromptSyncPublisher';
 import { onWorkspaceWindowAvailable } from '../../window/workspaceWindowAvailability';
-import { dispatchQueuedPromptToClaudeCli } from './claudeCliQueueDispatch';
 import { publishQueuedPromptClaim } from './queuedPromptClaimEvents';
-import { canDispatchIntoDrain, isLeadTurnPending } from './drainFollowUp';
 import { hasLiveInteractivePrompt } from '../../mcp/tools/interactivePromptLiveness';
 import { isCommitProposalInFlight } from '@alran/runtime/ai/server/commitProposalInFlight';
 import { deferInterruptDuringCommit, deferUserSendNowDuringCommit } from './commitInterruptDeferral';
-import { ensureClaudeCliSession } from './claudeCliLauncherSingleton';
 import {
   resolveProviderWorkflowCatalog,
   type ProviderWorkflowCatalog,
@@ -111,9 +103,8 @@ const execFileAsync = promisify(execFile);
  * Catalogs that survive the provider instance that discovered them.
  *
  * The `/` typeahead runs before a session has a live provider, and a provider
- * whose catalog is only learned from a running agent (claude-code from the SDK
- * init payload, opencode from `command.list` against its server) has nothing to
- * report at that moment. The static cache each of them keeps lets the commands
+ * whose catalog is only learned from a running agent has nothing to report at
+ * that moment. The static cache each of them keeps lets the commands
  * a previous session discovered show up immediately.
  *
  * Registering here rather than branching per provider name keeps the next one a
@@ -122,16 +113,7 @@ const execFileAsync = promisify(execFile);
  */
 const CROSS_SESSION_WORKFLOW_CATALOGS: Partial<
   Record<AIProviderType, () => { commands: string[]; skills: string[] }>
-> = {
-  'claude-code': () => ({
-    commands: ClaudeCodeProvider.getCachedSdkSlashCommands(),
-    skills: ClaudeCodeProvider.getCachedSdkSkills(),
-  }),
-  opencode: () => ({
-    commands: OpenCodeProvider.getCachedSdkSlashCommands(),
-    skills: [],
-  }),
-};
+> = {};
 
 
 export interface InterruptCurrentTurnResult {
@@ -160,9 +142,8 @@ export class AIService {
   // but the same prompt ID is somehow passed to sendMessage twice
   private processingQueuedPromptIds = new Set<string>();
 
-  // Per-session file watcher for agent providers without edit-tracking hooks
-  // (codex, opencode, copilot-cli, ...). Claude Code has its own SDK hooks and
-  // does not use this watcher. See HooklessAgentFileWatcher for details.
+  // Per-session file watcher for agent providers without in-process edit
+  // hooks, which includes Alran Code. See HooklessAgentFileWatcher.
   hooklessWatcher = new HooklessAgentFileWatcher();
 
   // Debounced tool call matching during active sessions.
@@ -216,7 +197,7 @@ export class AIService {
     // Invalidate the normalized-provider-settings cache whenever a provider
     // config changes through the per-key SettingsService path (the renderer
     // settings panels use `settingsSet('ai.provider.<id>', ...)`). Without this,
-    // toggling a provider off (e.g. Claude Code CLI) wrote enabled:false to disk
+    // toggling a provider off wrote enabled:false to disk
     // but `ai:getModels` kept serving the stale enabled:true snapshot until
     // restart. Mirrors the inline invalidation in the legacy ai:saveSettings
     // handler, including the mobile-picker refresh.
@@ -238,30 +219,6 @@ export class AIService {
     for (const tool of BUILT_IN_TOOLS) {
       toolRegistry.register(tool);
     }
-
-    // Wire up the custom binary path loader so each query reads the current
-    // value fresh from the ai-settings store. This must live here (not in
-    // index.ts) because only AIService owns the ai-settings store; the
-    // store reference in index.ts points to app-settings and would always
-    // return empty string.
-    ClaudeCodeProvider.setCustomClaudeCodePathLoader((workspacePath: string) => {
-      if (!workspacePath) {
-        throw new Error('[ClaudeCodeProvider] customClaudeCodePathLoader called without a workspacePath');
-      }
-      const projectOverride = getAIProviderOverridesWithWorktreeFallback(workspacePath)?.customClaudeCodePath;
-      if (projectOverride !== undefined) {
-        return projectOverride;
-      }
-      return (this.getSettingsStore().get('customClaudeCodePath', '') as string) || '';
-    });
-
-    // Read fresh each query so the Agent Features toggle applies on the next turn.
-    ClaudeCodeProvider.setPromptSuggestionsEnabledLoader(
-      () => this.getSettingsStore().get('promptSuggestionsEnabled', true) !== false,
-    );
-    ClaudeCodeProvider.setClaudeInChromeEnabledLoader(
-      () => this.getSettingsStore().get('claudeInChromeEnabled', false) === true,
-    );
 
     // API keys must be explicitly set by the user in settings.
     // NEVER auto-import keys from process.env. A user's .env file with
@@ -301,13 +258,6 @@ export class AIService {
       attachments,
       documentContext: queuedDocumentContext,
     });
-    // A Claude Code turn that has answered but is draining a background task
-    // takes this prompt on its live query now (drainFollowUp.ts). Covers
-    // send_prompt, mentions and extension sessions, which queue through here.
-    const liveWorkspacePath = getSessionStateManager().getSessionState(sessionId)?.workspacePath;
-    if (liveWorkspacePath && canDispatchIntoDrain(sessionId)) {
-      this.requestQueueDrive(sessionId, liveWorkspacePath, 'drain-follow-up');
-    }
     return { id: created.id, prompt: created.prompt, createdAt: created.createdAt };
   }
 
@@ -454,7 +404,6 @@ export class AIService {
           const liveState = getSessionStateManager().getSessionState(id);
           return !!liveState && (liveState.status === 'running' || liveState.isStreaming);
         },
-        canDispatchIntoDrain,
         isAwaitingUserInput: (id) =>
           getSessionStateManager().getSessionState(id)?.status === 'waiting_for_input'
           || hasLiveInteractivePrompt(id),
@@ -485,8 +434,8 @@ export class AIService {
 
   /**
    * Interrupt the current turn (graceful when possible) so queued prompts are
-   * processed sooner. Providers that support a true mid-stream interrupt
-   * (Claude Code) wrap up cleanly; others fall back to abort() via the
+   * processed sooner. Providers that support a true mid-stream interrupt wrap
+   * up cleanly; others fall back to abort() via the
    * BaseAIProvider default. Returns `method` so the caller can distinguish.
    *
    * Defensive cleanup runs before the interrupt: clear the in-memory
@@ -526,17 +475,6 @@ export class AIService {
     const session = await AISessionsRepository.get(sessionId);
     if (!session) {
       return { success: false, error: 'Session not found' };
-    }
-
-    if (session.provider === 'claude-code-cli') {
-      const terminalManager = getTerminalSessionManager();
-      if (!terminalManager.isTerminalActive(sessionId)) {
-        return { success: false, error: 'No active terminal for session' };
-      }
-
-      terminalManager.writeToTerminal(sessionId, '\x03');
-      logger.main.info(`[AIService] Interrupted claude-code-cli terminal for session ${sessionId}`);
-      return { success: true, method: 'terminal-ctrl-c' };
     }
 
     await sessionInbox.end(sessionInbox.current(sessionId), false).catch(err => logger.main.error('[AIService] Inbox retirement failed during interruption:', err));
@@ -711,42 +649,6 @@ export class AIService {
     return { success: true };
   }
 
-  /**
-   * Back-fill any claude-code variants that shipped after this user's
-   * `providerSettings['claude-code'].models` allow-list was first persisted.
-   * Without this, `ai:getModels` filters out newly-introduced variants (they
-   * aren't in the saved list and ClaudeCodePanel has no per-model UI to re-enable
-   * them) — the drift that silently hid Fable 5 and sonnet-4-6.
-   *
-   * This is a single self-reconciliation against the catalog source of truth
-   * (`CLAUDE_CODE_VARIANTS`) rather than one hand-written migration per variant:
-   * a persisted snapshot of "known" variant ids records what we've seen before,
-   * so any future variant is enabled by default with no code change, while a
-   * variant the user has deliberately removed (already in the snapshot) is never
-   * re-added. See `claudeCodeModelReconcile.ts`.
-   */
-  private reconcileClaudeCodeModelList(): void {
-    const KNOWN_KEY = 'migrations.knownClaudeCodeVariants';
-    const known = this.settingsStore!.get(KNOWN_KEY) as string[] | undefined;
-    const providerSettings = this.settingsStore!.get('providerSettings', {}) as any;
-    const claudeCode = providerSettings?.['claude-code'];
-
-    // An empty/undefined models array means "allow all", so there is nothing to
-    // back-fill — only reconcile an explicit allow-list.
-    if (claudeCode && Array.isArray(claudeCode.models) && claudeCode.models.length > 0) {
-      const result = reconcileClaudeCodeModels(claudeCode.models, known);
-      if (result.changed) {
-        claudeCode.models = result.models;
-        this.settingsStore!.set('providerSettings', providerSettings);
-      }
-      this.settingsStore!.set(KNOWN_KEY, result.known);
-    } else {
-      // Still advance the snapshot so a later switch to an explicit list starts
-      // from the current catalog instead of re-flagging everything as new.
-      this.settingsStore!.set(KNOWN_KEY, reconcileClaudeCodeModels([], known).known);
-    }
-  }
-
   private getSettingsStore(): Store<Record<string, unknown>> {
     if (!this.settingsStore) {
       this.settingsStore = new Store<Record<string, unknown>>({
@@ -754,7 +656,7 @@ export class AIService {
         schema: {
           defaultProvider: {
             type: 'string',
-            default: 'claude-code'
+            default: 'alran-code'
           },
           apiKeys: {
             type: 'object',
@@ -763,37 +665,9 @@ export class AIService {
           providerSettings: {
             type: 'object',
             default: {
-              claude: {
-                enabled: false,
-                testStatus: "idle",
-              },
-              'claude-code': {
-                enabled: true,
-                testStatus: "idle",
-                installStatus: "not-installed",
-                // Allow-all: no curated default list. There is no UI to curate
-                // claude-code models and nothing writes this array, so shipping a
-                // hardcoded subset only creates drift — a newly-added variant that
-                // someone forgets to list gets silently filtered out of the picker
-                // (this is how Fable 5 and sonnet-4-6 disappeared, NIM-1486). An
-                // empty list means "show whatever the catalog emits", so the
-                // catalog (ClaudeCodeProvider.getModels) is the single source of
-                // truth and cannot drift.
+              'alran-code': {
+                // Allow-all: an empty list shows whatever Alran Code offers.
                 models: []
-              },
-              openai: {
-                enabled: false,
-                testStatus: "idle",
-              },
-              'openai-codex': {
-                enabled: true,
-                testStatus: "idle",
-                installStatus: "not-installed",
-              },
-              lmstudio: {
-                enabled: false,
-                testStatus: "idle",
-                baseUrl: "http://127.0.0.1:8234"
               }
             }
           },
@@ -811,7 +685,6 @@ export class AIService {
           }
         }
       });
-      this.reconcileClaudeCodeModelList();
     }
     return this.settingsStore;
   }
@@ -823,41 +696,7 @@ export class AIService {
   private getApiKeyForProvider(provider: string, workspacePath?: string): string | undefined {
     const settings = this.getNormalizedProviderSettings() as any;
     return resolveProviderApiKey(getProviderCredentials(), provider, workspacePath,
-      settings?.['claude-code']?.authMethod, isExtensionAgentProvider(provider));
-  }
-
-  /**
-   * Build the latest Claude Code runtime config from current settings/session state.
-   * This is used to refresh existing provider instances so auth changes take effect immediately.
-   */
-  private async buildClaudeCodeRuntimeConfig(
-    session: SessionData,
-    workspacePath?: string
-  ): Promise<ProviderConfig> {
-    const effectiveWorkspacePath = session.workspacePath || workspacePath;
-    const apiKey = this.getApiKeyForProvider('claude-code', effectiveWorkspacePath);
-
-    const effortLevel = resolveEffortLevel((session.metadata as any)?.effortLevel, getDefaultEffortLevel());
-    const config: ProviderConfig = {
-      maxTokens: (session.providerConfig as any)?.maxTokens,
-      temperature: (session.providerConfig as any)?.temperature,
-      ...(apiKey ? { apiKey } : {}),
-      ...(effortLevel && { effortLevel }),
-      thinkingMode: resolveThinkingMode((session.metadata as any)?.thinkingMode, getDefaultThinkingMode()),
-    };
-
-    const fullModel = session.model || session.providerConfig?.model;
-    if (fullModel) {
-      config.model = fullModel;
-    } else {
-      // Billing safety (#631 / NIM-848): a session with no resolved model must
-      // fall back to a STANDARD 200k model, never the 1M user-facing default
-      // (ModelRegistry.getDefaultModel('claude-code') is `opus-1m`). Sending the
-      // paid 1M beta for an empty/lost model silently bills the user.
-      config.model = CLAUDE_CODE_SAFE_FALLBACK_MODEL;
-    }
-
-    return config;
+      undefined, isExtensionAgentProvider(provider));
   }
 
   /**
@@ -875,11 +714,10 @@ export class AIService {
   private isProviderEnabledForWorkspace(provider: string, workspacePath?: string): boolean {
     const providerSettings = this.getSettingsStore().get('providerSettings', {}) as any;
 
-    // Claude Code is enabled by default (undefined means enabled).
-    // This matches the logic in ai:getModels which uses `claudeCodeSettings.enabled !== false`.
-    // Other providers require explicit enabling (undefined means disabled).
-    const globalEnabled = provider === 'claude-code'
-      ? providerSettings[provider]?.enabled !== false
+    // Alran Code is the only harness and is always enabled; anything else is
+    // off unless explicitly enabled.
+    const globalEnabled = provider === 'alran-code'
+      ? true
       : providerSettings[provider]?.enabled ?? false;
 
     // Check for project-level override
@@ -934,23 +772,6 @@ export class AIService {
     targetWindow: Electron.BrowserWindow | null,
     source: string,
   ): Promise<boolean> {
-    // NIM-834: claude-code-cli sessions have no in-process turn driver — the SDK
-    // dispatch below would call the provider's Phase 1 sendMessage stub and mark
-    // the prompt failed (broke meta-agent spawns, restart continuations, and
-    // scheduled wakeups for CLI sessions). Route them onto the CLI's PTY
-    // queue-drain rails instead: launch the genuine CLI if needed and let the
-    // PID watcher's idle flush deliver the prompt.
-    let dispatchSession: { provider?: string; model?: string | null; worktreeId?: string | null } | null = null;
-    try {
-      const { AISessionsRepository } = await import('@alran/runtime/storage/repositories/AISessionsRepository');
-      dispatchSession = await AISessionsRepository.get(sessionId);
-    } catch (lookupError) {
-      logger.main.warn(`[AIService] ${source}: provider lookup failed before queued dispatch:`, lookupError);
-    }
-    if (dispatchSession?.provider === 'claude-code-cli') {
-      return this.dispatchQueuedPromptToClaudeCliSession(sessionId, workspacePath, dispatchSession, source);
-    }
-
     const { getQueuedPromptsStore } = await import('../RepositoryManager');
     const queueStore = getQueuedPromptsStore();
 
@@ -968,8 +789,6 @@ export class AIService {
       logInfo: (message) => logger.main.info(message),
       resolveLiveWindow: findWindowByWorkspace,
       resolveSessionTitle: async (id) => (await AISessionsRepository.get(id))?.title ?? undefined,
-      canBypassChainGuard: () => canDispatchIntoDrain(sessionId),
-      isLeadTurnPending: () => isLeadTurnPending(sessionId),
       onAfterSettled: async () => {
         try {
           const { AISessionsRepository } = await import('@alran/runtime/storage/repositories/AISessionsRepository');
@@ -1026,46 +845,6 @@ export class AIService {
   }
 
   /**
-   * NIM-834: deliver queued prompts to a claude-code-cli session via the CLI
-   * rails (launch + PID-watcher idle flush) instead of the SDK dispatcher.
-   * Worktree-linked sessions spawn the CLI in the worktree so edits land where
-   * the session's view points.
-   */
-  private async dispatchQueuedPromptToClaudeCliSession(
-    sessionId: string,
-    workspacePath: string,
-    session: { model?: string | null; worktreeId?: string | null },
-    source: string,
-  ): Promise<boolean> {
-    let cwd: string | undefined;
-    if (session.worktreeId) {
-      try {
-        const { createWorktreeStore } = await import('../WorktreeStore');
-        const { getDatabase } = await import('../../database/initialize');
-        const db = getDatabase();
-        const worktree = db ? await createWorktreeStore(db).get(session.worktreeId) : null;
-        cwd = worktree?.path ?? undefined;
-      } catch (worktreeError) {
-        logger.main.warn(`[AIService] ${source}: worktree lookup failed for CLI queued dispatch:`, worktreeError);
-      }
-    }
-
-    const terminalManager = getTerminalSessionManager();
-    return dispatchQueuedPromptToClaudeCli(
-      {
-        isTerminalActive: (id) => terminalManager.isTerminalActive(id),
-        ensureSession: (input) => ensureClaudeCliSession(input),
-        getLiveTurnState: (id) => terminalManager.getClaudeCliLiveTurnState(id),
-        getSnapshotStatus: (id) => getSessionStateManager().getSessionState(id)?.status ?? null,
-        flushNext: (id, ws) => flushNextClaudeCliQueuedPromptForSession(id, ws),
-        logInfo: (message) => logger.main.info(`[AIService] ${source}: ${message}`),
-        logWarn: (message) => logger.main.warn(`[AIService] ${source}: ${message}`),
-      },
-      { sessionId, workspacePath, model: session.model, cwd },
-    );
-  }
-
-  /**
    * Process the next queued prompt for a session.
    * Called from mobile sync handler to ensure prompts are processed even when session isn't open.
    * Also used by the ai:triggerQueueProcessing IPC handler.
@@ -1110,7 +889,7 @@ export class AIService {
     // instance on this session; the first one that exists tells us the type.
     const providerCandidates = request.provider
       ? [request.provider]
-      : ['claude-code', 'openai-codex', 'openai-codex-acp', 'opencode', 'grok-build', 'cursor-agent'];
+      : ['alran-code'];
 
     let instance: AIProvider | undefined;
     let resolvedType: string | null = request.provider ?? null;
@@ -1124,132 +903,12 @@ export class AIService {
       }
     }
     // Callers that name no provider are asking about the default one.
-    const effectiveType = resolvedType ?? 'claude-code';
+    const effectiveType = resolvedType ?? 'alran-code';
 
     return resolveProviderWorkflowCatalog(effectiveType, {
       instance,
       cachedCatalog: CROSS_SESSION_WORKFLOW_CATALOGS[effectiveType as AIProviderType],
     });
-  }
-
-  /**
-   * Automatically runs the /context command for claude-code sessions to fetch accurate token usage.
-   * @param session The AI session
-   * @param workspacePath The workspace path to use (should be worktree path for worktree sessions)
-   * @param event The IPC event for sending updates
-   */
-  private async runAutoContextCommand(
-    session: SessionData,
-    workspacePath: string,
-    event: Electron.IpcMainInvokeEvent
-  ): Promise<void> {
-    if (session.provider !== 'claude-code') {
-      return;
-    }
-
-    const sendAutoContextEvent = (phase: 'start' | 'end') => {
-      try {
-        // console.log(`[AIService] Sending ai:auto-context-${phase} event for session:`, session.id);
-        safeSend(event, `ai:auto-context-${phase}`, {
-          sessionId: session.id
-        });
-        // console.log(`[AIService] Successfully sent ai:auto-context-${phase} event`);
-      } catch (err) {
-        console.error('[AIService] Failed to send auto-context lifecycle event:', err);
-      }
-    };
-
-    sendAutoContextEvent('start');
-
-    try {
-      const contextProvider = ProviderFactory.getProvider(session.provider as AIProviderType, session.id);
-      if (!contextProvider) {
-        console.warn('[AIService] No context provider found for session:', session.id);
-        return;
-      }
-
-      const updatedSession = await this.sessionManager.loadSession(session.id, workspacePath);
-      if (!updatedSession) {
-        console.error('[AIService] Failed to reload session for /context command');
-        logger.main.error('Failed to reload session for /context command');
-        return;
-      }
-
-      if (contextProvider.setHiddenMode) {
-        contextProvider.setHiddenMode(true);
-      }
-
-      let contextResponse = '';
-      for await (const chunk of contextProvider.sendMessage('/context', undefined, session.id, updatedSession.messages, workspacePath, [])) {
-        if (!chunk) continue;
-
-        if (chunk.type === 'text') {
-          contextResponse += chunk.content || '';
-        } else if (chunk.type === 'complete') {
-          // Prefer the SDK's structured twin of the report when the binary
-          // attaches one (agent-SDK 0.3.241+): it carries exact token counts
-          // where the markdown is rendered to three significant figures, and it
-          // does not depend on the CLI's table layout staying byte-stable.
-          const parsedUsage = chunk.contextReport ?? parseContextUsageMessage(contextResponse);
-
-          if (parsedUsage) {
-            // Get current session to preserve cumulative tokens
-            const currentSession = await this.sessionManager.loadSession(session.id, workspacePath);
-            const currentUsage = currentSession?.tokenUsage ?? {
-              inputTokens: 0,
-              outputTokens: 0,
-              totalTokens: 0
-            };
-
-            // Store /context data in currentContext (snapshot of context window)
-            // Preserve every cumulative counter (tokens, cache, cost, baselines)
-            const tokenUsage = {
-              ...currentUsage,
-              // Legacy fields for backward compatibility
-              contextWindow: parsedUsage.contextWindow,
-              categories: parsedUsage.categories,
-              // New field for context window snapshot
-              currentContext: {
-                tokens: parsedUsage.totalTokens,
-                contextWindow: parsedUsage.contextWindow,
-                categories: parsedUsage.categories,
-                rawResponse: contextResponse  // Store raw markdown for display on session reload
-              }
-            };
-
-            // Persist token usage to session metadata
-            await this.sessionManager.updateSessionTokenUsage(session.id, tokenUsage);
-
-            // Push context usage to mobile sync
-            const syncProvider = getSyncProvider();
-            if (syncProvider) {
-              await publishContextUsage(syncProvider, session.id, { tokens: parsedUsage.totalTokens, contextWindow: parsedUsage.contextWindow });
-            }
-
-            // Also send IPC event to update UI immediately
-            safeSend(event, 'ai:tokenUsageUpdated', {
-              sessionId: session.id,
-              tokenUsage
-            });
-          } else {
-            console.error('[AIService] Failed to parse /context response for token usage. Full response:', contextResponse);
-            logger.main.warn('Failed to parse /context response for token usage');
-          }
-
-          break;
-        } else if (chunk.type === 'error') {
-          console.error('[AIService] Error chunk from /context:', chunk.error || 'Unknown error');
-          logger.main.error('Error fetching context:', chunk.error || 'Unknown error');
-          break;
-        }
-      }
-    } catch (contextError) {
-      console.error('[AIService] Exception while fetching context usage:', contextError);
-      logger.main.error('Failed to fetch context usage:', contextError);
-      // Don't fail the main request if context fetch fails
-    } finally {
-      sendAutoContextEvent('end');
-    }
   }
 
   /**

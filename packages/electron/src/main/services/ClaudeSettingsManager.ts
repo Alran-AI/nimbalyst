@@ -22,7 +22,6 @@ import { logger } from '../utils/logger';
 import { resolveWorkspacePathForPermissions } from './PermissionService';
 import { resolveProjectPath } from '../utils/workspaceDetection';
 import { resolveClaudeConfigDir } from '../utils/claudeConfigDir';
-import { resolveClaudeModelPicker, type ClaudeModelPickerConfig } from '@alran/runtime/ai/claudeCustomModels';
 
 const log = logger.main;
 
@@ -449,14 +448,6 @@ export class ClaudeSettingsManager {
         ? [this.readSettingsFile(this.getProjectSharedPath(workspacePath)), this.readSettingsFile(this.getProjectLocalPath(workspacePath))]
         : []),
     ]);
-  }
-
-  /**
-   * Custom models from `modelPicker` across user, project, and local settings
-   * (local wins). Worktrees resolve to their parent project.
-   */
-  async getModelPicker(workspacePath: string | undefined): Promise<ClaudeModelPickerConfig> {
-    return resolveClaudeModelPicker(await this.readSettingsLowToHigh(workspacePath));
   }
 
   /**

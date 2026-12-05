@@ -1,7 +1,6 @@
 import { BrowserWindow } from 'electron';
 import { SessionManager, setPreferredAgentLanguage as setRuntimePreferredAgentLanguage } from '@alran/runtime/ai/server';
 import { AISessionsRepository } from '@alran/runtime';
-import { setClaudeCliAutoNameApplyTitleFn } from './ai/claudeCliSessionAutoNameSingleton';
 import {
   setUpdateSessionTitleFn,
   setUpdateSessionMetadataFn,
@@ -63,12 +62,7 @@ export class SessionNamingService {
         setRuntimePreferredAgentLanguage(getPreferredAgentLanguage());
 
         // Set the update function that will be called by the MCP server.
-        // The body lives in applySessionTitle so the CLI auto-namer (NIM-822)
-        // can reuse the exact same broadcast/propagation path.
         setUpdateSessionTitleFn((sessionId: string, title: string) =>
-          this.applySessionTitle(sessionId, title)
-        );
-        setClaudeCliAutoNameApplyTitleFn((sessionId: string, title: string) =>
           this.applySessionTitle(sessionId, title)
         );
 

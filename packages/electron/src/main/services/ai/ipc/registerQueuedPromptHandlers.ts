@@ -4,11 +4,9 @@ import { getTerminalSessionManager } from '../../TerminalSessionManager';
 import { AnalyticsService } from '../../analytics/AnalyticsService.ts';
 import { type DriveReason } from '.././QueueDriveService';
 import { getFileExtensionForAnalytics, safeSend } from '.././aiServiceUtils';
-import { flushNextClaudeCliQueuedPromptForSession } from '.././claudeCliQueueFlushSingleton';
 import { type AIServiceContext } from './AIServiceContext';
 import { getSessionStateManager } from '@alran/runtime/ai/server/SessionStateManager';
 import { remoteSessions } from '../remoteSessions';
-import { canDispatchIntoDrain } from '../drainFollowUp';
 
 /**
  * Queued-prompt lifecycle: claim, complete, fail, list, create, delete, and the
@@ -141,7 +139,7 @@ export function registerQueuedPromptHandlers(ctx: AIServiceContext): void {
     await ctx.publishQueueStateToSync(sessionId);
 
     // Look up the session once (lightweight — no message log) for both the
-    // analytics event and the claude-code-cli idle-flush kick below.
+    // analytics event below.
     let queuedSession: { provider?: string; workspacePath?: string } | null = null;
     try {
       const { AISessionsRepository } = await import('@alran/runtime/storage/repositories/AISessionsRepository');
@@ -172,44 +170,6 @@ export function registerQueuedPromptHandlers(ctx: AIServiceContext): void {
       sessionId,
       promptCount: 1
     });
-
-    // A Claude Code turn that has answered but is draining a background task
-    // takes this prompt on its live query now, not when the task finishes.
-    if (queuedSession?.provider === 'claude-code' && queuedSession.workspacePath && canDispatchIntoDrain(sessionId)) {
-      void ctx.driveQueuedPrompts(sessionId, queuedSession.workspacePath, 'drain-follow-up');
-    }
-
-    // claude-code-cli (NIM-806): the CLI queue normally drains on the PID
-    // watcher's running->idle transition. But a prompt queued while the CLI is
-    // ALREADY idle (e.g. smart-commit on a session sitting at its prompt) has no
-    // transition to ride, so it would sit forever. If the terminal is live and
-    // the session is idle right now, kick a flush directly. The flush singleton's
-    // in-flight guard + DB claim make this safe against a concurrent transition
-    // flush; if the CLI is mid-turn (running/waiting), we skip and let the next
-    // idle transition drain it.
-    //
-    // NIM-821: idleness is decided from the LIVE PID file, not just
-    // SessionStateManager's snapshot — the snapshot is updated asynchronously
-    // from the PID watcher, and a prompt queued inside that gap (PID already
-    // idle, state still 'running') skipped the kick with no future idle
-    // transition ever coming. Either signal saying idle kicks the flush; the
-    // claim is race-safe, so erring toward flushing is fine.
-    if (queuedSession?.provider === 'claude-code-cli') {
-      const terminalManager = getTerminalSessionManager();
-      const state = getSessionStateManager().getSessionState(sessionId);
-      const workspacePath = queuedSession.workspacePath ?? state?.workspacePath;
-      if (terminalManager.isTerminalActive(sessionId) && workspacePath) {
-        if (state?.status === 'idle') {
-          void flushNextClaudeCliQueuedPromptForSession(sessionId, workspacePath);
-        } else {
-          void terminalManager.getClaudeCliLiveTurnState(sessionId).then((live) => {
-            if (live === 'idle') {
-              void flushNextClaudeCliQueuedPromptForSession(sessionId, workspacePath);
-            }
-          }).catch(() => {});
-        }
-      }
-    }
 
     return {
       id: created.id,

@@ -35,7 +35,6 @@ import type { Database as SqliteDatabase } from 'better-sqlite3';
 import { tombstoneRawContent } from '@alran/runtime/storage/toolOutputRetention';
 import {
   classifyPrunableRawMessage,
-  readCodexDeltaItemId,
   PRUNE_REASON_SUPERSESSION_PROOF,
   type PruneReason,
 } from '@alran/runtime/storage/rawMessagePrune';
@@ -52,7 +51,7 @@ const ESTIMATE_SAMPLE_ROWS = 2000;
  * Only these providers have a tombstone shape. Others are left alone rather
  * than guessed at.
  */
-const ELIGIBLE_SOURCE_PREFIXES = ['claude-code', 'openai-codex', 'copilot-cli', 'grok-build', 'cursor-agent'];
+const ELIGIBLE_SOURCE_PREFIXES = ['alran-code'];
 
 export interface RetentionProgress {
   scanned: number;
@@ -525,14 +524,6 @@ export interface PruneProgress {
    * cannot be checked against the loss it is claiming not to cause.
    */
   keptAwaitingTurnFinal: number;
-  /**
-   * Codex delta rows SPARED because no `item/completed` for their item id was
-   * found later in the session -- or because the row named no item id at all.
-   * Counted separately from `keptAwaitingTurnFinal` because it is a different
-   * population proven a different way, and a single number would hide which
-   * proof did the sparing.
-   */
-  keptAwaitingItemCompleted: number;
 }
 
 export interface PruneResult extends PruneProgress {
@@ -560,14 +551,7 @@ export type PruneOptions = Omit<RetentionOptions, 'onProgress'> & {
 
 function emptyByReason(): Record<PruneReason, number> {
   return {
-    claudeCodeTransient: 0,
-    codexAppServerStatus: 0,
-    codexAgentMessageDelta: 0,
-    codexCommandOutputDelta: 0,
-    codexItemStartedNonRendering: 0,
-    headlessAgentTextDelta: 0,
-    grokAcpTextDelta: 0,
-    grokAvailableCommands: 0,
+    alranCodeTextDelta: 0,
   };
 }
 
@@ -661,59 +645,6 @@ const TURN_FINALS_SQL = `
 `;
 
 /**
- * Every codex item that reached `item/completed`, with the row id that recorded
- * it, for one (session, source).
- *
- * Codex stamps `params.itemId` on a delta and `params.item.id` on the matching
- * completion, so this is an exact per-item proof and needs no turn arithmetic.
- * On the measured install all 161 surviving `item/agentMessage/delta` rows pair
- * with a completion for their own item, so the guard costs nothing real and
- * only closes the case where the turn died mid-message.
- *
- * `json_extract` over `content` sits in the SELECT list behind a `json_valid`
- * guard, never in the WHERE clause. SQLite raises on malformed JSON rather than
- * returning null, and it does not promise to evaluate `AND` terms left to
- * right, so a `WHERE json_extract(content, ...)` term could hit a row this
- * filter was meant to exclude and abort the whole pass. Select-list expressions
- * are only evaluated for rows that already passed WHERE.
- *
- * ## What the scoping costs
- *
- * Re-measured on the shape the session-wide lookup was measured against:
- * 230,000 rows, 400 sessions of 500 rows plus one pathological 20,000-row
- * session, half the rows a 4 KB payload, every session seeded with deltas so
- * both proofs run for all of them.
- *
- *   per session, memoised     old 3.2 us  ->  turn proof 140 us, item proof 102 us
- *   pathological 20k session  old 4.8 ms  ->  turn proof 4.2 ms, item proof 3.0 ms
- *   whole run, 400 sessions   old 0.6 ms  ->  90 ms
- *
- * The typical session is ~44x dearer because the old query stopped at the first
- * hit walking the session index backwards and these read the session through.
- * The pathological session is unchanged-to-cheaper: nothing could short-circuit
- * there before either. It stays per SESSION and memoised, not per row, and 90 ms
- * spread across a background pass that walks the whole table is not a cost worth
- * trading a cancelled turn's only copy for.
- *
- * The number to watch is the per-chunk one: `PRUNE_CHUNK_ROWS` delta rows in
- * 1,000 DISTINCT sessions would be ~240 ms in a single chunk, over the
- * coordinator's 50 ms warning. Deltas arrive in runs of dozens per session, so a
- * chunk realistically touches a handful; if that warning ever fires from this
- * lane, this is why.
- */
-const ITEM_COMPLETIONS_SQL = `
-  SELECT m.id AS id,
-         CASE WHEN json_valid(m.content)
-              THEN json_extract(m.content, '$.params.item.id') END AS item_id
-  FROM ai_agent_messages m
-  WHERE m.session_id = ?
-    AND m.source = ?
-    AND m.direction = 'output'
-    AND json_extract(m.metadata, '$.eventType') = 'item/completed'
-  ORDER BY m.id ASC
-`;
-
-/**
  * Distinct (session, source) pairs whose proof lists are held at once.
  *
  * Each entry is a handful of integer arrays or a small id map, but the run
@@ -764,7 +695,6 @@ export function createRawMessagePruneWork(
     bytesFreed: 0,
     byReason: emptyByReason(),
     keptAwaitingTurnFinal: 0,
-    keptAwaitingItemCompleted: 0,
   };
   let lastId = 0;
   let announced = false;
@@ -785,14 +715,12 @@ export function createRawMessagePruneWork(
    * half of its proof from before the drop and the other half from after.
    */
   const turnProofs = new Map<string, { turnStarts: number[]; turnFinals: number[] }>();
-  const itemCompletions = new Map<string, Map<string, number>>();
 
   const proofKey = (row: PruneCandidateRow) => `${row.session_id}\u001f${row.source}`;
 
   function evictIfFull(): void {
-    if (turnProofs.size + itemCompletions.size <= MAX_CACHED_SESSION_PROOFS) return;
+    if (turnProofs.size <= MAX_CACHED_SESSION_PROOFS) return;
     turnProofs.clear();
-    itemCompletions.clear();
   }
 
   /**
@@ -835,35 +763,6 @@ export function createRawMessagePruneWork(
   }
 
   /**
-   * True when an `item/completed` for this row's OWN item was stored after it.
-   *
-   * A delta that names no item id is unproven by construction, and kept.
-   */
-  function ownItemCompleted(db: SqliteDatabase, row: PruneCandidateRow): boolean {
-    const itemId = readCodexDeltaItemId(row.content);
-    if (!itemId) return false;
-
-    const key = proofKey(row);
-    let completions = itemCompletions.get(key);
-    if (!completions) {
-      evictIfFull();
-      completions = new Map<string, number>();
-      const rows = db
-        .prepare(ITEM_COMPLETIONS_SQL)
-        .all(row.session_id, row.source) as Array<{ id: number; item_id: string | null }>;
-      for (const completion of rows) {
-        if (typeof completion.item_id === 'string' && completion.item_id) {
-          completions.set(completion.item_id, Number(completion.id));
-        }
-      }
-      itemCompletions.set(key, completions);
-    }
-
-    const completedAt = completions.get(itemId);
-    return completedAt !== undefined && row.id < completedAt;
-  }
-
-  /**
    * Whether a reason resting on a later row may be acted on, tallying a spare
    * against the counter for whichever proof failed. A reason with no such
    * premise needs nothing proven: the frame's own shape settles it.
@@ -877,10 +776,6 @@ export function createRawMessagePruneWork(
       case 'headlessTurnFinal':
         if (ownTurnStoredFinal(db, row)) return true;
         progress.keptAwaitingTurnFinal++;
-        return false;
-      case 'codexItemCompleted':
-        if (ownItemCompleted(db, row)) return true;
-        progress.keptAwaitingItemCompleted++;
         return false;
       default:
         return true;
@@ -915,8 +810,7 @@ export function createRawMessagePruneWork(
           'info',
           `[RawPrune] complete: scanned=${progress.scanned} deleted=${progress.deleted} `
             + `freed=${(progress.bytesFreed / 1024 / 1024).toFixed(1)}MB ${breakdown} `
-            + `keptAwaitingTurnFinal=${progress.keptAwaitingTurnFinal} `
-            + `keptAwaitingItemCompleted=${progress.keptAwaitingItemCompleted}`,
+            + `keptAwaitingTurnFinal=${progress.keptAwaitingTurnFinal}`,
         );
         onDone({
           ...progress,

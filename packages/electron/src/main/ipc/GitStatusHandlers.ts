@@ -1,5 +1,4 @@
 import type { ShellCoverageSummary } from '@alran/runtime/ai/shellTrackingCoverage';
-import { getShellTrackingCoverage } from '../services/ai/codexShellTrackingHost';
 import { resolve, relative, isAbsolute } from 'path';
 import { SessionFilesRepository } from '@alran/runtime';
 import { GitStatusService } from '../services/GitStatusService';
@@ -239,7 +238,6 @@ export function registerGitStatusHandlers(): void {
       coverage?: ShellCoverageSummary[];
     }> => {
       try {
-        const coverage = await getShellTrackingCoverage([sessionId, ...(childSessionIds ?? [])], true);
         const mapStatus = (s: string): 'added' | 'modified' | 'deleted' => {
           if (s === 'untracked') return 'added';
           if (s === 'deleted') return 'deleted';
@@ -279,7 +277,7 @@ export function registerGitStatusHandlers(): void {
             status: mapStatus(s.status),
             repo: owningRepo(s.filePath),
           }));
-          return { success: true, files, scenario: 'worktree' as const, coverage };
+          return { success: true, files, scenario: 'worktree' as const };
         }
 
         const isWorkstream = childSessionIds && childSessionIds.length > 1;
@@ -294,7 +292,7 @@ export function registerGitStatusHandlers(): void {
         }
 
         if (editedFiles.length === 0) {
-          return { success: true, files: [], scenario, coverage };
+          return { success: true, files: [], scenario };
         }
 
         // Get all uncommitted file statuses, across every repo in the workspace
@@ -322,7 +320,7 @@ export function registerGitStatusHandlers(): void {
           });
         }
 
-        return { success: true, files, scenario, coverage };
+        return { success: true, files, scenario };
       } catch (error) {
         console.error('[GitStatusHandlers] Failed to get commit context:', error);
         return {

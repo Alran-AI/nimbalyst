@@ -2,7 +2,7 @@ import { AgentMessagesRepository } from "@alran/runtime/storage/repositories/Age
 import {
   parseToolPermissionResponseRecord,
   type ToolPermissionAnswer,
-} from "../../services/ai/claudeCliToolPermission";
+} from "../../services/ai/toolPermissionResponseRecord";
 
 /**
  * Database fallbacks for interactive-prompt waiters: find the durable response

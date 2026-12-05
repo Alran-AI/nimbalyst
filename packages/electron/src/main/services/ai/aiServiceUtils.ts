@@ -11,13 +11,9 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { BrowserWindow } from 'electron';
 import { bucketPromptLength } from '../../../shared/analytics/sendOutcomes';
-import {
-  OpenAICodexProvider,
-  type AIProvider,
-} from '@alran/runtime/ai/server';
+import { type AIProvider } from '@alran/runtime/ai/server';
 import {
   ModelIdentifier,
-  CLAUDE_CODE_VARIANTS,
   AI_PROVIDER_TYPES,
   type AIProviderType,
 } from '@alran/runtime/ai/server/types';
@@ -239,59 +235,40 @@ export function getFileExtensionForAnalytics(filePath: string | undefined): stri
 
 /**
  * Whether the extension `sendPrompt` bridge must require a host-managed API key.
- * Claude Code and OpenAI Codex authenticate through their own signed-in CLI/app
- * sessions, while the direct API providers still require explicitly configured keys.
+ * Alran Code signs in on its own, so the host holds no key for it.
  */
 export function extensionPromptRequiresConfiguredApiKey(provider: AIProviderType): boolean {
-  return provider !== 'claude-code' && provider !== 'openai-codex';
+  return provider !== 'alran-code';
 }
 
 /**
- * Extract the model part from a full model ID for passing to provider APIs.
- * For claude-code, returns the full model (with suffix if any).
- * For other providers, strips the provider prefix.
+ * The model id to hand a provider. Alran Code takes the full `alran-code:<id>`
+ * form (its protocol strips the namespace and keeps Alran Code's own colons).
  *
- * Returns null if the model is a Claude Code variant being used with a non-claude-code provider
- * (which indicates corrupt/migrated session data).
+ * Returns null for a value that is not a usable model (a bare provider name, a
+ * model of another provider), so the caller falls back to the default.
  */
 export function extractModelForProvider(
   fullModel: string,
   provider: AIProviderType
 ): string | null {
-  if (provider === 'openai-codex' || provider === 'openai-codex-acp') {
-    const parsed = ModelIdentifier.tryParse(fullModel);
-    const rawModel = parsed ? parsed.model : fullModel;
-    const normalized = OpenAICodexProvider.normalizeModelSelection(rawModel);
-    return normalized.replace(/^openai-codex:/, '');
-  }
-
-  if (provider === 'claude-code') {
-    return fullModel;
-  }
-
-  const parsed = ModelIdentifier.tryParse(fullModel);
-  if (parsed) {
-    if (parsed.provider === 'claude-code') {
-      logger.main.warn(`[AIService] Session has Claude Code model "${fullModel}" with ${provider} provider - using default model`);
-      return null;
-    }
-    if (!parsed.model || parsed.model === parsed.provider) {
-      logger.main.warn(`[AIService] Model "${fullModel}" appears to be just a provider name - using default model`);
-      return null;
-    }
-    return parsed.model;
-  }
-
-  if (provider === 'claude' && (CLAUDE_CODE_VARIANTS as readonly string[]).includes(fullModel.toLowerCase())) {
-    logger.main.warn(`[AIService] Session has Claude Code variant "${fullModel}" with claude provider - using default model`);
-    return null;
-  }
-
   if ((AI_PROVIDER_TYPES as readonly string[]).includes(fullModel.toLowerCase())) {
     logger.main.warn(`[AIService] Model "${fullModel}" is just a provider name, not a valid model ID - using default model`);
     return null;
   }
-
+  const parsed = ModelIdentifier.tryParse(fullModel);
+  if (parsed && parsed.provider !== provider) {
+    logger.main.warn(`[AIService] Session has model "${fullModel}" of another provider for ${provider} - using default model`);
+    return null;
+  }
+  if (!parsed && fullModel.includes(':')) {
+    // `claude-code:opus` and friends: a provider that no longer exists.
+    const prefix = fullModel.slice(0, fullModel.indexOf(':'));
+    if (!(AI_PROVIDER_TYPES as readonly string[]).includes(prefix)) {
+      logger.main.warn(`[AIService] Session has model "${fullModel}" of a removed provider - using default model`);
+      return null;
+    }
+  }
   return fullModel;
 }
 
@@ -482,32 +459,6 @@ export async function tagFileBeforeEdit(
 }
 
 // Translate raw Codex CLI/SDK errors into user-friendly messages for the test connection UI.
-export function formatCodexTestError(raw: string, hasApiKey: boolean): string {
-  const lower = raw.toLowerCase();
-
-  if (lower.includes('unauthorized') || lower.includes('401') || lower.includes('invalid api key') || lower.includes('incorrect api key')) {
-    return hasApiKey
-      ? 'Invalid API key. Check that your OpenAI API key is correct.'
-      : 'Authentication failed. Try logging in with the Codex CLI or providing an API key.';
-  }
-
-  if (/exited with code \d+/i.test(raw)) {
-    return hasApiKey
-      ? 'Connection failed. The API key may be invalid or the Codex CLI encountered an error.'
-      : 'Connection failed. Try logging in with the Codex CLI or providing a valid API key.';
-  }
-
-  if (lower.includes('econnrefused') || lower.includes('network') || lower.includes('fetch failed')) {
-    return 'Network error. Check your internet connection and try again.';
-  }
-
-  if (lower.includes('rate limit') || lower.includes('429') || lower.includes('too many requests')) {
-    return 'Rate limited. Wait a moment and try again.';
-  }
-
-  return raw;
-}
-
 /**
  * Categorize AI errors into stable buckets for analytics.
  * Accepts either an Error-like object or a raw string (e.g. a chunk.error payload

@@ -1109,8 +1109,8 @@ export function initVoiceModeService() {
 
             const newSessionId = randomUUID();
             const { provider, model } = resolveSessionModelSelection(
-              'claude-code',
-              getDefaultAIModel() || 'claude-code:opus-1m',
+              'alran-code',
+              getDefaultAIModel() || 'alran-code:default',
             );
             const newTitle = title?.trim() || 'New Session';
 

@@ -9,7 +9,6 @@ import { shouldExcludePath } from '../utils/fileFilters';
 import { sessionEditQuota } from './SessionEditQuota';
 import { workspaceAttributionThrottle } from './WorkspaceAttributionThrottle';
 import { toolCallMatcher } from './ToolCallMatcher';
-import { codexEditWindowRegistry } from './CodexEditWindowRegistry';
 import { notifySessionFilesUpdated } from './sessionFilesNotify';
 import { workspaceFileAttributionPolicy } from './WorkspaceFileAttributionPolicy';
 import { getGitFactsForFile } from '../history/fileGitFacts';
@@ -36,7 +35,6 @@ interface WorkspaceQueueState {
 const EVENT_DEDUPE_WINDOW_MS = 250;
 const EVENT_TTL_MS = 30_000;
 const MAX_QUEUE_SIZE = 500;
-const CODEX_WINDOW_SETTLE_MS = 40;
 const MAX_DEFERRED = 2_000;
 const DROP_WARN_COOLDOWN_MS = 5_000;
 
@@ -230,28 +228,6 @@ class WorkspaceFileEditAttributionServiceImpl {
     return `watcher-${hash}`;
   }
 
-  private findCodexWindowMatch(
-    candidateSessionIds: string[],
-    event: WorkspaceFileEditEvent,
-  ): { sessionId: string; editGroupId: string; toolName: string } | null {
-    for (const sessionId of candidateSessionIds) {
-      const window = codexEditWindowRegistry.findWindowForEdit({
-        sessionId,
-        workspacePath: event.workspacePath,
-        filePath: event.filePath,
-        fileTimestamp: event.timestamp,
-      });
-      if (window) {
-        return {
-          sessionId: window.sessionId,
-          editGroupId: window.editGroupId,
-          toolName: window.toolName,
-        };
-      }
-    }
-    return null;
-  }
-
   private async processQueue(workspacePath: string): Promise<void> {
     const state = this.stateByWorkspace.get(workspacePath);
     if (!state || state.processing) return;
@@ -319,57 +295,29 @@ class WorkspaceFileEditAttributionServiceImpl {
         return;
       }
 
-      // Codex edit windows take precedence over the fuzzy time-based matcher.
-      // If a write-capable Codex tool call is open (or recently closed within
-      // the grace window) for one of the candidate sessions and its window
-      // covers `event.timestamp`, attribute to that canonical synthetic
-      // edit-group ID directly. This guarantees the same `nimtc|...` ID lands
-      // on the session_files row, the pre-edit history tag, and the canonical
-      // tool_call event.
-      let codexWindowMatch = this.findCodexWindowMatch(candidateSessionIds, event);
-      if (!codexWindowMatch) {
-        // MCP writes can hit disk a few milliseconds before the parsed tool
-        // call opens its exact edit window. Give that path a brief chance
-        // before consulting the attribution policy below.
-        await new Promise((resolve) => setTimeout(resolve, CODEX_WINDOW_SETTLE_MS));
-        codexWindowMatch = this.findCodexWindowMatch(candidateSessionIds, event);
-      }
-
-      const matchResult = codexWindowMatch
-        ? null
-        : await toolCallMatcher.matchWorkspaceFileEdit({
-            workspacePath: event.workspacePath,
-            filePath: event.filePath,
-            fileTimestamp: event.timestamp,
-            candidateSessionIds,
-            ineligibleSessionIds,
-          });
+      const matchResult = await toolCallMatcher.matchWorkspaceFileEdit({
+        workspacePath: event.workspacePath,
+        filePath: event.filePath,
+        fileTimestamp: event.timestamp,
+        candidateSessionIds,
+        ineligibleSessionIds,
+      });
 
       const counters = this.getCounters(event.workspacePath);
 
-      if (!codexWindowMatch && (!matchResult || !matchResult.winner)) {
+      if (!matchResult || !matchResult.winner) {
         counters.unattributedEdits++;
         logger.main.debug('[WorkspaceFileEditAttributionService] No attribution winner for event:', {
           workspacePath: event.workspacePath,
           filePath: event.filePath,
           timestamp: event.timestamp,
           candidateCount: matchResult?.candidates.length ?? 0,
-          reason: matchResult?.reason ?? 'no-codex-window',
+          reason: matchResult?.reason ?? 'no-match',
         });
         return;
       }
 
-      const winner = codexWindowMatch
-        ? {
-            sessionId: codexWindowMatch.sessionId,
-            toolUseId: codexWindowMatch.editGroupId,
-            toolName: codexWindowMatch.toolName,
-            score: 1,
-            reasons: ['codex-edit-window'],
-            messageId: null as number | null,
-            toolCallItemId: null as string | null,
-          }
-        : matchResult!.winner!;
+      const winner = matchResult.winner;
       const eventKey = this.makeEventKey(event, winner.sessionId);
       if (state.processedEventKeys.has(eventKey)) {
         logger.main.debug('[WorkspaceFileEditAttributionService] Skipping already-processed event key:', {
@@ -386,10 +334,6 @@ class WorkspaceFileEditAttributionServiceImpl {
       }
 
       const toolUseId = winner.toolUseId || this.makeWatcherToolUseId(event);
-
-      if (codexWindowMatch) {
-        codexEditWindowRegistry.recordObservation(codexWindowMatch.editGroupId, event.filePath);
-      }
 
       // Skip the watcher-attribution session_files insert when the matched
       // tool already has its own pre-edit hook that writes a session_files

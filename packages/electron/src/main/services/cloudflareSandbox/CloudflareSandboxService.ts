@@ -78,7 +78,6 @@ import {
   updateDeploymentNode,
   writeDeployment,
 } from "./deploymentStore";
-import { exportClaudeCredential } from "./claudeCredentialExport";
 import { DeviceGrantClient, type NodeCredential } from "./deviceGrantClient";
 import {
   provisionAndStartNode,
@@ -997,7 +996,10 @@ export function createDefaultNodeEnvironment(): SandboxNodeEnvironment {
 
     encryptionKeySeed: () => getEncryptionKeySeed(),
 
-    readClaudeCredential: () => exportClaudeCredential(),
+    // The sandbox ran Claude Code with the member's Claude login. Alran has
+    // neither, so a deploy fails here with the reason instead of shipping
+    // without an agent.
+    readClaudeCredential: () => Promise.reject(new Error('Cloudflare sandboxes run Claude Code, which Alran does not include.')),
 
     issueNodeCredential: (deviceLabel) => grant().run(deviceLabel),
 

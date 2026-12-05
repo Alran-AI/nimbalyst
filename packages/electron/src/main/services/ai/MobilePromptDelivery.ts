@@ -1,6 +1,5 @@
 import { reservePromptAnswer } from './PromptAnswerReservation';
 import { hasLiveInteractivePrompt } from '../../mcp/tools/interactivePromptLiveness';
-import { deliverCodexQuestionAnswer } from './codexQuestionDelivery';
 /**
  * MobilePromptDelivery
  *
@@ -38,14 +37,13 @@ export interface ResolvedSessionProvider {
 }
 
 /**
- * Resolve a session's real provider once. Replaces the hardcoded
- * `getProvider('claude-code', …)` copies scattered across the mobile handlers.
- * Falls back to `claude-code` only when the session row can't be read.
+ * Resolve a session's real provider once. Falls back to `alran-code` only when
+ * the session row can't be read.
  */
 export async function resolveSessionProvider(
   sessionId: string,
 ): Promise<ResolvedSessionProvider> {
-  let providerType: AIProviderType = 'claude-code';
+  let providerType: AIProviderType = 'alran-code';
   try {
     const session = await AISessionsRepository.get(sessionId);
     providerType = (session?.provider as AIProviderType) ?? providerType;
@@ -115,20 +113,6 @@ export async function deliverMobilePromptResponse(
   // reuses the same raw provider id.
   const receivedAt = new Date();
   const { providerType, provider } = await resolveSessionProvider(sessionId);
-
-  if (providerType === 'openai-codex' && promptType === 'ask_user_question') {
-    const payload = descriptor.ipcPayload;
-    if (typeof payload?.questionId !== 'string') throw new Error('Codex question response is missing its question ID');
-    await deliverCodexQuestionAnswer(sessionId, payload.questionId, {
-      answers: (payload.answers ?? {}) as Record<string, string>,
-      cancelled: payload.cancelled === true, respondedBy: 'mobile',
-    });
-    if (!hasLiveInteractivePrompt(sessionId)) {
-      descriptor.notify();
-      TrayManager.getInstance().onPromptResolved(sessionId);
-    }
-    return true;
-  }
 
   if (promptType === 'ask_user_question' || promptType === 'tool_permission') {
     const payload = descriptor.ipcPayload ?? {};

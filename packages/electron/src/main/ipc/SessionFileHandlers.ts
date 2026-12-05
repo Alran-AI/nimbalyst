@@ -1,4 +1,3 @@
-import { getShellTrackingCoverage } from '../services/ai/codexShellTrackingHost';
 /** IPC handlers for session-file link operations. */
 
 import { AISessionsRepository, SessionFilesRepository, type FileLinkType, type FileLink } from '@alran/runtime';
@@ -68,7 +67,6 @@ function invalidateSessionCache(sessionId: string): void {
 }
 
 export function setupSessionFileHandlers(): void {
-  safeHandle('session-files:coverage', (_event, ids: string[]) => getShellTrackingCoverage(ids));
   registerSessionFilesCacheInvalidator(invalidateSessionCache);
   /**
    * Add a file link to a session (used by AI and tests)

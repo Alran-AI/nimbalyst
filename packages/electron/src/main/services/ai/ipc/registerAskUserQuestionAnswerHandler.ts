@@ -12,7 +12,6 @@ import {
   hasTerminalizedAskUserQuestion,
   persistInteractivePromptTerminalResult,
 } from "../askUserQuestionFallbackResolution";
-import { deliverCodexQuestionAnswer } from "../codexQuestionDelivery";
 import { hasPersistedTerminalResult } from "../questionTerminalResultLookup";
 import { sessionFallbackMayCarryAnswer } from "../../../mcp/tools/interactivePromptFallback";
 import { hasLiveInteractivePrompt } from "../../../mcp/tools/interactivePromptLiveness";
@@ -66,13 +65,6 @@ export function registerAskUserQuestionAnswerHandler(
           `[AIService] Session not found for AskUserQuestion: ${resolvedSessionId}`
         );
         return { success: false, error: "Session not found" };
-      }
-
-      if (session.provider === "openai-codex") {
-        return deliverCodexQuestionAnswer(resolvedSessionId, questionId, {
-          answers,
-          respondedBy: "desktop",
-        });
       }
 
       if (!reservePromptAnswer(resolvedSessionId, "question", questionId, { answers })) return { success: false, error: "Question already answered or delivery is unknown." };

@@ -1,9 +1,5 @@
 import { safeHandle } from '../utils/ipcRegistry';
 import { database } from '../database/initialize';
-import {
-    previewReclaimClaudeCodeRawLog,
-    reclaimClaudeCodeRawLog,
-} from '../database/reclaimClaudeCodeRawLog';
 
 export function registerDatabaseBrowserHandlers() {
     // NOTE: this whole module is the PGLite-era registration. On the SQLite
@@ -11,30 +7,6 @@ export function registerDatabaseBrowserHandlers() {
     // back -- `main/index.ts` registers `registerDatabaseBrowserSqliteHandlers`
     // INSTEAD, so nothing here is reachable. Storage-maintenance handlers live
     // in that module; do not add new handlers here expecting them to run.
-
-    // Maintenance: preview how many claude-code rows still carry trimmable
-    // tool_use_result / thinking-signature dead weight.
-    safeHandle('database:reclaimRawLog:preview', async () => {
-        try {
-            const { candidateRows } = await previewReclaimClaudeCodeRawLog(database);
-            return { success: true, candidateRows };
-        } catch (error) {
-            console.error('[DatabaseBrowserHandlers] reclaim preview failed:', error);
-            return { success: false, error: String(error) };
-        }
-    });
-
-    // Maintenance: rewrite bloated claude-code rows and optionally VACUUM.
-    // Heavy, deliberate, user-triggered. VACUUM exclusively locks the DB.
-    safeHandle('database:reclaimRawLog:run', async (_event, opts?: { vacuum?: boolean }) => {
-        try {
-            const result = await reclaimClaudeCodeRawLog(database, { vacuum: opts?.vacuum ?? false });
-            return { success: true, result };
-        } catch (error) {
-            console.error('[DatabaseBrowserHandlers] reclaim run failed:', error);
-            return { success: false, error: String(error) };
-        }
-    });
 
     // Maintenance: estimate what tombstoning aged tool output would reclaim.
     // Bounded sample -- the full-table version of this query hangs the app.

@@ -2,14 +2,13 @@ import { reservePromptAnswer } from '../PromptAnswerReservation';
 import { warnIfUnpublished } from '@alran/runtime/sync/pushOutcome';
 import { registerAskUserQuestionAnswerHandler } from './registerAskUserQuestionAnswerHandler';
 import { AISessionsRepository } from '@alran/runtime/storage/repositories/AISessionsRepository';
-import { configureCodexQuestionDelivery, deliverCodexQuestionAnswer } from '../codexQuestionDelivery';
 import { configureRequestUserInputResume } from '../requestUserInputOrphanedAnswer';
 import { TrayManager } from '../../../tray/TrayManager';
 import { safeHandle } from '../../../utils/ipcRegistry';
 import { logger } from '../../../utils/logger';
 import { getSyncProvider } from '../../SyncManager';
 import { persistInteractivePromptTerminalResult } from '.././askUserQuestionFallbackResolution';
-import { buildToolPermissionResponseRecord } from '.././claudeCliToolPermission';
+import { buildToolPermissionResponseRecord } from '.././toolPermissionResponseRecord';
 import { setSessionPendingPrompt } from '.././pendingPromptPersistence';
 import { type AIServiceContext } from './AIServiceContext';
 import { ProviderFactory } from '@alran/runtime/ai/server';
@@ -28,10 +27,6 @@ import { ipcMain } from 'electron';
  * cancel path that fails to reject leaves the agent hung.
  */
 export function registerInteractivePromptHandlers(ctx: AIServiceContext): void {
-  configureCodexQuestionDelivery({
-    drive: (sessionId, workspacePath) => ctx.driveQueuedPrompts(sessionId, workspacePath, 'session-idle'),
-    publish: sessionId => ctx.publishQueueStateToSync(sessionId),
-  });
   configureRequestUserInputResume(({ event, sessionId, workspacePath, message }) =>
     // Not a human turn: it must not supersede other open questions.
     ctx.sendMessageHandler(event, message, { promptOrigin: 'interactive-question' }, sessionId, workspacePath),
@@ -126,14 +121,10 @@ export function registerInteractivePromptHandlers(ctx: AIServiceContext): void {
       return { success: false, error: 'Session not found' };
     }
 
-    if (session.provider === 'openai-codex') {
-      return deliverCodexQuestionAnswer(resolvedSessionId, questionId, { answers: {}, cancelled: true, respondedBy: 'desktop' });
-    }
-
     if (!reservePromptAnswer(resolvedSessionId, 'question', questionId, { answers: {}, cancelled: true })) return { success: false, error: 'Question already answered.' };
 
-    // Missing provider is non-fatal here too (claude-code-cli has no in-process
-    // instance) — fall through to the MCP/IPC cancel emit + DB fallback. NIM-806.
+    // A missing provider (turn ended, instance restarted) is non-fatal: fall
+    // through to the MCP/IPC cancel emit and the DB fallback.
     const provider = ProviderFactory.getProvider(session.provider as AIProviderType, resolvedSessionId);
     if (!provider) {
       logger.main.info(`[AIService] No in-process provider for AskUserQuestion cancel (${session.provider}); routing via MCP/IPC channel: ${resolvedSessionId}`);
@@ -269,19 +260,16 @@ export function registerInteractivePromptHandlers(ctx: AIServiceContext): void {
 
     if (!reservePromptAnswer(sessionId, 'permission', requestId, response)) return { success: false, error: 'Permission already answered or delivery is unknown.' };
 
-    // SDK path (ClaudeCodeProvider) resolves via the in-process provider.
+    // The in-process provider holding the request resolves it.
     const provider = ProviderFactory.getProvider(session.provider as AIProviderType, sessionId);
     if (provider && typeof (provider as any).resolveToolPermission === 'function') {
       (provider as any).resolveToolPermission(requestId, response, sessionId, 'desktop');
       return { success: true };
     }
 
-    // External/agentless providers (e.g. claude-code-cli) have NO in-process
-    // provider holding the pending permission — the MCP handler
-    // (handleToolPermission) is blocked on the per-request IPC channel instead.
-    // So a missing/unsupported provider is NOT fatal: emit on that channel so
-    // the waiting MCP handler resolves and returns the decision to the CLI.
-    // (Mirrors the AskUserQuestion CLI fix — NIM-806.)
+    // No live provider holds this request (the turn ended or the instance
+    // restarted). Persist the answer anyway: a provider that resumes the wait
+    // polls for this record.
     const { AgentMessagesRepository } = await import('@alran/runtime/storage/repositories/AgentMessagesRepository');
     await AgentMessagesRepository.create({
       sessionId,
@@ -295,21 +283,7 @@ export function registerInteractivePromptHandlers(ctx: AIServiceContext): void {
       })),
     });
 
-    const mcpPermissionChannel = `tool-permission-response:${sessionId}:${requestId}`;
-    const hasMcpWaiter = ipcMain.listenerCount(mcpPermissionChannel) > 0;
-    if (hasMcpWaiter) {
-      logger.main.info(`[AIService] Tool permission emitting on MCP channel: ${mcpPermissionChannel}`);
-      ipcMain.emit(mcpPermissionChannel, event, {
-        requestId,
-        sessionId,
-        decision: response.decision,
-        scope: response.scope,
-        respondedBy: 'desktop',
-      });
-      return { success: true };
-    }
-
-    logger.main.info(`[AIService] Tool permission response persisted without live MCP waiter: ${session.provider} (${sessionId})`);
+    logger.main.info(`[AIService] Tool permission response persisted with no live provider: ${session.provider} (${sessionId})`);
     return { success: true };
   });
 

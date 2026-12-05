@@ -116,25 +116,6 @@ function validateRequestedEffortLevel(value: string | undefined): EffortLevel | 
   return match.key;
 }
 
-function normalizeStoredChildModelIdentifier(
-  provider: string | null | undefined,
-  model: string | null | undefined
-): string | null {
-  if (!model) {
-    return null;
-  }
-
-  if (provider === 'claude-code' || model.startsWith('claude-code:')) {
-    const parsed = ModelIdentifier.parse(model);
-    if (provider === 'claude-code' && parsed.provider !== 'claude-code') {
-      throw new Error(`Claude Agent child sessions require a claude-code:* model identifier. Received: ${model}`);
-    }
-    return parsed.combined;
-  }
-
-  return model;
-}
-
 interface SpawnSessionArgs {
   title?: string;
   prompt: string;
@@ -529,7 +510,7 @@ export class MetaAgentService {
       if (parentSession) {
         parentProvider = parentSession.provider ?? null;
         callerWorkspacePath = parentSession.workspacePath ?? null;
-        parentModel = normalizeStoredChildModelIdentifier(parentProvider, parentSession.model ?? null);
+        parentModel = parentSession.model ?? null;
       }
     } catch {
       // Best-effort lookup; fall through to the hardcoded default below.
@@ -543,18 +524,9 @@ export class MetaAgentService {
 
     const defaultModel =
       parentModel
-      || normalizeStoredChildModelIdentifier(null, getDefaultAIModel())
-      || 'claude-code:opus';
-    // For an explicit model, the model's own "provider:" prefix is
-    // authoritative (e.g. a claude-code parent launching an
-    // "openai-codex:gpt-5.5" action). Only fall back to the parent's provider
-    // for a bare, prefix-less variant; passing the parent provider for a
-    // self-describing identifier wrongly trips the claude-code mismatch guard.
-    const explicitModelProvider =
-      args.provider
-      ?? (args.model?.includes(':') ? ModelIdentifier.tryParse(args.model)?.provider : undefined)
-      ?? parentProvider;
-    const explicitModel = normalizeStoredChildModelIdentifier(explicitModelProvider, args.model ?? null);
+      || getDefaultAIModel()
+      || 'alran-code:default';
+    const explicitModel = args.model ?? null;
     const model = explicitModel || defaultModel;
     const parsed = ModelIdentifier.tryParse(model);
     const provider = (args.provider ||

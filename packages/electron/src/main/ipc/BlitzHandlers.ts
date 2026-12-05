@@ -20,11 +20,6 @@ import { getDatabase } from '../database/initialize';
 import { getQueuedPromptsStore } from '../services/RepositoryManager';
 import { AISessionsRepository } from '@alran/runtime/storage/repositories/AISessionsRepository';
 import { ModelIdentifier, type AIProviderType } from '@alran/runtime/ai/server/types';
-import {
-  CLAUDE_CODE_VARIANT_VERSIONS,
-  CLAUDE_CODE_MODEL_LABELS,
-  type ClaudeCodeVariant,
-} from '@alran/runtime/ai/modelConstants';
 import { AnalyticsService } from '../services/analytics/AnalyticsService';
 import { archiveWorktree } from './WorktreeHandlers';
 import type { BlitzCreateResult, WorktreeCreateResult } from '../../shared/ipc/types';
@@ -39,20 +34,10 @@ const MAX_BLITZ_WORKTREES = 10;
  * cannot drift from the picker / session chrome labels.
  */
 function getBlitzSessionModelLabel(model: string): string {
-  const parsed = ModelIdentifier.tryParse(model);
-  if (parsed && parsed.provider === 'claude-code') {
-    const variant = parsed.baseVariant as ClaudeCodeVariant;
-    const label = CLAUDE_CODE_MODEL_LABELS[variant];
-    const version = CLAUDE_CODE_VARIANT_VERSIONS[variant];
-    if (label && version) return `${label} ${version}`;
-    return variant.charAt(0).toUpperCase() + variant.slice(1);
-  }
-
-  // For other providers, extract the model part
-  if (model.includes(':')) {
-    const [, modelPart] = model.split(':', 2);
-    return modelPart;
-  }
+  // Strip the provider namespace (`alran-code:`); Alran Code's own model ids
+  // keep their colons.
+  const separator = model.indexOf(':');
+  if (separator !== -1) return model.slice(separator + 1);
 
   return model;
 }

@@ -30,8 +30,7 @@ import {
   markInteractivePromptTerminalized,
   persistInteractivePromptTerminalResult,
 } from './askUserQuestionFallbackResolution';
-import { getSeenToolResultIds } from './claudeCliToolResultSeen';
-import { codexQuestionRecoveryId, deliverCodexQuestionAnswer, hasAnswer } from './codexQuestionDelivery';
+import { getSeenToolResultIds } from './toolResultSeen';
 import { hasOpenPrompts, isPromptOpen, resolvePrompt } from './openPromptRegistry';
 import { setSessionPendingPrompt } from './pendingPromptPersistence';
 import { logger } from '../../utils/logger';
@@ -120,9 +119,7 @@ export async function closeSupersededQuestions(snapshot: SupersedeSnapshot | nul
   try {
     const wasTracked = hasOpenPrompts(sessionId);
     for (const question of snapshot.questions) {
-      const closed = provider === 'openai-codex' && question.toolName === 'AskUserQuestion'
-        ? await supersedeCodexQuestion(sessionId, question.id)
-        : question.toolName === 'AskUserQuestion'
+      const closed = question.toolName === 'AskUserQuestion'
           ? await supersedeAskUserQuestion(sessionId, question.id, provider)
           : await supersedeRequestUserInput(sessionId, question.id, provider);
       (closed ? outcome.superseded : outcome.skipped).push(question.id);
@@ -153,24 +150,6 @@ export async function supersedeOpenQuestions(args: {
   return closeSupersededQuestions(await snapshotQuestionsToSupersede(args));
 }
 
-/**
- * Codex questions are owned by `codexQuestionTurns`, and `begin()` for this
- * turn already retired the old waiters, so the cancel goes through the same
- * delivery boundary an answer does. It writes the terminal row itself.
- */
-async function supersedeCodexQuestion(sessionId: string, questionId: string): Promise<boolean> {
-  // A queued recovery means the user answered and the continuation is waiting
-  // to run. Cancelling now would race it.
-  const queue = getQueuedPromptsStore();
-  const ids = [...new Set([questionId, ...getCodexToolLookupAliases(questionId)])];
-  for (const id of ids) {
-    if (await queue.get(codexQuestionRecoveryId(sessionId, id))) return false;
-  }
-  if (await hasAnswer(sessionId, questionId)) return false;
-  await deliverCodexQuestionAnswer(sessionId, questionId, { ...SUPERSEDED, answers: {} });
-  return true;
-}
-
 async function supersedeAskUserQuestion(sessionId: string, questionId: string, provider: string): Promise<boolean> {
   if (hasTerminalizedAskUserQuestion(sessionId, questionId)) return true;
   // An in-process SDK question still pending in its provider is closed by that
@@ -188,7 +167,7 @@ async function supersedeAskUserQuestion(sessionId: string, questionId: string, p
       ipcMain.emit(channel, null, { ...SUPERSEDED, questionId: waiterId, sessionId });
     }
   }
-  // A CLI waiter writes the terminal row during the emit (it marks the id
+  // A waiter writes the terminal row during the emit (it marks the id
   // synchronously); writing another would give the question two results.
   if (getSeenToolResultIds(sessionId).has(questionId)) {
     markInteractivePromptTerminalized(sessionId, questionId);

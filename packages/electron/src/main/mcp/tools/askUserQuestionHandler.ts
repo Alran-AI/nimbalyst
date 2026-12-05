@@ -1,4 +1,3 @@
-import { codexQuestionTurns } from "../../services/ai/codexQuestionTurns";
 import { BrowserWindow, ipcMain } from "electron";
 import { AgentMessagesRepository } from "@alran/runtime/storage/repositories/AgentMessagesRepository";
 import { AISessionsRepository } from "@alran/runtime/storage/repositories/AISessionsRepository";
@@ -6,7 +5,7 @@ import { getSessionStateManager } from "@alran/runtime/ai/server/SessionStateMan
 import { setSessionPendingPrompt } from "../../services/ai/pendingPromptPersistence";
 import { resolveToolUseIdFromMcpRequest } from "./codexToolCallResolver";
 import {
-  isClaudeCliSession,
+  needsSyntheticPromptRows,
   persistInteractivePromptToolResult,
 } from "./interactivePromptTranscript";
 import { applyInteractivePromptSettleTurnState } from "./interactivePromptSettleState";
@@ -38,7 +37,6 @@ export async function handleAskUserQuestion(
   request: any,
   extra?: InteractivePromptCallExtra
 ): Promise<McpToolResult> {
-  const questionTurn = codexQuestionTurns.current(sessionId);
   const typedArgs = args as
     | {
         questions?: Array<{
@@ -159,22 +157,7 @@ export async function handleAskUserQuestion(
   // motivates it, plus a duplicate question card. The settle still writes the
   // synthetic tool_result (below) to flip the widget to answered. `isCliSession`
   // is still needed by the settle path (CLI defers turn-state to the PID watcher).
-  const isCliSession = await isClaudeCliSession(sessionId);
-  const isCodex = sessionId
-    ? (await AISessionsRepository.get(sessionId))?.provider === "openai-codex"
-    : false;
-  if (isCodex && !questionTurn?.active) {
-    return {
-      content: [
-        {
-          type: "text",
-          text: "The owning turn ended before the question could wait for an answer.",
-        },
-      ],
-      isError: true,
-    };
-  }
-
+  const isCliSession = await needsSyntheticPromptRows(sessionId);
   // Update session status so all windows show the pending indicator
   if (sessionId) {
     getSessionStateManager()
@@ -227,7 +210,6 @@ export async function handleAskUserQuestion(
 
   return new Promise((resolve) => {
     let settled = false;
-    let unregisterTurn: (() => void) | undefined;
     let pollTimer: ReturnType<typeof setInterval> | null = null;
     let detachCall: (() => void) | null = null;
 
@@ -243,7 +225,6 @@ export async function handleAskUserQuestion(
       if (settled) return;
       settled = true;
       detachCall?.();
-      unregisterTurn?.();
       if (sessionId) clearLiveInteractivePrompt(sessionId);
 
       // The client walking away does not answer the question. Tear the waiter
@@ -263,9 +244,7 @@ export async function handleAskUserQuestion(
       // race the watcher's turn-ending 'idle' and stick the indicator on).
       if (
         sessionId &&
-        reason === "user-responded" &&
-        (!isCodex ||
-          (questionTurn?.active && !hasLiveInteractivePrompt(sessionId)))
+        reason === "user-responded"
       ) {
         void applyInteractivePromptSettleTurnState({
           sessionId,
@@ -411,24 +390,10 @@ export async function handleAskUserQuestion(
       settle(result, "ipc-fallback", settleReasonFromResponse(result));
     };
 
-    if (isCodex) {
-      unregisterTurn = codexQuestionTurns.register(
-        questionTurn,
-        questionId,
-        args,
-        {
-          answer: (result) => settle(result, "turn-owned"),
-          abandon: () =>
-            settle({ cancelled: true }, "turn-ended", "client-abandoned"),
-        }
-      );
-      if (settled) return;
-    } else {
-      ipcMain.once(questionResponseChannel, onQuestionIdResponse);
-      // `on`, not `once`: an ignored answer for another card must not take
-      // this question's fallback listener with it. Cleanup removes it.
-      ipcMain.on(fallbackSessionChannel, onSessionFallbackResponse);
-    }
+    ipcMain.once(questionResponseChannel, onQuestionIdResponse);
+    // `on`, not `once`: an ignored answer for another card must not take
+    // this question's fallback listener with it. Cleanup removes it.
+    ipcMain.on(fallbackSessionChannel, onSessionFallbackResponse);
 
     // #1341: keep the call off the client's idle watchdog while the question is
     // on screen, and settle as cancelled if the client gives up on it anyway --
@@ -444,7 +409,7 @@ export async function handleAskUserQuestion(
 
     // Database polling fallback: if the IPC path fails (e.g., transport issues),
     // poll for a response message written by the AIService answer handler.
-    if (sessionId && !isCodex) {
+    if (sessionId) {
       const POLL_INTERVAL = 1000;
       const MAX_POLL_TIME = 10 * 60 * 1000;
       const pollStart = Date.now();

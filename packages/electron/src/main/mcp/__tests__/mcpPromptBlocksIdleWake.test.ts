@@ -50,7 +50,7 @@ vi.mock("../tools/codexToolCallResolver", () => ({
   resolveToolUseIdFromMcpRequest: async () => null,
 }));
 vi.mock("../tools/interactivePromptTranscript", () => ({
-  isClaudeCliSession: async () => false,
+  needsSyntheticPromptRows: async () => false,
   persistInteractivePromptToolResult: async () => {},
 }));
 vi.mock("../tools/interactivePromptSettleState", () => ({

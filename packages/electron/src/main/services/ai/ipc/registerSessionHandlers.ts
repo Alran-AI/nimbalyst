@@ -2,7 +2,6 @@ import { warnIfUnpublished } from '@alran/runtime/sync/pushOutcome';
 import { TrayManager } from '../../../tray/TrayManager';
 import { safeHandle } from '../../../utils/ipcRegistry';
 import { logger } from '../../../utils/logger';
-import { getDefaultEffortLevel, getDefaultThinkingMode } from '../../../utils/store';
 import { FEATURES, FeatureUsageService } from '../../FeatureUsageService.ts';
 import { getSyncProvider } from '../../SyncManager';
 import { getPendingSubmissionStore } from '../../RepositoryManager';
@@ -14,7 +13,6 @@ import { isExtensionAgentProvider, resolveExtensionAgentRef } from '.././provide
 import { getLocalHostDeviceId, stampSessionHost } from '.././sessionHostAttribution';
 import { type AIServiceContext } from './AIServiceContext';
 import { ModelRegistry, ProviderFactory } from '@alran/runtime/ai/server';
-import { resolveEffortLevel, resolveThinkingMode } from '@alran/runtime/ai/server/effortLevels';
 import { type AIProviderType, type DocumentContext, type Message, type SessionType } from '@alran/runtime/ai/server/types';
 import * as fs from 'fs';
 import { remoteSessions } from '../remoteSessions';
@@ -105,18 +103,16 @@ export function registerSessionHandlers(ctx: AIServiceContext): void {
       model = await ModelRegistry.getDefaultModel(provider);
     }
 
-    // For claude-code, don't pass a model at all - let it handle its own selection
     const providerConfig: any = {
       maxTokens: ctx.getProviderSetting(provider, 'maxTokens'),
       temperature: ctx.getProviderSetting(provider, 'temperature')
     };
 
-    // Only add model to config if we have one and it's not claude-code
     if (model) {
       const modelForProvider = extractModelForProvider(model, provider);
       if (modelForProvider !== null) {
         providerConfig.model = modelForProvider;
-      } else if (provider !== 'claude-code') {
+      } else {
         // extractModelForProvider returned null (invalid model) - fall back to default
         const defaultModel = await ModelRegistry.getDefaultModel(provider);
         if (defaultModel) {
@@ -127,8 +123,8 @@ export function registerSessionHandlers(ctx: AIServiceContext): void {
           }
         }
       }
-    } else if (provider !== 'claude-code') {
-      // For other providers, fall back to settings
+    } else {
+      // Fall back to settings
       const settingsModel = ctx.getProviderSetting(provider, 'model');
       if (settingsModel) {
         const modelForProvider = extractModelForProvider(settingsModel, provider);
@@ -198,18 +194,12 @@ export function registerSessionHandlers(ctx: AIServiceContext): void {
       temperature: (session.providerConfig as any)?.temperature
     };
 
-    // Claude Code can use a dedicated API key, but must never use anthropic.
-    if (provider === 'claude-code') {
-      if (apiKey) {
-        initConfig.apiKey = apiKey;
-      }
-    } else {
+    if (apiKey) {
       initConfig.apiKey = apiKey;
     }
 
-    // Only skip explicit model assignment for claude-code (it manages variants internally)
-    // Check both session.model (set via UI) and providerConfig.model (set at creation)
-    if ((session.model || session.providerConfig?.model) && provider !== 'claude-code') {
+    // session.model (set via UI) wins over providerConfig.model (set at creation)
+    if (session.model || session.providerConfig?.model) {
       const fullModel = session.model || session.providerConfig?.model;
       if (fullModel) {
         const modelForProvider = extractModelForProvider(fullModel, provider);
@@ -227,7 +217,7 @@ export function registerSessionHandlers(ctx: AIServiceContext): void {
           }
         }
       }
-    } else if (provider !== 'claude-code') {
+    } else {
       // No model specified - get default
       const defaultModel = await ModelRegistry.getDefaultModel(provider);
       if (defaultModel) {
@@ -235,35 +225,6 @@ export function registerSessionHandlers(ctx: AIServiceContext): void {
         if (defaultModelForProvider !== null) {
           initConfig.model = defaultModelForProvider;
         }
-      }
-    }
-
-    // Add LMStudio-specific config
-    if (provider === 'lmstudio') {
-      const lmstudioSettings = ctx.getSettingsStore().get('providerSettings.lmstudio', {}) as any;
-      initConfig.baseUrl = lmstudioSettings.baseUrl || ctx.getSettingsStore().get('apiKeys.lmstudio_url', '') || 'http://127.0.0.1:8234';
-    }
-
-    // Pass through allowedTools and effort level settings for Claude Code
-    if (provider === 'claude-code') {
-      const providerSettings = ctx.getSettingsStore().get('providerSettings', {}) as any;
-      if (providerSettings?.['claude-code']?.allowedTools) {
-        initConfig.allowedTools = providerSettings['claude-code'].allowedTools;
-      }
-      // Effort level: explicit session value, else the app-wide default the
-      // selector displays (Opus 4.6 adaptive reasoning).
-      const effortLevel = resolveEffortLevel((session.metadata as any)?.effortLevel, getDefaultEffortLevel());
-      if (effortLevel) {
-        initConfig.effortLevel = effortLevel;
-      }
-      initConfig.thinkingMode = resolveThinkingMode((session.metadata as any)?.thinkingMode, getDefaultThinkingMode());
-    }
-
-    // Pass effort level for OpenAI Codex
-    if (provider === 'openai-codex') {
-      const effortLevel = resolveEffortLevel((session.metadata as any)?.effortLevel, getDefaultEffortLevel());
-      if (effortLevel) {
-        initConfig.effortLevel = effortLevel;
       }
     }
 

@@ -1,11 +1,8 @@
-import { claimExternalSessionForLocalExecution } from '../externalSessions/ExternalSessionService';
 import { warnIfUnpublished } from '@alran/runtime/sync/pushOutcome';
 import type { SessionChange } from '@alran/runtime/sync/types';
 import { sessionInbox } from './sessionInboxService';
-import { codexQuestionTurns } from './codexQuestionTurns';
 import { supersedeOpenQuestions } from './supersedeOpenQuestions';
 import { beginTurnSetup, TurnSetupCancelledError } from './turnSetupStages';
-import { canDispatchIntoDrain } from './drainFollowUp';
 import { publishTurnNotExecuting } from './turnExecutingSync';
 import { cancelUsageLimitResume, maybeScheduleUsageLimitResume } from './usageLimitAutoResume';
 /**
@@ -79,14 +76,12 @@ function resolveOpenCodeAgentRole(session: { provider?: string; metadata?: unkno
 }
 
 import { extractFilePath } from './tools/extractFilePath';
-import { geminiUsageService } from '../GeminiUsageService';
 import { SoundNotificationService } from '../SoundNotificationService';
 import { notificationService } from '../NotificationService';
 import { composeNotificationTitle } from '../../../shared/notificationTitle';
 import { logger } from '../../utils/logger';
 import { windowStates, findWindowByWorkspace } from '../../window/WindowManager';
 import { sessionFileTracker } from '../SessionFileTracker';
-import { codexEditWindowRegistry, shouldOpenCodexEditWindow } from '../CodexEditWindowRegistry';
 import { toolCallMatcher, unwrapShellCommand } from '../ToolCallMatcher';
 import { getGitOperationLogService } from '../GitOperationLogService';
 import { GitActivityBridge, bashCommandObservation } from './GitActivityBridge';
@@ -537,10 +532,6 @@ export class MessageStreamingHandler {
     // A workstream container only groups sessions; it has no agent of its own.
     if (session.sessionType === 'workstream') {
       throw new Error(`Cannot send a message to workstream ${sessionId}; start a session inside it instead`);
-    }
-
-    if (session.providerConfig && 'imported' in session.providerConfig && session.providerConfig.imported === true) {
-      await claimExternalSessionForLocalExecution(session.id);
     }
 
     const inputType = (documentContext as any)?.inputType as string | undefined;
@@ -1210,7 +1201,6 @@ export class MessageStreamingHandler {
         await stateManager.endSession(data.sessionId);
         // Stop file watcher - session is fully complete (teammates done)
         await this.svc.hooklessWatcher.stopForSession(data.sessionId);
-        codexEditWindowRegistry.clearSession(data.sessionId);
 
         // Play completion sound now that the session is truly done
         const soundService = SoundNotificationService.getInstance();
@@ -1238,7 +1228,6 @@ export class MessageStreamingHandler {
       logger.main.info(`[AIService] Sub-agent drain settled for session ${data.sessionId}, ending deferred session`);
       await stateManager.endSession(data.sessionId);
       await this.svc.hooklessWatcher.stopForSession(data.sessionId);
-      codexEditWindowRegistry.clearSession(data.sessionId);
 
       const soundService = SoundNotificationService.getInstance();
       soundService.playCompletionSound(workspacePath);
@@ -1344,13 +1333,11 @@ export class MessageStreamingHandler {
     });
 
     let inboxTurn: ReturnType<typeof sessionInbox.current>;
-    let questionTurn: ReturnType<typeof codexQuestionTurns.current>;
     const setup = beginTurnSetup(session.id, { submissionId: (documentContext as any)?.submissionId });
     try {
       this.turnsInFlight.set(session.id, (this.turnsInFlight.get(session.id) ?? 0) + 1);
       inboxTurn = ['claude-code', 'openai-codex'].includes(session.provider)
         ? await setup.stage('inbox', () => sessionInbox.begin(session.id, session.workspacePath ?? workspacePath)) : undefined;
-      questionTurn = session.provider === 'openai-codex' ? codexQuestionTurns.begin(session.id) : undefined;
       await setup.stage('supersede-questions', () => supersedeOpenQuestions({ sessionId: session.id, provider: session.provider, context: documentContext }));
       let fullResponse = '';
       let lastTextSection = '';  // Track text after the last tool call (for notifications)
@@ -1810,7 +1797,6 @@ export class MessageStreamingHandler {
 
           case 'tool_call':
             if (chunk.toolCall) {
-              await codexQuestionTurns.observe(questionTurn, chunk.toolCall);
               toolCallCount++;
               toolCalls.push(chunk.toolCall);
 
@@ -1868,50 +1854,10 @@ export class MessageStreamingHandler {
                     typeof (chunk.toolCall as any)?.toolUseId === 'string'
                       ? ((chunk.toolCall as any).toolUseId as string)
                       : undefined;
-                  const isCodexProvider = session.provider === 'openai-codex';
-                  const providerToolUseId = isCodexProvider
-                    ? chunkSyntheticToolUseId
-                    : (chunkSyntheticToolUseId ?? (typeof chunk.toolCall.id === 'string' ? chunk.toolCall.id : undefined));
-                  const toolUseId = providerToolUseId;
+                  const toolUseId = chunkSyntheticToolUseId
+                    ?? (typeof chunk.toolCall.id === 'string' ? chunk.toolCall.id : undefined);
 
-                  // Open / close a Codex edit attribution window for write-capable
-                  // tool calls on listener-backed transports. Watcher events that fire while a window is open
-                  // (or within a short post-close grace period) attribute to the
-                  // canonical synthetic edit-group ID instead of falling back to
-                  // ToolCallMatcher's fuzzy time heuristics. We deliberately
-                  // exclude command_execution per the Phase 2 scope decision.
                   const listenerAttributionDisabled = workspaceFileAttributionMode === 'disabled';
-                  if (isCodexProvider && !listenerAttributionDisabled && chunkSyntheticToolUseId && shouldOpenCodexEditWindow(chunk.toolCall.name)) {
-                    let codexTargetFilePath: string | null = null;
-                    const argsRecord = chunk.toolCall.arguments as Record<string, unknown> | undefined;
-                    if (argsRecord) {
-                      if (typeof argsRecord.file_path === 'string') codexTargetFilePath = argsRecord.file_path;
-                      else if (typeof argsRecord.filePath === 'string') codexTargetFilePath = argsRecord.filePath;
-                      else if (typeof argsRecord.targetFilePath === 'string') codexTargetFilePath = argsRecord.targetFilePath;
-                      else if (typeof argsRecord.path === 'string') codexTargetFilePath = argsRecord.path;
-                    }
-                    codexEditWindowRegistry.open({
-                      sessionId: session.id,
-                      editGroupId: chunkSyntheticToolUseId,
-                      toolName: chunk.toolCall.name,
-                      workspacePath: effectiveWorkspacePath,
-                      targetFilePath: codexTargetFilePath,
-                    });
-                    // A tool_call carrying a result is terminal -- close the
-                    // window so attribution stops claiming new watcher events
-                    // after the post-close grace period elapses.
-                    const hasResult = chunk.toolCall.result !== undefined && chunk.toolCall.result !== null;
-                    if (hasResult) {
-                      const resultObj = chunk.toolCall.result as Record<string, unknown> | string | undefined;
-                      const looksError = typeof resultObj === 'object' && resultObj !== null
-                        && (('success' in resultObj && (resultObj as Record<string, unknown>).success === false)
-                          || 'error' in resultObj);
-                      codexEditWindowRegistry.close(
-                        chunkSyntheticToolUseId,
-                        looksError ? 'error' : 'completed',
-                      );
-                    }
-                  }
 
                   // Recorded after worktree adoption above so the entry attaches
                   // to the repository the command actually targeted.
@@ -2270,7 +2216,6 @@ export class MessageStreamingHandler {
             break;
 
           case 'error':
-            await codexQuestionTurns.end(questionTurn);
             hadError = true;  // Mark that an error occurred to skip auto /context
             if (isClaudeCode) {
               console.error('[CLAUDE-CODE-SERVICE] ERROR FROM PROVIDER:', chunk.error || 'Unknown error');
@@ -2347,7 +2292,6 @@ export class MessageStreamingHandler {
 
           case 'complete':
             await sessionInbox.end(inboxTurn, !hadError);
-            await codexQuestionTurns.end(questionTurn);
             // if (isClaudeCode) {
             // }
             sawCompleteChunk = true;
@@ -2462,11 +2406,9 @@ export class MessageStreamingHandler {
               session.tokenUsage = updatedUsage;
             } else if (tokenUsage && session.provider !== 'claude-code') {
               // For non-claude-code providers, use tokenUsage from chunk
-              const isCodexProvider = session.provider === 'openai-codex';
               const reportsCurrentContext = agentCapabilitiesForProviderType(
                 session.provider,
               ).contextReporting === 'context-window';
-              const codexInitData = isCodexProvider ? (provider as any).getInitData?.() : null;
 
               // #914: only providers measured to report both a live fill and
               // denominator may populate currentContext. A catalog window by
@@ -2477,9 +2419,8 @@ export class MessageStreamingHandler {
 
               const updatedUsage = accumulateProviderTurnUsage(session.tokenUsage, {
                 usage: tokenUsage,
-                // Codex SDK turn.completed usage is cumulative for the provider thread.
-                threadCumulative: isCodexProvider,
-                isResumedThread: codexInitData?.isResumedThread === true,
+                threadCumulative: false,
+                isResumedThread: false,
                 reportsCurrentContext,
                 reportedContextWindow,
                 contextFillTokens,
@@ -2647,10 +2588,6 @@ export class MessageStreamingHandler {
                 // and wakes on the endSession below.
                 this.svc.requestQueueDrive(session.id, workspacePath, 'fifo-continuation');
               }
-            } else if (willResume && !hasTeammates && canDispatchIntoDrain(session.id)) {
-              // Answered, but a background task keeps the turn draining: a prompt
-              // queued earlier goes onto the live query instead of waiting for it.
-              this.svc.requestQueueDrive(session.id, workspacePath, 'drain-follow-up');
             }
             if (hasTeammates || willResume || queuedChainAlreadyActive || queuedContinuationScheduled) {
               const reason = hasTeammates
@@ -2820,17 +2757,6 @@ export class MessageStreamingHandler {
         }
       }
 
-      await codexQuestionTurns.end(questionTurn);
-
-      // A Gemini turn ran, so the Antigravity language server is up. Wake the
-      // usage poller, which deliberately never starts the server itself and so
-      // otherwise shows a muted chip forever. Fire-and-forget: a usage refresh
-      // must never delay or fail a turn.
-      if (session?.provider === 'antigravity-gemini-agent') {
-        void geminiUsageService.recordActivity().catch(() => {
-          /* usage display only */
-        });
-      }
 
       // A built-in provider can yield an in-band 'error' chunk and then return
       // normally instead of throwing (the Codex app-server transport catches
@@ -2854,7 +2780,6 @@ export class MessageStreamingHandler {
           await stateManager.updateActivity({ sessionId: session.id, status: 'error' });
           await stateManager.endSession(session.id);
           await this.svc.hooklessWatcher.stopForSession(session.id);
-          codexEditWindowRegistry.clearSession(session.id);
         } catch (settleErr) {
           logger.main.error('[AIService] Failed to settle unterminated provider error:', settleErr);
         }
@@ -2900,8 +2825,6 @@ export class MessageStreamingHandler {
       return { content: fullResponse };
     } catch (error) {
       await sessionInbox.end(inboxTurn, false).catch(err => logger.main.error('[AIService] Inbox retirement failed:', err));
-      const retirement = codexQuestionTurns.end(questionTurn);
-      void retirement.catch(err => logger.main.error('[AIService] Question recovery failed after stream error:', err));
       const errorTime = Date.now() - startTime;
       const isClaudeCode = session?.provider === 'claude-code';
       const logPrefix = isClaudeCode ? '[CLAUDE-CODE-SERVICE]' : '[AIService]';
@@ -2977,7 +2900,6 @@ export class MessageStreamingHandler {
           await stateManager.endSession(session.id);
           // Stop file watcher - session ended on error
           await this.svc.hooklessWatcher.stopForSession(session.id);
-          codexEditWindowRegistry.clearSession(session.id);
         }
 
         // Clear executing and pending prompt flags for mobile sync on error
@@ -3029,7 +2951,6 @@ export class MessageStreamingHandler {
       throw error;
     } finally {
       const inboxRetirement = sessionInbox.end(inboxTurn, false).catch(err => logger.main.error('[AIService] Inbox retirement failed:', err));
-      const questionRetirement = codexQuestionTurns.end(questionTurn);
       // First, and outside anything that can throw: a session that keeps
       // reporting itself alive after its turn died is worse than the bug this
       // ticker fixes, because nothing downstream will ever correct it. The
@@ -3039,7 +2960,7 @@ export class MessageStreamingHandler {
       const turnsLeft = (this.turnsInFlight.get(session.id) ?? 1) - 1;
       if (turnsLeft > 0) this.turnsInFlight.set(session.id, turnsLeft);
       else this.turnsInFlight.delete(session.id);
-      await Promise.all([questionRetirement, inboxRetirement]);
+      await inboxRetirement;
 
       // A cancelled turn or a provider that disconnected mid-command never sends
       // the completion, so anything still open here will never settle on its

@@ -20,12 +20,11 @@ import { resolvePromptTargets } from '../../mcp/tools/codexToolCallResolver';
 import {
   getRequestUserInputResponseChannel,
   getRequestUserInputFallbackResponseChannel,
-  getToolPermissionResponseChannel,
 } from '../../mcp/tools/interactiveToolHandlers';
 import { deliverMobilePromptResponse, resolveSessionProvider } from './MobilePromptDelivery';
 import { isInteractivePromptClosed } from './questionTerminalResultLookup';
 import { handleGitCommitResponse } from './MobileGitCommitResponse';
-import { buildToolPermissionResponseRecord } from './claudeCliToolPermission';
+import { buildToolPermissionResponseRecord } from './toolPermissionResponseRecord';
 import { findWindowByWorkspace } from '../../window/WindowManager';
 
 const log = logger.ai;
@@ -410,24 +409,7 @@ async function handleCancel(
     }
   };
 
-  // claude-code-cli is an external CLI process with NO in-process provider —
-  // abort it by sending Ctrl-C to the terminal PTY, mirroring the desktop
-  // `ai:cancelRequest` handler (AIService.ts).
-  const { providerType, provider } = await resolveSessionProvider(sessionId);
-  if (providerType === 'claude-code-cli') {
-    const { getTerminalSessionManager } = await import('../TerminalSessionManager');
-    const terminalManager = getTerminalSessionManager();
-    if (!terminalManager.isTerminalActive(sessionId)) {
-      log.warn('Mobile cancel: no active claude-code-cli terminal for session:', sessionId);
-      return;
-    }
-    await rollbackQueuedPrompts();
-    terminalManager.writeToTerminal(sessionId, '\x03');
-    log.info('Mobile cancel: sent Ctrl+C to CLI session', sessionId);
-    notifyAllWindows('ai:sessionCancelled', { sessionId });
-    return;
-  }
-
+  const { provider } = await resolveSessionProvider(sessionId);
   if (provider && 'abort' in provider) {
     log.info('Aborting session:', sessionId);
     await rollbackQueuedPrompts();
@@ -597,8 +579,6 @@ async function handleToolPermissionResponse(
   return await deliverMobilePromptResponse({
     promptType: 'tool_permission',
     sessionId,
-    // The MCP waiter (claude-code-cli PreToolUse path) keys on the canonical
-    // `tool-perm-…` id; provider-path sessions resolve via deliverToProvider.
     waiterIds: [promptId],
     deliverToProvider: (provider) => {
       if (!isToolPermissionProvider(provider)) {
@@ -607,14 +587,6 @@ async function handleToolPermissionResponse(
       }
       provider.resolveToolPermission(promptId, response, sessionId, 'mobile');
       return true;
-    },
-    mcpChannel: (sid, waiterId) => getToolPermissionResponseChannel(sid, waiterId),
-    ipcPayload: {
-      requestId: promptId,
-      sessionId,
-      decision: response.decision,
-      scope: response.scope,
-      respondedBy: 'mobile',
     },
     dbRecord: buildToolPermissionResponseRecord({
       requestId: promptId,

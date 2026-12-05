@@ -69,8 +69,7 @@ export function registerExtensionChatHandlers(ctx: AIServiceContext): void {
       temperature: ctx.getProviderSetting(provider, 'temperature'),
     };
 
-    // For non-claude-code providers, set the model in provider config
-    if (model && provider !== 'claude-code') {
+    if (model) {
       const modelForProvider = extractModelForProvider(model, provider);
       if (modelForProvider !== null) {
         providerConfig.model = modelForProvider;
@@ -176,44 +175,9 @@ export function registerExtensionChatHandlers(ctx: AIServiceContext): void {
 
   // Extension SDK: List available chat models
   safeHandle('extensions:ai-list-models', async () => {
-    const CHAT_PROVIDERS: AIProviderType[] = ['claude', 'openai', 'lmstudio'];
-    const providerSettings = ctx.getNormalizedProviderSettings() as any;
-    const globalApiKeys = getProviderCredentials().availableKeys();
-
-    const allModels: Array<{ id: string; name: string; provider: string }> = [];
-
-    for (const provider of CHAT_PROVIDERS) {
-      // Check if provider is enabled
-      const settings = providerSettings?.[provider];
-      if (settings && settings.enabled === false) continue;
-
-      const apiKey = provider === 'claude' ? globalApiKeys['anthropic']
-        : provider === 'openai' ? globalApiKeys['openai']
-        : undefined;
-      const baseUrl = provider === 'lmstudio' ? (ctx.getSettingsStore().get('apiKeys.lmstudio_url', '') as string || undefined) : undefined;
-
-      try {
-        // CHAT_PROVIDERS above is claude/openai/lmstudio -- none project-scoped.
-        const models = await ModelRegistry.getModelsForProvider(provider, undefined, apiKey, baseUrl);
-        const enabledModelIds = settings?.models as string[] | undefined;
-
-        for (const model of models) {
-          // If provider has specific model selections, filter to those
-          if (enabledModelIds && enabledModelIds.length > 0 && !enabledModelIds.includes(model.id)) {
-            continue;
-          }
-          allModels.push({
-            id: model.id,
-            name: model.name,
-            provider: model.provider,
-          });
-        }
-      } catch (err) {
-        // console.warn(`[AIService] Failed to list models for ${provider}:`, err);
-      }
-    }
-
-    return allModels;
+    // Extension chat completions ran on the direct-API chat providers, which
+    // Alran does not have: Alran Code is the only model access. No models.
+    return { success: true, models: [] };
   });
 
   // Extension SDK: Stateless chat completion (full response)
@@ -327,80 +291,11 @@ export function registerExtensionChatHandlers(ctx: AIServiceContext): void {
 }
 
 async function resolveExtensionChatProvider(
-  ctx: AIServiceContext,
-  event: Electron.IpcMainInvokeEvent,
-  options: { model?: string; maxTokens?: number; temperature?: number; responseFormat?: any }
+  _ctx: AIServiceContext,
+  _event: Electron.IpcMainInvokeEvent,
+  _options: { model?: string; maxTokens?: number; temperature?: number; responseFormat?: any }
 ): Promise<{ provider: AIProvider; providerConfig: ProviderConfig; providerType: AIProviderType; syntheticSessionId: string }> {
-  const CHAT_PROVIDERS: AIProviderType[] = ['claude', 'openai', 'lmstudio'];
-
-  // Determine provider from model ID or find first available
-  let providerType: AIProviderType | undefined;
-  let modelId: string | undefined;
-
-  if (options.model) {
-    const parsed = ModelIdentifier.tryParse(options.model);
-    if (parsed && CHAT_PROVIDERS.includes(parsed.provider as AIProviderType)) {
-      providerType = parsed.provider as AIProviderType;
-      modelId = parsed.model;
-    } else {
-      // Try to find this model across providers
-      for (const p of CHAT_PROVIDERS) {
-        const models = await ModelRegistry.getModelsForProvider(p, undefined);
-        if (models.some(m => m.id === options.model)) {
-          providerType = p;
-          modelId = options.model;
-          break;
-        }
-      }
-    }
-  }
-
-  if (!providerType) {
-    // Find first enabled chat provider
-    for (const p of CHAT_PROVIDERS) {
-      if (ctx.isProviderEnabledForWorkspace(p)) {
-        providerType = p;
-        break;
-      }
-    }
-  }
-
-  if (!providerType) {
-    throw new Error('No chat provider available. Enable Claude, OpenAI, or LM Studio in Settings > AI.');
-  }
-
-  // Get API key
-  const apiKey = ctx.getApiKeyForProvider(providerType);
-  if (providerType !== 'lmstudio' && !apiKey) {
-    throw new Error(`API key not configured for provider ${providerType}. Configure it in Settings > AI.`);
-  }
-
-  // Resolve model
-  if (!modelId) {
-    const defaultModel = await ModelRegistry.getDefaultModel(providerType);
-    const extracted = extractModelForProvider(defaultModel, providerType);
-    modelId = extracted || defaultModel;
-  }
-
-  const providerConfig: ProviderConfig = {
-    apiKey,
-    model: modelId,
-    maxTokens: options.maxTokens,
-    temperature: options.temperature,
-    responseFormat: options.responseFormat,
-    skipLogging: true,
-  };
-
-  // LM Studio needs baseUrl
-  if (providerType === 'lmstudio') {
-    providerConfig.baseUrl = ctx.getSettingsStore().get('apiKeys.lmstudio_url', '') as string || 'http://127.0.0.1:1234';
-  }
-
-  const syntheticSessionId = `ext-completion-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  const provider = ProviderFactory.createProvider(providerType, syntheticSessionId);
-  await provider.initialize(providerConfig);
-
-  return { provider, providerConfig, providerType, syntheticSessionId };
+  throw new Error('Chat completions for extensions are not available in Alran: there is no chat model provider, only the Alran Code agent.');
 }
 
 /**

@@ -39,19 +39,6 @@ import { promises as fs, existsSync } from 'fs';
 import os from 'os';
 import { ShellDetector, type ShellInfo } from './ShellDetector';
 import { getEnhancedPath } from './shellEnvironment';
-import type { ClaudeCliSpawnConfig } from './ai/claudeCliSpawnConfig';
-import {
-  watchClaudePidState,
-  readClaudePidTurnState,
-  type ClaudeTurnState,
-  type ParsedClaudePidFile,
-} from './ai/claudeCliPidState';
-import {
-  escalateClaudeCliInterrupt,
-  type ClaudeCliInterruptResult,
-} from './ai/claudeCliInterrupt';
-import { detectCliPickerInChunk } from './ai/claudeCliInteractiveCommands';
-import { broadcastClaudeCliRevealTerminal } from './ai/claudeCliRevealTerminal';
 import type { TerminalOutputState } from './terminalText';
 import {
   getTerminalInstance,
@@ -148,7 +135,7 @@ export interface ProcessTerminalOptions {
   executable: string;
   args: string[];
   env: NodeJS.ProcessEnv;
-  /** Name stored as the terminal's shell name (`claude`, `run`, ...). */
+  /** Name stored as the terminal's shell name (`run`, ...). */
   shellName: string;
   /** Stored on the synthetic ShellInfo; identifies what kind of process this is. */
   provider?: string;
@@ -900,8 +887,7 @@ export class TerminalSessionManager {
    * Wire a freshly-spawned PTY-backed terminal into the manager: stream output
    * to windows, track CWD / command-running state via OSC sequences, persist
    * scrollback, and handle exit. Shared by the shell terminal (createTerminal)
-   * and the genuine `claude` CLI terminal (createClaudeCliTerminal); the
-   * behavior for shell terminals must remain identical to before the extraction.
+   * and process terminals (createProcessTerminal).
    */
   private async registerTerminalProcess(
     terminalId: string,
@@ -978,100 +964,9 @@ export class TerminalSessionManager {
   }
 
   /**
-   * Spawn the genuine `claude` CLI (NIM-806, Phase 1) as a PTY-backed terminal,
-   * reusing the exact same output / persist / exit wiring as a shell terminal.
-   *
-   * Unlike a shell terminal, there is NO shell bootstrap, history-file
-   * injection, or OSC rc-file: the CLI owns its own interactive TUI. The
-   * `{ executable, args, env }` is built upstream by `buildClaudeCliSpawnConfig`
-   * (which already strips ANTHROPIC_API_KEY and wires the observation `extraEnv`);
-   * this method only spawns and wires.
-   *
-   * @param terminalId Alran session id (allocated BEFORE launch so the
-   *   sessionId-bearing MCP config reaches the CLI — see ClaudeCliSessionLauncher).
-   */
-  async createClaudeCliTerminal(
-    terminalId: string,
-    options: {
-      cwd: string;
-      spawnConfig: ClaudeCliSpawnConfig;
-      workspacePath?: string;
-      cols?: number;
-      rows?: number;
-      /**
-       * Turn-state callback driven by the CLI's `~/.claude/sessions/{pid}.json`
-       * file (busy→running, idle→idle, waiting→waiting_for_input). Wired by the
-       * launcher to `SessionStateManager`. The watcher is torn down on exit.
-       */
-      onTurnState?: (state: ClaudeTurnState, parsed: ParsedClaudePidFile | null) => void;
-      /**
-       * Extra teardown to run when the PTY exits — e.g. stopping the per-session
-       * proxy observation backend (NIM-806, Phase 3). Composed with the
-       * PID-watcher cleanup into the single `cleanup` hook.
-       */
-      onExit?: (exitCode: number) => void;
-    }
-  ): Promise<void> {
-    if (this.terminals.has(terminalId)) {
-      console.log(`[TerminalSessionManager] Claude CLI terminal ${terminalId} already exists`);
-      return;
-    }
-
-    const { spawnConfig } = options;
-
-    // NIM-810 (secondary detection): sniff the raw PTY stream for a native picker
-    // rendering and ask the renderer to reveal the drawer. Best-effort net behind
-    // input-side detection — catches model-initiated / directly-typed pickers.
-    // Throttled because a picker redraws on every keypress; reveal is idempotent.
-    let lastPickerRevealAt = 0;
-    const sniffPicker = (data: string) => {
-      if (!detectCliPickerInChunk(data)) return;
-      const now = Date.now();
-      if (now - lastPickerRevealAt < 1500) return;
-      lastPickerRevealAt = now;
-      broadcastClaudeCliRevealTerminal({ sessionId: terminalId, interactive: true, source: 'output' });
-    };
-
-    // Drive turn-level state off the CLI's PID file. node-pty's `pid` is the
-    // spawned `claude` process, which is the pid the CLI writes its state file
-    // under (`~/.claude/sessions/{pid}.json`). Torn down on exit.
-    let stopPidWatcher: (() => void) | undefined;
-    let exited = false;
-    const onExit = options.onExit;
-
-    const pid = await this.createProcessTerminal(terminalId, {
-      cwd: options.cwd,
-      executable: spawnConfig.executable,
-      args: spawnConfig.args,
-      env: spawnConfig.env as NodeJS.ProcessEnv,
-      shellName: 'claude',
-      provider: 'claude-code-cli',
-      workspacePath: options.workspacePath,
-      cols: options.cols,
-      rows: options.rows,
-      onData: sniffPicker,
-      // Compose the PID-watcher teardown with any caller teardown (proxy stop).
-      onExit: (exitCode) => {
-        exited = true;
-        stopPidWatcher?.();
-        onExit?.(exitCode);
-      },
-    });
-
-    // A CLI that exited while it was being registered has nothing to watch.
-    if (options.onTurnState && typeof pid === 'number' && !exited) {
-      stopPidWatcher = watchClaudePidState({
-        pid,
-        onTurnState: options.onTurnState,
-      });
-    }
-  }
-
-  /**
    * Spawn one specific executable as a PTY-backed terminal, with the same
-   * output / scrollback / exit wiring as a shell terminal. The genuine `claude`
-   * CLI and extension command terminals (`ctx.services.terminals`) both come
-   * through here.
+   * output / scrollback / exit wiring as a shell terminal. Extension command
+   * terminals (`ctx.services.terminals`) come through here.
    *
    * Unlike a shell terminal there is no shell bootstrap, history file or OSC
    * rc-file: the process owns its own terminal. The caller builds the full
@@ -1169,55 +1064,6 @@ export class TerminalSessionManager {
    */
   isTerminalActive(sessionId: string): boolean {
     return this.terminals.has(sessionId);
-  }
-
-  /**
-   * One-shot LIVE turn state for a Claude CLI session, read straight from the
-   * PID file (NIM-821). SessionStateManager's status is updated asynchronously
-   * from the PID watcher, so callers deciding "is the CLI idle right now?"
-   * (e.g. the queued-prompt idle-kick) must not trust that snapshot — a prompt
-   * queued in the update gap would never flush. null = unknown (no terminal,
-   * no pid, or unreadable file).
-   */
-  async getClaudeCliLiveTurnState(sessionId: string): Promise<ClaudeTurnState | null> {
-    const terminal = this.terminals.get(sessionId);
-    if (!terminal || typeof terminal.pty.pid !== 'number') return null;
-    return readClaudePidTurnState({ pid: terminal.pty.pid });
-  }
-
-  /** Sessions with an interrupt escalation currently in flight (NIM-814). */
-  private claudeCliInterruptsInFlight = new Set<string>();
-
-  /**
-   * Stop a Claude CLI turn with escalation (NIM-814): Ctrl-C, then a second
-   * Ctrl-C, then SIGINT — re-checking the PID-file turn state between steps. A
-   * repeat press while an escalation is in flight just re-delivers Ctrl-C
-   * (harmless) instead of stacking timers.
-   */
-  async interruptClaudeCliTurn(
-    sessionId: string
-  ): Promise<{ success: boolean; resolvedAfter?: ClaudeCliInterruptResult['resolvedAfter'] }> {
-    const terminal = this.terminals.get(sessionId);
-    if (!terminal) {
-      console.warn(`[TerminalSessionManager] Cannot interrupt ${sessionId}: terminal not found`);
-      return { success: false };
-    }
-    if (this.claudeCliInterruptsInFlight.has(sessionId)) {
-      terminal.pty.write('\x03');
-      return { success: true };
-    }
-    this.claudeCliInterruptsInFlight.add(sessionId);
-    try {
-      const result = await escalateClaudeCliInterrupt({
-        write: (data) => terminal.pty.write(data),
-        kill: (signal) => terminal.pty.kill(signal),
-        readTurnState: () => readClaudePidTurnState({ pid: terminal.pty.pid }),
-        log: (message) => console.log(`[TerminalSessionManager] interrupt ${sessionId}: ${message}`),
-      });
-      return { success: true, resolvedAfter: result.resolvedAfter };
-    } finally {
-      this.claudeCliInterruptsInFlight.delete(sessionId);
-    }
   }
 
   /**

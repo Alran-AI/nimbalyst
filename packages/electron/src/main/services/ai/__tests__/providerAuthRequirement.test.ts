@@ -1,10 +1,8 @@
 // @vitest-environment node
 /**
- * Guards the bug where `grok-build` and `cursor-agent` were wired into the
- * provider factory, model registry, and settings panels but missed by the
- * auth switch on the send path, so every send died with "Unknown provider".
- * `SessionData.provider` is `AIProviderType | string`, so TypeScript could not
- * catch the omission at the call site — this test covers what the cast hides.
+ * `SessionData.provider` is `AIProviderType | string`, so TypeScript cannot
+ * catch a provider missing from the auth switch at the call site; this test
+ * covers what the cast hides.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -19,15 +17,8 @@ describe('resolveProviderAuthRequirement', () => {
     expect(unresolved).toEqual([]);
   });
 
-  it('does not require a host API key for CLI-login agents', () => {
-    for (const provider of ['grok-build', 'cursor-agent', 'antigravity-gemini-agent'] as const) {
-      expect(resolveProviderAuthRequirement(provider)?.requiresApiKey).toBe(false);
-    }
-  });
-
-  it('still requires a key for the direct-API providers', () => {
-    expect(resolveProviderAuthRequirement('claude')?.requiresApiKey).toBe(true);
-    expect(resolveProviderAuthRequirement('openai')?.requiresApiKey).toBe(true);
+  it('does not require a host API key for Alran Code, which signs in on its own', () => {
+    expect(resolveProviderAuthRequirement('alran-code')?.requiresApiKey).toBe(false);
   });
 
   it('returns null for a provider id that is not built in', () => {

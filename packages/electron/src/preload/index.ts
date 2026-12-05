@@ -33,15 +33,6 @@ import type {
   FeedbackRequestServiceTarget,
 } from '../shared/feedbackRequest.ts';
 import type { TutorialEntryPoint, TutorialStartResult, TutorialStatusResult } from '../shared/tutorial.ts';
-import type {
-  OpenCodeModelCatalogIpcResponse,
-  OpenCodeModelCatalogRefreshRequest,
-  OpenCodeModelCatalogRequest,
-} from '../shared/openCodeModelCatalog.ts';
-import type {
-  OpenCodeAgentCatalogIpcResponse,
-  OpenCodeAgentCatalogRequest,
-} from '../shared/openCodeAgentCatalog.ts';
 
 type StytchAuthFlowOptions = {
   intent: 'sign-in' | 'add-account' | 'reauth';
@@ -607,11 +598,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   getAISettings: () => ipcRenderer.invoke('ai:getSettings'),
   saveAISettings: (settings: any) => ipcRenderer.invoke('ai:saveSettings', settings),
-  testAIConnection: (provider: 'claude' | 'claude-code' | 'openai' | 'lmstudio') => ipcRenderer.invoke('ai:testConnection', provider),
+  testAIConnection: (provider: 'alran-code') => ipcRenderer.invoke('ai:testConnection', provider),
   getAIModels: () => ipcRenderer.invoke('ai:getModels'),
   // Aliases for consistency with component naming
   aiGetSettings: () => ipcRenderer.invoke('ai:getSettings'),
-  aiGetHeadlessAgentAvailability: () => ipcRenderer.invoke('ai:getHeadlessAgentAvailability'),
   aiSaveSettings: (settings: any) => ipcRenderer.invoke('ai:saveSettings', settings),
   aiTestConnection: (provider: string, workspacePath?: string) =>
     ipcRenderer.invoke('ai:testConnection', provider, workspacePath),
@@ -619,18 +609,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   aiGetAllModels: () => ipcRenderer.invoke('ai:getAllModels'),
   aiClearModelCache: () => ipcRenderer.invoke('ai:clearModelCache'),
   aiRefreshSessionProvider: (sessionId: string) => ipcRenderer.invoke('ai:refreshSessionProvider', sessionId),
-  openCodeModelCatalogGet: (
-    request: OpenCodeModelCatalogRequest
-  ): Promise<OpenCodeModelCatalogIpcResponse> =>
-    ipcRenderer.invoke('opencode-model-catalog:get', request),
-  openCodeModelCatalogRefresh: (
-    request: OpenCodeModelCatalogRefreshRequest
-  ): Promise<OpenCodeModelCatalogIpcResponse> =>
-    ipcRenderer.invoke('opencode-model-catalog:refresh', request),
-  openCodeAgentCatalogGet: (
-    request: OpenCodeAgentCatalogRequest
-  ): Promise<OpenCodeAgentCatalogIpcResponse> =>
-    ipcRenderer.invoke('opencode-agent-catalog:get', request),
 
   // Per-session MCP status (NIM-2272). Pull for first render, push for live
   // transitions — the push listener only exists once a message has been sent.

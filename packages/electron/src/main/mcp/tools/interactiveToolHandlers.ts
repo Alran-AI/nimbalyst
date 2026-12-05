@@ -15,23 +15,13 @@ import {
   resolveToolUseIdFromMcpRequest,
 } from "./codexToolCallResolver";
 import {
-  isClaudeCliSession,
+  needsSyntheticPromptRows,
   persistInteractivePromptToolUse,
   persistInteractivePromptToolResult,
 } from "./interactivePromptTranscript";
 import { applyInteractivePromptSettleTurnState } from "./interactivePromptSettleState";
-import { markToolResultPersisted } from "../../services/ai/claudeCliToolResultSeen";
-import {
-  resolveClaudeCliToolPermission,
-  normalizeToolPermissionAnswer,
-  type ToolPermissionAnswer,
-} from "../../services/ai/claudeCliToolPermission";
-import {
-  isPatternApproved,
-  markPatternApproved,
-} from "../../services/ai/claudeCliPermissionCache";
-import { broadcastMessageLogged } from "../../services/ai/claudeCliUserPromptLog";
 import { ClaudeSettingsManager } from "../../services/ClaudeSettingsManager";
+import { markToolResultPersisted } from "../../services/ai/toolResultSeen";
 import { getPermissionService } from "../../services/PermissionService";
 import { SessionCommitService } from "../../services/SessionCommitService";
 import { resolveGitCommitProposalTarget } from "../../services/gitCommitProposalTarget";
@@ -212,207 +202,6 @@ type McpToolResult = {
   content: Array<{ type: string; text: string }>;
   isError: boolean;
 };
-
-/** IPC channel the renderer's ToolPermission answer is routed onto (per request). */
-export function getToolPermissionResponseChannel(
-  sessionId: string | undefined,
-  requestId: string,
-): string {
-  return `tool-permission-response:${sessionId || "unknown"}:${requestId}`;
-}
-
-/**
- * Block until the ToolPermission widget answer arrives over IPC (desktop fast
- * path). A long max-wait fails CLOSED (deny) so a forgotten prompt can't wedge
- * the CLI forever. Mobile responses arrive by sync and are persisted as
- * permission_response rows, so poll the DB as the durable fallback.
- */
-function waitForToolPermissionAnswer(
-  sessionId: string,
-  requestId: string,
-  signal?: InteractivePromptCallExtra['signal'],
-): Promise<ToolPermissionAnswer> {
-  const channel = getToolPermissionResponseChannel(sessionId, requestId);
-  console.log(
-    `[MCP Server] ToolPermission waiting for response: requestId=${requestId}, sessionId=${sessionId}`,
-  );
-  return new Promise<ToolPermissionAnswer>((resolve) => {
-    let settled = false;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    let pollTimer: ReturnType<typeof setInterval> | null = null;
-    let detachCall: (() => void) | null = null;
-
-    const settle = (answer: ToolPermissionAnswer, source: string) => {
-      if (settled) return;
-      settled = true;
-      detachCall?.();
-      if (timer) clearTimeout(timer);
-      if (pollTimer) clearInterval(pollTimer);
-      ipcMain.removeListener(channel, onResponse);
-      console.log(
-        `[MCP Server] ToolPermission settled via ${source}: requestId=${requestId}, decision=${answer.decision}`,
-      );
-      resolve(answer);
-    };
-
-    const onResponse = (_event: unknown, payload: any) => {
-      settle(normalizeToolPermissionAnswer(payload), "ipc");
-    };
-
-    ipcMain.once(channel, onResponse);
-
-    // NIM-2607: when the CLI that asked for this permission goes away, the
-    // request socket closes. Settle the waiter fail-closed rather than leaving
-    // an approval surface up whose "Allow" would answer nobody.
-    detachCall = attachInteractivePromptCall({
-      request: undefined,
-      extra: { signal },
-      toolName: 'ToolPermission',
-      onAbort: () =>
-        settle(
-          { decision: 'deny', scope: 'once', cancelled: true, unansweredReason: 'client-abort' },
-          'client-abort',
-        ),
-    });
-
-    const POLL_INTERVAL = 1000;
-    pollTimer = setInterval(async () => {
-      if (settled) return;
-      try {
-        const answer = await findToolPermissionResponse(sessionId, requestId);
-        if (answer) settle(answer, "db-poll");
-      } catch {
-        // Database fallback is best-effort; the timeout still fail-closes.
-      }
-    }, POLL_INTERVAL);
-
-    const MAX_WAIT = 10 * 60 * 1000;
-    timer = setTimeout(() => {
-      console.warn(
-        `[MCP Server] ToolPermission timed out (deny): requestId=${requestId}`,
-      );
-      settle(
-        { decision: "deny", scope: "once", cancelled: true, unansweredReason: "timeout" },
-        "timeout",
-      );
-    }, MAX_WAIT);
-  });
-}
-
-/**
- * NIM-806 Phase 4 (Direction A): render a Alran ToolPermission widget for a
- * genuine claude-code-cli tool that needs approval, and return the decision.
- *
- * The CLI reaches this via its `PreToolUse` permission hook → Alran's local
- * `/permission` endpoint (httpServer) → here. (We originally targeted
- * `--permission-prompt-tool`, but that flag is silently ignored by the
- * interactive CLI; the PreToolUse hook is the mechanism that works interactively.)
- *
- * We render the real ToolPermission widget inline (synthetic
- * `alran_tool_use`/`tool_result` rows — the external CLI never writes to
- * ai_agent_messages) and return `{behavior:'allow'|'deny'}` in the MCP-result
- * shape; the endpoint maps that to the hook's permissionDecision. All Electron/IPC
- * I/O is supplied here; the decision logic lives in the pure, unit-tested
- * `resolveClaudeCliToolPermission`.
- */
-export async function handleToolPermission(
-  args: any,
-  sessionId: string | undefined,
-  workspacePath: string | undefined,
-  _request: any,
-  extra?: InteractivePromptCallExtra,
-): Promise<McpToolResult> {
-  if (!sessionId) {
-    return {
-      content: [
-        {
-          type: "text",
-          text: JSON.stringify({ behavior: "deny", message: "No session for permission request" }),
-        },
-      ],
-      isError: false,
-    };
-  }
-
-  const isCliSession = await isClaudeCliSession(sessionId);
-
-  let sessionTitle = "AI Session";
-  try {
-    const session = await AISessionsRepository.get(sessionId);
-    if (session?.title) sessionTitle = session.title;
-  } catch {
-    // default title
-  }
-
-  return resolveClaudeCliToolPermission(
-    { args, sessionId, workspacePath },
-    {
-      isPatternApproved,
-      markPatternApproved,
-      // Workspace mode (allow-all / bypass-all) auto-approves without a widget,
-      // mirroring the SDK path — the hook bypasses the CLI's own mode handling.
-      getPermissionMode: (wp) => (wp ? getPermissionService().getPermissionMode(wp) : null),
-      // Honor patterns saved via "Always" (and explicit denies) across sessions.
-      getAllowDenyLists: async (wp) => {
-        if (!wp) return { allow: [], deny: [] };
-        try {
-          const eff = await ClaudeSettingsManager.getInstance().getEffectiveSettings(wp);
-          return { allow: eff.permissions.allow ?? [], deny: eff.permissions.deny ?? [] };
-        } catch {
-          return { allow: [], deny: [] };
-        }
-      },
-      makeRequestId: () =>
-        `tool-perm-${sessionId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      persistToolUse: async ({ sessionId: sid, toolUseId, input }) => {
-        await persistInteractivePromptToolUse({
-          sessionId: sid,
-          toolUseId,
-          toolName: "ToolPermission",
-          input,
-        });
-        // The permission-prompt call is the CLI's own mechanism — it is NOT in
-        // the model's streamed tool_use, so the proxy never broadcasts a reload
-        // for it. Broadcast ourselves so the widget renders promptly.
-        broadcastMessageLogged(sid, workspacePath ?? "");
-      },
-      persistToolResult: async ({ sessionId: sid, toolUseId, result, isError }) => {
-        await persistInteractivePromptToolResult({ sessionId: sid, toolUseId, result, isError });
-        broadcastMessageLogged(sid, workspacePath ?? "");
-      },
-      waitForAnswer: ({ sessionId: sid, requestId }) =>
-        waitForToolPermissionAnswer(sid, requestId, extra?.signal),
-      setWaitingStatus: (sid) => {
-        getSessionStateManager()
-          .updateActivity({ sessionId: sid, status: "waiting_for_input" })
-          .catch((err) => {
-            console.error("[MCP Server] Failed to set waiting_for_input for tool permission:", err);
-          });
-      },
-      applySettle: (sid) => {
-        void applyInteractivePromptSettleTurnState({
-          sessionId: sid,
-          isCliSession,
-          stateManager: getSessionStateManager(),
-        }).catch(() => {});
-        // Symmetric with notifyBlocked below.
-        void setSessionPendingPrompt(sid, false);
-      },
-      savePattern: async (wp, pattern) => {
-        await ClaudeSettingsManager.getInstance().addAllowedTool(wp, pattern);
-      },
-      notifyBlocked: ({ sessionId: sid, workspacePath: wp }) => {
-        notificationService.showBlockedNotification(sid, sessionTitle, "permission", wp ?? "");
-        // A permission prompt blocks the session exactly like a question does.
-        // This previously only told the tray, so the sidebar and mobile showed a
-        // CLI session waiting on a permission as merely running -- the mirror of
-        // the AskUserQuestion gap. Persisting also notifies the tray.
-        void setSessionPendingPrompt(sid, true);
-      },
-      log: (m) => console.log(`[MCP Server] ${m}`),
-    },
-  );
-}
 
 /**
  * Record an approved commit against the session's tracker items.
@@ -1432,7 +1221,7 @@ export async function handleRequestUserInput(
   // landed ~before the proxy turn's text → widget rendered above its motivating
   // text + a duplicate card. Settle still writes the synthetic tool_result.
   // `isCliSession` is still needed by the settle path.
-  const isCliSession = sessionId ? await isClaudeCliSession(sessionId) : false;
+  const isCliSession = sessionId ? await needsSyntheticPromptRows(sessionId) : false;
 
   // Notify renderer so the widget can pick up the prompt data immediately
   // (used for voice forwarding -- the widget itself reads from the tool call).
@@ -1553,13 +1342,11 @@ export async function handleRequestUserInput(
       // the input mode again on remount. The SDK's later real tool_result is
       // an idempotent re-update on the same row, so duplicates are harmless.
       if (sessionId && terminalize) {
-        // Mark before the write so the CLI proxy's continuation-body scrape skips
-        // this same tool_use_id (NIM-806 Defect B).
         markToolResultPersisted(sessionId, promptId);
         try {
           await AgentMessagesRepository.create({
             sessionId,
-            source: "claude-code",
+            source: "alran-code",
             direction: "output",
             createdAt: new Date(respondedAt),
             content: JSON.stringify({

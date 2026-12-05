@@ -7,7 +7,6 @@
  */
 import * as path from 'path';
 import { dialog, BrowserWindow } from 'electron';
-import { ClaudeCodeProvider } from '@alran/runtime/ai/server';
 import { getPermissionService, resolveWorkspacePathForPermissions } from '../services/PermissionService';
 import { ClaudeSettingsManager } from '../services/ClaudeSettingsManager';
 import { logger } from '../utils/logger';
@@ -42,10 +41,6 @@ function broadcastPermissionChange(workspacePath: string): void {
       window.webContents.send('permissions:changed', { workspacePath: projectPath });
     }
   }
-
-  void ClaudeCodeProvider.applyPermissionChange().catch((error) => {
-    logger.main.error('[PermissionHandlers] Failed to apply permission change to running sessions:', error);
-  });
 }
 
 export function registerPermissionHandlers(): void {

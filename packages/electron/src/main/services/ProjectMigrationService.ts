@@ -19,7 +19,6 @@ import { logger } from '../utils/logger';
 import { findWindowByWorkspace } from '../window/WindowManager';
 import type { AppDatabase } from '../database/PGLiteDatabaseWorker';
 import { database } from '../database/PGLiteDatabaseWorker';
-import { encodeWorkspaceDir } from './ClaudeCodeSessionScanner';
 import { createGit } from './gitClient';
 import { clearProjectMoving, isProjectMoving, markProjectMoving } from './projectMoveRegistry';
 import { sanitizeGitRepositoryEnv } from './gitRepositoryEnv';
@@ -30,7 +29,6 @@ import {
   invalidateWorkspaceStoreCache,
   store as appStore,
 } from '../utils/store';
-import { resolveClaudeConfigDir } from '../utils/claudeConfigDir';
 
 // Re-export the workspace key generation logic
 function workspaceKey(workspacePath: string): string {
@@ -268,32 +266,20 @@ export class ProjectMigrationService {
         }
       }
 
-      // Step 3: Rename Claude Code session directories (worktree sessions run
-      // with the worktree as cwd, so each has its own directory)
-      const claudeProjectsDir = path.join(resolveClaudeConfigDir(), 'projects');
-      for (const pair of pairs) {
-        const from = path.join(claudeProjectsDir, encodeWorkspaceDir(pair.oldPath));
-        const to = path.join(claudeProjectsDir, encodeWorkspaceDir(pair.newPath));
-        if (existsSync(from) && !existsSync(to)) {
-          await fs.rename(from, to);
-          renamed.push({ from, to });
-        }
-      }
-
-      // Step 4: Update database tables
+      // Step 3: Update database tables
       onProgress?.('database');
       logger.main.info('[ProjectMigration] Updating database records...');
       for (const pair of pairs) {
         await this.migrateDatabase(pair.oldPath, pair.newPath);
       }
 
-      // Step 5: Migrate workspace settings and recent workspaces
+      // Step 4: Migrate workspace settings and recent workspaces
       for (const pair of pairs) {
         await this.migrateWorkspaceSettings(pair.oldPath, pair.newPath);
       }
       this.updateRecentWorkspaces(oldPath, newPath);
 
-      // Step 6: Relink git worktrees. The move itself succeeded; a repair
+      // Step 5: Relink git worktrees. The move itself succeeded; a repair
       // failure is reported as a warning so the user can run it by hand.
       onProgress?.('repairing-worktrees');
       const warnings = await this.repairWorktrees(newPath);
