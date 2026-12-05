@@ -136,6 +136,7 @@ describe('settings route registry', () => {
     (globalThis as { ALRAN_WEB_CAPABILITIES?: Record<string, boolean> }).ALRAN_WEB_CAPABILITIES = { nimbalystCollab: false };
     try {
       expect(getSettingsRoutesForScope('account', context).map((route) => route.id)).toEqual(['account']);
+      expect(getSettingsRoutesForScope('application', context).map((route) => route.id)).not.toContain('cloudflare-sandboxes');
     } finally {
       delete (globalThis as { ALRAN_WEB_CAPABILITIES?: unknown }).ALRAN_WEB_CAPABILITIES;
     }

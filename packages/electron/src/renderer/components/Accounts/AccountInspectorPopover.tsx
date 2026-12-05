@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import { hasCapability } from '../../utils/webCapabilities';
+import React, { useEffect, useState } from 'react';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import {
   FloatingPortal,
@@ -108,8 +109,21 @@ export function AccountInspectorPopover({
   // The active account is the sync account (matches the gutter avatar), falling
   // back to the first signed-in account.
   const activeAccount = accounts.find((account) => account.isSyncAccount) ?? accounts[0] ?? null;
-  const email = activeAccount?.email ?? activeAccount?.personalOrgId ?? null;
-  const expired = activeAccount?.sessionStatus === 'expired';
+  // Without Nimbalyst collaboration (Alran on the Ottili Platform) the account is the Platform
+  // member this instance belongs to; organizations and mobile sync do not exist there.
+  const collab = hasCapability('nimbalystCollab');
+  const [platformLabel, setPlatformLabel] = useState<string | null>(null);
+  useEffect(() => {
+    if (collab) return;
+    let alive = true;
+    window.electronAPI.account.getState().then((state) => {
+      if (!alive || !state.member) return;
+      setPlatformLabel(state.profile?.displayName ?? state.member.displayName ?? state.member.subjectId);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [collab]);
+  const email = collab ? (activeAccount?.email ?? activeAccount?.personalOrgId ?? null) : platformLabel;
+  const expired = collab && activeAccount?.sessionStatus === 'expired';
   const orgRow = resolveAccountOrgRow({ projectOrg, projectOrgLoading });
 
   return (
@@ -207,7 +221,7 @@ export function AccountInspectorPopover({
             <span className="min-w-0 flex-1 truncate text-sm font-medium">{orgRow.org.name}</span>
             <MaterialSymbol icon="chevron_right" size={18} className="text-[var(--nim-text-faint)]" />
           </button>
-        ) : (
+        ) : !collab ? null : (
           <button
             type="button"
             className={`${ROW_CLASS} py-2`}
@@ -227,7 +241,7 @@ export function AccountInspectorPopover({
             counts, file counts and a per-project toggle. The counts were
             diagnostics, and the toggle is a coarser version of the Mobile App
             panel's per-project grid, so only the state survives the move. */}
-        {sync && (
+        {collab && sync && (
           <button
             type="button"
             className={`${ROW_CLASS} py-2`}
@@ -264,7 +278,7 @@ export function AccountInspectorPopover({
             <span className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--nim-text-faint)]">Account</span>
             <span className="block truncate text-sm font-medium">{email ?? 'Sign in'}</span>
             <span className={`block text-[11px] ${expired ? 'text-[var(--nim-warning)]' : 'text-[var(--nim-text-muted)]'}`}>
-              {email ? (expired ? 'Session expired — reconnect' : 'Manage account & sign-in') : 'Sign in to sync and collaborate'}
+              {!collab ? 'Ottili Platform account' : email ? (expired ? 'Session expired — reconnect' : 'Manage account & sign-in') : 'Sign in to sync and collaborate'}
             </span>
           </span>
           <MaterialSymbol icon="chevron_right" size={18} className="text-[var(--nim-text-faint)]" />
