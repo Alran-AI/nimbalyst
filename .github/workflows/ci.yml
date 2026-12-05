@@ -307,6 +307,5 @@ jobs:
           fi
           du -sh packages/ios/dist-transcript
 
-  # Note: the Playwright E2E suite lived in the removed Electron package and
-  # is gone with it. The web ADE (packages/web) ships its own browser E2E
-  # against the Ottili Platform collab service; wire it into CI there.
+  # Note: the browser workbench is served by packages/electron/web-host; its
+  # live checks against the Ottili Platform are recorded in docs/alran/.

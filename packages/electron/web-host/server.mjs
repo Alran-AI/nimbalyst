@@ -22,7 +22,7 @@
  *
  *   ALRAN_PLATFORM_URL=https://platform.example \
  *   ALRAN_PUBLIC_URL=https://alran.example \
- *   PORT=8080 node packages/web/server/server.mjs
+ *   PORT=8080 node packages/electron/web-host/server.mjs
  *
  * Environment:
  *   ALRAN_PLATFORM_URL        required. The Platform gateway origin.
