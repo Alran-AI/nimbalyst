@@ -34,6 +34,14 @@ async function start() {
     dpr: String(window.devicePixelRatio || 1),
     locale: navigator.language || 'en-US',
   });
+  // A tab opened for a given window (`?alran-window=<id>`, see offerWindow) renders that window.
+  const requested = new URL(location.href).searchParams.get('alran-window');
+  if (requested && /^\d+$/.test(requested)) {
+    sessionStorage.setItem(WINDOW_KEY, requested);
+    const clean = new URL(location.href);
+    clean.searchParams.delete('alran-window');
+    history.replaceState(null, '', clean.toString());
+  }
   const previous = sessionStorage.getItem(WINDOW_KEY);
   if (previous) hello.set('window', previous);
 

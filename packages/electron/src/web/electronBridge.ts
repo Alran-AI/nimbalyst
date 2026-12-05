@@ -80,6 +80,40 @@ export function openExternal(url: string): boolean {
   return true;
 }
 
+/** The address of a tab that renders main-process window `windowId` (see `src/web/boot.ts`). */
+export function windowTabUrl(windowId: number): string {
+  return `${location.origin}/?alran-window=${encodeURIComponent(String(windowId))}`;
+}
+
+/**
+ * Open a tab for a window the main process opened. Without a user gesture the browser may block
+ * it; then a bar offers the window, and a click (a gesture) opens it.
+ */
+export function offerWindow(windowId: number, title: string): boolean {
+  const url = windowTabUrl(windowId);
+  if (window.open(url, '_blank')) return true;
+  const id = `alran-window-offer-${windowId}`;
+  document.getElementById(id)?.remove();
+  const bar = document.createElement('div');
+  bar.id = id;
+  bar.className = 'alran-window-offer';
+  bar.setAttribute('role', 'status');
+  bar.style.cssText = 'position:fixed;z-index:2147483647;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:8px 12px;border-radius:8px;font:13px system-ui,sans-serif;background:var(--nim-bg-secondary,#f5f5f5);color:var(--nim-text,#111);border:1px solid var(--nim-border,#ddd);box-shadow:0 4px 16px rgba(0,0,0,.15)';
+  const text = document.createElement('span');
+  text.textContent = `${title} opened in a new window.`;
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.textContent = 'Open';
+  open.onclick = () => { window.open(url, '_blank'); bar.remove(); };
+  const dismiss = document.createElement('button');
+  dismiss.type = 'button';
+  dismiss.textContent = 'Dismiss';
+  dismiss.onclick = () => bar.remove();
+  bar.append(text, open, dismiss);
+  document.body.append(bar);
+  return true;
+}
+
 /**
  * What the main process asks of the browser (see `src/web-host/electron`): each command is
  * something Electron did natively and the browser does with its own API.
@@ -151,6 +185,10 @@ async function runCommand(name: string, payload: unknown): Promise<unknown> {
       const answer = window.prompt(`${text}\n\n${buttons.map((b, i) => `${i + 1}: ${b}`).join('\n')}`, String((o.defaultId ?? 0) + 1));
       const index = answer === null ? (o.cancelId ?? buttons.length - 1) : Number(answer) - 1;
       return { response: Number.isInteger(index) && index >= 0 && index < buttons.length ? index : (o.cancelId ?? buttons.length - 1) };
+    }
+    case 'window-opened': {
+      const { windowId, title } = payload as { windowId: number; title?: string };
+      return offerWindow(windowId, title ?? 'Alran');
     }
     case 'window-hidden':
     case 'window-closed':

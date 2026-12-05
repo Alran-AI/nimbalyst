@@ -66,10 +66,15 @@ function isTabWindow(win: BrowserWindow): boolean {
   return true;
 }
 
+/** Created hidden and shown once its content is ready, which in the browser needs a tab. */
+function awaitsShow(win: BrowserWindow): boolean {
+  return win.listenerCount('ready-to-show') > 0;
+}
+
 async function windowForTab(requested: string | null): Promise<BrowserWindow> {
   if (requested) {
     const win = BrowserWindow.fromId(Number(requested));
-    if (win && !win.webContents.boundTab && isTabWindow(win) && win.isVisible()) return win;
+    if (win && !win.webContents.boundTab && isTabWindow(win) && (win.isVisible() || awaitsShow(win))) return win;
   }
   // At start-up the main process opens its windows (restored projects or the Project Manager)
   // once it has registered its handlers; wait for one instead of racing it.
@@ -91,6 +96,29 @@ async function windowForTab(requested: string | null): Promise<BrowserWindow> {
   }
   throw new Error('The Project Manager window did not open');
 }
+
+/**
+ * A window the main process opened later (the Project Manager from "Open Project...", a second
+ * project) has no tab yet. Electron would show it; the browser is asked to open a tab for it.
+ */
+export function shouldOfferWindow(win: BrowserWindow, connectedTabs: number): boolean {
+  return connectedTabs > 0 && !win.isDestroyed() && (win.isVisible() || awaitsShow(win)) && !win.webContents.boundTab && isTabWindow(win);
+}
+
+windowEvents.on('created', (win: BrowserWindow) => {
+  if (!mainStarted) return;
+  const offer = () => {
+    if (!shouldOfferWindow(win, tabs.size)) return;
+    const focused = BrowserWindow.getFocusedWindow();
+    const all = [...tabs.values()];
+    const tab = all.find((t) => t.window && t.window === focused && t.window !== win) ?? all.find((t) => t.window !== win);
+    if (!tab) return;
+    commandTab(tab, 'window-opened', { windowId: win.id, title: win.getTitle() }).catch((error) =>
+      console.error('[alran-host] offering a window to the browser failed', error));
+  };
+  // The tab that asked may bind it itself (a reload); only an unclaimed window is offered.
+  setTimeout(offer, 1500);
+});
 
 /** Values of the preload's synchronous channels, from the main process's own handlers. */
 function syncSnapshot(win: BrowserWindow): Record<string, unknown> {
