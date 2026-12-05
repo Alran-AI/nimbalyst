@@ -142,6 +142,18 @@ describe('settings route registry', () => {
     }
   });
 
+  it('opens project settings on Appearance and hides Sharing without Nimbalyst collaboration', () => {
+    const context = { developerMode: true, teamsConfigured: true };
+    expect(getDefaultSettingsCategory('project')).toBe('project-sharing');
+    (globalThis as { ALRAN_WEB_CAPABILITIES?: Record<string, boolean> }).ALRAN_WEB_CAPABILITIES = { nimbalystCollab: false };
+    try {
+      expect(getDefaultSettingsCategory('project')).toBe('project-appearance');
+      expect(getSettingsRoutesForScope('project', context).map((route) => route.id)).not.toContain('project-sharing');
+    } finally {
+      delete (globalThis as { ALRAN_WEB_CAPABILITIES?: unknown }).ALRAN_WEB_CAPABILITIES;
+    }
+  });
+
   it('offers Alran Code as the only agent route', () => {
     const agentRoutes = getSettingsRoutesForScope('application', {
       developerMode: true,

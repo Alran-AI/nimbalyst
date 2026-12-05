@@ -162,7 +162,7 @@ const builtinSettingsRouteDefinitions: readonly Omit<BuiltinSettingsRoute, 'sour
   { id: 'account-shared-links', scope: 'account', group: 'Account', label: 'Shared Links', icon: 'link', capability: 'nimbalystCollab' },
 
   { id: 'project-appearance', scope: 'project', group: 'Project', label: 'Appearance', icon: 'palette' },
-  { id: 'project-sharing', scope: 'project', group: 'Project', label: 'Sharing', icon: 'group', isAlpha: true, isAvailable: teamsVisible },
+  { id: 'project-sharing', scope: 'project', group: 'Project', label: 'Sharing', icon: 'group', isAlpha: true, isAvailable: teamsVisible, capability: 'nimbalystCollab' },
   { id: 'project-agent-permissions', scope: 'project', group: 'Project', label: 'Agent Permissions', icon: 'shield' },
   { id: 'project-trackers', scope: 'project', group: 'Project', label: 'Trackers', icon: 'assignment' },
   { id: 'project-ai-providers', scope: 'project', group: 'Project', label: 'Agent', icon: 'smart_toy' },
@@ -182,8 +182,13 @@ const defaults: Record<SettingsScope, RegisteredSettingsCategory> = {
   project: 'project-sharing',
 };
 
+/** Project settings open on Sharing only where Nimbalyst collaboration exists. */
+function projectFallback(): ProjectSettingsCategory {
+  return hasCapability('nimbalystCollab') ? 'project-sharing' : 'project-appearance';
+}
+
 export function getDefaultSettingsCategory(scope: SettingsScope): RegisteredSettingsCategory {
-  return defaults[scope];
+  return scope === 'project' ? projectFallback() : defaults[scope];
 }
 
 export function getSettingsRoutesForScope(
@@ -309,7 +314,7 @@ export function normalizeSettingsDestination(link: LegacySettingsLink): Settings
           ? 'project-mcp-servers'
           : legacyCategory === 'github'
             ? 'project-github'
-            : 'project-sharing';
+            : projectFallback();
     return { scope: 'project', category, target };
   }
 
