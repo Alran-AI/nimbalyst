@@ -20,19 +20,36 @@ const OLD = '2026-01-01T00:00:00.000Z';
 const RECENT = '2026-08-18T00:00:00.000Z';
 const BIG = 'stdout line\n'.repeat(4000);
 
+/** An Alran Code ACP `session/update` notification, as the provider stores it. */
+function acpUpdate(update: Record<string, unknown>): string {
+  return JSON.stringify({ jsonrpc: '2.0', method: 'session/update', params: { sessionId: 'acp-1', update } });
+}
+
+/** A completed Alran Code `bash` call whose stdout is `content`. */
 function toolResult(content: string): string {
-  return JSON.stringify({
-    type: 'user',
-    message: { role: 'user', content: [{ tool_use_id: 'toolu_1', type: 'tool_result', content }] },
+  return acpUpdate({
+    sessionUpdate: 'tool_call_update',
+    toolCallId: 'call-bash',
+    name: 'bash',
+    kind: 'execute',
+    status: 'completed',
+    rawInput: { command: 'npm test' },
+    rawOutput: {
+      content: [{ type: 'text', text: content }],
+      details: { processOutput: { stdout: content, stderr: '', exitCode: 0 } },
+    },
   });
 }
 
+/** An Alran Code tool CALL: the file it writes is the user's content, never output. */
 function toolUse(fileContent: string): string {
-  return JSON.stringify({
-    type: 'assistant',
-    message: {
-      content: [{ type: 'tool_use', id: 'toolu_2', name: 'Write', input: { content: fileContent } }],
-    },
+  return acpUpdate({
+    sessionUpdate: 'tool_call',
+    toolCallId: 'call-write',
+    name: 'write',
+    kind: 'edit',
+    status: 'pending',
+    rawInput: { path: 'plan.md', content: fileContent },
   });
 }
 
@@ -77,7 +94,7 @@ function insert(
     .run(
       row.session ?? 'idle-session',
       row.createdAt ?? OLD,
-      row.source ?? 'claude-code',
+      row.source ?? 'alran-code',
       row.direction ?? 'output',
       row.content ?? toolResult(BIG),
       row.metadata ? JSON.stringify(row.metadata) : null,
@@ -90,7 +107,7 @@ function insert(
 function insertAt(db: SqliteDatabase, id: number, content: string): void {
   db.prepare(
     `INSERT INTO ai_agent_messages (id, session_id, created_at, source, direction, content, message_kind)
-     VALUES (?, 'idle-session', ?, 'claude-code', 'output', ?, 'tool')`,
+     VALUES (?, 'idle-session', ?, 'alran-code', 'output', ?, 'tool')`,
   ).run(id, OLD, content);
 }
 
@@ -184,25 +201,6 @@ describe('tool output retention pass', () => {
     expect(result.lastId).toBe(aged);
   });
 
-  it('tombstones codex command output under both the old meta and the new tool label', () => {
-    const db = makeDb();
-    const commandCompleted = JSON.stringify({
-      method: 'item/completed',
-      params: { item: { id: 'c1', type: 'commandExecution', command: 'ls', aggregatedOutput: BIG } },
-    });
-    const notYetBackfilled = insert(db, { source: 'openai-codex', kind: 'meta', content: commandCompleted });
-    const relabeled = insert(db, { source: 'openai-codex', kind: 'tool', content: commandCompleted });
-    // A lifecycle frame is `system` now and must never be read by this lane.
-    const lifecycle = JSON.stringify({ method: 'turn/completed', params: { usage: { blob: BIG } } });
-    const turnCompleted = insert(db, { source: 'openai-codex', kind: 'system', content: lifecycle });
-
-    const result = runPass(db);
-
-    expect(result.scanned).toBe(2);
-    expect(contentOf(db, notYetBackfilled)).toContain('Output discarded to reclaim disk');
-    expect(contentOf(db, relabeled)).toContain('Output discarded to reclaim disk');
-    expect(contentOf(db, turnCompleted)).toBe(lifecycle);
-  });
 
   it('never touches user prompts', () => {
     const db = makeDb();
@@ -433,53 +431,26 @@ function runInitDedup(db: SqliteDatabase) {
 const exists = (db: SqliteDatabase, id: number): boolean =>
   db.prepare('SELECT 1 FROM ai_agent_messages WHERE id = ?').get(id) !== undefined;
 
-const thinkingTick = JSON.stringify({
-  type: 'system', subtype: 'thinking_tokens', estimated_tokens: 250, estimated_tokens_delta: 100,
-});
 const initFrame = (n: number) =>
   JSON.stringify({ type: 'system', subtype: 'init', session_id: 's', tools: Array(n).fill('Tool') });
 
-/** A codex `item/agentMessage/delta` row, optionally anonymous about its item. */
-function codexDelta(db: SqliteDatabase, itemId: string | null, session = 'idle-session'): number {
-  return insert(db, {
-    session, source: 'openai-codex', kind: 'meta',
-    metadata: { eventType: 'item/agentMessage/delta' },
-    content: JSON.stringify({
-      method: 'item/agentMessage/delta',
-      params: { threadId: 't', turnId: 'turn', ...(itemId ? { itemId } : {}), delta: ' partial' },
-    }),
-  });
-}
-
-/** The codex row that supersedes a delta: same item id, later row id. */
-function codexItemCompleted(db: SqliteDatabase, itemId: string, session = 'idle-session'): number {
-  return insert(db, {
-    session, source: 'openai-codex', kind: 'meta',
-    metadata: { eventType: 'item/completed' },
-    content: JSON.stringify({
-      method: 'item/completed',
-      params: { item: { type: 'agentMessage', id: itemId, text: 'Done.' }, threadId: 't', turnId: 'turn' },
-    }),
-  });
-}
-
-/** The start of a turn: every provider logs the user's prompt before it runs. */
+/** The start of a turn: the provider logs the user's prompt before it runs. */
 const turnStart = (db: SqliteDatabase, session = 'idle-session') =>
-  insert(db, { session, source: 'grok-build', direction: 'input', kind: 'user', content: 'go' });
+  insert(db, { session, direction: 'input', kind: 'user', content: 'go' });
 
-const grokTextDelta = (db: SqliteDatabase, session = 'idle-session') => insert(db, {
-  session, source: 'grok-build', kind: 'meta',
-  content: JSON.stringify({ type: 'text', data: 'partial answer' }),
+const textDelta = (db: SqliteDatabase, session = 'idle-session', createdAt = OLD) => insert(db, {
+  session, kind: 'meta', createdAt,
+  content: acpUpdate({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'partial answer' } }),
 });
 
-const grokThoughtDelta = (db: SqliteDatabase, session = 'idle-session') => insert(db, {
-  session, source: 'grok-build', kind: 'meta',
-  content: JSON.stringify({ type: 'thought', data: 'let me think' }),
+const thoughtDelta = (db: SqliteDatabase, session = 'idle-session') => insert(db, {
+  session, kind: 'meta',
+  content: acpUpdate({ sessionUpdate: 'agent_thought_chunk', content: { type: 'text', text: 'let me think' } }),
 });
 
 /** What `HeadlessCliAgentProvider.storeAssistantResponse` writes at `complete`. */
-const grokTurnFinal = (db: SqliteDatabase, session = 'idle-session') => insert(db, {
-  session, source: 'grok-build', kind: 'assistant',
+const turnFinal = (db: SqliteDatabase, session = 'idle-session') => insert(db, {
+  session, kind: 'assistant',
   metadata: { eventType: 'item.completed' },
   content: JSON.stringify({
     type: 'item.completed',
@@ -488,48 +459,35 @@ const grokTurnFinal = (db: SqliteDatabase, session = 'idle-session') => insert(d
 });
 
 describe('raw message prune lane', () => {
-  it('deletes aged non-rendering frames and reports why', () => {
+  it('deletes an aged text delta its own turn superseded and reports why', () => {
     const db = makeDb();
-    const tick = insert(db, { content: thinkingTick, kind: 'system' });
-    const status = insert(db, {
-      source: 'openai-codex', kind: 'meta',
-      content: JSON.stringify({ method: 'thread/tokenUsage/updated', params: { tokenUsage: {} } }),
-    });
-    const delta = codexDelta(db, 'msg_1');
-    codexItemCompleted(db, 'msg_1');
-    const started = insert(db, {
-      source: 'openai-codex', kind: 'meta',
-      content: JSON.stringify({ method: 'item/started', params: { item: { type: 'reasoning' } } }),
-    });
+    turnStart(db);
+    const delta = textDelta(db);
+    turnFinal(db);
 
     const result = runPrune(db);
 
-    expect(result.deleted).toBe(4);
-    expect(result.byReason).toEqual({
-      claudeCodeTransient: 1, codexAppServerStatus: 1, codexAgentMessageDelta: 1,
-      codexCommandOutputDelta: 0, codexItemStartedNonRendering: 1,
-      headlessAgentTextDelta: 0, grokAcpTextDelta: 0, grokAvailableCommands: 0,
-    });
+    expect(result.deleted).toBe(1);
+    expect(result.byReason).toEqual({ alranCodeTextDelta: 1 });
     expect(result.bytesFreed).toBeGreaterThan(0);
-    for (const id of [tick, status, delta, started]) expect(exists(db, id)).toBe(false);
+    expect(exists(db, delta)).toBe(false);
   });
 
   // Every guard the tombstone lane has, the prune lane must have too -- it is
   // strictly more destructive.
   it('never touches recent rows, input, live sessions, or rendering frames', () => {
     const db = makeDb();
+    turnStart(db);
     const survivors = [
-      insert(db, { content: thinkingTick, kind: 'system', createdAt: RECENT }),
-      insert(db, { content: thinkingTick, kind: 'system', direction: 'input' }),
-      insert(db, { content: thinkingTick, kind: 'system', session: 'live-session' }),
-      insert(db, { content: initFrame(3), kind: 'system' }),
+      textDelta(db, 'idle-session', RECENT),
+      insert(db, { direction: 'input', kind: 'user', content: acpUpdate({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'x' } }) }),
       insert(db, { content: toolResult(BIG) }),
       insert(db, { content: toolUse('x') }),
-      insert(db, {
-        source: 'openai-codex', kind: 'meta',
-        content: JSON.stringify({ method: 'item/started', params: { item: { type: 'mcpToolCall' } } }),
-      }),
     ];
+    turnFinal(db);
+    turnStart(db, 'live-session');
+    survivors.push(textDelta(db, 'live-session'));
+    turnFinal(db, 'live-session');
 
     const result = runPrune(db);
 
@@ -539,35 +497,33 @@ describe('raw message prune lane', () => {
 
   it('is idempotent', () => {
     const db = makeDb();
-    insert(db, { content: thinkingTick, kind: 'system' });
+    turnStart(db);
+    textDelta(db);
+    turnFinal(db);
     expect(runPrune(db).deleted).toBe(1);
     expect(runPrune(db).deleted).toBe(0);
   });
 
-  // The classifier calls a headless delta "superseded by the turn-final
-  // item.completed", and that row is written from exactly one place: the
-  // provider's `case 'complete':`. A turn the user cancels, or whose CLI dies
-  // mid-stream, never reaches it -- and then these deltas are the ONLY record
-  // of what the assistant said, with no server-side copy to restore from. None
-  // of that is visible in the row, so the driver has to prove it.
-  // The correction that matters most. `id`-ordered append-only storage makes "a
-  // later item.completed exists in this session" true for a turn that never
-  // stored one, as long as SOME later turn did. Three turns is the smallest
-  // layout that shows it, and the cancelled turn in the middle is the one whose
-  // partial response has no other copy anywhere.
+  // The classifier calls a delta "superseded by the turn-final item.completed",
+  // and that row is written from exactly one place: the provider's
+  // `case 'complete':`. A turn the user cancels, or whose CLI dies mid-stream,
+  // never reaches it -- and then these deltas are the ONLY record of what the
+  // assistant said. `id`-ordered storage makes "a later item.completed exists in
+  // this session" true for such a turn as long as SOME later turn completed, so
+  // three turns is the smallest layout that shows the guard.
   it('does not let a later turn vouch for a cancelled turn between two completed ones', () => {
     const db = makeDb();
 
     turnStart(db);
-    const turnAdelta = grokTextDelta(db);
-    grokTurnFinal(db);
+    const turnAdelta = textDelta(db);
+    turnFinal(db);
 
     turnStart(db);
-    const cancelledTurnBdelta = grokTextDelta(db);
+    const cancelledTurnBdelta = textDelta(db);
 
     turnStart(db);
-    const turnCdelta = grokTextDelta(db);
-    grokTurnFinal(db);
+    const turnCdelta = textDelta(db);
+    turnFinal(db);
 
     runPrune(db);
 
@@ -578,35 +534,30 @@ describe('raw message prune lane', () => {
     expect(exists(db, turnCdelta)).toBe(false);
   });
 
-  // `fullText` in HeadlessCliAgentProvider accumulates `case 'text':` only --
-  // its `case 'reasoning':` is a bare break -- so the turn-final item.completed
-  // it synthesizes carries assistant text and no reasoning at all. A thought
-  // delta is therefore the sole copy of the agent's thinking even for a turn
-  // that completed perfectly, which is the opposite of superseded.
+  // The turn-final item.completed carries assistant text and no reasoning, so a
+  // thought delta is the sole copy of the agent's thinking even for a turn that
+  // completed perfectly.
   it('never deletes a reasoning delta, even for a turn that completed', () => {
     const db = makeDb();
 
     turnStart(db);
-    const thought = grokThoughtDelta(db);
-    const text = grokTextDelta(db);
-    grokTurnFinal(db);
+    const thought = thoughtDelta(db);
+    const text = textDelta(db);
+    turnFinal(db);
 
     const result = runPrune(db);
 
     expect(exists(db, thought)).toBe(true);
-    // Same turn, same proof: the text delta really is superseded and goes.
     expect(exists(db, text)).toBe(false);
     expect(result.keptAwaitingTurnFinal).toBe(0);
   });
 
-  // The prompt row is written best-effort, so a session with none of them is a
-  // session whose turn boundaries were lost -- not one that had no turns. With
-  // nothing to scope against, answering from the session as a whole is exactly
-  // the rule that deleted a cancelled turn's only copy.
-  it('keeps headless deltas in a session whose turn boundaries were never logged', () => {
+  // A session with no prompt rows is a session whose turn boundaries were lost,
+  // not one that had no turns.
+  it('keeps deltas in a session whose turn boundaries were never logged', () => {
     const db = makeDb();
-    const orphaned = grokTextDelta(db);
-    grokTurnFinal(db);
+    const orphaned = textDelta(db);
+    turnFinal(db);
 
     const result = runPrune(db);
 
@@ -614,91 +565,32 @@ describe('raw message prune lane', () => {
     expect(result.keptAwaitingTurnFinal).toBe(1);
   });
 
-  // Historical codex deltas reached the lane through a reason shared with pure
-  // status notifications, so they were deleted with no proof of supersession at
-  // all -- the largest population in the table bypassing the guard entirely.
-  it('prunes a codex delta only once its own item completed', () => {
+  it('prunes a delta only once its own turn stored a final message', () => {
     const db = makeDb();
 
-    const proven = codexDelta(db, 'msg_done');
-    const cancelledMidMessage = codexDelta(db, 'msg_never');
-    const anonymous = codexDelta(db, null);
-    codexItemCompleted(db, 'msg_done');
-    // A completion for a DIFFERENT item, later than every delta above: it must
-    // not vouch for any of them.
-    codexItemCompleted(db, 'msg_unrelated');
-    // Same item id, but in another session -- sessions never vouch for each other.
-    codexDelta(db, 'msg_other', 'other-session');
-
-    const result = runPrune(db);
-
-    expect(exists(db, proven)).toBe(false);
-    expect(exists(db, cancelledMidMessage)).toBe(true);
-    expect(exists(db, anonymous)).toBe(true);
-    expect(result.keptAwaitingItemCompleted).toBe(3);
-  });
-
-  it('prunes a headless delta only once its turn stored a final message', () => {
-    const db = makeDb();
-    const grokDelta = (session: string) => insert(db, {
-      session, source: 'grok-build', kind: 'meta',
-      content: JSON.stringify({ type: 'text', data: 'partial answer' }),
-    });
-    const grokAcpDelta = (session: string) => insert(db, {
-      session, source: 'grok-build', kind: 'meta',
-      content: JSON.stringify({
-        jsonrpc: '2.0',
-        method: 'session/update',
-        params: {
-          sessionId: session,
-          update: { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'partial answer' } },
-        },
-      }),
-    });
-
-    // One turn, so nothing that follows these deltas belongs to a later one.
     turnStart(db);
-    const completedTurn = grokDelta('idle-session');
-    const completedAcpTurn = grokAcpDelta('idle-session');
-    // Same session and an EARLIER id than the completion below, but a different
-    // provider -- one provider's turn cannot vouch for another's deltas.
+    const completedTurn = textDelta(db);
+    // A row of a removed provider is never a candidate and never a proof.
     const otherProvider = insert(db, {
-      session: 'idle-session', source: 'cursor-agent', kind: 'meta',
-      content: JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: 'hi' }] } }),
+      source: 'claude-code', kind: 'meta',
+      content: acpUpdate({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'hi' } }),
     });
-    const turnFinal = insert(db, {
-      session: 'idle-session', source: 'grok-build', kind: 'assistant',
-      metadata: { eventType: 'item.completed' },
-      content: JSON.stringify({
-        type: 'item.completed',
-        item: { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'Done.' }] },
-      }),
-    });
+    const final = turnFinal(db);
     // Cancelled last turn: a completion exists in this session, but before it.
-    const cancelledTurn = grokDelta('idle-session');
-    const cancelledAcpTurn = grokAcpDelta('idle-session');
+    turnStart(db);
+    const cancelledTurn = textDelta(db);
     // A session that never completed a turn at all.
     turnStart(db, 'other-session');
-    const neverCompleted = grokDelta('other-session');
-    // The command catalog is a static built-in, superseded by nothing, so it
-    // carries no such premise and needs no proof.
-    const catalog = insert(db, {
-      session: 'other-session', source: 'grok-build', kind: 'meta',
-      content: JSON.stringify({ type: 'available_commands', commands: [{ name: 'read_file' }] }),
-    });
+    const neverCompleted = textDelta(db, 'other-session');
 
     const result = runPrune(db);
 
     expect(exists(db, completedTurn)).toBe(false);
-    expect(exists(db, completedAcpTurn)).toBe(false);
-    expect(exists(db, catalog)).toBe(false);
-    for (const id of [otherProvider, turnFinal, cancelledTurn, cancelledAcpTurn, neverCompleted]) {
+    for (const id of [otherProvider, final, cancelledTurn, neverCompleted]) {
       expect(exists(db, id)).toBe(true);
     }
-    expect(result.keptAwaitingTurnFinal).toBe(4);
-    expect(result.byReason.headlessAgentTextDelta).toBe(1);
-    expect(result.byReason.grokAcpTextDelta).toBe(1);
-    expect(result.byReason.grokAvailableCommands).toBe(1);
+    expect(result.keptAwaitingTurnFinal).toBe(2);
+    expect(result.byReason.alranCodeTextDelta).toBe(1);
   });
 
   // A frame that renders nothing renders nothing on the day it is written, so
@@ -706,17 +598,19 @@ describe('raw message prune lane', () => {
   // protects a turn in flight, and it still applies.
   it('with ignoreAge, takes recent dead frames but still spares live sessions', () => {
     const db = makeDb();
-    const recentTick = insert(db, { content: thinkingTick, kind: 'system', createdAt: RECENT });
-    const liveTick = insert(db, {
-      content: thinkingTick, kind: 'system', createdAt: RECENT, session: 'live-session',
-    });
+    turnStart(db);
+    const recentDelta = textDelta(db, 'idle-session', RECENT);
     const realOutput = insert(db, { content: toolResult(BIG), createdAt: RECENT });
+    turnFinal(db);
+    turnStart(db, 'live-session');
+    const liveDelta = textDelta(db, 'live-session', RECENT);
+    turnFinal(db, 'live-session');
 
     const result = runPrune(db, 30, true);
 
     expect(result.deleted).toBe(1);
-    expect(exists(db, recentTick)).toBe(false);
-    expect(exists(db, liveTick)).toBe(true);
+    expect(exists(db, recentDelta)).toBe(false);
+    expect(exists(db, liveDelta)).toBe(true);
     expect(exists(db, realOutput)).toBe(true);
   });
 });
@@ -724,11 +618,11 @@ describe('raw message prune lane', () => {
 describe('claude-code init dedup lane', () => {
   it('keeps the newest init per session and deletes the rest', () => {
     const db = makeDb();
-    const first = insert(db, { content: initFrame(5), kind: 'system' });
-    const second = insert(db, { content: initFrame(6), kind: 'system' });
-    const newest = insert(db, { content: initFrame(7), kind: 'system' });
+    const first = insert(db, { content: initFrame(5), kind: 'system', source: 'claude-code' });
+    const second = insert(db, { content: initFrame(6), kind: 'system', source: 'claude-code' });
+    const newest = insert(db, { content: initFrame(7), kind: 'system', source: 'claude-code' });
     const otherSession = insert(db, {
-      content: initFrame(2), kind: 'system', session: 'live-session',
+      content: initFrame(2), kind: 'system', session: 'live-session', source: 'claude-code',
     });
 
     const result = runInitDedup(db);
@@ -744,7 +638,7 @@ describe('claude-code init dedup lane', () => {
 
   it('leaves a session with a single init alone, and is idempotent', () => {
     const db = makeDb();
-    const only = insert(db, { content: initFrame(4), kind: 'system' });
+    const only = insert(db, { content: initFrame(4), kind: 'system', source: 'claude-code' });
     expect(runInitDedup(db).deleted).toBe(0);
     expect(exists(db, only)).toBe(true);
   });
