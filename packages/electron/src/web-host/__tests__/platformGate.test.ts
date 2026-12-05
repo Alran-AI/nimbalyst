@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 // @ts-expect-error plain ESM module of the web host, no type declarations
-import { allowedPlatformPath, createPlatformGate } from '../../../web-host/platformGate.mjs';
+import { aiUpstreamPath, allowedPlatformPath, createPlatformGate } from '../../../web-host/platformGate.mjs';
 // @ts-expect-error plain ESM module of the web host, no type declarations
 import { createSessionStore } from '../../../web-host/server.mjs';
 
@@ -64,9 +64,13 @@ describe('platform gate', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  async function startGate(sessions: ReturnType<typeof createSessionStore>, member = { companyId: 'co1', subjectId: 'alice' }) {
+  async function startGate(
+    sessions: ReturnType<typeof createSessionStore>,
+    member = { companyId: 'co1', subjectId: 'alice' },
+    ai: { aiUrl?: string; aiCredential?: () => { token: string; companyId: string | null } } = {},
+  ) {
     const { port } = upstream.address() as { port: number };
-    const gate = createPlatformGate({ platformUrl: `http://127.0.0.1:${port}`, sessions });
+    const gate = createPlatformGate({ platformUrl: `http://127.0.0.1:${port}`, sessions, ...ai });
     const socket = path.join(dir, 'platform.sock');
     const handle = await gate.listen(socket, member);
     close = handle.close;
@@ -102,5 +106,42 @@ describe('platform gate', () => {
     const res = await request(socket, 'POST', '/v2/auth/sessions/sign-out');
     expect(res.status).toBe(403);
     expect(seen).toEqual([]);
+  });
+
+  it('sends model calls to the AI Platform with the host credential, never the sandbox one', async () => {
+    const sessions = createSessionStore();
+    sessions.create({ sessionId: 'sess-alice', companyId: 'co1', subjectId: 'alice' });
+    const { port } = upstream.address() as { port: number };
+    const socket = await startGate(sessions, undefined, {
+      aiUrl: `http://127.0.0.1:${port}/v1`,
+      aiCredential: () => ({ token: 'host-ai-token', companyId: 'co-ai' }),
+    });
+    const res = await request(socket, 'POST', '/ai/v1/chat/completions', { authorization: 'Bearer sandbox-token', 'x-ottili-company': 'co-forged' });
+    expect(res.status).toBe(200);
+    expect(seen).toEqual([{ path: '/v1/chat/completions', session: undefined, company: 'co-ai', authorization: 'Bearer host-ai-token', cookie: undefined }]);
+  });
+
+  it('refuses model calls of a signed-out member and when no AI credential is configured', async () => {
+    const sessions = createSessionStore();
+    const { port } = upstream.address() as { port: number };
+    const socket = await startGate(sessions, undefined, { aiUrl: `http://127.0.0.1:${port}/v1`, aiCredential: () => ({ token: 't', companyId: null }) });
+    expect((await request(socket, 'POST', '/ai/v1/chat/completions')).status).toBe(401);
+    await close?.();
+    sessions.create({ sessionId: 'sess-alice', companyId: 'co1', subjectId: 'alice' });
+    const unconfigured = await startGate(sessions);
+    const res = await request(unconfigured, 'POST', '/ai/v1/chat/completions');
+    expect(res.status).toBe(503);
+    expect(JSON.parse(res.body).code).toBe('ai_not_configured');
+    expect(seen).toEqual([]);
+  });
+});
+
+describe('aiUpstreamPath', () => {
+  it('maps the AI prefix and refuses traversal', () => {
+    expect(aiUpstreamPath('/ai/v1/chat/completions')).toBe('/chat/completions');
+    expect(aiUpstreamPath('/ai/v1/models?x=1')).toBe('/models?x=1');
+    expect(aiUpstreamPath('/ai/v1/../v2/auth')).toBeNull();
+    expect(aiUpstreamPath('/ai/v1/%2e%2e/x')).toBeNull();
+    expect(aiUpstreamPath('/v2/profile')).toBeNull();
   });
 });

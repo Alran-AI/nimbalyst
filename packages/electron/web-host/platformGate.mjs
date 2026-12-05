@@ -10,6 +10,10 @@
  *   - the instance's own credentials and hop-by-hop headers are dropped;
  *   - no live browser session of the member: 401 `member_signed_out`, nothing is forwarded;
  *   - a session of another member is never used: the lookup is by company and subject.
+ *
+ * Model calls of Alran Code (`/ai/v1/...`, OpenAI-compatible) go to the Ottili AI Platform with
+ * the AI credential the web host holds (`aiCredential()`), never one from the sandbox, and only
+ * while the member is signed in. Without an AI configuration the path is refused.
  */
 import http from 'node:http';
 import https from 'node:https';
@@ -25,6 +29,13 @@ const METHODS = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE']);
 function problem(res, status, code, title) {
   res.writeHead(status, { 'content-type': 'application/problem+json', 'cache-control': 'no-store' });
   res.end(JSON.stringify({ schema_version: 'ottili.problem/v1', code, title, status }));
+}
+
+/** The upstream path of an AI request (`/ai/v1/chat/completions` -> `/chat/completions`), or null. */
+export function aiUpstreamPath(rawPath) {
+  if (typeof rawPath !== 'string' || rawPath.length > 4096 || !rawPath.startsWith('/ai/v1/')) return null;
+  if (/(^|\/)\.\.?(\/|$)|%2e|%2f|%5c|\\/i.test(rawPath.split('?')[0])) return null;
+  return rawPath.slice('/ai/v1'.length);
 }
 
 /** Whether the instance may send this request path to the Platform. */
@@ -47,15 +58,76 @@ export function allowedPlatformPath(rawPath) {
  * @param {string} options.platformUrl the Platform gateway origin
  * @param {{ findLive(companyId: string, subjectId: string): { sessionId: string } | null }} options.sessions
  */
-export function createPlatformGate({ platformUrl, sessions, log = () => {} }) {
+export function createPlatformGate({ platformUrl, sessions, aiUrl = null, aiCredential = null, log = () => {} }) {
   const upstream = new URL(platformUrl);
   const transport = upstream.protocol === 'https:' ? https : http;
+  const aiUpstream = aiUrl ? new URL(aiUrl.replace(/\/+$/, '')) : null;
+
+  /** Send `req` to `target` (a full URL) with `headers`, streaming both ways. */
+  function forward(req, res, target, headers) {
+    const via = target.protocol === 'https:' ? https : http;
+    const upstreamReq = via.request(
+      { protocol: target.protocol, hostname: target.hostname, port: target.port || undefined, method: req.method, path: `${target.pathname}${target.search}`, headers },
+      (upstreamRes) => {
+        const out = {};
+        for (const [key, value] of Object.entries(upstreamRes.headers)) {
+          if (!DROP_RESPONSE_HEADERS.has(key.toLowerCase()) && value !== undefined) out[key] = value;
+        }
+        res.writeHead(upstreamRes.statusCode ?? 502, out);
+        upstreamRes.pipe(res);
+      },
+    );
+    upstreamReq.on('error', (error) => {
+      log(`[platform-gate] upstream error: ${error.message}`);
+      if (!res.headersSent) problem(res, 502, 'dependency_unavailable', 'Upstream unreachable');
+      else res.end();
+    });
+    res.on('close', () => {
+      if (!res.writableFinished) upstreamReq.destroy();
+    });
+    req.pipe(upstreamReq);
+  }
+
+  function copyHeaders(req) {
+    const headers = {};
+    for (const [key, value] of Object.entries(req.headers)) {
+      if (!DROP_REQUEST_HEADERS.has(key.toLowerCase()) && value !== undefined) headers[key] = value;
+    }
+    return headers;
+  }
 
   /** Serve the gate for one member on `socketPath`. Resolves with `close()`. */
   function listen(socketPath, member) {
     if (!member?.companyId || !member?.subjectId) throw new Error('Platform gate needs the member company and subject');
     rmSync(socketPath, { force: true });
     const server = http.createServer((req, res) => {
+      const aiPath = aiUpstreamPath(req.url);
+      if (aiPath !== null && (req.method === 'POST' || req.method === 'GET')) {
+        if (!aiUpstream || !aiCredential) {
+          req.resume();
+          return problem(res, 503, 'ai_not_configured', 'Model calls are not configured on this Alran host');
+        }
+        if (!sessions.findLive(member.companyId, member.subjectId)) {
+          req.resume();
+          return problem(res, 401, 'member_signed_out', 'The member has no live Ottili Platform session');
+        }
+        let credential;
+        try {
+          credential = aiCredential();
+        } catch (error) {
+          log(`[platform-gate] AI credential unavailable: ${error instanceof Error ? error.message : String(error)}`);
+          credential = null;
+        }
+        if (!credential?.token) {
+          req.resume();
+          return problem(res, 503, 'ai_not_configured', 'Model calls are not configured on this Alran host');
+        }
+        const headers = copyHeaders(req);
+        headers.host = aiUpstream.host;
+        headers.authorization = `Bearer ${credential.token}`;
+        if (credential.companyId) headers['x-ottili-company'] = credential.companyId;
+        return forward(req, res, new URL(`${aiUpstream.pathname}${aiPath}`, aiUpstream), headers);
+      }
       if (!METHODS.has(req.method ?? '') || !allowedPlatformPath(req.url)) {
         req.resume();
         return problem(res, 403, 'forbidden_path', 'This path is not available to the Alran host instance');
@@ -65,34 +137,12 @@ export function createPlatformGate({ platformUrl, sessions, log = () => {} }) {
         req.resume();
         return problem(res, 401, 'member_signed_out', 'The member has no live Ottili Platform session');
       }
-      const headers = {};
-      for (const [key, value] of Object.entries(req.headers)) {
-        if (!DROP_REQUEST_HEADERS.has(key.toLowerCase()) && value !== undefined) headers[key] = value;
-      }
+      const headers = copyHeaders(req);
       headers.host = upstream.host;
       headers['x-ottili-session'] = row.sessionId;
       // The member's own company, never one the instance names: company-scoped routes require it.
       headers['x-ottili-company'] = member.companyId;
-      const upstreamReq = transport.request(
-        { protocol: upstream.protocol, hostname: upstream.hostname, port: upstream.port || undefined, method: req.method, path: req.url, headers },
-        (upstreamRes) => {
-          const out = {};
-          for (const [key, value] of Object.entries(upstreamRes.headers)) {
-            if (!DROP_RESPONSE_HEADERS.has(key.toLowerCase()) && value !== undefined) out[key] = value;
-          }
-          res.writeHead(upstreamRes.statusCode ?? 502, out);
-          upstreamRes.pipe(res);
-        },
-      );
-      upstreamReq.on('error', (error) => {
-        log(`[platform-gate] upstream error: ${error.message}`);
-        if (!res.headersSent) problem(res, 502, 'dependency_unavailable', 'Platform unreachable');
-        else res.end();
-      });
-      res.on('close', () => {
-        if (!res.writableFinished) upstreamReq.destroy();
-      });
-      req.pipe(upstreamReq);
+      forward(req, res, new URL(req.url, upstream), headers);
     });
     return new Promise((resolve, reject) => {
       server.once('error', reject);

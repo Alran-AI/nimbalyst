@@ -9,6 +9,7 @@ import Module from 'node:module';
 import { hostContext } from './electron/hostContext';
 import electronReplacement from './electron';
 import { BROWSER_CAPABILITIES } from '../web/capabilities';
+import { configureAlranCodeForForwarder, startAiForwarder } from './aiForwarder';
 
 // What the browser host lacks, readable by the main process (src/main/utils/hostCapabilities.ts).
 (globalThis as { ALRAN_HOST_CAPABILITIES?: unknown }).ALRAN_HOST_CAPABILITIES = BROWSER_CAPABILITIES;
@@ -50,3 +51,12 @@ process.env.NODE_ENV = process.env.NODE_ENV ?? 'production';
 // Agents are configured from Alran settings only (root CLAUDE.md); never inherit host keys.
 delete process.env.ANTHROPIC_API_KEY;
 delete process.env.OPENAI_API_KEY;
+
+// Alran Code's model calls go through the member's Platform gate (see ./aiForwarder). Its child is
+// started on the first agent session, long after this resolves.
+if (process.env.ALRAN_PLATFORM_SOCKET) {
+  startAiForwarder(process.env.ALRAN_PLATFORM_SOCKET).then(
+    (forwarder) => configureAlranCodeForForwarder(forwarder, identity, home),
+    (error) => console.error('[alran-host] Alran Code model forwarder did not start', error),
+  );
+}

@@ -472,13 +472,28 @@ export function createAlranHost(options) {
   return { server, sessions };
 }
 
+/** `{ token, companyId }` from a stored Platform session file (`alran login` writes one). */
+export function readAiCredential(file) {
+  const parsed = JSON.parse(readFileSync(file, 'utf8'));
+  if (typeof parsed?.sessionId !== 'string' || parsed.sessionId === '') throw new Error(`${file} holds no session`);
+  return { token: parsed.sessionId, companyId: typeof parsed.companyId === 'string' ? parsed.companyId : null };
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const port = Number(process.env.PORT ?? 8080);
   const host = process.env.HOST ?? '127.0.0.1';
   const here = path.dirname(fileURLToPath(import.meta.url));
   const sessions = createSessionStore();
-  const gate = createPlatformGate({ platformUrl: String(process.env.ALRAN_PLATFORM_URL ?? '').replace(/\/+$/, ''), sessions, log: (line) => console.log(line) });
+  const gate = createPlatformGate({
+    platformUrl: String(process.env.ALRAN_PLATFORM_URL ?? '').replace(/\/+$/, ''),
+    sessions,
+    // Model calls of Alran Code: the Ottili AI Platform and the credential this host uses for it
+    // (a stored Platform session file, read on every call so a renewed session is picked up).
+    aiUrl: process.env.ALRAN_AI_URL || null,
+    aiCredential: process.env.ALRAN_AI_SESSION_FILE ? () => readAiCredential(process.env.ALRAN_AI_SESSION_FILE) : null,
+    log: (line) => console.log(line),
+  });
   const { server } = createAlranHost({
     sessions,
     platformUrl: process.env.ALRAN_PLATFORM_URL,
