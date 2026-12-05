@@ -6,6 +6,7 @@ import { getFileName } from '../utils/pathUtils';
 
 import { generateWorkspaceAccentColor } from '../../shared/projectAppearance';
 import { projectAppearanceAtom } from '../store/atoms/projectAppearance';
+import { workspaceDisplayNameAtom } from '../store/atoms/workspaceDisplayName';
 export { generateWorkspaceAccentColor } from '../../shared/projectAppearance';
 
 interface WorkspaceSummaryHeaderProps {
@@ -31,7 +32,11 @@ export function WorkspaceSummaryHeader({
 }: WorkspaceSummaryHeaderProps) {
   const appearance = useAtomValue(projectAppearanceAtom(workspacePath)).snapshot?.appearance;
   const remoteHost = useAtomValue(selectedMachineAtom(workspacePath));
-  const displayName = workspaceName || getFileName(workspacePath) || 'Workspace';
+  const resolvedName = useAtomValue(workspaceDisplayNameAtom(workspacePath));
+  const folderName = getFileName(workspacePath);
+  const displayName = resolvedName || workspaceName || folderName || 'Workspace';
+  // A Platform project's folder is named by its id; the path then only repeats that id, so it moves to the tooltip.
+  const showPath = !resolvedName || resolvedName === folderName;
 
   return (
     <>
@@ -46,7 +51,7 @@ export function WorkspaceSummaryHeader({
       >
         <div className="workspace-summary-header-top flex items-start gap-2">
           <div className="workspace-summary-header-title-row flex items-baseline gap-2.5 min-w-0 flex-1">
-            <h3 className="workspace-summary-header-name m-0 text-[15px] font-bold text-[var(--nim-text)] overflow-hidden text-ellipsis whitespace-nowrap tracking-tight leading-tight">
+            <h3 title={showPath ? undefined : workspacePath} className="workspace-summary-header-name m-0 text-[15px] font-bold text-[var(--nim-text)] overflow-hidden text-ellipsis whitespace-nowrap tracking-tight leading-tight">
               {displayName}
             </h3>
             {subtitle ? (
@@ -62,12 +67,12 @@ export function WorkspaceSummaryHeader({
           ) : null}
         </div>
         {showMachineSelector && <RemoteMachineSelector workspacePath={workspacePath} />}
-        <div
+        {showPath && <div
           className="workspace-summary-header-path mt-0.5 text-[11px] text-[var(--nim-text-muted)] overflow-hidden text-ellipsis whitespace-nowrap opacity-75 font-normal"
           title={workspacePath}
         >
           {showMachineSelector && remoteHost ? "Remote workspace" : workspacePath}
-        </div>
+        </div>}
       </div>
     </>
   );

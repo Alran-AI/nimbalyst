@@ -8,7 +8,8 @@ import { agentRightPanelOptions } from './components/AgentMode/agentRightPanelOp
 import { revealWorkstreamEditorAtom } from './store/atoms/agentFileViewer';
 
 import React, { Activity, useCallback, useEffect, useRef, useState, useMemo } from 'react';
-import { useAtomValue, useSetAtom } from 'jotai';
+import { getDefaultStore, useAtomValue, useSetAtom } from 'jotai';
+import { workspaceDisplayNameAtom } from './store/atoms/workspaceDisplayName';
 import { logger } from './utils/logger';
 import type { LexicalCommand } from '@alran/runtime';
 // aiChatBridge has been replaced by editorRegistry
@@ -2507,6 +2508,11 @@ export default function App() {
     loadInitialState();
   }, [addOpenProject]);
 
+  // Headers deeper in the tree (sidebars, session history) name the project from this atom.
+  useEffect(() => {
+    if (workspacePath && workspaceName) getDefaultStore().set(workspaceDisplayNameAtom(workspacePath), workspaceName);
+  }, [workspacePath, workspaceName]);
+
   // Multi-project rail switch: when the rail's active path changes, mirror
   // it into the legacy `workspacePath` useState so the rest of the App
   // tree re-renders for the new project. Only fires when the user
@@ -3325,6 +3331,7 @@ export default function App() {
       <UpdateToast />
       <ProjectTrustToast
         workspacePath={workspacePath}
+        workspaceName={workspaceName}
         onOpenSettings={() => {
           navigateSettingsInPlace({ category: 'project-agent-permissions', scope: 'project' });
           setTimeout(() => setActiveMode('settings'), 0);

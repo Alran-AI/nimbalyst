@@ -7,6 +7,7 @@ import {
   getProjectTrustPresentation,
   getProjectTrustSettings,
   persistProjectTrustChoice,
+  trustDialogProjectName,
   type PersistedProjectTrustSettings,
   type ProjectTrustPresentation,
   type ProjectTrustChoice,
@@ -125,4 +126,16 @@ describe('project trust choices', () => {
       ]);
     }
   );
+});
+
+describe('trustDialogProjectName', () => {
+  it('names a Platform project by its display name, not its proj_ folder id', () => {
+    expect(trustDialogProjectName('/workspace/proj_7M1EV8N2FW', 'Website Relaunch')).toBe('Website Relaunch');
+  });
+
+  it('falls back to the folder name when no display name is known', () => {
+    expect(trustDialogProjectName('/home/me/code/my-app/', null)).toBe('my-app');
+    expect(trustDialogProjectName('/home/me/code/my-app', '   ')).toBe('my-app');
+    expect(trustDialogProjectName(null)).toBe('this project');
+  });
 });

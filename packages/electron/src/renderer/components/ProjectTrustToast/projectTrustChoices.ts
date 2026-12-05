@@ -146,3 +146,13 @@ export async function persistProjectTrustChoice(
 
   return settings;
 }
+
+/**
+ * The project name the trust dialog shows. The window's display name wins: a Platform
+ * project's folder is its id (`proj_...`), which means nothing to a member.
+ */
+export function trustDialogProjectName(workspacePath: string | null, workspaceName?: string | null): string {
+  const name = workspaceName?.trim();
+  if (name) return name;
+  return workspacePath?.split(/[\\/]/).filter(Boolean).pop() || 'this project';
+}

@@ -8,11 +8,14 @@ import {
   PROJECT_TRUST_CHOICE_LABELS,
   getProjectTrustChoice,
   persistProjectTrustChoice,
+  trustDialogProjectName,
   type ProjectTrustChoice,
 } from './projectTrustChoices';
 
 interface ProjectTrustToastProps {
   workspacePath: string | null;
+  /** The project's display name (a Platform project's name instead of its folder id). */
+  workspaceName?: string | null;
   onOpenSettings?: () => void;
   /** Force the toast to show (e.g., when user wants to change permission mode) */
   forceShow?: boolean;
@@ -33,6 +36,7 @@ const PROJECT_TRUST_CHOICES: ProjectTrustChoice[] = [
  */
 export const ProjectTrustToast: React.FC<ProjectTrustToastProps> = ({
   workspacePath,
+  workspaceName,
   onOpenSettings,
   forceShow = false,
   onDismiss,
@@ -48,7 +52,7 @@ export const ProjectTrustToast: React.FC<ProjectTrustToastProps> = ({
   const permissionChangeTimeoutRef = useRef<ReturnType<
     typeof setTimeout
   > | null>(null);
-  const projectName = workspacePath?.split(/[\\/]/).pop() || 'this project';
+  const projectName = trustDialogProjectName(workspacePath, workspaceName);
 
   const releasePermissionChangeSuppression = useCallback(() => {
     if (permissionChangeTimeoutRef.current) {
