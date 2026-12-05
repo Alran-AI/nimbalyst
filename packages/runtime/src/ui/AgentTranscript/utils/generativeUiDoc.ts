@@ -2,17 +2,56 @@
  * Generative UI — document building.
  *
  * An assistant's `generative-ui` fenced block carries a self-contained HTML
- * document (inline CSS and JavaScript) that the transcript renders inside a
- * sandboxed iframe (`GenerativeUiWidget`). The document is model-generated
- * and therefore untrusted input: `buildGenerativeUiSrcDoc` never passes the
- * raw text to the iframe untouched. It strips any Content-Security-Policy the
- * model wrote, injects the app-owned CSP and a small height-reporting
- * bridge, and wraps fragments in a full document skeleton.
+ * document (or fragment) that the transcript renders inside a sandboxed
+ * iframe (`GenerativeUiWidget`). The document is model-generated and is
+ * therefore untrusted input.
  *
- * The sandbox itself (`allow-scripts` without `allow-same-origin`) gives the
- * iframe an opaque origin, so nothing inside it can read the app's DOM,
- * storage, or cookies; the injected CSP additionally blocks every network
- * request, navigation, form submission, and nested frame.
+ * Security model (what actually blocks what):
+ *
+ * - The iframe runs with `sandbox="allow-scripts"` only: without
+ *   `allow-same-origin` the widget has an opaque origin and cannot read the
+ *   app's DOM, storage, or cookies; without `allow-top-navigation` and
+ *   `allow-popups` it cannot navigate or pop up the surrounding app.
+ * - The wrapper built here always places the app-owned CSP meta in OUR head,
+ *   before any model content is parsed: the model's markup lives inside our
+ *   `<body>`. A model-written `<!DOCTYPE>`, `<html>` or `<head>` tag parses
+ *   harmlessly in body mode (the parser ignores the doctype, merges `<html>`
+ *   attributes into ours, and ignores the `<head>` start tag — the model's
+ *   `<style>` blocks still apply, because `<style>` works in the body). A
+ *   CSP meta tag the model writes is likewise inert in the body: the parser
+ *   only processes CSP meta elements inserted into the head. No regex ever
+ *   searches the model content.
+ * - The CSP blocks: all subresource fetches (`connect-src 'none'` — fetch,
+ *   XHR, WebSocket, EventSource), external images/fonts/media
+ *   (`img-src`/`font-src`/`media-src` are `data:` and `blob:` only), form
+ *   submissions (`form-action 'none'`), embedded frames (`frame-src 'none'`),
+ *   and `<base>`-based URL rewriting (`base-uri 'none'`).
+ * - The CSP does NOT block, in the engines we test, the iframe navigating
+ *   ITSELF to an external URL (e.g. a `location.href = "https://…"` in the
+ *   model's script). The `navigate-to 'none'` directive is included, but as
+ *   of Chromium 158 / Safari it is not implemented, so the engines ignore
+ *   it (spec: unknown directives are skipped) — self-navigation defense is
+ *   the widget's job, via the handshake below.
+ * - Self-navigation defense (host side, all engines): `buildGenerativeUiSrcDoc`
+ *   embeds a per-commit random `handshakeToken` in the bridge script, which
+ *   sits in OUR head — BEFORE any model content — so it always runs, no
+ *   matter what the model's markup does. The bridge posts that token to the
+ *   host when the DOCUMENT'S OWN `load` event fires; the spec fires the
+ *   nested document's load before the iframe element's `load` in the host,
+ *   so the handshake always reaches the host first. `GenerativeUiWidget`
+ *   allows exactly one `load` per srcdoc commit, and only a `load` that is
+ *   preceded by the matching handshake. Everything else is a self-navigation
+ *   and remounts the frame with our srcdoc:
+ *     - a `location.href` during the very first parse destroys our document
+ *       before its own load fires → the external page's load arrives without
+ *       the handshake (verified in real Chromium: `contentWindow` identity
+ *       survives cross-origin navigation, so it cannot be used instead);
+ *     - a navigation inside our document's own load handler or later
+ *       (click, timeout) produces a SECOND load, and only the first is
+ *       allowed.
+ *   After repeated attempts the widget is blocked. The token is 128-bit
+ *   random, closure-scoped in the bridge, and unknown to the model, so model
+ *   content cannot forge a handshake.
  */
 
 /** Sandbox attribute for the widget iframe: scripts run, same-origin does not. */
@@ -21,39 +60,48 @@ export const GENERATIVE_UI_IFRAME_SANDBOX = 'allow-scripts';
 /** `postMessage` type the height bridge sends to the host window. */
 export const GENERATIVE_UI_HEIGHT_MESSAGE = 'alran-generative-ui-height';
 
-/** App-owned CSP injected into every generated document. */
+/**
+ * `postMessage` type the height bridge sends to the host window once at
+ * document start, carrying the per-commit handshake token (see header).
+ */
+export const GENERATIVE_UI_HANDSHAKE_MESSAGE = 'alran-generative-ui-handshake';
+
+/** App-owned CSP installed in the wrapper head (see above). */
 export const GENERATIVE_UI_CSP =
   "default-src 'none'; " +
   "script-src 'unsafe-inline'; " +
   "style-src 'unsafe-inline'; " +
-  "img-src data: blob: http: https:; " +
-  "font-src data: http: https:; " +
-  "media-src data: http: https:; " +
+  "img-src data: blob:; " +
+  "font-src data: blob:; " +
+  "media-src data: blob:; " +
   "connect-src 'none'; " +
+  // Unknown to engines without support; they ignore it as spec requires.
+  "navigate-to 'none'; " +
   "base-uri 'none'; " +
   "form-action 'none'; " +
   "frame-src 'none'";
 
 const CSP_META = `<meta http-equiv="Content-Security-Policy" content="${GENERATIVE_UI_CSP}">`;
 
-/** Matches a CSP meta tag written by the model; stripped before we inject ours. */
-const UNTRUSTED_CSP_META_RE =
-  /<meta\b[^>]*http-equiv\s*=\s*["']?content-security-policy["']?[^>]*>/gi;
-
-const DOCUMENT_START_RE = /^\s*<(?:!doctype|html)\b/i;
-
-const BLOCK_ELEMENT_RE =
-  /<(?:div|section|main|article|table|figure|form|ul|ol|nav|header|footer|canvas|svg|details)\b[\s\S]*<\/(?:div|section|main|article|table|figure|form|ul|ol|nav|header|footer|canvas|svg|details)\s*>/i;
-
 /**
- * Height-reporting bridge appended to every document. Posts the rendered
- * document height to the host window so the iframe can size itself.
+ * Height-reporting + handshake bridge, installed in our head (before the
+ * model content) so it always runs before any model script. Posts the
+ * handshake token when the document's own load event fires (which the spec
+ * delivers before the host's iframe load event), and reports the rendered
+ * document height so the iframe can size itself.
  */
-function heightBridgeScript(): string {
+function heightBridgeScript(handshakeToken: string | null): string {
   const message = JSON.stringify(GENERATIVE_UI_HEIGHT_MESSAGE);
+  const handshake = handshakeToken
+    ? 'var k=' + JSON.stringify(GENERATIVE_UI_HANDSHAKE_MESSAGE) + ';' +
+      `var tok=${JSON.stringify(handshakeToken)};` +
+      'function hs(){try{parent.postMessage({type:k,tok:tok},"*")}catch(e){}}' +
+      'window.addEventListener("load",hs);'
+    : '';
   return (
     '<script>(function(){"use strict";' +
     `var t=${message};` +
+    handshake +
     'function r(){var h=Math.ceil(document.documentElement.scrollHeight);' +
     'try{parent.postMessage({type:t,height:h},"*")}catch(e){}}' +
     'document.addEventListener("DOMContentLoaded",r);' +
@@ -71,42 +119,34 @@ function baseStyle(isDark: boolean): string {
   return `<style>:root{color-scheme:${isDark ? 'dark' : 'light'}}html,body{margin:0;padding:0}</style>`;
 }
 
-function appendHeightBridge(doc: string): string {
-  const bridge = heightBridgeScript();
-  const bodyClose = doc.search(/<\/body\s*>/i);
-  if (bodyClose !== -1) return doc.slice(0, bodyClose) + bridge + doc.slice(bodyClose);
-  const htmlClose = doc.search(/<\/html\s*>/i);
-  if (htmlClose !== -1) return doc.slice(0, htmlClose) + bridge + doc.slice(htmlClose);
-  return doc + bridge;
-}
-
 /**
  * Build the `srcDoc` for the widget iframe from raw model-generated HTML.
  *
- * Accepts a full document (`<!DOCTYPE ...>`/`<html>` ...) or a fragment;
- * both are normalized to a complete document carrying the app-owned CSP,
- * base theme style, and height bridge.
+ * Deterministic structure — the model content is never parsed or searched:
+ * our `<!DOCTYPE html>` and `<head>` (CSP meta + base theme style) always
+ * precede the model content, which is placed verbatim inside our `<body>`;
+ * a fragment and a full document both work, because the HTML parser handles
+ * a model-written `<!DOCTYPE>`/`<html>`/`<head>` in body mode as described
+ * in the file header. A literal `</body>`/`</html>` in the middle of the
+ * content would move following content out of the body (scripts still run,
+ * elements are dropped) — the prompt contract requires one well-formed
+ * document, so this stays a documented edge case rather than a search.
  */
-export function buildGenerativeUiSrcDoc(raw: string, options?: { isDark?: boolean }): string {
+export function buildGenerativeUiSrcDoc(
+  raw: string,
+  options?: { isDark?: boolean; handshakeToken?: string }
+): string {
   const isDark = options?.isDark ?? false;
-  const content = raw.trim().replace(UNTRUSTED_CSP_META_RE, '');
-  const head = CSP_META + baseStyle(isDark);
-
-  let doc: string;
-  if (DOCUMENT_START_RE.test(content)) {
-    doc = content;
-    if (/<head[^>]*>/i.test(doc)) {
-      doc = doc.replace(/<head[^>]*>/i, (match) => match + head);
-    } else if (/<html[^>]*>/i.test(doc)) {
-      doc = doc.replace(/<html[^>]*>/i, (match) => match + `<head>${head}</head>`);
-    } else {
-      // `<!DOCTYPE html>` with no <html> at all.
-      doc = `<html><head>${head}</head><body>${doc}</body></html>`;
-    }
-  } else {
-    doc = `<!DOCTYPE html><html><head>${head}</head><body>${content}</body></html>`;
-  }
-  return appendHeightBridge(doc);
+  const content = raw.trim();
+  return (
+    '<!DOCTYPE html><html><head>' +
+    CSP_META +
+    baseStyle(isDark) +
+    heightBridgeScript(options?.handshakeToken ?? null) +
+    '</head><body>' +
+    content +
+    '</body></html>'
+  );
 }
 
 /**
@@ -122,6 +162,6 @@ export function isCompleteGenerativeUiDoc(raw: string): boolean {
   const content = raw.trim();
   if (!content) return false;
   if (/<\/html\s*>/i.test(content)) return true;
-  if (DOCUMENT_START_RE.test(content)) return false;
-  return BLOCK_ELEMENT_RE.test(content);
+  if (/^\s*<(?:!doctype|html)\b/i.test(content)) return false;
+  return /<(?:div|section|main|article|table|figure|form|ul|ol|nav|header|footer|canvas|svg|details)\b[\s\S]*<\/(?:div|section|main|article|table|figure|form|ul|ol|nav|header|footer|canvas|svg|details)\s*>/i.test(content);
 }
