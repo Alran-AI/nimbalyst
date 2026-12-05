@@ -17,7 +17,7 @@ import { rmSync } from 'node:fs';
 
 const DROP_REQUEST_HEADERS = new Set([
   'host', 'connection', 'keep-alive', 'proxy-connection', 'transfer-encoding', 'upgrade', 'te',
-  'cookie', 'authorization', 'x-ottili-session', 'origin', 'referer',
+  'cookie', 'authorization', 'x-ottili-session', 'x-ottili-company', 'origin', 'referer',
 ]);
 const DROP_RESPONSE_HEADERS = new Set(['connection', 'keep-alive', 'transfer-encoding', 'set-cookie']);
 const METHODS = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE']);
@@ -71,6 +71,8 @@ export function createPlatformGate({ platformUrl, sessions, log = () => {} }) {
       }
       headers.host = upstream.host;
       headers['x-ottili-session'] = row.sessionId;
+      // The member's own company, never one the instance names: company-scoped routes require it.
+      headers['x-ottili-company'] = member.companyId;
       const upstreamReq = transport.request(
         { protocol: upstream.protocol, hostname: upstream.hostname, port: upstream.port || undefined, method: req.method, path: req.url, headers },
         (upstreamRes) => {

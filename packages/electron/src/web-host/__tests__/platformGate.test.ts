@@ -9,7 +9,7 @@ import { allowedPlatformPath, createPlatformGate } from '../../../web-host/platf
 // @ts-expect-error plain ESM module of the web host, no type declarations
 import { createSessionStore } from '../../../web-host/server.mjs';
 
-interface Seen { path: string; session: string | undefined; authorization: string | undefined; cookie: string | undefined }
+interface Seen { path: string; session: string | undefined; company: string | undefined; authorization: string | undefined; cookie: string | undefined }
 
 function request(socketPath: string, method: string, reqPath: string, headers: Record<string, string> = {}) {
   return new Promise<{ status: number; body: string }>((resolve, reject) => {
@@ -50,7 +50,7 @@ describe('platform gate', () => {
     dir = mkdtempSync(path.join(os.tmpdir(), 'alran-gate-'));
     seen = [];
     upstream = http.createServer((req, res) => {
-      seen.push({ path: req.url ?? '', session: req.headers['x-ottili-session'] as string | undefined, authorization: req.headers.authorization, cookie: req.headers.cookie });
+      seen.push({ path: req.url ?? '', session: req.headers['x-ottili-session'] as string | undefined, company: req.headers['x-ottili-company'] as string | undefined, authorization: req.headers.authorization, cookie: req.headers.cookie });
       res.writeHead(200, { 'content-type': 'application/json', 'set-cookie': 'leak=1' });
       res.end('{"ok":true}');
     });
@@ -78,9 +78,10 @@ describe('platform gate', () => {
     sessions.create({ sessionId: 'sess-bob', companyId: 'co1', subjectId: 'bob' });
     sessions.create({ sessionId: 'sess-alice', companyId: 'co1', subjectId: 'alice' });
     const socket = await startGate(sessions);
-    const res = await request(socket, 'GET', '/v2/profile', { authorization: 'Bearer stolen', cookie: 'alran_sid=x', 'x-ottili-session': 'forged' });
+    const res = await request(socket, 'GET', '/v2/profile', { authorization: 'Bearer stolen', cookie: 'alran_sid=x', 'x-ottili-session': 'forged', 'x-ottili-company': 'co-other' });
     expect(res.status).toBe(200);
-    expect(seen).toEqual([{ path: '/v2/profile', session: 'sess-alice', authorization: undefined, cookie: undefined }]);
+    // The member's own company is sent, whatever company the instance named.
+    expect(seen).toEqual([{ path: '/v2/profile', session: 'sess-alice', company: 'co1', authorization: undefined, cookie: undefined }]);
   });
 
   it('answers 401 and forwards nothing when the member has no live session', async () => {
