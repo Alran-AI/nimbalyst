@@ -15,7 +15,7 @@ export interface TrayPanelSession {
   /** Basename of `workspacePath`, shown as a chip because the panel spans workspaces. */
   workspaceName: string;
   provider: string;
-  /** Provider-qualified model id, e.g. `claude-code:opus-1m`. Renderer strips the prefix. */
+  /** Provider-qualified model id, e.g. `alran-code:default`. Renderer strips the prefix. */
   model?: string;
   updatedAt: number;
   isStreaming: boolean;

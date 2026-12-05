@@ -37,7 +37,7 @@ export interface SuperLoop {
   status: SuperLoopStatus;
   currentIteration: number;
   maxIterations: number;
-  modelId?: string; // Full provider:model ID (e.g. "claude-code:opus")
+  modelId?: string; // Full provider:model ID (e.g. "alran-code:default")
   completionReason?: string;
   isArchived?: boolean;
   isPinned?: boolean;
@@ -72,7 +72,7 @@ export interface SuperLoopWithIterations extends SuperLoop {
  */
 export interface SuperLoopConfig {
   maxIterations?: number;
-  modelId?: string; // Full provider:model ID (e.g. "claude-code:opus")
+  modelId?: string; // Full provider:model ID (e.g. "alran-code:default")
 }
 
 /**
