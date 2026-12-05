@@ -2514,7 +2514,12 @@ export default function App() {
     if (railActivePath === workspacePath) return;
 
     setWorkspacePath(railActivePath);
-    setWorkspaceName(railActivePath.split(/[\\/]/).filter(Boolean).pop() ?? railActivePath);
+    const folderName = railActivePath.split(/[\\/]/).filter(Boolean).pop() ?? railActivePath;
+    setWorkspaceName(folderName);
+    // A Platform project's folder is its id; the main process knows the project's name.
+    void window.electronAPI.invoke('workspace:display-name', railActivePath).then((name: unknown) => {
+      if (typeof name === 'string' && name) setWorkspaceName((current) => (current === folderName ? name : current));
+    }, () => undefined);
 
     // `activeSessionIdAtom` is cleared automatically on every flip of
     // `activeWorkspacePathAtom` by the subscriber attached in

@@ -12,6 +12,7 @@
 import * as path from 'node:path';
 import { platformJson, PlatformRequestError } from './platformClient';
 import { createFolder, deleteFolder, getFolder } from './ottiliFiles';
+import { recordProjectName } from './projectDisplayName';
 
 const PROJECT_ID = /^proj_[0-9ABCDEFGHJKMNPQRSTVWXYZ]{20}$/;
 
@@ -103,5 +104,6 @@ export async function openPlatformProject(projectId: string, homeDir: string): P
       await getFolder(rootFolderId);
     }
   }
+  recordProjectName(workingCopy, project.project_id, project.name);
   return { project, rootFolderId: rootFolderId as string, workingCopy };
 }

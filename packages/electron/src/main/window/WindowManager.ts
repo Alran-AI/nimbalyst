@@ -1,6 +1,7 @@
 import { BrowserWindow, app, nativeImage, ipcMain, screen, Menu, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import { safeHandle, safeOn } from '../utils/ipcRegistry';
-import { join, basename } from 'path';
+import { join } from 'path';
+import { projectDisplayName } from '../services/platform/projectDisplayName';
 import { existsSync } from 'fs';
 import { WindowState, FileTreeItem, RestoredRail } from '../types';
 import { WINDOW_CASCADE_OFFSET } from '../utils/constants';
@@ -257,7 +258,7 @@ export function createWindow(
             height,
             x,
             y,
-            title: isWorkspaceMode && workspacePath ? basename(workspacePath) : 'Alran',
+            title: isWorkspaceMode && workspacePath ? projectDisplayName(workspacePath) : 'Alran',
             backgroundColor,
             webPreferences: {
                 nodeIntegration: false,

@@ -3,7 +3,8 @@ import { systemShell } from '../utils/systemShell';
 import { safeHandle, safeOn } from '../utils/ipcRegistry';
 import { windowStates, windows, getWindowId } from '../window/WindowManager';
 import { syncRepresentedFilename, getInitialRailState, resolveActiveWorkspacePath } from '../window/windowState';
-import { basename, join } from 'path';
+import { join } from 'path';
+import { projectDisplayName } from '../services/platform/projectDisplayName';
 import { writeFileSync, existsSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { reportDesktopActivity, setWindowFocused, setScreenLocked, setIdleThresholdMs, attemptReconnect } from '../services/SyncManager';
@@ -47,7 +48,7 @@ export function registerWindowHandlers() {
             return {
                 mode: 'workspace',
                 workspacePath: state.workspacePath,
-                workspaceName: basename(state.workspacePath),
+                workspaceName: projectDisplayName(state.workspacePath),
                 activeWorkspacePath,
                 openProjectPaths,
                 restorePreviousProjects: state.restorePreviousProjects,
@@ -96,6 +97,12 @@ export function registerWindowHandlers() {
         return { success: true };
     });
 
+    // The name a window shows for a project folder (a Platform project's name, else the folder name)
+    safeHandle('workspace:display-name', (_event, workspacePath: string) => {
+        if (typeof workspacePath !== 'string' || !workspacePath) throw new Error('workspace:display-name needs a workspacePath');
+        return projectDisplayName(workspacePath);
+    });
+
     // Get current workspace path for the calling window
     safeHandle('workspace:get-current', (event) => {
         const window = BrowserWindow.fromWebContents(event.sender);
@@ -111,7 +118,7 @@ export function registerWindowHandlers() {
         const activeWorkspacePath = resolveActiveWorkspacePath(state);
         return {
             path: activeWorkspacePath,
-            name: activeWorkspacePath ? basename(activeWorkspacePath) : null
+            name: activeWorkspacePath ? projectDisplayName(activeWorkspacePath) : null
         };
     });
     // Set document edited state
