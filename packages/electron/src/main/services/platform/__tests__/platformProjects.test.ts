@@ -64,3 +64,13 @@ describe('workingCopyPath', () => {
     expect(() => workingCopyPath('/home/alran', '../etc')).toThrow(/Not a Platform project id/);
   });
 });
+
+describe('platformProjectIdOf', () => {
+  it('recognizes only a working copy directly under <home>/projects', async () => {
+    const { platformProjectIdOf } = await import('../resumeProjectSync');
+    expect(platformProjectIdOf(`/home/alran/projects/${ID}`, '/home/alran')).toBe(ID);
+    expect(platformProjectIdOf(`/home/alran/projects/${ID}/src`, '/home/alran')).toBeNull();
+    expect(platformProjectIdOf('/home/alran/documents/Alran Tutorial', '/home/alran')).toBeNull();
+    expect(platformProjectIdOf('/home/alran/projects/not-a-project', '/home/alran')).toBeNull();
+  });
+});

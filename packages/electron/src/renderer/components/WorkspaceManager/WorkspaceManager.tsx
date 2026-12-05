@@ -894,7 +894,7 @@ export const WorkspaceManager: React.FC = () => {
                   </div>
                   <div>
                     <h2 className="m-0 mb-0.5 text-[13.5px] font-semibold text-[var(--nim-text)]">AI coding agents</h2>
-                    <p className="m-0 text-[12.5px] leading-[1.5] text-[var(--nim-text-muted)]">Run Claude Code, Codex, and other agents inside your projects.</p>
+                    <p className="m-0 text-[12.5px] leading-[1.5] text-[var(--nim-text-muted)]">Run Alran Code inside your projects: it reads, edits and creates files with you.</p>
                   </div>
                 </div>
                 <div className="workspace-manager-welcome-feature flex gap-3 rounded-[10px] border border-[var(--nim-border)] bg-[var(--nim-bg-secondary)] px-3.5 py-3">

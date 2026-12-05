@@ -117,6 +117,8 @@ export const documentServices = new Map<string, ElectronDocumentService>();
 // File-system services live in a separate module so the multi-project rail
 // handlers can register/free them without importing this whole module.
 import { fileSystemServices } from './serviceRegistry';
+import { resumeProjectSync } from '../services/platform/resumeProjectSync';
+import { logger } from '../utils/logger';
 
 function resolveDocumentServiceForEvent(event: IpcMainEvent | IpcMainInvokeEvent, workspacePath?: string): ElectronDocumentService | null {
     const browserWindow = BrowserWindow.fromWebContents(event.sender);
@@ -319,6 +321,9 @@ export function createWindow(
             addNimAssetRoot(workspacePath);
             addNimPreviewWorkspaceRoot(workspacePath);
             scheduleAttachmentStagingCleanup(workspacePath);
+            // A restored Ottili Platform working copy resumes its Files sync (no-op elsewhere).
+            void resumeProjectSync(workspacePath, app.getPath('home'), (message) => logger.main.warn(`[ProjectSync] ${message}`))
+                .catch((error) => logger.main.error('[ProjectSync] could not resume the Ottili Files sync for', workspacePath, error));
         }
         if (isWorkspaceMode && workspacePath) {
             if (!documentServices.has(workspacePath)) {

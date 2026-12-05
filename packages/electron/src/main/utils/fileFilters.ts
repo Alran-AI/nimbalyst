@@ -23,6 +23,7 @@ export const EXCLUDED_EXTENSIONS = new Set([
 
 // Directories to exclude from scanning and search
 export const EXCLUDED_DIRS = new Set([
+  '.alran-sync',    // Ottili Files sync state of a project working copy, never a project file
   'node_modules',
   '.git',
   '.worktrees',     // Git worktrees - CRITICAL: prevents duplicate file references

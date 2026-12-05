@@ -23,3 +23,12 @@ describe('attachment staging path exclusions', () => {
     expect(shouldExcludePath(candidate)).toBe(false);
   });
 });
+
+describe('Ottili Files sync state', () => {
+  it('keeps the working copy sync folder out of scans, search and the file tree', () => {
+    const state = '/home/alran/projects/proj_01ABCDEFGHJKMNPQRSTV/.alran-sync/manifest.json';
+    expect(shouldExcludePath(state)).toBe(true);
+    expect(pathContainsExcludedDir(state)).toBe(true);
+    expect(pathContainsExcludedDir('/home/alran/projects/proj_01ABCDEFGHJKMNPQRSTV/README.md')).toBe(false);
+  });
+});

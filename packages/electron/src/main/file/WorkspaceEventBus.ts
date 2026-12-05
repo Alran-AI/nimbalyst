@@ -17,7 +17,8 @@ import { validateWorkspaceWatchPath } from './workspaceWatchSafety';
  * .git is always ignored — it's an internal data structure, never user content.
  * Everything else is determined by .gitignore (or fallback patterns).
  */
-const ALWAYS_IGNORED_DIRS = new Set(['.git']);
+// `.alran-sync` is the Ottili Files sync state of a working copy; its writes are never project changes.
+const ALWAYS_IGNORED_DIRS = new Set(['.git', '.alran-sync']);
 
 /**
  * Top-level directory names (relative to workspace root) that are
