@@ -258,35 +258,6 @@ export async function processDescriptor(
   }
 }
 
-export function selectRawParser(
-  provider: string,
-): 'codex' | 'codex-acp' | 'copilot' | 'claude-code' | 'opencode' | 'voice' | 'grok-build' | 'cursor-agent' | 'gemini-antigravity' {
-  if (provider === 'copilot-cli') {
-    return 'copilot';
-  }
-  if (provider === 'openai-codex') {
-    return 'codex';
-  }
-  if (provider === 'openai-codex-acp') {
-    return 'codex-acp';
-  }
-  if (provider === 'opencode') {
-    return 'opencode';
-  }
-  if (provider === 'grok-build') {
-    return 'grok-build';
-  }
-  if (provider === 'cursor-agent') {
-    return 'cursor-agent';
-  }
-  if (provider === 'antigravity-gemini-agent') {
-    return 'gemini-antigravity';
-  }
-  if (provider === 'openai-realtime') {
-    return 'voice';
-  }
-  // `claude-code` and `claude-code-cli` (genuine CLI on subscription) both drive
-  // the same Claude agent and emit the same raw message shape, so both
-  // deliberately reuse ClaudeCodeRawParser via this default branch.
-  return 'claude-code';
+export function selectRawParser(provider: string): 'alran-code' | 'voice' {
+  return provider === 'openai-realtime' ? 'voice' : 'alran-code';
 }

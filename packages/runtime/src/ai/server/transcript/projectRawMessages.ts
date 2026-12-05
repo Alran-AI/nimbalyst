@@ -15,34 +15,15 @@
 import { TranscriptWriter } from './TranscriptWriter';
 import { TranscriptProjector, type TranscriptViewMessage } from './TranscriptProjector';
 import { InMemoryTranscriptEventStore } from './InMemoryTranscriptEventStore';
-import { ClaudeCodeRawParser } from './parsers/ClaudeCodeRawParser';
-import { CodexRawParserDispatcher } from './parsers/CodexRawParserDispatcher';
-import { CodexACPRawParser } from './parsers/CodexACPRawParser';
-import { CopilotRawParser } from './parsers/CopilotRawParser';
-import { OpenCodeRawParser } from './parsers/OpenCodeRawParser';
+import { AlranCodeRawParser } from './parsers/AlranCodeRawParser';
 import { VoiceRawParser } from './parsers/VoiceRawParser';
 import type { IRawMessageParser, ParseContext } from './parsers/IRawMessageParser';
-import { HeadlessAgentRawParser } from './parsers/HeadlessAgentRawParser';
-import { GeminiAntigravityRawParser } from './parsers/GeminiAntigravityRawParser';
 import type { RawMessage } from './TranscriptTransformer';
 import type { TranscriptEvent } from './types';
 import { processDescriptor, selectRawParser, stampPromptSource } from './processDescriptor';
 
 function createParser(provider: string): IRawMessageParser {
-  const kind = selectRawParser(provider);
-  // Codex has two transports (SDK / app-server) with different output shapes;
-  // route per-message via the same dispatcher the server-side transformer uses,
-  // otherwise app-server sessions parse with the SDK parser and silently drop
-  // every assistant/tool event (the catch in rawMessagesToCanonicalEvents
-  // swallows the resulting parse errors, leaving only user prompts visible).
-  if (kind === 'codex') return new CodexRawParserDispatcher();
-  if (kind === 'codex-acp') return new CodexACPRawParser();
-  if (kind === 'copilot') return new CopilotRawParser();
-  if (kind === 'opencode') return new OpenCodeRawParser();
-  if (kind === 'grok-build' || kind === 'cursor-agent') return new HeadlessAgentRawParser(kind);
-  if (kind === 'gemini-antigravity') return new GeminiAntigravityRawParser();
-  if (kind === 'voice') return new VoiceRawParser();
-  return new ClaudeCodeRawParser();
+  return selectRawParser(provider) === 'voice' ? new VoiceRawParser() : new AlranCodeRawParser();
 }
 
 /**

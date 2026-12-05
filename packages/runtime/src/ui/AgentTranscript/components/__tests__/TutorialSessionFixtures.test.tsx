@@ -184,10 +184,13 @@ describe("tutorial session fixtures", () => {
       const fixture = JSON.parse(
         await fs.readFile(path.join(FIXTURE_DIRECTORY, filename), "utf8")
       ) as Fixture;
+      // Alran Code's turn-final assistant row.
       const finalPayload = JSON.parse(fixture.messages.at(-1)!.content) as {
-        message: { content: Array<{ text?: string }> };
+        type: string;
+        item: { content: Array<{ text?: string }> };
       };
-      expect(finalPayload.message.content.at(-1)?.text).toBe(note);
+      expect(finalPayload.type).toBe("item.completed");
+      expect(finalPayload.item.content.at(-1)?.text).toBe(note);
     }
   });
 

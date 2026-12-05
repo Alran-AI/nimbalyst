@@ -27,9 +27,20 @@ const lexicalScopeDir = path.join(path.dirname(lexicalDir), '@lexical');
 // lightweight stub. `y-monaco` must be inlined (see `server.deps.inline`) so
 // this alias is applied to its transitive monaco import.
 const monacoStub = path.resolve(__dirname, './test-utils/monacoStub.ts');
+// `electron-log/renderer` exports a Proxy that answers every property with a
+// function, `then` included. Awaiting that namespace -- which vitest does for
+// every module it evaluates -- treats it as a thenable and calls
+// `then(resolve, reject)`, which logs the two callbacks and never resolves. The
+// import hangs during evaluation, where `testTimeout` cannot reach it, so the
+// run waits forever. See the stub's header.
+const electronLogStub = path.resolve(__dirname, './test-utils/electronLogStub.ts');
 
 
 const alias = [
+  {
+    find: /^electron-log\/renderer$/,
+    replacement: electronLogStub,
+  },
   {
     find: '@alran/tracker-engine',
     replacement: path.resolve(__dirname, './packages/tracker-engine/src'),
@@ -105,7 +116,7 @@ const alias = [
   },
 ];
 
-const setupFiles = ['./test-utils/setup.ts'];
+const setupFiles = ['./test-utils/setup.ts', './packages/electron/vitest.setup.ts'];
 
 // Authoritative timeouts. The pre-push suite runs all ~1070 files at full
 // parallelism, often on a dev machine that is also running the dev server and
@@ -113,7 +124,7 @@ const setupFiles = ['./test-utils/setup.ts'];
 // heavy test (module-graph dynamic imports, better-sqlite3 migrations, large
 // lexical diffs, the ~4s claude-cli MCP config chain) blows past the 5s vitest
 // default. These used to be bumped via `beforeAll(() => vi.setConfig(...))` in
-// a package-level setup file, but the vitest 4 upgrade stopped that side-effect
+// the electron setup file, but the vitest 4 upgrade stopped that side-effect
 // from taking effect (tests fell back to the 5s default and flaked). Set it
 // declaratively here instead -- and in each project, since `test.projects`
 // entries do NOT inherit root-level `test` timeouts.
@@ -140,10 +151,6 @@ const include = [
 // gate for unrelated work.
 const baseExclude = [
   '**/node_modules/**', 'dist', 'build', '.idea', '.git', '.cache', '**/temptests/**',
-  // Reads the tutorial session fixtures that shipped in packages/electron/resources,
-  // which left with the desktop shell. Kept out until the browser app owns
-  // tutorial content (the test lives under runtime/src/ui, owned by the web-app work).
-  'packages/runtime/src/ui/AgentTranscript/components/__tests__/TutorialSessionFixtures.test.tsx',
 ];
 
 // Paths that must run under the node environment (vitest 4 removed
@@ -151,6 +158,20 @@ const baseExclude = [
 // `packages/runtime/src/ui/git` also holds React components, so only the pure
 // diff-model test is routed here rather than the whole directory.
 const nodeOnly = [
+  'packages/electron/src/main/**',
+  // Pure property contracts default to Node here. Per-file environment pragmas
+  // also work in Vitest 4 projects; this routing protects files without one.
+  'packages/electron/src/shared/analytics/**',
+  // Layout <-> saved-view definition translation is pure object shuffling.
+  'packages/electron/src/renderer/components/TrackerMode/__tests__/trackerViewDefinition.test.ts',
+  // `EmbedFrame` is otherwise React components; the drop payload is pure
+  // string handling over a `getData` stub and needs no DOM.
+  'packages/electron/src/renderer/components/EmbedFrame/__tests__/canvasDropSource.test.ts',
+  'packages/electron/src/renderer/components/EmbedFrame/__tests__/resolveCollaborativeEmbedRequest.test.ts',
+  // Headless collab acquisition is Y.Doc + codec plumbing with the room
+  // boundary stubbed; it never mounts an editor, which is the whole point.
+  'packages/electron/src/renderer/services/__tests__/HeadlessCollabDocument.test.ts',
+  'packages/electron/src/renderer/services/__tests__/codecOnlyHeadlessEdit.test.ts',
   'packages/runtime/src/ai/**',
   // The host capability contract is two methods over `process`; it exists
   // precisely so runtime can run where there is no DOM and no Electron.
@@ -204,6 +225,11 @@ export default defineConfig({
         '**/index.ts'
       ]
     },
+    // Tests under packages/electron/src/main touch better-sqlite3. The
+    // globalSetup provisions an isolated side-cache binary built for Node and
+    // sets ALRAN_BETTER_SQLITE3_NATIVE, so tests never rebuild or replace the
+    // workspace installation a running Alran host instance uses.
+    globalSetup: ['./packages/electron/vitest.globalSetup.ts'],
     projects: [
       {
         plugins: [react()],

@@ -1,0 +1,68 @@
+# Alran in the browser on the Ottili Platform: handover
+
+Updated: 2026-12-05 12:05 (Europe/Berlin). Branch `feat/alran-renderer-browser-20261204`, worktree `/ottili/work/worktrees/nimbalyst/alran-renderer-browser-20261204`.
+
+## Goal (owner, 2026-12-04)
+
+The real Nimbalyst renderer, named Alran, runs in the browser and is coupled fully to the Ottili Platform: login, Alran Code as the only agent harness, settings, custom features such as memory, Plugin Library, chat histories, and all files through Ottili Files. An item is done only when it was used in the running app as a signed-in member.
+
+## Checklist (done = used in the running app as a signed-in member)
+
+- [x] Real renderer boots in the browser (Milestone 1): Project Manager (`m1-boot.png`), the tutorial project window in Agent mode after onboarding and a reload (`m1-agent-mode-after-reload.png`, onboarding stayed done), Project Manager listing the project (`m1-project-manager-recent.png`). Served over HTTPS at https://ottiliserver02.tailf3a9d6.ts.net:18490 (Tailnet).
+- [x] Login: the door signs the member in with the Platform (the local test world uses the door's development password form). Inside the app the Account panel and the user menu show the Platform member, read live from `GET /v2/profile` through the member's gate (`t3-settings-account-platform.png`, `t3-user-menu-platform-account.png`). Stytch and PostHog are removed from the code; the `posthog-js` and `posthog-node` package entries still have to go (lockfile).
+- [x] Agent harness: Alran Code is the only agent in the runtime, main process and UI; Settings > Agent lists Alran Code only and the chat uses "Alran Code default" (`t2-settings-alran-code-only.png`). Stored models and sessions of removed agents fall back to Alran Code.
+- [ ] Agent mode: start a real Alran Code run in the browser, see the transcript, answer a permission (not yet proven after the harness change)
+- [ ] Chat histories on the Platform (agent-governance sessions, turns, events; permissions via /v2/alran/sessions/{id}/permissions)
+- [~] Files mode on Ottili Files (task 4). Done and used in the running app as `owner`:
+  - Project Manager lists the company's Platform projects (`t4-project-manager-platform-projects.png`); opening one binds it to its Files folder (`metadata.alran.files_root_folder_id`) and builds `/home/alran/projects/<project-id>`.
+  - A file written in Ottili Files appears in the working copy and the file tree (`t4-files-pulled-from-ottili-files.png`).
+  - A file written in the app (terminal) is stored as a version in Ottili Files (`t4-file-written-in-app.png`, checked through the Files API).
+  - Concurrent edits on different lines are merged three-way and stored as a new version; a conflicting state keeps a conflict copy next to the file (`t4-concurrent-edit-merged.png`).
+  - Platform side: change feed and `base_version` precondition, Ottili-ONE/ottili-platform#122 (draft).
+  Open in task 4: `history:*` from Files versions, browser uploads to Files, lazy large files (files over 32 MB stay local and are reported), git bundle, project name instead of the id in the window title and recent list, a sync status surface in the UI.
+- [ ] Settings on the Platform (alran-workspace), persisting across reload and instance restart
+- [ ] Memory (/v2/agent-memory)
+- [ ] Plugin and Skill Library
+- [ ] Desktop-only features hidden or disabled by capability flag (partly: `nimbalystCollab` hides organization, mobile sync, shared links and Cloudflare sandboxes)
+- [ ] Built-in extensions built and served over HTTP; secondary windows as tabs; context menus in the browser
+- [ ] packages/web removed
+- [x] App started, URL handed over (https://ottiliserver02.tailf3a9d6.ts.net:18490, Tailnet only)
+
+Unit test gate (2026-12-05): `pnpm typecheck` passes and the full vitest suite passes (2032 files, 17162 tests). It had hung because the root vitest config had lost the Electron setup, the `electron-log/renderer` stub and the node-only routing when PR #1 removed the desktop package; restored on 2026-12-05. Tests that asserted removed providers, Stytch or PostHog were rewritten for Alran Code or removed with their feature.
+
+## Architecture as built
+
+- `packages/electron` restored from `f42a23d4a` (before PR #1, includes the PR #2 activity view), renamed to Alran. Copyright and third-party notices unchanged.
+- Browser build `vite.web.config.ts` -> `out/web`: the renderer and the real preload unchanged; `electron` resolves to `src/web/electronBridge.ts` (IPC over one WebSocket); `src/web/boot.ts` connects, takes the main-process window for this tab, then loads the renderer.
+- Host instance `vite.host.config.ts` -> `out/web-host/instance.cjs`: the real main process (`src/main/bootstrap.ts`) on Node with `electron` resolved to `src/web-host/electron` (windows are tabs, `ipcMain` is the WebSocket, dialogs and tray throw "not available in the browser").
+- Door `web-host/server.mjs`: Platform sign-in (OIDC handoff; development password form only with ALRAN_DEV_PASSWORD_LOGIN against a loopback Platform), `/v2` proxy, `/alran-host/ws` piped to the member's instance. `web-host/instances.mjs` starts one instance per member in bubblewrap (read-only system and app, member directory as `/home/alran`, private /tmp and PID/IPC/UTS namespaces).
+- Inventory of every `window.electronAPI` call: `docs/alran/ELECTRONAPI-INVENTORY.md`.
+
+## How to run (local)
+
+Platform for development (gateway on 127.0.0.1:36933, real services incl. Files and Projects, data in `alran_live_*`): `ALRAN_PLATFORM_DIR=<platform checkout with #121 and #122> OTTILI_PG_ADMIN_URL=... ALRAN_DEV_USERS=... node packages/electron/web-host/dev/local-platform.mjs --runtime sandbox --persist alran_live --gateway-port 36933`. The integration checkout used here is `/ottili/work/worktrees/ottili-platform/alran-live-20261205` (branch `integration/alran-live-20261205`). Restarting it ends every Platform session; members sign in again.
+
+
+```
+cd packages/electron
+NODE_ENV=production ../../node_modules/.bin/vite build -c vite.web.config.ts
+NODE_ENV=production ../../node_modules/.bin/vite build -c vite.host.config.ts
+node build/build-worker.js            # database workers (out/*.bundle.js)
+cd web-host && ALRAN_PLATFORM_URL=http://127.0.0.1:<gateway> ALRAN_PUBLIC_URL=http://<host>:18490 \
+  PORT=18490 HOST=<host> ALRAN_DEV_PASSWORD_LOGIN=1 ALRAN_HOST_ROOT=<data dir> node server.mjs
+```
+
+better-sqlite3 must be built for Node (`npm run build-release` in `node_modules/better-sqlite3`).
+
+## Known gaps
+
+- Built-in extensions are not built (`dist/` missing) and extension modules are loaded from disk paths the browser cannot fetch: needs the extension build and an HTTP route for extension assets.
+- Secondary windows (team management, usage report, database browser) open as hidden windows in the instance; the browser has no tab for them yet.
+- Instance state (SQLite, settings store) lives in the member's sandbox directory; chat history and settings move to the Platform in tasks 5 and 6.
+- The instance reaches the Platform only through `platform.sock` in its run directory (`web-host/platformGate.mjs`): the door adds the member's own live session, refuses `/v2/auth/*` and path traversal, and strips cookies. The instance never holds a Platform credential.
+
+## Notes
+
+- 2026-12-04 23:20 the server disk ran full; the owner had it cleaned. The cleanup removed the worktrees' `node_modules` (reinstalled; better-sqlite3 rebuilt for Node) and the local Platform stack was restarted (new gateway port, see the session file).
+- The renderer needs a secure context (crypto.randomUUID): the door serves HTTPS with ALRAN_TLS_CERT/ALRAN_TLS_KEY (the host's existing Tailscale certificate, read only).
+- The tutorial's agent sessions are seeded demo transcripts that still name Claude; no agent has run yet.

@@ -19,7 +19,7 @@ export type ActionLaunch = 'same-session' | 'new-session';
 
 export interface ActionLaunchConfig {
   launch: ActionLaunch;
-  /** Provider:variant identifier (e.g. "claude-code:opus"); undefined = inherit parent's model */
+  /** Provider:variant identifier (e.g. "alran-code:default"); undefined = inherit parent's model */
   model?: string;
   /** Reasoning effort (low|medium|high|xhigh|max|ultra); undefined = leave the session's effort alone */
   effort?: EffortLevel;
@@ -178,7 +178,7 @@ function parseConfigBlock(label: string, lines: string[]): ConfigParseOutcome {
             level: 'warning',
             code: 'invalid-model',
             label,
-            message: `Invalid model "${v}" — expected provider:variant (e.g. "claude-code:opus"). Falling back to inherit.`,
+            message: `Invalid model "${v}" — expected provider:variant (e.g. "alran-code:default"). Falling back to inherit.`,
           });
         }
         break;
@@ -355,9 +355,9 @@ Produce a structured plan that:
 
 When you're done, ask me which phase to start with.
 
-## Plan in Fresh Opus Session
+## Plan in Fresh Session
 launch: new-session
-model: claude-code:opus
+model: alran-code:default
 foreground: true
 autoSubmit: true
 
