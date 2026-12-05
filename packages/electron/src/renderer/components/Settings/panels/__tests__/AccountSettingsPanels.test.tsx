@@ -33,12 +33,34 @@ const context = { developerMode: false, showDirectChatProviders: false, teamsCon
 describe('Account settings panels', () => {
   afterEach(() => cleanup());
 
-  it('renders only the accounts section, with no stacked shared-links panel', () => {
+  it('shows the Ottili Platform member instead of the stacked account list', async () => {
+    (window as any).electronAPI = {
+      account: {
+        getState: vi.fn().mockResolvedValue({
+          signedIn: true,
+          member: { subjectId: 'usr_A', companyId: 'co_B', displayName: null },
+          profile: { displayName: 'Ada Member', locale: null, timeZone: null },
+          profileError: null,
+        }),
+      },
+    };
     render(<AccountSettingsPanel />);
 
-    expect(screen.getAllByTestId('sync-panel')).toHaveLength(1);
-    expect(screen.getByTestId('sync-panel').getAttribute('data-section')).toBe('accounts');
+    expect((await screen.findByTestId('platform-account-name')).textContent).toBe('Ada Member');
+    expect(screen.getByTestId('platform-account-subject').textContent).toBe('usr_A');
+    expect(screen.getByTestId('platform-account-company').textContent).toBe('co_B');
+    expect(screen.queryByTestId('sync-panel')).toBeNull();
     expect(screen.queryByTestId('shared-links-panel')).toBeNull();
+  });
+
+  it('says so when the instance has no Platform account, instead of showing an empty account', async () => {
+    (window as any).electronAPI = {
+      account: { getState: vi.fn().mockResolvedValue({ signedIn: false, member: null, profile: null, profileError: null }) },
+    };
+    render(<AccountSettingsPanel />);
+
+    await screen.findByTestId('platform-account-signed-out');
+    expect(screen.queryByTestId('platform-account-subject')).toBeNull();
   });
 
   it('renders only the mobile section for the Mobile App route', () => {
@@ -64,11 +86,11 @@ describe('Account settings panels', () => {
 });
 
 describe('Account settings routes', () => {
-  it('lists Accounts, Mobile App, Devices and Shared Links as separate nav items', () => {
+  it('lists Account, Mobile App, Devices and Shared Links as separate nav items', () => {
     const routes = getSettingsRoutesForScope('account', context);
 
     expect(routes.map((route) => [route.id, route.label])).toEqual([
-      ['account', 'Accounts'],
+      ['account', 'Account'],
       ['account-mobile', 'Mobile App'],
       ['account-devices', 'Devices'],
       ['account-shared-links', 'Shared Links'],

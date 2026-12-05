@@ -4,9 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 
-vi.mock('posthog-js/react', () => ({
-  usePostHog: () => undefined,
-}));
 vi.mock('@alran/runtime/ui/icons/MaterialSymbol', () => ({
   MaterialSymbol: ({ icon }: { icon: string }) => <span data-icon={icon} />,
 }));
@@ -88,8 +85,7 @@ describe('SyncPanel', () => {
     mocks.accountOrgListProps.length = 0;
     (window as any).electronAPI = {
       invoke: vi.fn(() => new Promise(() => {})),
-      stytch: {
-        refreshSession: vi.fn().mockResolvedValue(undefined),
+      collabAccount: {
         getAccounts: vi.fn().mockResolvedValue([]),
         setSyncAccount: vi.fn().mockResolvedValue({ success: true }),
       },
@@ -164,14 +160,14 @@ describe('SyncPanel', () => {
       ]);
     });
 
-    it('switches the sync account from the non-sync row', async () => {
+    it('refuses to switch the sync account and says why, without calling the main process', async () => {
       renderAccounts(twoAccounts());
 
       fireEvent.click(screen.getByRole('button', { name: 'Set as sync account' }));
 
-      await waitFor(() => {
-        expect((window as any).electronAPI.collabAccount.setSyncAccount).toHaveBeenCalledWith('personal-2');
-      });
+      await screen.findByText('Collaboration accounts are not available in Alran on the Ottili Platform.');
+      expect((window as any).electronAPI.collabAccount.setSyncAccount).not.toHaveBeenCalled();
     });
+
   });
 });

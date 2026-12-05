@@ -56,7 +56,7 @@ export function SyncPanel({ section }: { section: PersonalSyncSection }) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [showQRModal, setShowQRModal] = useState(false);
   const [pairError, setPairError] = useState<string | null>(null);
-  const [, setAuthError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const stytchAuth = useAtomValue(stytchAuthAtom) ?? { isAuthenticated: false, user: null };
 
   // Personal account and profile state stay separate from organization state.
@@ -376,6 +376,11 @@ export function SyncPanel({ section }: { section: PersonalSyncSection }) {
             {refreshingOrganizations ? 'Loading accounts and organizations…' : organizationDirectoryState.error}
             {!refreshingOrganizations && <button type="button" className="ml-2" onClick={handleRefreshOrganizations}>Retry</button>}
           </div>
+        )}
+        {authError && (
+          <p className="sync-account-error mb-3 text-[13px] text-[var(--nim-error)]" role="alert" data-testid="sync-account-error">
+            {authError}
+          </p>
         )}
         {allAccounts.length > 0 ? (
           <div className="sync-account-list flex flex-col gap-2" data-single-account={isSingleAccount || undefined}>
