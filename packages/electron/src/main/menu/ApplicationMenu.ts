@@ -21,6 +21,7 @@
  * - Recent items change
  * - Windows are opened/closed/focused
  */
+import { hasHostCapability } from '../utils/hostCapabilities';
 import { Menu, BrowserWindow, app, dialog, nativeTheme } from 'electron';
 import { systemShell, openExternalInBackground } from '../utils/systemShell';
 import { basename, join } from 'path';
@@ -433,6 +434,11 @@ export async function createApplicationMenu() {
                     accelerator: KeyboardShortcuts.file.open,
                     click: async () => {
                         const focusedWindow = BrowserWindow.getFocusedWindow();
+                        if (!hasHostCapability('nativeFileDialogs')) {
+                            // No native file dialog in the browser: files are found by name.
+                            focusedWindow?.webContents.send('open-navigation-dialog', 'quick-open');
+                            return;
+                        }
                         const dialogOptions: Electron.OpenDialogOptions = {
                             defaultPath: getDialogDefaultPath({ window: focusedWindow }),
                             properties: ['openFile'],

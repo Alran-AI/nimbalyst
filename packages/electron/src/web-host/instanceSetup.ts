@@ -8,6 +8,10 @@ import * as path from 'node:path';
 import Module from 'node:module';
 import { hostContext } from './electron/hostContext';
 import electronReplacement from './electron';
+import { BROWSER_CAPABILITIES } from '../web/capabilities';
+
+// What the browser host lacks, readable by the main process (src/main/utils/hostCapabilities.ts).
+(globalThis as { ALRAN_HOST_CAPABILITIES?: unknown }).ALRAN_HOST_CAPABILITIES = BROWSER_CAPABILITIES;
 
 // Main-process code that calls `require('electron')` at run time (not a static import the build
 // aliases) must get the same replacement module, never the Electron npm package.
