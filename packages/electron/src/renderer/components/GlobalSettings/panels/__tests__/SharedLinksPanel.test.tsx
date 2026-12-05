@@ -64,7 +64,7 @@ describe('SharedLinksPanel account attribution', () => {
 
     expect(screen.queryByTestId('shared-link-owner')).toBeNull();
     // The link itself is untouched — only the attribution is dropped.
-    screen.getByText(/share\.alran\.com\/share\/share-ab/);
+    screen.getByText(/share\.alran\.dev\/share\/share-ab/);
   });
 
   it('names the owning account once a second account exists', async () => {

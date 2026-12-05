@@ -261,31 +261,7 @@ describe('MetaAgentService child-spawn provider inheritance', () => {
     expect(created.model).toBe('openai-codex:gpt-5.5');
   });
 
-  it('normalizes explicit claude-code opus-4-8 aliases before persisting the child session', async () => {
-    const service = MetaAgentService.getInstance();
-    (service as any).aiService = { queuePromptForSession: vi.fn() };
-    vi.mocked(AISessionsRepository.get).mockResolvedValue(GEMINI_PARENT as any);
 
-    await (service as any).createChildSessionInternal('parent-gemini-session', '/workspace/path', {
-      model: 'claude-code:opus-4-8-1m',
-    });
-
-    const created = vi.mocked(AISessionsRepository.create).mock.calls[0][0] as any;
-    expect(created.provider).toBe('claude-code');
-    expect(created.model).toBe('claude-code:opus-1m');
-  });
-
-  it('rejects unsupported explicit claude-code variants instead of silently falling back', async () => {
-    const service = MetaAgentService.getInstance();
-    (service as any).aiService = { queuePromptForSession: vi.fn() };
-    vi.mocked(AISessionsRepository.get).mockResolvedValue(GEMINI_PARENT as any);
-
-    await expect(
-      (service as any).createChildSessionInternal('parent-gemini-session', '/workspace/path', {
-        model: 'claude-code:unknown',
-      })
-    ).rejects.toThrow('Unsupported Claude Agent model');
-  });
 
   it('falls back to the hardcoded default for a genuine orphan call (no parent session found)', async () => {
     const service = MetaAgentService.getInstance();
@@ -295,12 +271,10 @@ describe('MetaAgentService child-spawn provider inheritance', () => {
     await (service as any).createChildSessionInternal('orphan-session', '/workspace/path', {});
 
     const created = vi.mocked(AISessionsRepository.create).mock.calls[0][0] as any;
-    // With no parent and getDefaultAIModel() null, the child falls back to the
-    // claude-code provider's default (stored as normalizedModel via
-    // ModelIdentifier.getDefaultModelId('claude-code')). The invariant that
-    // matters: an orphan call still resolves to claude-code, unchanged by the fix.
-    expect(created.provider).toBe('claude-code');
-    expect(created.model).toMatch(/^claude-code:/);
+    // With no parent and getDefaultAIModel() null, the child falls back to
+    // Alran Code, the only agent this app runs.
+    expect(created.provider).toBe('alran-code');
+    expect(created.model).toBe('alran-code:default');
   });
 
   it('inherits the gemini MODEL via args.model from a gemini parent (spawn_session inheritModel path)', async () => {

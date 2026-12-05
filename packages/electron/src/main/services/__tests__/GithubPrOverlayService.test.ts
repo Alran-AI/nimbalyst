@@ -97,7 +97,7 @@ describe('GithubPrOverlayService', () => {
     try {
       await db.initialize();
       const prompt = (n: number) =>
-        `Review pull request https://github.com/Alran-AI/nimbalyst/pull/${n} (repo alran/alran, PR #${n}) and report your findings here.`;
+        `Review pull request https://github.com/example-org/example-repo/pull/${n} (repo example-org/example-repo, PR #${n}) and report your findings here.`;
       const add = async (sessionId: string, workspace: string, text: string) => {
         await db.query(
           `INSERT INTO ai_sessions (id, workspace_id, provider) VALUES ($1, $2, 'claude-code')`,
@@ -114,9 +114,9 @@ describe('GithubPrOverlayService', () => {
       await add('quotes-1853', '/workspace', `Why did this fail? ${prompt(1853)}`);
       await add('other-project', '/elsewhere', prompt(1853));
 
-      expect(await findPrReviewSessionIds(db, 'sqlite', '/workspace', 'alran/alran', 1853))
+      expect(await findPrReviewSessionIds(db, 'sqlite', '/workspace', 'example-org/example-repo', 1853))
         .toEqual(['review-1853']);
-      expect(await findPrReviewSessionIds(db, 'pglite', '/workspace', 'alran/alran', 1853))
+      expect(await findPrReviewSessionIds(db, 'pglite', '/workspace', 'example-org/example-repo', 1853))
         .toEqual([]);
     } finally {
       await db.close();

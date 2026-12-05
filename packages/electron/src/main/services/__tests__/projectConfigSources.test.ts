@@ -6,14 +6,14 @@ import * as path from 'path';
 import type { SyncProvider, ProjectConfig } from '@alran/runtime/sync/types';
 const source = vi.hoisted(() => ({ filePath: undefined as string | undefined, clearCache: vi.fn(), count: 1, missingRoots: new Set<string>() }));
 vi.mock('fs', async (importOriginal) => ({ ...await importOriginal<typeof import('fs')>(), existsSync: (root: string) => !source.missingRoots.has(root) }));
-vi.mock('@alran/runtime/ai/server/providers/claudeCode/claudeConfigDir', () => ({ resolveClaudeConfigDir: () => '/user/.claude' }));
+vi.mock('../../utils/claudeConfigDir', () => ({ resolveClaudeConfigDir: () => '/user/.claude' }));
 
 vi.mock('../../file/WorkspaceEventBus', () => ({
   subscribe: vi.fn(async () => {}), unsubscribe: vi.fn(),
   addGitignoreBypass: vi.fn(), removeGitignoreBypass: vi.fn(),
 }));
 vi.mock('../../utils/gitUtils', () => ({ getGitRemoteIdentities: async () => undefined }));
-vi.mock('../../utils/store', () => ({ getDefaultAIModel: () => 'claude-code:opus' }));
+vi.mock('../../utils/store', () => ({ getDefaultAIModel: () => 'alran-code:default' }));
 vi.mock('../AgentWorkflowService', () => ({ getAgentWorkflowService: () => ({
   clearCache: source.clearCache, listEntries: async () => Array.from({ length: source.count }, (_, i) => ({ name: `review${i || ''}`, source: 'project', filePath: i ? source.filePath?.replace('/tool/', `/tool${i}/`) : source.filePath })),
 }) }));

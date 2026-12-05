@@ -69,7 +69,7 @@ function snapshot(overrides: Partial<McpSessionStatusSnapshot> = {}): McpSession
 
 function renderChip(
   initial: McpSessionStatusSnapshot | null,
-  provider = 'claude-code',
+  provider = 'alran-code',
 ) {
   const store = createStore();
   if (initial) store.set(mcpSessionStatusAtomFamily(SESSION_ID), initial);
@@ -144,7 +144,7 @@ describe('McpSessionStatusChip', () => {
     );
     expect((window as any).electronAPI.aiGetMcpSessionStatus).toHaveBeenCalledWith(
       SESSION_ID,
-      'claude-code',
+      'alran-code',
     );
   });
 
@@ -237,7 +237,7 @@ describe('ActiveSessionMcpStatusChip setting gate', () => {
     store.set(settingAtom('ai.showMcpSessionStatus'), visible);
     store.set(mcpSessionStatusAtomFamily(SESSION_ID), snapshot());
     if (withProvider) {
-      store.set(sessionStoreAtom(SESSION_ID), { id: SESSION_ID, provider: 'claude-code' } as any);
+      store.set(sessionStoreAtom(SESSION_ID), { id: SESSION_ID, provider: 'alran-code' } as any);
     }
     return render(
       <JotaiProvider store={store}>

@@ -5,7 +5,7 @@ import { deriveIssueKeyPrefix, resolveLocalKeyPrefix } from '../trackerIssueKeyP
 describe('deriveIssueKeyPrefix', () => {
   it('uses the first three project-name letters', () => {
     expect(deriveIssueKeyPrefix('/Users/dev/stravu-editor')).toBe('STR');
-    expect(deriveIssueKeyPrefix('Alran')).toBe('NIM');
+    expect(deriveIssueKeyPrefix('Alran')).toBe('ALR');
   });
 
   it('ignores separators, punctuation, numbers, and accents', () => {
@@ -29,7 +29,7 @@ describe('resolveLocalKeyPrefix', () => {
    */
   it('gives sibling projects distinct prefixes', () => {
     const pinned: string[] = [];
-    for (const project of ['alran-code', 'alran-collab', 'alran-website']) {
+    for (const project of ['nimbus-code', 'nimbus-collab', 'nimbus-website']) {
       pinned.push(resolveLocalKeyPrefix({ projectNameOrPath: `/src/${project}`, takenPrefixes: pinned }));
     }
 
@@ -55,7 +55,7 @@ describe('resolveLocalKeyPrefix', () => {
 
   it('is case-insensitive about what is already taken', () => {
     expect(
-      resolveLocalKeyPrefix({ projectNameOrPath: '/src/alran-collab', takenPrefixes: ['nim'] }),
+      resolveLocalKeyPrefix({ projectNameOrPath: '/src/nimbus-collab', takenPrefixes: ['nim'] }),
     ).toBe('NIC');
   });
 });

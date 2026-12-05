@@ -331,7 +331,6 @@ it('lists and searches sessions from projected metadata, never the whole blob', 
   expect(listed).toMatchObject({
     hasUnread: true,
     hasPendingInteractivePrompt: true,
-    externalSource: 'openai-codex',
     externalLastActivityAt: 1792500000000,
     phase: 'validating',
     tags: ['bug-fix', 'electron'],

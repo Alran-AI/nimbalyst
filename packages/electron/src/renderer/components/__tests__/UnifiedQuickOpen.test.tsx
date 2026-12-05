@@ -39,9 +39,6 @@ vi.mock('@alran/runtime/ui/icons/ProviderIcons', async (importOriginal) => ({
   ProviderIcon: () => null,
 }));
 
-vi.mock('posthog-js/react', () => ({
-  usePostHog: () => undefined,
-}));
 
 import { UnifiedQuickOpen } from '../UnifiedQuickOpen';
 import { NavigationDialogKeyboardHandler } from '../NavigationDialogKeyboardHandler';

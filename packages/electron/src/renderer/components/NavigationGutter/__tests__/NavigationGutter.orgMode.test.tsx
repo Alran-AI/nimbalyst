@@ -26,7 +26,6 @@ const extensionButtons = vi.hoisted(() => ({ current: [] as Array<{ id: string; 
 vi.mock('../../../hooks/useProjectOrg', () => ({
   useProjectOrg: () => ({ org: projectOrg.current, loading: false }),
 }));
-vi.mock('posthog-js/react', () => ({ usePostHog: () => ({ capture: vi.fn() }) }));
 vi.mock('@alran/runtime/ui/icons/MaterialSymbol', () => ({
   MaterialSymbol: ({ icon }: { icon: string }) => <span data-icon={icon} />,
 }));

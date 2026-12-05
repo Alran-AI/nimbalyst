@@ -4,7 +4,6 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { TrackerRecord } from '@alran/runtime/core/TrackerRecord';
 import { loadBuiltinTrackers } from '@alran/runtime/plugins/TrackerPlugin/models';
 
-vi.mock('posthog-js/react', () => ({ usePostHog: () => undefined }));
 
 import { TrackerInboxView } from '../TrackerInboxView';
 

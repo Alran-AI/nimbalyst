@@ -123,7 +123,7 @@ vi.mock('../PullRequestDetail', () => ({
 const pr: PullRequestRow = {
   id: 'pr-1408',
   workspaceId: '/workspace',
-  remote: 'alran/alran',
+  remote: 'example-org/example-repo',
   number: 1408,
   title: 'Add PR chat context',
   body: null,
@@ -143,7 +143,7 @@ const pr: PullRequestRow = {
   ciStatus: 'success',
   reviewers: [],
   labels: [],
-  raw: { html_url: 'https://github.com/Alran-AI/nimbalyst/pull/1408' },
+  raw: { html_url: 'https://github.com/example-org/example-repo/pull/1408' },
   etag: null,
   createdAt: 1,
   updatedAt: 2,
@@ -167,7 +167,7 @@ describe('PullRequestMode review session action', () => {
     mocks.findReviewSessions.mockReset().mockResolvedValue([]);
     mocks.getOrCreateOverlay.mockReset().mockResolvedValue({
       id: 'overlay-1408',
-      prUrl: 'https://github.com/Alran-AI/nimbalyst/pull/1408',
+      prUrl: 'https://github.com/example-org/example-repo/pull/1408',
       created: true,
     });
     invoke.mockReset().mockImplementation(async (channel: string) => {
@@ -189,7 +189,7 @@ describe('PullRequestMode review session action', () => {
     await initPrModeLayout('/workspace');
     store.set(prRemoteAtom, {
       workspacePath: '/workspace',
-      remote: 'alran/alran',
+      remote: 'example-org/example-repo',
       host: 'github.com',
     });
     store.set(prListAtom, [pr]);
@@ -221,7 +221,7 @@ describe('PullRequestMode review session action', () => {
       expect(launchSource).toBe('pull_request_panel');
       // #1556: the dispatched draft must be a prompt the agent can act on in a
       // shipped build, not a slash command that only exists in this repo.
-      expect(initialDraft).toContain('https://github.com/Alran-AI/nimbalyst/pull/1408');
+      expect(initialDraft).toContain('https://github.com/example-org/example-repo/pull/1408');
       expect(initialDraft.trimStart().startsWith('/')).toBe(false);
       expect(invoke).toHaveBeenCalledWith('tracker:link-session', {
         trackerId: 'tracker-1',
@@ -232,7 +232,7 @@ describe('PullRequestMode review session action', () => {
     // NIM-7657: the session is also linked to the PR's overlay, so the pane
     // finds it again even when no triage item references the PR.
     expect(mocks.getOrCreateOverlay).toHaveBeenCalledWith('/workspace', expect.objectContaining({
-      prUrl: 'https://github.com/Alran-AI/nimbalyst/pull/1408',
+      prUrl: 'https://github.com/example-org/example-repo/pull/1408',
       title: 'Add PR chat context',
     }));
     expect(invoke).toHaveBeenCalledWith('tracker:link-session', {
@@ -260,7 +260,7 @@ describe('PullRequestMode review session action', () => {
       });
     });
     expect(mocks.findReviewSessions).toHaveBeenCalledOnce();
-    expect(mocks.findReviewSessions).toHaveBeenCalledWith('/workspace', 'alran/alran', 1408);
+    expect(mocks.findReviewSessions).toHaveBeenCalledWith('/workspace', 'example-org/example-repo', 1408);
     expect(mocks.createSession).not.toHaveBeenCalled();
   });
 
@@ -317,7 +317,7 @@ describe('PullRequestMode session follows PR selection', () => {
     await initPrModeLayout('/workspace');
     store.set(prRemoteAtom, {
       workspacePath: '/workspace',
-      remote: 'alran/alran',
+      remote: 'example-org/example-repo',
       host: 'github.com',
     });
     store.set(prListAtom, [pr, otherPr]);

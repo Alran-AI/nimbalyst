@@ -52,7 +52,7 @@ const INPUT: Omit<NodeProvisionInput, "credential" | "claudeCredential"> = {
   },
   workspace: {
     projectId: "/Users/me/sources/stravu-editor",
-    repoUrl: "https://github.com/Alran-AI/nimbalyst.git",
+    repoUrl: "https://github.com/example-org/example-repo.git",
     branch: "main",
     checkoutDir: "/workspace/stravu-editor",
   },
@@ -415,10 +415,10 @@ describe("provisionAndStartNode", () => {
 
 describe("toHttpsRemote", () => {
   it.each([
-    ["git@github.com:alran/alran.git", "https://github.com/Alran-AI/nimbalyst.git"],
-    ["ssh://git@github.com/Alran-AI/nimbalyst.git", "https://github.com/Alran-AI/nimbalyst.git"],
+    ["git@github.com:example-org/example-repo.git", "https://github.com/example-org/example-repo.git"],
+    ["ssh://git@github.com/example-org/example-repo.git", "https://github.com/example-org/example-repo.git"],
     ["ssh://git@git.example.com:22/team/repo.git", "https://git.example.com/team/repo.git"],
-    ["https://github.com/Alran-AI/nimbalyst.git", "https://github.com/Alran-AI/nimbalyst.git"],
+    ["https://github.com/example-org/example-repo.git", "https://github.com/example-org/example-repo.git"],
   ])("%s -> %s", (input, expected) => {
     expect(toHttpsRemote(input)).toBe(expected);
   });
@@ -436,13 +436,13 @@ describe("toHttpsRemote", () => {
 describe("resolveWorkspaceMapping", () => {
   it("maps the workspace onto a checkout dir named for its folder", async () => {
     const mapping = await resolveWorkspaceMapping("/Users/me/sources/stravu-editor", {
-      remoteUrl: async () => "git@github.com:alran/alran.git\n",
+      remoteUrl: async () => "git@github.com:example-org/example-repo.git\n",
       branch: async () => "feature/sandbox\n",
     });
 
     expect(mapping).toEqual({
       projectId: "/Users/me/sources/stravu-editor",
-      repoUrl: "https://github.com/Alran-AI/nimbalyst.git",
+      repoUrl: "https://github.com/example-org/example-repo.git",
       branch: "feature/sandbox",
       checkoutDir: "/workspace/stravu-editor",
     });

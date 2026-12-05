@@ -22,7 +22,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const claudeConfigDir = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-plugins-config-'));
 
-vi.mock('@alran/runtime/ai/server/providers/claudeCode/claudeConfigDir', () => ({
+vi.mock('../../utils/claudeConfigDir', () => ({
   resolveClaudeConfigDir: () => claudeConfigDir,
 }));
 
@@ -265,7 +265,8 @@ describe('legacy defaultEnabled:false plugin migration', () => {
     expect(getExtensionEnabled('installed-later', false)).toBe(false);
   });
 
-  it('does not record the migration when the extensions directory is unreadable, and pins on the next launch', async () => {
+  // chmod 000 does not keep root out, so the unreadable case cannot be built as root.
+  it.skipIf(process.getuid?.() === 0)('does not record the migration when the extensions directory is unreadable, and pins on the next launch', async () => {
     const lockedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-plugins-locked-'));
     writeExtensionWithClaudePlugin(lockedDir, 'locked-optin', { defaultEnabled: false });
     setClaudePluginDefaultEnabledMigrationVersion(0);

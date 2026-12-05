@@ -15,7 +15,6 @@ import { activeWorkspacePathAtom } from '../../store/atoms/openProjects';
 import { titleBarCreateMenusAtom } from '../../store/atoms/titleBarCreate';
 import type { ContentMode } from '../../types/WindowModeTypes';
 
-vi.mock('posthog-js', () => ({ default: { capture: vi.fn() } }));
 
 const setActiveMode = vi.fn();
 const toggleActiveLeftPane = vi.fn();

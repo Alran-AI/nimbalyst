@@ -50,7 +50,7 @@ beforeEach(() => {
   Object.defineProperty(window, 'electronAPI', {
     configurable: true,
     value: {
-      stytch: { getAccounts: vi.fn().mockResolvedValue([{ personalOrgId: 'account-1', email: 'a@example.com' }]) },
+      collabAccount: { getAccounts: vi.fn().mockResolvedValue([{ personalOrgId: 'account-1', email: 'a@example.com' }]) },
       invoke: vi.fn(async (channel: string, key: string, value?: unknown) => {
         if (channel === 'app-settings:get') return settings.get(key);
         if (channel === 'app-settings:set') {

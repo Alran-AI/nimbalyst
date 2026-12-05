@@ -19,7 +19,7 @@ function issue(overrides: Partial<GithubIssueRow> & { number: number }): GithubI
   return {
     id: `issue-${overrides.number}`,
     workspacePath: '/workspace',
-    remote: 'alran/alran',
+    remote: 'example-org/example-repo',
     title: `Issue ${overrides.number}`,
     body: null,
     state: 'open',
@@ -30,7 +30,7 @@ function issue(overrides: Partial<GithubIssueRow> & { number: number }): GithubI
     labels: [],
     commentsCount: 0,
     locked: false,
-    htmlUrl: `https://github.com/Alran-AI/nimbalyst/issues/${overrides.number}`,
+    htmlUrl: `https://github.com/example-org/example-repo/issues/${overrides.number}`,
     milestone: null,
     raw: null,
     createdAt: overrides.number,
@@ -80,7 +80,7 @@ describe('detail-pane identity', () => {
     // The detail atoms are global, so the previous selection's row is still in
     // them while the new one loads — and stays for good if that load fails.
     // Matching on number alone rendered repo A's body under repo B's #42.
-    const identity = { workspacePath: '/workspace', remote: 'alran/alran', number: 42 };
+    const identity = { workspacePath: '/workspace', remote: 'example-org/example-repo', number: 42 };
     const row = issue({ number: 42 });
 
     expect(isSameIssue(row, identity)).toBe(true);
@@ -90,7 +90,7 @@ describe('detail-pane identity', () => {
     expect(isSameIssue(null, identity)).toBe(false);
     // GitHub treats owner/repo case-insensitively; a re-cased remote is the
     // same repository, not a different one.
-    expect(isSameIssue({ ...row, remote: 'Alran/Alran' }, identity)).toBe(true);
+    expect(isSameIssue({ ...row, remote: 'Example-Org/Example-Repo' }, identity)).toBe(true);
   });
 });
 
@@ -179,7 +179,7 @@ describe('issue narrowing', () => {
       {
         number: 502,
         title: 'docs',
-        body: 'see https://github.com/Alran-AI/nimbalyst/issues/12',
+        body: 'see https://github.com/example-org/example-repo/issues/12',
       },
     ];
     const linkedPrsByIssue = collectPrsByIssueNumber(prs);
@@ -192,7 +192,7 @@ describe('issue narrowing', () => {
   });
 });
 
-const REMOTE = 'alran/alran';
+const REMOTE = 'example-org/example-repo';
 const NOW = 1_770_000_000_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 

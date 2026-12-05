@@ -54,7 +54,7 @@ function installApi() {
       },
       invoke: vi.fn().mockResolvedValue([]),
       on: vi.fn().mockReturnValue(() => {}),
-      stytch: {
+      collabAccount: {
         getAccounts: vi.fn().mockResolvedValue([
           { personalOrgId: 'account-workspace', email: 'workspace@example.com' },
           { personalOrgId: 'account-other', email: 'other@example.com' },

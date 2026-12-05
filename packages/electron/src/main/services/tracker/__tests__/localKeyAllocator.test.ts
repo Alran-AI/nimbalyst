@@ -113,10 +113,10 @@ function row(id: string, workspace: string, created: string): Row {
 describe('ensureLocalKeyPrefix', () => {
   it('pins once and never moves, even as other projects appear', () => {
     const store = fakeStore();
-    expect(ensureLocalKeyPrefix(store, '/src/alran-code')).toBe('NIM');
-    expect(ensureLocalKeyPrefix(store, '/src/alran-collab')).toBe('NIC');
+    expect(ensureLocalKeyPrefix(store, '/src/nimbus-code')).toBe('NIM');
+    expect(ensureLocalKeyPrefix(store, '/src/nimbus-collab')).toBe('NIC');
     // Re-resolving the first project must not renegotiate now that NIC exists.
-    expect(ensureLocalKeyPrefix(store, '/src/alran-code')).toBe('NIM');
+    expect(ensureLocalKeyPrefix(store, '/src/nimbus-code')).toBe('NIM');
   });
 
   /**
@@ -127,17 +127,17 @@ describe('ensureLocalKeyPrefix', () => {
    */
   it('routes around the team prefix when it pins one on the project behalf', () => {
     const store = fakeStore();
-    store.teamPrefixes['/src/alran-code'] = 'NIM';
+    store.teamPrefixes['/src/nimbus-code'] = 'NIM';
 
-    expect(ensureLocalKeyPrefix(store, '/src/alran-code')).toBe('NIC');
+    expect(ensureLocalKeyPrefix(store, '/src/nimbus-code')).toBe('NIC');
   });
 
   it('still offers the team prefix to a user who asks for it', async () => {
     const db = fakeDb([]);
     const store = fakeStore();
-    store.teamPrefixes['/src/alran-code'] = 'NIM';
+    store.teamPrefixes['/src/nimbus-code'] = 'NIM';
 
-    expect(await reassignLocalKeyPrefix(db, store, '/src/alran-code', 'NIM', 'NIM')).toMatchObject({
+    expect(await reassignLocalKeyPrefix(db, store, '/src/nimbus-code', 'NIM', 'NIM')).toMatchObject({
       prefix: 'NIM',
       matchesTeamPrefix: true,
     });
@@ -147,10 +147,10 @@ describe('ensureLocalKeyPrefix', () => {
 describe('local prefix configuration', () => {
   it('offers the collision-free derived prefix until the user chooses one', () => {
     const store = fakeStore({
-      '/src/alran-code': { prefix: 'NIM', counter: 4 },
+      '/src/nimbus-code': { prefix: 'NIM', counter: 4 },
     });
 
-    expect(getLocalKeyPrefixConfig(store, '/src/alran-collab', 'TEAM')).toMatchObject({
+    expect(getLocalKeyPrefixConfig(store, '/src/nimbus-collab', 'TEAM')).toMatchObject({
       prefix: 'NIC',
       hasIssuedNumbers: false,
       matchesTeamPrefix: false,

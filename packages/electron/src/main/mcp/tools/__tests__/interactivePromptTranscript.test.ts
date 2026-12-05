@@ -103,66 +103,6 @@ describe('interactive-prompt synthetic rows project into a widget-renderable too
     expect(toolCall.result == null || toolCall.result === '').toBe(true);
   });
 
-  // NIM-806: the proxy observation bridge now persists the CLI's whole assistant
-  // turn (source 'claude-code') INCLUDING the AskUserQuestion tool_use block, so
-  // the synthetic alran_tool_use row is redundant — and writing both caused an
-  // ordering inversion (synthetic row at tool-call time sorts BEFORE the proxy
-  // turn's explanatory text, persisted ~26ms later at message_stop) plus a
-  // double-rendered question. This proves the proxy turn ALONE renders the same
-  // answerable widget, ordered AFTER its text — the safety net for dropping the
-  // synthetic write (Option B).
-  it('renders the answerable AskUserQuestion widget from the proxy assistant turn, after its text', async () => {
-    const messages: RawMessage[] = [
-      raw({
-        id: 1,
-        content: JSON.stringify({
-          type: 'assistant',
-          message: {
-            id: 'msg_proxyturn',
-            role: 'assistant',
-            model: 'claude-opus-4-8',
-            content: [
-              { type: 'text', text: 'Here is my analysis. How do you want to take this forward?' },
-              {
-                // The model calls the MCP tool, so the proxy turn carries the
-                // FULL mcp name (verified against live row 1625835), not the bare
-                // 'AskUserQuestion'. The widget must still render from this.
-                type: 'tool_use',
-                id: TOOL_USE_ID,
-                name: 'mcp__alran-mcp__AskUserQuestion',
-                input: { questions },
-              },
-            ],
-          },
-        }),
-      }),
-    ];
-
-    const vms = await projectRawMessagesToViewMessages(messages, 'claude-code-cli');
-
-    // Exactly ONE AskUserQuestion widget (no duplicate), keyed for the answer
-    // channel. The projector preserves the full MCP tool name; CustomToolWidgets
-    // registers 'mcp__alran-mcp__AskUserQuestion' -> AskUserQuestionWidget
-    // (index.ts), so it renders the interactive widget.
-    const isAuq = (m: any) => typeof m?.toolCall?.toolName === 'string' && m.toolCall.toolName.endsWith('AskUserQuestion');
-    const toolCalls = vms.filter(isAuq);
-    expect(toolCalls).toHaveLength(1);
-    const toolCall: any = (toolCalls[0] as any).toolCall;
-    expect(toolCall.toolName).toBe('mcp__alran-mcp__AskUserQuestion');
-    expect(toolCall.providerToolCallId).toBe(TOOL_USE_ID);
-    expect(toolCall.arguments.questions[0].question).toBe('Do you prefer tabs or spaces?');
-    // Pending (no result yet) -> still answerable.
-    expect(toolCall.result == null || toolCall.result === '').toBe(true);
-
-    // Ordering: the explanatory text must come BEFORE the question widget.
-    const textIdx = vms.findIndex((m: any) =>
-      typeof m?.text === 'string' && m.text.includes('How do you want to take this forward'),
-    );
-    const widgetIdx = vms.findIndex(isAuq);
-    expect(textIdx).toBeGreaterThanOrEqual(0);
-    expect(widgetIdx).toBeGreaterThan(textIdx);
-  });
-
   it('clears the tool call once the synthetic tool_result is appended', async () => {
     const messages: RawMessage[] = [
       raw({

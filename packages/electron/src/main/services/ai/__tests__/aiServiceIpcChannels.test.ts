@@ -151,7 +151,6 @@ const EXPECTED_CHANNELS: Record<string, string[]> = {
     'ai:compactSession',
   ],
   registerSettingsHandlers: [
-    'ai:getHeadlessAgentAvailability',
     'ai:getSettings',
     'ai:saveSettings',
     'ai:testConnection',
@@ -207,12 +206,12 @@ describe('AIService IPC registrars', () => {
     });
   }
 
-  it('registers all 63 channels across the modules, with no duplicates', () => {
+  it('registers all 62 channels across the modules, with no duplicates', () => {
     for (const register of Object.values(REGISTRARS)) {
       register(stubContext);
     }
-    expect(registered).toHaveLength(63);
-    expect(new Set(registered).size).toBe(63);
+    expect(registered).toHaveLength(62);
+    expect(new Set(registered).size).toBe(62);
   });
 });
 
@@ -235,14 +234,4 @@ describe('AIService metadata publication outcomes', () => {
     expect(logger.main.warn).toHaveBeenCalledWith(expect.stringMatching(/s1.*index disconnected/));
   });
 
-  it('warns when automatic context usage is not published', async () => {
-    getProvider.mockReturnValue({
-      async *sendMessage() { yield { type: 'complete', contextReport: { totalTokens: 100, contextWindow: 200000 } }; },
-    });
-    const service = Object.create(AIService.prototype);
-    service.sessionManager = { loadSession: vi.fn(async () => ({ messages: [] })), updateSessionTokenUsage: vi.fn() };
-    await service.runAutoContextCommand({ id: 's1', provider: 'claude-code' }, '/ws', { sender: { isDestroyed: () => false, send: vi.fn() } });
-    expect(pushChange).toHaveBeenCalledTimes(1);
-    expect(logger.main.warn).toHaveBeenCalledWith(expect.stringMatching(/s1.*index disconnected/));
-  });
 });

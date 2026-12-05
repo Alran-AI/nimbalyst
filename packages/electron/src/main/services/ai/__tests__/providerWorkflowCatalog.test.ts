@@ -52,7 +52,7 @@ describe('resolveProviderWorkflowCatalog', () => {
 
   it('never substitutes a cached catalog for a provider that declares nothing', () => {
     // The old ladder did exactly this: an empty result from an agent provider
-    // fell through to claude-code's cached SDK commands.
+    // fell through to another provider's cached commands.
     const cachedCatalog = vi.fn(() => ({ commands: ['compact', 'context'], skills: ['review'] }));
 
     const codex = resolveProviderWorkflowCatalog('openai-codex-acp', { cachedCatalog });
@@ -60,10 +60,12 @@ describe('resolveProviderWorkflowCatalog', () => {
     expect(codex.skills).toEqual([]);
     expect(cachedCatalog).not.toHaveBeenCalled();
 
-    // claude-code declares both, so its own cache is legitimately consulted.
-    const claude = resolveProviderWorkflowCatalog('claude-code', { cachedCatalog });
-    expect(claude.commands).toEqual(['compact', 'context']);
-    expect(claude.skills).toEqual(['review']);
+    // Alran Code declares neither until prompt-text commands are verified, so
+    // no cached catalog is offered for it either.
+    const alran = resolveProviderWorkflowCatalog('alran-code', { cachedCatalog });
+    expect(alran.commands).toEqual([]);
+    expect(alran.skills).toEqual([]);
+    expect(cachedCatalog).not.toHaveBeenCalled();
   });
 
   it('fails closed for an unknown provider id', () => {

@@ -13,11 +13,6 @@ import { TipProvider } from '../TipProvider';
 import { InlineTipDisplay } from '../InlineTipDisplay';
 import { FEATURE_USAGE_KEYS } from '../../../shared/featureUsage';
 
-vi.mock('posthog-js/react', () => ({
-  usePostHog: () => ({
-    capture: vi.fn(),
-  }),
-}));
 
 describe('TipProvider', () => {
   beforeEach(() => {

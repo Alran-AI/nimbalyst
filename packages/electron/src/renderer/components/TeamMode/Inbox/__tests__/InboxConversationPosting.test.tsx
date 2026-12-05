@@ -108,7 +108,7 @@ describe('Inbox conversation posting', () => {
             ],
           })),
         },
-        stytch: {
+        collabAccount: {
           getAccounts: vi.fn(async () => []),
           getSyncAccount: vi.fn(async () => null),
         },

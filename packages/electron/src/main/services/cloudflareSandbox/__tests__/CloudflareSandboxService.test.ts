@@ -697,7 +697,7 @@ const CONNECTED_NODE = {
   provisionedAt: "2026-09-10T12:00:00.000Z",
   workspace: {
     projectId: "/Users/me/sources/stravu-editor",
-    repoUrl: "https://github.com/Alran-AI/nimbalyst.git",
+    repoUrl: "https://github.com/example-org/example-repo.git",
     branch: "main",
   },
 };
@@ -711,7 +711,7 @@ function nodeEnvironment(overrides: Record<string, unknown> = {}) {
     issueNodeCredential: vi.fn(async () => NODE_CREDENTIAL),
     revokeNodeCredential: vi.fn(async () => undefined),
     git: {
-      remoteUrl: async () => "git@github.com:alran/alran.git",
+      remoteUrl: async () => "git@github.com:example-org/example-repo.git",
       branch: async () => "main",
     },
     requestRemoteSession: vi.fn(async () => "session-42"),

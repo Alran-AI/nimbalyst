@@ -117,7 +117,7 @@ describe('large workspaces', () => {
     try {
       const dir = path.join(root, 'd'.repeat(200));
       await mkdir(dir);
-      const names = Array.from({ length: 12_000 }, (_, i) => `${String(i).padStart(5, '0')}${'f'.repeat(190)}.md`);
+      const names = Array.from({ length: 12_000 }, (_, i) => `${String(i).padStart(5, '0')}${'f'.repeat(200)}.md`);
       for (let i = 0; i < names.length; i += 500) {
         await Promise.all(names.slice(i, i + 500).map(name => writeFile(path.join(dir, name), '')));
       }

@@ -40,7 +40,7 @@ describe('useOrgRoster', () => {
             });
           }),
         },
-      stytch: { getAccounts: async () => [{ email: 'greg@example.com' }] },
+      collabAccount: { getAccounts: async () => [{ email: 'greg@example.com' }] },
     });
 
     render(<Probe orgId="org-a" />);
@@ -77,7 +77,7 @@ describe('useOrgRoster', () => {
             return new Promise((resolve) => { releaseB = () => resolve(roster); });
           },
         },
-      stytch: { getAccounts: async () => [{ email: 'greg@example.com' }] },
+      collabAccount: { getAccounts: async () => [{ email: 'greg@example.com' }] },
     });
 
     const { rerender } = render(<Probe orgId="org-a" />);
@@ -102,7 +102,7 @@ describe('useOrgRoster', () => {
         organization: {
           listMembers: () => Promise.reject(new Error('offline')),
         },
-      stytch: { getAccounts: async () => [{ email: 'greg@example.com' }] },
+      collabAccount: { getAccounts: async () => [{ email: 'greg@example.com' }] },
     });
 
     render(<Probe orgId="org-a" />);

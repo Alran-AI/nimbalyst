@@ -78,7 +78,7 @@ function installApi() {
           members: [{ memberId: 'member-a', email: 'a@example.com', name: 'A', role: 'member' }],
         }),
       },
-      stytch: {
+      collabAccount: {
         getAccounts: vi.fn().mockResolvedValue([
           { personalOrgId: 'account-1', email: 'a@example.com' },
         ]),

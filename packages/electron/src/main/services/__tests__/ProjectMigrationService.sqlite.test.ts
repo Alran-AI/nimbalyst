@@ -43,7 +43,7 @@ vi.mock('fs/promises', async (importOriginal) => {
     },
   };
 });
-vi.mock('@alran/runtime/ai/server/providers/claudeCode/claudeConfigDir', () => ({
+vi.mock('../../utils/claudeConfigDir', () => ({
   resolveClaudeConfigDir: () => claudeConfigDir.value,
 }));
 vi.mock('../credentials/providerCredentials', async (importOriginal) => ({

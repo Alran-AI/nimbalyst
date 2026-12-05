@@ -143,7 +143,7 @@ describe('WorkspaceProjectSharingPanel entry points', () => {
     Object.defineProperty(window, 'electronAPI', {
       configurable: true,
       value: {
-        stytch: {
+        collabAccount: {
           getAuthState: vi.fn(async () => ({ isAuthenticated: false, user: null })),
           refreshSession: vi.fn(),
           subscribeAuthState: vi.fn(),

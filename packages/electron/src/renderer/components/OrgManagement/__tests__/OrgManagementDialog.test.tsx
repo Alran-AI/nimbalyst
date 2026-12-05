@@ -109,7 +109,7 @@ function stubElectronAPI({
           }],
         }),
       },
-      stytch: {
+      collabAccount: {
         getAccounts: async () => [
           { email: 'greg@example.com', personalOrgId: 'personal-a' },
         ],

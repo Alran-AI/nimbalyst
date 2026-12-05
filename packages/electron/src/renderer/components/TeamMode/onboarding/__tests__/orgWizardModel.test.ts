@@ -347,7 +347,7 @@ describe('email entry', () => {
 describe('identity preview', () => {
   it('takes initials from the first two words', () => {
     expect(orgAvatarInitials('Acme Research Labs')).toBe('AR');
-    expect(orgAvatarInitials('alran')).toBe('NI');
+    expect(orgAvatarInitials('alran')).toBe('AL');
     expect(orgAvatarInitials('   ')).toBe('?');
   });
 

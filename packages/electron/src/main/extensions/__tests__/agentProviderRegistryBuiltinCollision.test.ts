@@ -41,11 +41,11 @@ describe('AgentProviderRegistry built-in id collision', () => {
   });
 
   it('refuses a contribution that claims a built-in provider id', () => {
-    getAgentProviderRegistry().register(entry('antigravity-gemini-agent'));
+    getAgentProviderRegistry().register(entry('alran-code'));
 
-    // Nothing registered, so `isExtensionAgentProvider('antigravity-gemini-agent')`
-    // stays false and the built-in provider keeps the id.
-    expect(getAgentProviderRegistry().findByContributionId('antigravity-gemini-agent'))
+    // Nothing registered, so `isExtensionAgentProvider('alran-code')` stays
+    // false and the built-in Alran Code provider keeps the id.
+    expect(getAgentProviderRegistry().findByContributionId('alran-code'))
       .toBeUndefined();
   });
 

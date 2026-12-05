@@ -22,7 +22,7 @@ afterEach(cleanup);
 const pr: PullRequestRow = {
   id: 'pr-809',
   workspaceId: '/workspace',
-  remote: 'alran/alran',
+  remote: 'example-org/example-repo',
   number: 809,
   title: 'Add PR review sessions',
   body: null,
@@ -42,7 +42,7 @@ const pr: PullRequestRow = {
   ciStatus: 'success',
   reviewers: [],
   labels: [],
-  raw: { html_url: 'https://github.com/Alran-AI/nimbalyst/pull/809' },
+  raw: { html_url: 'https://github.com/example-org/example-repo/pull/809' },
   etag: null,
   createdAt: 1,
   updatedAt: 1,
@@ -56,7 +56,7 @@ describe('PullRequestDetail review session action', () => {
     render(
       <PullRequestDetail
         workspaceId="/workspace"
-        remote="alran/alran"
+        remote="example-org/example-repo"
         pr={pr}
         onClose={() => undefined}
         onStartReviewSession={onStartReviewSession}
@@ -73,9 +73,9 @@ describe('PullRequestDetail review session action', () => {
   // slash command that shipped builds answer with "Unknown command". The draft
   // must stand on its own and must not lead with a slash command.
   it('builds a self-contained review draft carrying the PR url', () => {
-    const draft = buildReviewContributionDraft('alran/alran', 809);
+    const draft = buildReviewContributionDraft('example-org/example-repo', 809);
 
-    expect(draft).toContain('https://github.com/Alran-AI/nimbalyst/pull/809');
+    expect(draft).toContain('https://github.com/example-org/example-repo/pull/809');
     expect(draft.trimStart().startsWith('/')).toBe(false);
     expect(draft).not.toContain('review-contribution');
   });

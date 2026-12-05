@@ -11,7 +11,7 @@ import {
 import { buildPrContextItem, prContextPath } from '../prFormat';
 import { usePrAiContext } from '../usePrAiContext';
 
-const remote = 'alran/alran';
+const remote = 'example-org/example-repo';
 const pr: PullRequestRow = {
   id: 'pr-1408',
   workspaceId: '/workspace',
@@ -35,7 +35,7 @@ const pr: PullRequestRow = {
   ciStatus: 'success',
   reviewers: [{ login: 'reviewer', state: 'approved' }],
   labels: ['feature'],
-  raw: { html_url: 'https://github.com/Alran-AI/nimbalyst/pull/1408' },
+  raw: { html_url: 'https://github.com/example-org/example-repo/pull/1408' },
   etag: null,
   createdAt: 1,
   updatedAt: 2,
@@ -60,7 +60,7 @@ describe('PR AI context', () => {
     expect(item.description).toContain('Pull request: #1408 Add PR chat context');
     expect(item.description).toContain('State: open');
     expect(item.description).toContain('Branches: feature/pr-chat -> main');
-    expect(item.description).toContain('https://github.com/Alran-AI/nimbalyst/pull/1408');
+    expect(item.description).toContain('https://github.com/example-org/example-repo/pull/1408');
     expect(item.description).not.toContain('This body must not be included.');
     expect(item.description).not.toContain('diff');
     expect(item.data).toBeUndefined();

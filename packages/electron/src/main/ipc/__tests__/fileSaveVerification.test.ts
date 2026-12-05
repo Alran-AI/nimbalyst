@@ -61,7 +61,7 @@ vi.mock("../../services/DocSyncService", () => ({ pushFileToIndex }));
 vi.mock("../../file/WorkspaceWatcher", () => ({ pushNewDocumentToSync: vi.fn() }));
 vi.mock("../../utils/dialogPaths", () => ({}));
 vi.mock(
-  "@alran/runtime/ai/server/providers/claudeCode/claudeConfigDir",
+  "../../utils/claudeConfigDir",
   () => ({})
 );
 

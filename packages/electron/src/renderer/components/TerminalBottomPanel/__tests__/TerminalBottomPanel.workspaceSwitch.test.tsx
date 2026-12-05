@@ -22,7 +22,6 @@ const shown = vi.hoisted(() => ({
   panels: [] as { terminalId: string; workspacePath: string }[],
 }));
 
-vi.mock('posthog-js/react', () => ({ usePostHog: () => null }));
 vi.mock('@alran/runtime/ui/icons/MaterialSymbol', () => ({ MaterialSymbol: () => null }));
 vi.mock('../../Terminal/TerminalPanel', () => ({
   TerminalPanel: (props: { terminalId: string; workspacePath: string }) => {

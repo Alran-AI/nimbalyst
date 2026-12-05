@@ -254,67 +254,29 @@ describe('AI model picker keyboard controls', () => {
   });
 });
 
-describe('AI model picker provider visibility', () => {
-  const groupedModels = {
-    opencode: [{ id: 'opencode:kimi', name: 'Kimi', provider: 'opencode' }],
-    claude: [{ id: 'claude:haiku', name: 'Haiku', provider: 'claude' }],
-    openai: [{ id: 'openai:gpt-5', name: 'GPT-5', provider: 'openai' }],
-    lmstudio: [{ id: 'lmstudio:local', name: 'Local Model', provider: 'lmstudio' }],
-  };
-
-  function mockModels() {
+describe('AI model picker catalog', () => {
+  // The main process serves Alran Code's catalog only; the picker lists exactly
+  // what it is given, so there is no per-provider visibility toggle left.
+  it('lists the Alran Code models the main process returns', async () => {
     Object.defineProperty(window, 'electronAPI', {
       configurable: true,
       value: {
-        aiGetModels: vi.fn().mockResolvedValue({ success: true, grouped: groupedModels }),
+        aiGetModels: vi.fn().mockResolvedValue({ success: true, grouped: {
+          'alran-code': [
+            { id: 'alran-code:default', name: 'Alran Code default', provider: 'alran-code' },
+            { id: 'alran-code:fast', name: 'Fast', provider: 'alran-code' },
+          ],
+        } }),
       },
     });
-  }
-
-  it('hides unconfigured direct chat providers by default', async () => {
-    mockModels();
     renderModelSelector(
-      <ModelSelector currentModel="opencode:kimi" currentProvider="opencode" onModelChange={() => {}} />,
+      <ModelSelector currentModel="alran-code:default" currentProvider="alran-code" onModelChange={() => {}} />,
     );
 
     fireEvent.click(screen.getByTestId('model-picker'));
 
-    expect(await screen.findByRole('button', { name: 'Kimi' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Haiku' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'GPT-5' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Local Model' })).toBeNull();
-  });
-
-  it('reveals direct chat providers when the advanced toggle is on', async () => {
-    mockModels();
-    renderModelSelector(
-      <ModelSelector currentModel="opencode:kimi" currentProvider="opencode" onModelChange={() => {}} />,
-      true,
-    );
-
-    fireEvent.click(screen.getByTestId('model-picker'));
-
-    expect(await screen.findByRole('button', { name: 'Haiku' })).toBeTruthy();
-    screen.getByRole('button', { name: 'GPT-5' });
-    screen.getByRole('button', { name: 'Local Model' });
-  });
-
-  it('keeps the current direct provider reachable for a started session', async () => {
-    mockModels();
-    renderModelSelector(
-      <ModelSelector
-        currentModel="claude:haiku"
-        currentProvider="claude"
-        sessionHasMessages
-        onModelChange={() => {}}
-      />,
-    );
-
-    fireEvent.click(screen.getByTestId('model-picker'));
-
-    expect(await screen.findByRole('button', { name: 'Haiku' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'GPT-5' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Local Model' })).toBeNull();
+    expect(await screen.findByRole('button', { name: 'Fast' })).toBeTruthy();
+    screen.getByRole('button', { name: 'Alran Code default' });
   });
 });
 

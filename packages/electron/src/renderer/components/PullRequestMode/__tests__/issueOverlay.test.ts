@@ -12,11 +12,11 @@ import { loadBuiltinTrackers } from '@alran/runtime/plugins/TrackerPlugin/models
 import { globalRegistry } from '@alran/tracker-schema';
 
 const SEED: IssueOverlaySeed = {
-  issueUrl: 'https://github.com/Alran-AI/nimbalyst/issues/1187',
+  issueUrl: 'https://github.com/example-org/example-repo/issues/1187',
   issueNumber: 1187,
   title: 'Shared tracker rows briefly disappear on org switch',
   author: 'arivera',
-  repo: 'alran/alran',
+  repo: 'example-org/example-repo',
 };
 
 function record(overrides: Partial<TrackerRecord> & { id: string }): TrackerRecord {
@@ -69,7 +69,7 @@ describe('github-issue overlay writes', () => {
         issueUrl: SEED.issueUrl,
         issueNumber: 1187,
         author: 'arivera',
-        repo: 'alran/alran',
+        repo: 'example-org/example-repo',
         notes: 'Repro needs a second org',
       },
     });
@@ -90,7 +90,7 @@ describe('github-issue overlay writes', () => {
       fields: {
         title: 'the title this issue had in June',
         status: 'investigating',
-        issueUrl: 'https://GitHub.com/Alran/Alran/issues/1187#issuecomment-42',
+        issueUrl: 'https://GitHub.com/Example-Org/Example-Repo/issues/1187#issuecomment-42',
       },
     });
 

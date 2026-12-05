@@ -30,7 +30,7 @@ function installApi() {
         list: vi.fn().mockResolvedValue({ success: true, teams: [team] }),
         listMembers: vi.fn().mockResolvedValue({ success: true, members: [], callerRole: 'owner' }),
       },
-      stytch: { getAccounts: vi.fn().mockResolvedValue([{ personalOrgId: 'account-1', email: 'a@example.com' }]) },
+      collabAccount: { getAccounts: vi.fn().mockResolvedValue([{ personalOrgId: 'account-1', email: 'a@example.com' }]) },
       invoke: vi.fn().mockResolvedValue([]),
       on: vi.fn().mockReturnValue(() => {}),
       openExternal: vi.fn(),

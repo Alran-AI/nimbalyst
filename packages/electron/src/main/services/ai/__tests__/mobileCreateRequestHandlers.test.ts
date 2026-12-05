@@ -25,7 +25,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../../../utils/logger', () => ({ logger: { main: mocks.logger } }));
-vi.mock('../../../utils/store', () => ({ getDefaultAIModel: () => 'claude-code:opus-1m' }));
+vi.mock('../../../utils/store', () => ({ getDefaultAIModel: () => 'alran-code:default' }));
 vi.mock('../../../window/WindowManager', () => ({
   createWindow: vi.fn(),
   findWindowByWorkspace: mocks.findWindowByWorkspace,
@@ -99,15 +99,15 @@ describe('mobile create-session request handling', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.sessionRepoGet.mockReset().mockImplementation(async () => ({
-      id: 'session-1', title: 'Latest title', provider: 'claude-code',
-      model: 'claude-code:opus-1m', mode: 'agent', sessionType: 'session',
+      id: 'session-1', title: 'Latest title', provider: 'alran-code',
+      model: 'alran-code:default', mode: 'agent', sessionType: 'session',
       workspacePath: '/workspace', messages: [], updatedAt: 1_000, createdAt: 1_000,
     }));
     mocks.createSession.mockResolvedValue({
       id: 'session-1',
       title: 'From mobile',
-      provider: 'claude-code',
-      model: 'claude-code:opus-1m',
+      provider: 'alran-code',
+      model: 'alran-code:default',
       mode: 'agent',
       sessionType: 'session',
       workspacePath: '/workspace',
@@ -126,7 +126,7 @@ describe('mobile create-session request handling', () => {
     const { provider, captured } = fakeProvider(vi.fn(async () => ({ published: true, publishedSessionIds: ['session-1'] })));
     registerMobileCreateSessionHandler(provider as never, requestContext());
     await captured.session!({ requestId: 'child-in-worktree', projectId: '/workspace', parentSessionId: 'parent' });
-    expect(mocks.createSession).toHaveBeenCalledWith('claude-code', undefined, '/workspace', undefined, 'claude-code:opus-1m', 'session', 'agent', 'wt', '/workspace/wt', '/workspace', 'standard', 'parent', undefined, 'parent');
+    expect(mocks.createSession).toHaveBeenCalledWith('alran-code', undefined, '/workspace', undefined, 'alran-code:default', 'session', 'agent', 'wt', '/workspace/wt', '/workspace', 'standard', 'parent', undefined, 'parent');
   });
 
   it('rejects a foreign parent before creating an orphan session', async () => {
@@ -223,7 +223,7 @@ describe('mobile create-session request handling', () => {
   });
 
   it('reloads a parented session and its current host without inventing a message count', async () => {
-    const current = { id: 'session-1', title: 'Current child', provider: 'claude-code', model: 'claude-code:claudex-gpt-6-1-sol',
+    const current = { id: 'session-1', title: 'Current child', provider: 'alran-code', model: 'alran-code:gpt-6-1-sol',
       workspacePath: '/workspace', parentSessionId: 'parent', createdBySessionId: 'parent',
       metadata: { hostDeviceId: 'current-host' }, messages: [], updatedAt: 2_000, createdAt: 1_000 };
     mocks.createSession.mockResolvedValue(current);

@@ -17,7 +17,6 @@ const account = { personalOrgId: 'account-a', personalUserId: 'user-a', email: '
 const org = { orgId: 'org-a', name: 'Acme', role: 'owner', sourcePersonalOrgId: 'account-a', sourceEmail: 'a@example.com' };
 const auth = { isAuthenticated: true, user: { user_id: 'user-a' } };
 let dispose: (() => void) | undefined;
-let onAuth: (state: any) => void;
 const list = vi.fn();
 
 function AccountOrganizations() {
@@ -27,6 +26,8 @@ function AccountOrganizations() {
 
 async function settle() { await act(async () => { await vi.advanceTimersByTimeAsync(0); }); }
 
+// The collaboration identity never changes in Alran on the Ottili Platform, so there is no
+// auth-state broadcast to follow; the tests that drove one went with it.
 describe('organization directory startup', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -35,10 +36,9 @@ describe('organization directory startup', () => {
     store.set(personalAccountsAtom, []);
     list.mockReset();
     Object.defineProperty(window, 'electronAPI', { configurable: true, value: {
-      stytch: {
+      collabAccount: {
         getAuthState: vi.fn().mockResolvedValue(auth),
         getAccounts: vi.fn().mockResolvedValue([account]),
-        onAuthStateChange: vi.fn((callback) => { onAuth = callback; return vi.fn(); }),
         subscribeAuthState: vi.fn(),
       },
       team: { list, claimSignInAttribution: vi.fn().mockResolvedValue(false) },
@@ -75,38 +75,7 @@ describe('organization directory startup', () => {
     expect(store.get(organizationDirectoryAtom)).toEqual([]);
   });
 
-  it('exhausts retries, ignores routine auth broadcasts, and permits manual recovery', async () => {
-    list.mockResolvedValue({ success: false, complete: false, teams: [], retryable: true, error: 'Network unavailable' });
-    dispose = initStytchAuthListeners();
-    render(<Provider store={store}><AccountOrganizations /></Provider>);
-    await act(async () => { await vi.advanceTimersByTimeAsync(70000); });
-    expect(list).toHaveBeenCalledTimes(8);
-    expect(store.get(organizationDirectoryStateAtom).status).toBe('error');
-    screen.getByText('Network unavailable');
-    expect(screen.queryByTestId('account-org-empty')).toBeNull();
-    onAuth(auth);
-    await act(async () => { await vi.advanceTimersByTimeAsync(120000); });
-    expect(list).toHaveBeenCalledTimes(8);
-    list.mockResolvedValue({ success: true, complete: true, teams: [org] });
-    refreshOrganizationDirectory();
-    await settle();
-    screen.getByText('Acme');
-    expect(list).toHaveBeenLastCalledWith({ forceRefresh: true });
-  });
 
-  it('clears on sign-out and rejects an outstanding membership response', async () => {
-    let resolveList!: (value: unknown) => void;
-    list.mockImplementationOnce(() => new Promise((resolve) => { resolveList = resolve; }));
-    dispose = initStytchAuthListeners();
-    await settle();
-    const signedOut = { isAuthenticated: false, user: null };
-    vi.mocked(window.electronAPI.collabAccount.getAuthState).mockResolvedValue(signedOut as never);
-    onAuth(signedOut);
-    resolveList({ success: true, complete: true, teams: [org] });
-    await act(async () => { await vi.advanceTimersByTimeAsync(120000); });
-    expect(store.get(organizationDirectoryStateAtom)).toMatchObject({ status: 'signed-out', entries: [] });
-    expect(list).toHaveBeenCalledTimes(1);
-  });
 
   it('replaces the account context before publishing a newer refresh and rejects the old result', async () => {
     let resolveList!: (value: unknown) => void;
@@ -122,20 +91,6 @@ describe('organization directory startup', () => {
     expect(list).toHaveBeenCalledTimes(2);
   });
 
-  it('coalesces auth broadcasts during a request into one follow-up', async () => {
-    let resolveList!: (value: unknown) => void;
-    list.mockImplementationOnce(() => new Promise((resolve) => { resolveList = resolve; }))
-      .mockResolvedValue({ success: true, complete: true, teams: [org] });
-    dispose = initStytchAuthListeners();
-    await settle();
-    onAuth(auth); onAuth(auth); onAuth(auth);
-    await act(async () => { await vi.advanceTimersByTimeAsync(400); });
-    expect(list).toHaveBeenCalledTimes(1);
-    resolveList({ success: true, complete: true, teams: [] });
-    await settle();
-    expect(list).toHaveBeenCalledTimes(2);
-    expect(store.get(organizationDirectoryAtom)).toEqual([org]);
-  });
 
   it('keeps failed auth hydration unknown and recovers on its own', async () => {
     vi.mocked(window.electronAPI.collabAccount.getAuthState).mockRejectedValueOnce(new Error('Auth unavailable'));

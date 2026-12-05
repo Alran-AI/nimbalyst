@@ -108,7 +108,6 @@ vi.mock('@alran/runtime/plugins/TrackerPlugin/components/useTrackerRows', async 
   };
 });
 
-vi.mock('posthog-js/react', () => ({ usePostHog: () => null }));
 
 import { TrackerGridView } from '../TrackerGridView';
 import { commitOnNavigationKeys } from '@alran/collab-client/trackers-ui';

@@ -122,12 +122,18 @@ describe('start session button host', () => {
     expect((window as unknown as { dispatchEvent: ReturnType<typeof vi.fn> }).dispatchEvent).toHaveBeenCalledTimes(1);
   });
 
-  it('routes the genuine CLI through the prompt queue and maps a Personal page body to its page uri', async () => {
-    state.invoke.mockImplementation(async (channel: string) => (channel === 'sessions:get' ? { session: { provider: 'claude-cli' } } : undefined));
+  it('sends an Alran Code session its first turn and maps a Personal page body to its page uri', async () => {
+    state.invoke.mockImplementation(async (channel: string) => (channel === 'sessions:get' ? { session: { provider: 'alran-code' } } : undefined));
     const resolved = await resolveSessionFromButton({ label: 'Go', prompt: 'Do it.', pagePath: 'personal-doc://P1' });
     if (!resolved.ok) throw new Error(resolved.error);
     await startSessionFromButton(resolved.launch);
-    expect(state.invoke).toHaveBeenCalledWith('ai:createQueuedPrompt', 'sess-1', expect.stringContaining('(personal://P1)'), [], expect.objectContaining({ filePath: 'personal://P1' }));
+    expect(state.invoke).toHaveBeenCalledWith(
+      'ai:sendMessage',
+      expect.stringContaining('(personal://P1)'),
+      expect.objectContaining({ filePath: 'personal://P1', mode: 'agent', inputType: 'user' }),
+      'sess-1',
+      '/ws',
+    );
   });
 });
 

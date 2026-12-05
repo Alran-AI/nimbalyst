@@ -93,7 +93,7 @@ describe('extension session broker scoping', () => {
     const result = (await dispatchExtensionSessionsOp(scope, 'create', {
       ownerKey: 'ada',
       name: 'Ada, Monday shift',
-      provider: 'claude-code',
+      provider: 'alran-code',
       model: 'opus',
       directive: 'You are Ada.',
       effortLevel: 'high',
@@ -110,8 +110,8 @@ describe('extension session broker scoping', () => {
     const row = vi.mocked(AISessionsRepository.create).mock.calls[0][0] as any;
     expect(row).toMatchObject({
       id: result.sessionId,
-      provider: 'claude-code',
-      model: 'claude-code:opus',
+      provider: 'alran-code',
+      model: 'alran-code:opus',
       title: 'Ada, Monday shift',
       workspaceId: WS,
       parentSessionId: 'mine-ws',
@@ -133,30 +133,35 @@ describe('extension session broker scoping', () => {
     // A container or spawner owned by another extension cannot be borrowed.
     for (const args of [{ workstreamId: 'theirs-ws' }, { createdBySessionId: 'theirs' }]) {
       await expect(
-        dispatchExtensionSessionsOp(scope, 'create', { ownerKey: 'ada', name: 'n', provider: 'claude-code', model: 'opus', ...args })
+        dispatchExtensionSessionsOp(scope, 'create', { ownerKey: 'ada', name: 'n', provider: 'alran-code', model: 'opus', ...args })
       ).rejects.toThrow(/not owned by this extension/);
     }
   });
 
-  it('rejects a directive on providers that never read it, and leaves directive-less creates alone', async () => {
+  it('refuses removed agents, with or without a directive, and stores the directive on Alran Code', async () => {
     const base = { ownerKey: 'ada', name: 'n', prompt: 'hi' };
-    for (const [provider, model] of [['claude', 'claude-sonnet-4-5'], ['openai', 'gpt-5'], ['claude-code-cli', 'opus']]) {
+    for (const [provider, model] of [['claude', 'claude-sonnet-4-5'], ['openai-codex', 'gpt-5.5'], ['claude-code-cli', 'opus']]) {
       await expect(
         dispatchExtensionSessionsOp(scope, 'create', { ...base, provider, model, directive: 'You are Ada.' }),
         provider
       ).rejects.toThrow(/does not apply session directives/);
+      await expect(
+        dispatchExtensionSessionsOp(scope, 'create', { ...base, provider, model }),
+        provider
+      ).rejects.toThrow(/Invalid model/);
     }
     expect(AISessionsRepository.create).not.toHaveBeenCalled();
     expect(queue.queuePromptForSession).not.toHaveBeenCalled();
 
-    await dispatchExtensionSessionsOp(scope, 'create', { ...base, provider: 'openai-codex', model: 'gpt-5.5', directive: 'You are Ada.' });
-    await dispatchExtensionSessionsOp(scope, 'create', { ...base, provider: 'claude', model: 'claude-sonnet-4-5' });
+    await dispatchExtensionSessionsOp(scope, 'create', { ...base, provider: 'alran-code', model: 'default', directive: 'You are Ada.' });
+    await dispatchExtensionSessionsOp(scope, 'create', { ...base, provider: 'alran-code', model: 'default' });
     const rows = vi.mocked(AISessionsRepository.create).mock.calls.map((c) => c[0] as any);
     expect(rows.map((r) => [r.provider, r.metadata.sessionDirective])).toEqual([
-      ['openai-codex', 'You are Ada.'],
-      ['claude', undefined],
+      ['alran-code', 'You are Ada.'],
+      ['alran-code', undefined],
     ]);
   });
+
 
   it('merges owner metadata into the bag without touching the rest of the row metadata', async () => {
     sessions.set('mine', { ...sessions.get('mine'), metadata: { ...owner(ME), ownerMetadata: { chapter: 1, stale: true }, phase: 'x' } });

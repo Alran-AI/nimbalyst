@@ -5,7 +5,6 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { Provider } from 'jotai';
 import { store } from '@alran/runtime/store';
 
-vi.mock('posthog-js/react', () => ({ usePostHog: () => null }));
 vi.mock('@alran/runtime/ui/icons/MaterialSymbol', () => ({ MaterialSymbol: () => null }));
 vi.mock('../../../../help', () => ({ HelpTooltip: () => null }));
 vi.mock('../../../../store/atoms/appSettings', async () => {
