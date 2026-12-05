@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   UnifiedOnboarding,
   type OnboardingData,
@@ -17,7 +17,25 @@ export const WorkspaceManagerOnboarding: React.FC<WorkspaceManagerOnboardingProp
   showOnboarding,
   safeMode = false,
 }) => {
-  const [isOnboardingOpen, setIsOnboardingOpen] = useState(showOnboarding);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+
+  // The `onboarding=1` URL flag is fixed when the window is created, so a browser reload of the web
+  // host (or a window reload) carries it again after onboarding finished. The stored completion
+  // decides; the flag only says onboarding may be due. If the store cannot be read, show it, so a
+  // first-run user is never stuck without it.
+  useEffect(() => {
+    if (!showOnboarding) return;
+    let alive = true;
+    Promise.resolve(window.electronAPI.invoke('onboarding:get'))
+      .then((state: { unifiedOnboardingCompleted?: boolean } | null) => {
+        if (alive && state?.unifiedOnboardingCompleted !== true) setIsOnboardingOpen(true);
+      })
+      .catch((error: unknown) => {
+        console.error('[WorkspaceManagerOnboarding] onboarding:get failed; showing onboarding:', error);
+        if (alive) setIsOnboardingOpen(true);
+      });
+    return () => { alive = false; };
+  }, [showOnboarding]);
 
   const handleComplete = useCallback(async (
     data: OnboardingData,

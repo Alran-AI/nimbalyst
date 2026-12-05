@@ -48,7 +48,7 @@ describe('WorkspaceManagerOnboarding', () => {
     render(<WorkspaceManagerOnboarding showOnboarding />);
 
     expect(screen.getByTestId('workspace-manager-behind-onboarding')).not.toBeNull();
-    fireEvent.click(screen.getByText('Standard Mode'));
+    fireEvent.click(await screen.findByText('Standard Mode'));
     fireEvent.click(screen.getByRole('button', { name: 'Get started…' }));
 
     await waitFor(() => {
@@ -70,7 +70,7 @@ describe('WorkspaceManagerOnboarding', () => {
   it('persists onboarding before starting the tutorial', async () => {
     render(<WorkspaceManagerOnboarding showOnboarding />);
 
-    fireEvent.click(screen.getByText('Developer Mode'));
+    fireEvent.click(await screen.findByText('Developer Mode'));
     fireEvent.click(screen.getByRole('button', { name: 'Start tutorial' }));
 
     await waitFor(() => expect(startTutorial).toHaveBeenCalledOnce());
@@ -80,6 +80,25 @@ describe('WorkspaceManagerOnboarding', () => {
       invoke.mock.calls.findIndex(([channel]) => channel === 'developer-mode:set')
     ];
     expect(developerModeCall).toBeLessThan(startTutorial.mock.invocationCallOrder[0]);
+  });
+
+  it('does not show onboarding again after a reload once it was completed', async () => {
+    invoke.mockImplementation((channel: string) =>
+      Promise.resolve(channel === 'onboarding:get' ? { unifiedOnboardingCompleted: true } : undefined));
+    render(<WorkspaceManagerOnboarding showOnboarding />);
+
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith('onboarding:get'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.queryByRole('button', { name: 'Get started…' })).toBeNull();
+  });
+
+  it('shows onboarding when the stored state cannot be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    invoke.mockImplementation((channel: string) =>
+      channel === 'onboarding:get' ? Promise.reject(new Error('store unavailable')) : Promise.resolve(undefined));
+    render(<WorkspaceManagerOnboarding showOnboarding />);
+
+    expect(await screen.findByRole('button', { name: 'Get started…' })).not.toBeNull();
   });
 
   it('does not show onboarding when the renderer flag is absent', () => {
