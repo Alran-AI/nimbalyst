@@ -1,0 +1,3132 @@
+import { app, BrowserWindow, dialog, nativeImage, nativeTheme, session, shell } from 'electron';
+import {
+    parseTrackerDeepLink,
+    type TrackerDeepLinkTarget,
+    type TrackerDeepLinkView,
+} from '../shared/trackerDeepLinks';
+import { parseInviteDeepLink, type InviteDeepLinkTarget } from '../shared/inviteDeepLinks';
+import { safeHandle, safeOn } from './utils/ipcRegistry';
+import { installMicrophoneGate } from './mediaPermissionGate';
+import { markBootComplete } from './utils/bootState';
+import { markStart, markEnd, checkpoint, logSummary } from './utils/startupTiming';
+import { resolveSpellCheckerLanguages } from './utils/spellcheckLanguages';
+import type { SessionStore } from '@alran/runtime';
+import * as os from 'os';
+import * as path from 'path';
+import { join } from 'path';
+import * as fs from 'fs';
+import { appendFileSync, existsSync, renameSync, unlinkSync, writeFileSync } from 'fs';
+import {
+    createWindow,
+    documentServices,
+    findWindowByWorkspace,
+    getMostRecentlyFocusedWorkspaceWindow,
+} from './window/WindowManager';
+import { beginStartupActivation, finishStartupWindowCreation } from './window/StartupActivation';
+import { loadFileIntoWindow, loadFileIntoWorkspaceWindow, reloadIntoWindowWithFile } from './file/FileOperations';
+import { createApplicationMenu } from './menu/ApplicationMenu';
+import { updateNativeTheme, updateWindowTitleBars } from './theme/ThemeManager';
+import { restoreSessionState, saveSessionState } from './session/SessionState';
+import { createRestartShutdown } from './session/restartShutdown';
+import { resumeBackendTerminalsAfterAbortedQuit, stopAllBackendTerminals } from './extensions/backendTerminals';
+import { setSafeModeSessionStateProtection } from './session/safeModeSessionState';
+import { isSafeModeArgument } from './session/startupSafeMode';
+import { getRestartSignalPath } from './utils/appPaths';
+import { planProtocolRegistration } from './utils/protocolRegistration';
+import {
+    dispatchAppActionLink,
+    type AppAction,
+} from './utils/appActionLinks';
+import { createWorkspaceManagerWindow, getWorkspaceManagerWindow, openOrFocusWorkspaceWindow, setupWorkspaceManagerHandlers, wasWorkspaceManagerManuallyClosed } from './window/WorkspaceManagerWindow.ts';
+import { initializeApplicationWindowRecovery } from './window/ApplicationWindowRecovery';
+import { handleSecondInstance } from './window/secondInstanceActivation';
+import { createTeamManagementWindow, setupTeamManagementHandlers } from './window/TeamManagementWindow';
+import { setupTrayPanelHandlers } from './window/TrayPanelWindow';
+import { setupMenuBarIslandHandlers } from './window/MenuBarIslandWindow';
+import { applyDockIcon } from './utils/dockIcon';
+import { showSplashScreen, closeSplashScreen } from './window/SplashScreen';
+import { registerFileHandlers } from './ipc/FileHandlers';
+import { registerWorkspaceHandlers } from './ipc/WorkspaceHandlers.ts';
+import { registerSettingsHandlers } from './ipc/SettingsHandlers';
+import { registerWindowHandlers } from './ipc/WindowHandlers';
+import { registerWindowChromeHandlers } from './ipc/WindowChromeHandlers';
+import { registerEditorStateHandlers } from './ipc/EditorStateHandlers';
+import { registerHistoryHandlers } from './ipc/HistoryHandlers';
+import { registerSessionHandlers } from './ipc/SessionHandlers';
+import { registerSessionStateHandlers, shutdownSessionStateHandlers, hasActiveStreamingSessions } from './ipc/SessionStateHandlers';
+import { registerAttachmentHandlers } from './ipc/AttachmentHandlers';
+import { registerThemeHandlers } from './ipc/ThemeHandlers';
+import { registerWorkspaceWatcherHandlers } from './file/WorkspaceWatcher';
+import { setupSessionFileHandlers } from './ipc/SessionFileHandlers';
+import { setupCanvasRevisionProvenanceHandlers } from './ipc/CanvasRevisionProvenanceHandlers';
+import { registerSlashCommandHandlers } from './ipc/SlashCommandHandlers';
+import { registerActionPromptHandlers } from './ipc/ActionPromptHandlers';
+import { registerNotificationHandlers } from './ipc/NotificationHandlers';
+import { registerPermissionHandlers } from './ipc/PermissionHandlers';
+import { registerGitStatusHandlers } from './ipc/GitStatusHandlers';
+import { registerShellCommandHandlers } from './shellCommand/shellCommandActions';
+import { resolveLaunchTarget, statPathKind, userArgsStart, type LaunchTarget } from './shellCommand/launchTarget';
+import { markSingleInstanceLockLost, ownerOnly, ownsAppLifecycle } from './singleInstance/lifecycleOwnership';
+import { planLosingInstance } from './singleInstance/losingInstancePlan';
+import {
+    consumeLaunchSignals,
+    isLaunchSignalFilename,
+    relayAppleEventThenQuit,
+    relayFileToLockOwner,
+} from './singleInstance/launchRelay';
+import { registerGitHandlers } from './ipc/GitHandlers';
+import { registerProjectSelectionHandlers } from './ipc/ProjectSelectionHandlers';
+import { registerProjectAppearanceHandlers } from './ipc/ProjectAppearanceHandlers';
+import { registerMultiProjectRailHandlers } from './ipc/MultiProjectRailHandlers';
+import { registerUsageAnalyticsHandlers } from './ipc/UsageAnalyticsHandlers';
+import { registerWorktreeHandlers } from './ipc/WorktreeHandlers';
+import { registerPullRequestHandlers, stopPullRequestPollScheduler } from './ipc/PullRequestHandlers';
+import { registerGithubIssueHandlers } from './ipc/GithubIssueHandlers';
+import { registerReadReceiptHandlers } from './ipc/ReadReceiptHandlers';
+import { registerTrackerPersonalStateHandlers } from './ipc/TrackerPersonalStateHandlers';
+import { registerTrackerPageLinkHandlers } from './ipc/TrackerPageLinkHandlers';
+import { registerTrackerPageTypeHandlers } from './ipc/TrackerPageTypeHandlers';
+import { registerLinkPreviewHandlers } from './ipc/LinkPreviewHandlers';
+import { registerCodeExcerptHandlers } from './ipc/CodeExcerptHandlers';
+import {
+    registerTeamInboxHandlers,
+    shutdownTeamInboxHandlers,
+} from './ipc/TeamInboxHandlers';
+import {
+    startAgentMentionDispatchService,
+    shutdownAgentMentionDispatchService,
+} from './services/AgentMentionDispatchService';
+import {
+    registerConversationHandlers,
+    shutdownConversationHandlers,
+} from './ipc/ConversationHandlers';
+import {
+    registerFeedbackRequestHandlers,
+    shutdownFeedbackRequestHandlers,
+} from './ipc/FeedbackRequestHandlers';
+import { registerOrgSettingsHandlers } from './ipc/OrgSettingsHandlers';
+import { registerWakeupHandlers } from './ipc/WakeupHandlers';
+import { registerBlitzHandlers } from './ipc/BlitzHandlers';
+import { registerProjectMigrationHandlers } from './ipc/ProjectMigrationHandlers';
+import { registerSuperLoopHandlers } from './ipc/SuperLoopHandlers';
+import { getSuperLoopService } from './services/SuperLoopService';
+import {
+    type AppTheme,
+    dismissCommunityPopup,
+    dismissDiscordInvitation,
+    getCompletedSessionsWithTools,
+    markCommunityPopupShown,
+    shouldShowCommunityPopup,
+    shouldShowRosettaWarning,
+    dismissRosettaWarning,
+    getSessionSyncConfig,
+    addToRecentItems,
+    getTheme,
+    getLaunchCount,
+    getOnboardingState,
+    incrementLaunchCount,
+    wasCommunityPopupShownThisLaunch,
+    markClaudeCodeInstallationChecked,
+    setTheme,
+    clearPendingThemeFallback,
+    updateWorkspaceState,
+    runMigrations,
+    getAppSetting,
+    getClaudeCodeSettings,
+    getAttachmentStagingConfig,
+    getAiSettingsStore,
+    getProviderApiKeyFromSettings,
+    isSettingsAgentToolsDisabled,
+    isTrackersAgentToolsEnabled,
+    store
+} from './utils/store';
+import { shouldShowFirstLaunchOnboarding } from './utils/firstLaunchOnboarding';
+import { getAIProviderOverridesWithWorktreeFallback } from './utils/aiSettingsMerge';
+import { registerMCPConfigHandlers } from './ipc/MCPConfigHandlers';
+import { registerMcpSessionStatusHandlers } from './ipc/McpSessionStatusHandlers';
+import { registerPlatformProjectsHandlers } from './ipc/PlatformProjectsHandlers';
+import { registerExportHandlers } from './ipc/ExportHandlers';
+import { registerSemanticSearchHandlers } from './ipc/SemanticSearchHandlers';
+import { SemanticCatalogService } from './services/SemanticCatalogService';
+import { registerShareHandlers } from './ipc/ShareHandlers';
+import { MCPConfigService, loadTrustGatedMcpServers } from './services/MCPConfigService';
+import { compressImage, shouldCompress } from './services/ImageCompressor';
+import { setMcpConfigServiceGetter } from './mcpConfigServiceRef';
+import { registerDatabaseBrowserHandlers } from './ipc/DatabaseBrowserHandlers';
+import { registerDatabaseBrowserSqliteHandlers } from './ipc/DatabaseBrowserSqliteHandlers';
+import { registerMigrationHandlers } from './ipc/MigrationHandlers';
+import { registerRecoveryHandlers } from './ipc/RecoveryHandlers';
+import { registerTerminalHandlers, shutdownTerminalHandlers } from './ipc/TerminalHandlers';
+import { AIService } from './services/ai/AIService';
+import { detectFileWorkspace, suggestWorkspaceForFile, getAdditionalDirectoriesForWorkspace } from './utils/workspaceDetection';
+import { getAgentGitContext } from './utils/gitAgentContext';
+import {
+  getExternalAttachmentStagingDirectory,
+  resolveWorkspaceAttachmentStagingDirectory,
+} from './services/attachments/attachmentStagingRoot';
+import { initEnhancedPath, getEnhancedPath, getShellEnvironment } from './services/shellEnvironment';
+import { registerWorkspaceWindow, registerExtensionTools, shutdownHttpServer, startMcpHttpServer, updateDocumentState, getActiveExtensionShortNames } from './mcp/httpServer';
+import { writeMcpEndpointDescriptor, removeMcpEndpointDescriptor, type EndpointWorkspace } from './mcp/mcpEndpointDescriptor';
+import {
+  WorkspaceBackendLifecycle,
+  getDefaultBackendModuleLifecycleDeps,
+} from './extensions/backendModuleLifecycle';
+import { onWorkspaceUsageChanged } from './file/GitWatcherLifecycle';
+// MCP consolidation Phase 7: sessionContextServer / settingsServer no longer run
+// as standalone HTTP servers; their tool dispatch + schemas are imported by the
+// unified httpServer instead. Nothing to start/shutdown from here.
+import { generateMcpAuthToken, getMcpAuthToken } from './mcp/mcpAuth';
+import { configureMcpRemoteGatewayEndpoint } from './services/mcpOAuth';
+import {
+  registerNimAssetSchemeAsPrivileged,
+  registerNimAssetProtocolHandler,
+  addNimAssetRoot,
+  removeNimAssetRoot,
+} from './protocols/nimAssetProtocol';
+import {
+  registerNimPreviewSchemeAsPrivileged,
+  registerNimPreviewProtocolHandler,
+  addNimPreviewWorkspaceRoot,
+} from './protocols/nimPreviewProtocol';
+import { registerBrowserSessionHandlers } from './ipc/BrowserSessionHandlers';
+import { BrowserSessionService } from './services/BrowserSessionService';
+import {
+  registerCollabAssetSchemeAsPrivileged,
+  installCollabAssetProtocolHandler,
+} from './protocols/collabAssetProtocol';
+import { SessionNamingService } from './services/SessionNamingService';
+import { SessionWakeupScheduler } from './services/SessionWakeupScheduler';
+import { createSessionWakeup } from './services/sessionWakeupCreation';
+import { configureUsageLimitAutoResume } from './services/ai/usageLimitAutoResume';
+import { getSettingsService } from './services/SettingsService';
+import { getPendingSubmissionStore, getSessionWakeupsStore, repositoryManager } from './services/RepositoryManager';
+import { recoverPendingSubmissionsOnBoot } from './services/ai/pendingSubmissions';
+import { ExtensionDevService } from './services/ExtensionDevService';
+import { MetaAgentService } from './services/MetaAgentService';
+import { notificationService } from './services/NotificationService';
+// SuperLoopProgressService import removed - server disabled (leaking into non-super-loop sessions)
+import { registerMockupHandlers } from './ipc/MockupHandlers';
+import { registerOffscreenEditorHandlers } from './ipc/OffscreenEditorHandlers';
+import { initVoiceModeService } from './services/voice/VoiceModeService';
+import { initVoiceModeSettingsHandler } from './services/voice/VoiceModeSettingsHandler';
+import { initDictationService } from './services/dictation/DictationService';
+import { registerWalkthroughHandlers } from './ipc/WalkthroughHandlers';
+import { registerDataModelHandlers } from './ipc/DataModelHandlers';
+import { registerExtensionHandlers, getClaudePluginPaths, initializeExtensionFileTypes } from './ipc/ExtensionHandlers';
+import { registerExtensionPermissionHandlers } from './ipc/ExtensionPermissionHandlers';
+import { registerTrackerImporterHandlers } from './ipc/TrackerImporterHandlers';
+import { installExtensionAgentBridge } from './extensions/extensionAgentBridge';
+import { getAgentWorkflowService } from './services/AgentWorkflowService';
+import { queueMarketplaceInstallRequest, registerExtensionMarketplaceHandlers, runExtensionAutoUpdate } from './ipc/ExtensionMarketplaceHandlers';
+import { getRegisteredExtensions } from './extensions/RegisteredFileTypes';
+import { configureMcpServers } from '@alran/runtime/ai/server';
+import { matchesAllowPattern } from '@alran/runtime/ai/server/permissions/toolPermissionHelpers';
+import {setShellWindowLifecycle} from './services/ai/HooklessAgentFileWatcher';
+import { sessionFileTracker } from './services/SessionFileTracker';
+import {
+  headlessAgentMcpConfigService,
+  type HeadlessAgentMcpTarget,
+} from './services/HeadlessAgentMcpConfigService';
+import { historyManager } from './HistoryManager';
+import { readFileContentOrNull } from './services/ai/aiServiceUtils';
+import { AISessionsRepository } from '@alran/runtime/storage/repositories/AISessionsRepository';
+import { isMCPServerEnabledForProvider, MCP_PROVIDER_IDS, type MCPProviderId } from '@alran/runtime/types/MCPServerConfig';
+import type { MCPServerConfig } from '@alran/runtime/types/MCPServerConfig';
+import { logger, overrideConsole } from './utils/logger';
+import { startPerformanceMonitoring, stopPerformanceMonitoring } from './utils/performanceMonitor';
+import { setupForceQuit } from './utils/forceQuit';
+import { stopAllFileWatchers } from './file/FileWatcher';
+import { stopAllWorkspaceWatchers } from './file/WorkspaceWatcher.ts';
+import { commitTrackerLinker } from './services/CommitTrackerLinker';
+import { gitRefWatcher } from './file/GitRefWatcher';
+import { autoUpdaterService, AutoUpdaterService } from './services/autoUpdater';
+import { initializeDatabase } from './database/initialize';
+import { database, HandledError } from './database/PGLiteDatabaseWorker';
+import { drainMigrationForQuit, migrationNeedsQuitDrain } from './database/migrationOperation';
+import { endDatabaseOperationShutdown } from './database/databaseOperationLock';
+import { showDatabaseStartupFailure } from './database/showDatabaseStartupFailure';
+import { reconcileRecoveryOnStartup } from './database/recovery';
+import { resolveDatabaseUserDataPath } from './database/userDataPath';
+import { resolveTrackerDeepLinkId } from './services/tracker/resolveTrackerDeepLinkId';
+import { AnalyticsService } from "./services/analytics/AnalyticsService.ts";
+import { registerAnalyticsHandlers } from "./ipc/AnalyticsHandlers.ts";
+import { registerFeatureUsageHandlers } from "./ipc/FeatureUsageHandlers.ts";
+import { FeatureUsageService, FEATURES } from "./services/FeatureUsageService.ts";
+import {
+  isAuthenticated,
+  getPersonalUserId,
+} from './services/auth/collabSession';
+import { requestMobilePush } from './services/ai/mobilePushRequest';
+import { registerTrackerSyncHandlers, initializeTrackerSync } from './services/TrackerSyncManager';
+import { ensureWorkspaceLocalNumbersInBackground } from './services/tracker/ensureWorkspaceLocalNumbers';
+import { initTrackerSchemaService, updateTrackerSchemaWorkspace } from './services/TrackerSchemaService';
+import { registerTrackerLifecycleIpc } from './services/tracker/trackerLifecycleService';
+import { initTrackerNavigationService } from './services/TrackerNavigationService';
+import { initPersonalPagesService } from './services/PersonalPagesService';
+import { initLocalWikiService } from './services/localWiki/LocalWikiService';
+import { initTrackerSavedViewService } from './services/TrackerSavedViewService';
+import { initTrackerRevisionService } from './services/tracker/trackerRevisionService';
+import {
+  registerTeamHandlers,
+  autoMatchTeamForWorkspace,
+  getOrgScopedJwt,
+  resolveInviteDeepLink,
+  type InviteDeepLinkOutcome,
+} from './services/TeamService';
+import { registerOrgProjectWalkHandlers } from './services/OrgProjectWalkService';
+import {
+    consumePendingOrgFeedbackLink,
+} from './services/PendingOrgFeedbackLinks';
+import { registerSignInAttributionHandlers } from './services/SignInAttribution';
+import { registerProjectWalkClaimHandlers } from './services/ProjectWalkClaim';
+import {
+    getWindowIdForWindow,
+    resolveActiveWorkspacePath,
+    resolveActiveWorkspacePathForWindowId,
+    windowStates,
+    windows,
+} from './window/windowState';
+import { getRecentItems } from './utils/store';
+import { registerTeamCustodyHandlers } from './services/TeamCustodyService';
+import { registerTeamRecoveryHandlers } from './services/TeamRecoveryService';
+import { findLegacyRecoveryKeyFiles } from './services/LegacyRecoveryKeyFiles';
+import { registerDocumentSyncHandlers } from './ipc/DocumentSyncHandlers';
+import { registerCollabTestIdentityHandlers } from './ipc/CollabTestIdentityHandlers';
+import { getCollabOutboxDrainCoordinator } from './services/CollabOutboxDrainerService';
+import { getCollabAssetOutboxDrainCoordinator } from './services/CollabAssetOutboxDrainCoordinator';
+import { getCollabAssetStore } from './services/CollabAssetStore';
+import { registerCollabBackupHandlers } from './ipc/CollabBackupHandlers';
+import { flushPendingCollabBackups } from './services/CollabBackupService';
+import { registerCollabConversionClient } from './services/CollabConversionClient';
+import { registerCollabV3TestHandlers } from './ipc/CollabV3TestHandlers';
+import { registerHeapSnapshotHandlers } from './ipc/HeapSnapshotHandlers';
+import { getPermissionService } from './services/PermissionService';
+import { wireAlranCodeProvider } from './services/ai/alranCodeProviderWiring';
+import { ClaudeSettingsManager } from './services/ClaudeSettingsManager';
+import { TrayManager } from './tray/TrayManager';
+import { pathToFileURL } from 'url';
+import { registerLinuxAppImageProtocolHandler } from './services/LinuxProtocolRegistration';
+import { installWindowOpenGuard } from './window/windowOpenGuard';
+import { openConsoleDeepLink } from './services/consoleLinks/consoleLinkHandlers';
+import { parseConversationDeepLink } from '../shared/conversationDeepLinks';
+import {
+    FEEDBACK_REQUEST_DEEP_LINK_HOST,
+    parseFeedbackRequestDeepLink,
+} from '../shared/feedbackRequestLinks';
+import {
+    findWorkspaceForOrgId,
+    openFeedbackRequestFromDeepLink,
+    openSharedDocumentFromDeepLink,
+    openSharedFolderFromDeepLink,
+    registerDeepLinkRoutingHandlers,
+} from './deepLinks/registerDeepLinkRouting';
+import { parseSharedDocumentDeepLink, parseSharedFolderDeepLink } from './deepLinks/sharedDocumentRouting';
+
+
+// Register before any startup path can create a partition session. Browsed web
+// content stays microphone-denied even after Voice Mode receives an OS grant.
+// The default session is skipped here: this event also fires for it, and its
+// timing relative to the explicit allow-when-granted install in whenReady is
+// not guaranteed — without the guard, deny-always could overwrite that gate
+// and block Voice Mode capture even after the OS grant.
+app.on('session-created', (createdSession) => {
+  if (createdSession === session.defaultSession) return;
+  installMicrophoneGate(createdSession, {
+    allowWhenGranted: false,
+    label: createdSession.storagePath ?? 'session-created',
+  });
+});
+
+// CRITICAL: Hide dock icon when running as background Node process
+// This prevents Terminal icon from appearing when Claude Code spawns child processes
+if (process.env.ELECTRON_RUN_AS_NODE === '1' && process.platform === 'darwin') {
+  // When Electron runs as Node (ELECTRON_RUN_AS_NODE=1), hide from dock
+  // This must happen before app.whenReady()
+  if (app.dock) {
+    app.dock.hide();
+  }
+}
+
+// Windows notifications require a stable AppUserModelID.
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.alran.electron');
+}
+
+// Issue #146: register the `nim-asset://` scheme as standard/secure BEFORE
+// `app.whenReady` resolves. Per Electron docs, schemes must be marked as
+// privileged before the app is ready or the renderer treats them as opaque
+// origins. The actual request handler is wired up after whenReady.
+registerNimAssetSchemeAsPrivileged();
+registerNimPreviewSchemeAsPrivileged();
+registerCollabAssetSchemeAsPrivileged();
+
+// NIM-1487: no window may be spawned by an unhandled window.open — relative
+// file links that slip past the renderer's link routing used to open blank
+// white child windows.
+installWindowOpenGuard();
+
+// NOTE: User data directory configuration is handled in bootstrap.ts
+// which runs BEFORE this file is imported, ensuring electron-store
+// uses the correct path.
+
+// Track pending file to open
+let pendingFilePath: string | null = null;
+// Track pending workspace to open
+let pendingWorkspacePath: string | null = null;
+// Track pending filter to apply
+let pendingFilter: string | null = null;
+// Track pending file to open within workspace (--file flag, requires --workspace)
+let pendingCliFilePath: string | null = null;
+let safeModeRequested = false;
+
+// Session save interval
+let sessionSaveInterval: NodeJS.Timeout | null = null;
+let menuUpdateInterval: NodeJS.Timeout | null = null;
+let memoryMonitorInterval: NodeJS.Timeout | null = null;
+
+// Track if app is quitting
+let isAppQuitting = false;
+
+// Track if app is restarting (to prevent session state from being overwritten during window close)
+let isAppRestarting = false;
+
+/** Check if the app is in a restart flow (session state already saved) */
+export function isRestarting(): boolean {
+    return isAppRestarting;
+}
+
+/**
+ * Mark the app as restarting. Set by code paths that have already persisted
+ * session state and don't want window-close handlers to clobber it as
+ * windows tear down (e.g. auto-update quit-and-install, MCP restart).
+ */
+export function setRestarting(value: boolean): void {
+    isAppRestarting = value;
+}
+
+// Track app start time for memory monitoring
+const appStartTime = Date.now();
+
+// Single instance lock removed - allow multiple instances to run
+
+const analytics = AnalyticsService.getInstance();
+
+/**
+ * Check for pending restart continuations and queue continuation prompts.
+ * This is called after AIService is initialized on app startup.
+ * If restart_alran was called, this queues continuation prompts for all
+ * sessions that were active at restart time.
+ */
+async function checkForRestartContinuation(aiService: AIService): Promise<void> {
+    try {
+        const restartContinuationPath = path.join(app.getPath('userData'), 'restart-continuation.json');
+
+        // Check if continuation file exists
+        if (!fs.existsSync(restartContinuationPath)) {
+            return;
+        }
+
+        // Read and parse continuation data
+        const continuationJson = fs.readFileSync(restartContinuationPath, 'utf8');
+        const continuation = JSON.parse(continuationJson);
+
+        // Validate continuation data
+        if (!continuation.sessionIds || !Array.isArray(continuation.sessionIds)) {
+            logger.main.warn('[RestartContinuation] Invalid continuation data, skipping');
+            fs.unlinkSync(restartContinuationPath);
+            return;
+        }
+
+        const { sessionIds, timestamp } = continuation;
+
+        // Check if continuation is stale (older than 5 minutes)
+        const ageMs = Date.now() - (timestamp || 0);
+        if (ageMs > 5 * 60 * 1000) {
+            logger.main.warn(`[RestartContinuation] Continuation is stale (${Math.round(ageMs / 1000)}s old), skipping`);
+            fs.unlinkSync(restartContinuationPath);
+            return;
+        }
+
+        if (sessionIds.length === 0) {
+            logger.main.info('[RestartContinuation] No active sessions to continue');
+            fs.unlinkSync(restartContinuationPath);
+            return;
+        }
+
+        logger.main.info(`[RestartContinuation] Found continuation for ${sessionIds.length} session(s), queueing continuation prompts`);
+
+        // Queue continuation prompts for all sessions
+        const { getQueuedPromptsStore } = await import('./services/RepositoryManager');
+        const queuedPromptsStore = getQueuedPromptsStore();
+
+        let successCount = 0;
+        let errorCount = 0;
+
+        for (const sessionId of sessionIds) {
+            try {
+                await queuedPromptsStore.create({
+                    id: `restart-continuation-${sessionId}-${Date.now()}`,
+                    sessionId,
+                    prompt: 'Alran has restarted. Please continue with your work.'
+                });
+                successCount++;
+                logger.main.info(`[RestartContinuation] Queued continuation prompt for session ${sessionId}`);
+            } catch (error) {
+                errorCount++;
+                logger.main.error(`[RestartContinuation] Failed to queue continuation prompt for session ${sessionId}:`, error);
+            }
+        }
+
+        logger.main.info(`[RestartContinuation] Continuation complete: ${successCount} succeeded, ${errorCount} failed`);
+
+        // Delete the continuation file after processing
+        fs.unlinkSync(restartContinuationPath);
+    } catch (error) {
+        logger.main.error('[RestartContinuation] Error checking for restart continuation:', error);
+        // Try to clean up the file even on error
+        try {
+            const restartContinuationPath = path.join(app.getPath('userData'), 'restart-continuation.json');
+            if (fs.existsSync(restartContinuationPath)) {
+                fs.unlinkSync(restartContinuationPath);
+            }
+        } catch {}
+    }
+}
+
+/**
+ * Check if Claude Code is installed on first app launch.
+ * This only runs once ever - on the very first launch of the app.
+ * We check for the ~/.claude/ directory which is created when Claude CLI is installed.
+ */
+// AI service instance
+let aiService: AIService | null = null;
+let runtimeSessionStore: SessionStore | null = null;
+let mcpHttpServer: any = null;
+let mcpConfigService: MCPConfigService | null = null;
+let mcpConfigServiceCleanedUp = false;
+
+// Publish a closure over the local variable so other modules can read the
+// live MCPConfigService without back-importing this entry-point file (which
+// would drag the whole app graph in at module load). See mcpConfigServiceRef.
+setMcpConfigServiceGetter(() => mcpConfigService);
+
+export { getMcpConfigService } from './mcpConfigServiceRef';
+
+// Set custom userData path if RUN_ONE_DEV_MODE environment variable is set
+// This allows running a dev instance alongside a production build without conflicts
+// This must be done before app is ready and before any calls to app.getPath('userData')
+if (process.env.RUN_ONE_DEV_MODE === 'true') {
+    const defaultUserData = app.getPath('userData');
+    const devUserData = path.join(path.dirname(defaultUserData), 'Alran-Dev');
+    app.setPath('userData', devUserData);
+    console.log(`Dev mode enabled: Using isolated userData path: ${devUserData}`);
+}
+
+// Log rotation constants
+const MAX_DEBUG_LOG_SESSIONS = 5; // Keep current + 4 previous sessions
+const MAX_MAIN_LOG_SESSIONS = 3; // Keep current + 2 previous sessions
+
+/**
+ * Rotate main process log on app startup.
+ * Files: main.log (current), main.1.log (previous), main.2.log (oldest)
+ */
+function rotateMainLog() {
+    const logsDir = join(app.getPath('userData'), 'logs');
+    const baseName = 'main';
+    const ext = '.log';
+
+    try {
+        // Delete oldest log if it exists
+        const oldestPath = join(logsDir, `${baseName}.${MAX_MAIN_LOG_SESSIONS - 1}${ext}`);
+        if (existsSync(oldestPath)) {
+            unlinkSync(oldestPath);
+        }
+
+        // Shift existing logs: N-1 -> N, ..., 1 -> 2
+        for (let i = MAX_MAIN_LOG_SESSIONS - 2; i >= 1; i--) {
+            const currentPath = join(logsDir, `${baseName}.${i}${ext}`);
+            const nextPath = join(logsDir, `${baseName}.${i + 1}${ext}`);
+            if (existsSync(currentPath)) {
+                renameSync(currentPath, nextPath);
+            }
+        }
+
+        // Move current log to .1
+        const currentLogPath = join(logsDir, `${baseName}${ext}`);
+        const firstBackupPath = join(logsDir, `${baseName}.1${ext}`);
+        if (existsSync(currentLogPath)) {
+            renameSync(currentLogPath, firstBackupPath);
+        }
+    } catch (error) {
+        // Log rotation is best-effort, don't fail startup
+        console.error('Failed to rotate main log:', error);
+    }
+}
+
+/**
+ * Rotate debug logs on app startup.
+ * Each log file represents one app session, preserving crash logs intact.
+ * Files: alran-debug.log (current), .1.log (previous), .2.log, .3.log, .4.log (oldest)
+ */
+function rotateDebugLogs() {
+    const userData = app.getPath('userData');
+    const baseName = 'alran-debug';
+    const ext = '.log';
+
+    try {
+        // Delete oldest log if it exists
+        const oldestPath = join(userData, `${baseName}.${MAX_DEBUG_LOG_SESSIONS - 1}${ext}`);
+        if (existsSync(oldestPath)) {
+            unlinkSync(oldestPath);
+        }
+
+        // Shift existing logs: N-1 -> N, N-2 -> N-1, ..., 1 -> 2
+        for (let i = MAX_DEBUG_LOG_SESSIONS - 2; i >= 1; i--) {
+            const currentPath = join(userData, `${baseName}.${i}${ext}`);
+            const nextPath = join(userData, `${baseName}.${i + 1}${ext}`);
+            if (existsSync(currentPath)) {
+                renameSync(currentPath, nextPath);
+            }
+        }
+
+        // Move current log to .1
+        const currentLogPath = join(userData, `${baseName}${ext}`);
+        const firstBackupPath = join(userData, `${baseName}.1${ext}`);
+        if (existsSync(currentLogPath)) {
+            renameSync(currentLogPath, firstBackupPath);
+        }
+    } catch (error) {
+        // Log rotation is best-effort, don't fail startup
+        console.error('Failed to rotate debug logs:', error);
+    }
+}
+
+// Initialize logging
+function initializeLogging() {
+    // electron-log handles main process logging
+    logger.main.info('Application logging initialized');
+
+    // Always capture error logs for debugging
+    const debugLogPath = join(app.getPath('userData'), 'alran-debug.log');
+
+    // Rotate main log on every startup (keeps 2 previous sessions)
+    rotateMainLog();
+
+    // Rotate debug logs on startup (development mode only - preserves previous session logs)
+    if (process.env.NODE_ENV !== 'production') {
+        rotateDebugLogs();
+    }
+
+    // Initialize or append to log
+    try {
+        const timestamp = new Date().toISOString();
+        if (process.env.NODE_ENV !== 'production') {
+            writeFileSync(debugLogPath, `=== Debug Log Started ${timestamp} ===\n`);
+        } else {
+            appendFileSync(debugLogPath, `\n=== App Started ${timestamp} ===\n`);
+        }
+    } catch (error) {
+        logger.main.error('Failed to initialize debug log:', error);
+    }
+
+    // Listen for console logs from renderer (always capture errors)
+    safeOn('console-log', (_event, data) => {
+        // In production, only log errors and warnings
+        if (process.env.NODE_ENV === 'production' && !['error', 'warn'].includes(data.level)) {
+            return;
+        }
+
+        const logEntry = `[${data.timestamp}] [${data.level.toUpperCase()}] [${data.source}] ${data.message}\n`;
+        try {
+            appendFileSync(debugLogPath, logEntry);
+        } catch (error) {
+            // Ignore write errors
+        }
+    });
+
+    logger.main.info(`Debug logs will be written to: ${debugLogPath}`);
+}
+
+// Register custom URL protocol handler (alran://)
+// Must be done before app is ready on macOS
+const protocolPlan = planProtocolRegistration({
+    platform: process.platform,
+    isDefaultApp: !!process.defaultApp,
+    argv: process.argv,
+    execPath: process.execPath,
+    forceDevRegistration: process.env.ALRAN_DEV_PROTOCOL === '1',
+});
+
+if (protocolPlan.action === 'register-packaged') {
+    app.removeAsDefaultProtocolClient('alran');
+    app.setAsDefaultProtocolClient('alran');
+} else if (protocolPlan.action === 'register-dev') {
+    // Remove any stale registration first (e.g. from packaged builds or Electron Fiddle)
+    app.removeAsDefaultProtocolClient('alran', protocolPlan.execPath, protocolPlan.args);
+    app.setAsDefaultProtocolClient('alran', protocolPlan.execPath, protocolPlan.args);
+    logger.main.info(`[DeepLink] Registered alran:// protocol for dev mode (exec: ${protocolPlan.execPath}, arg: ${protocolPlan.args.join(' ')})`);
+    logger.main.info(`[DeepLink] isDefaultProtocolClient: ${app.isDefaultProtocolClient('alran', protocolPlan.execPath, protocolPlan.args)}`);
+} else {
+    logger.main.info(`[DeepLink] Not claiming alran:// scheme: ${protocolPlan.reason}`);
+}
+
+registerLinuxAppImageProtocolHandler();
+
+// Single-instance lock
+// Ensures only one instance runs at a time. When a second instance launches
+// (e.g., from a file double-click), it forwards its context to the primary instance.
+// Skip for multi-instance dev mode and Playwright tests.
+const allowMultipleInstances = !!process.env.ALRAN_USER_DATA_DIR || !!process.env.PLAYWRIGHT;
+
+if (!allowMultipleInstances) {
+    const gotTheLock = app.requestSingleInstanceLock();
+
+    if (!gotTheLock) {
+        // Another instance holds the lock. This process only hands its launch
+        // over and quits; it must not boot the app, open the shared database
+        // or run the quit cleanup (#1188, #1070). Recorded before any
+        // app.quit(), which emits before-quit synchronously.
+        markSingleInstanceLockLost();
+
+        logger.main.info(`[SingleInstance] Second instance launched. argv=${JSON.stringify(process.argv)}`);
+
+        // A file in argv (Windows/Linux, or CLI open --args) is relayed through
+        // a signal file. A folder (`alran .`), a missing path or a deep link
+        // reaches the primary through its second-instance event, which carries
+        // this process's argv and cwd.
+        const launchTarget = resolveLaunchTarget(process.argv.slice(userArgsStart(app.isPackaged)), process.cwd());
+        const plan = planLosingInstance({
+            platform: process.platform,
+            launchTarget,
+            hasDeepLink: process.argv.some(arg => arg.startsWith('alran://')),
+        });
+        if (plan.action === 'relay-file-and-quit') {
+            logger.main.info(`[SingleInstance] Found file in argv: ${plan.filePath}`);
+            relayFileToLockOwner(app.getPath('userData'), plan.filePath);
+            app.quit();
+        } else if (plan.action === 'quit') {
+            const why = plan.reason === 'no-target'
+                ? 'no file, folder or deep link to hand over'
+                : plan.reason === 'deep-link'
+                    ? 'a deep link arg'
+                    : `a ${plan.reason} target (${launchTarget?.path})`;
+            logger.main.info(`[SingleInstance] Another instance holds the lock and this launch has ${why}, quitting now`);
+            app.quit();
+        } else {
+            // macOS only: when the OS launches the packaged app to open a file
+            // or a alran:// link, it arrives as an Apple Event (open-file
+            // or open-url) once the event loop is running, never in argv.
+            // Quitting synchronously would lose it, so wait, relay it via a
+            // signal file, then quit.
+            logger.main.info('[SingleInstance] Waiting for open-file or open-url');
+            relayAppleEventThenQuit({
+                app,
+                userDataPath: app.getPath('userData'),
+                timeoutMs: plan.timeoutMs,
+                quit: () => app.quit(),
+            });
+        }
+    } else {
+        // We are the primary instance. When a second instance tries to launch,
+        // extract any deep link URL or file path and handle it here.
+        app.on('second-instance', (_event, argv, workingDirectory) => {
+            handleSecondInstance(argv, workingDirectory, {
+                handleDeepLink: (deepLinkUrl) => {
+                    logger.main.info('[SingleInstance] Found deep link in argv:', summarizeDeepLink(deepLinkUrl));
+                    handleDeepLink(deepLinkUrl);
+                },
+                openLaunchTarget,
+            });
+        });
+    }
+}
+
+// Track pending deep link URL. Declared before the signal check below, which
+// can queue one before the app is ready.
+let pendingDeepLinkUrl: string | null = null;
+
+// Watch for launch signals from a second instance that lost the lock: a file
+// named in its argv, or on macOS an open-file or open-url Apple Event, which
+// never reaches this process's second-instance argv. See launchRelay.ts.
+// Only the lock owner watches: a second instance would consume the signal it
+// just wrote, or one meant for the primary, and open the file itself (#1188).
+if (ownsAppLifecycle()) {
+    const userDataPath = app.getPath('userData');
+
+    // A second instance may have written a signal before we started watching.
+    const checkPendingSignals = () => consumeLaunchSignals(userDataPath, {
+        openFile: (filePath) => {
+            if (app.isReady()) {
+                openFileWithWorkspaceDetection(filePath);
+            } else {
+                pendingFilePath = filePath;
+            }
+        },
+        openUrl: (url) => {
+            if (app.isReady()) {
+                handleDeepLink(url);
+            } else {
+                pendingDeepLinkUrl = url;
+            }
+        },
+    });
+
+    // Check immediately
+    checkPendingSignals();
+
+    // Watch the userData directory for the signal files
+    try {
+        const signalWatcher = fs.watch(userDataPath, (eventType, filename) => {
+            if (isLaunchSignalFilename(filename)) {
+                // Small delay to ensure the file is fully written
+                setTimeout(checkPendingSignals, 50);
+            }
+        });
+        // Without a listener an async watch error (EMFILE once the process
+        // is out of descriptors) is an uncaught exception (#1779).
+        signalWatcher.on('error', (err) => {
+            logger.main.warn('[SingleInstance] Launch signal watcher error:', err);
+        });
+    } catch (err) {
+        logger.main.warn('[SingleInstance] Failed to watch for launch signals:', err);
+    }
+}
+
+
+// Shared-document, shared-folder and feedback-request links: queues, notices
+// for links that cannot be routed, and the routing itself.
+registerDeepLinkRoutingHandlers();
+
+// Project-org feedback requests land in Org mode. Queued by workspace so a
+// renderer still mounting can consume the same target as a live window; see
+// PendingOrgFeedbackLinks for why the sender's own window decides.
+safeHandle('deep-link:consume-pending-org-feedback-request', (event, workspacePath: string) => {
+    // The sender's path is resolved with the same resolver that keyed the
+    // entry in `openFeedbackRequestFromDeepLink`, so the two sides agree on
+    // what "this window's project" means.
+    const senderWorkspacePath = resolveActiveWorkspacePathForWindowId(
+        getWindowIdForWindow(BrowserWindow.fromWebContents(event.sender)),
+    );
+    return consumePendingOrgFeedbackLink(workspacePath, senderWorkspacePath);
+});
+
+// Same pattern for tracker deep links:
+// alran://tracker/{trackerId}?orgId=...&view=document
+const pendingTrackerLinks = new Map<string, TrackerDeepLinkTarget>();
+
+safeHandle('deep-link:consume-pending-tracker', (_event, workspacePath: string) => {
+    if (!workspacePath) return null;
+    const pending = pendingTrackerLinks.get(workspacePath);
+    if (!pending) return null;
+    pendingTrackerLinks.delete(workspacePath);
+    return { ...pending, workspacePath };
+});
+
+// Team-invitation handoff: alran://invite/{orgId}?email=...
+// Not keyed by workspace — an invitee following this link from the email may
+// have no team workspace yet, and on a cold launch no window at all. The
+// single most recent outcome is held for whichever renderer mounts first.
+let pendingTeamInviteOutcome: InviteDeepLinkOutcome | null = null;
+
+safeHandle('deep-link:consume-pending-team-invite', () => {
+    const pending = pendingTeamInviteOutcome;
+    pendingTeamInviteOutcome = null;
+    return pending;
+});
+
+async function openInboxSourceFromDeepLink(rawUrl: string): Promise<boolean> {
+    try {
+        const parsed = new URL(rawUrl);
+        const orgId = parsed.searchParams.get('orgId');
+        if (parsed.protocol !== 'alran:') return false;
+        if (parsed.host === 'tracker' && orgId) {
+            const trackerLink = parseTrackerDeepLink(rawUrl);
+            return openTrackerFromDeepLink(
+                trackerLink.trackerId,
+                trackerLink.orgId,
+                trackerLink.view,
+            );
+        }
+        if (parsed.host === 'doc' && orgId) {
+            const link = parseSharedDocumentDeepLink(rawUrl);
+            return link ? openSharedDocumentFromDeepLink(link) : false;
+        }
+        if (parsed.host === 'conversation' && orgId) {
+            const conversation = parseConversationDeepLink(rawUrl);
+            createTeamManagementWindow({
+                orgId: conversation.orgId,
+                conversationId: conversation.conversationId,
+            });
+            return true;
+        }
+        if (parsed.host === FEEDBACK_REQUEST_DEEP_LINK_HOST) {
+            const feedback = parseFeedbackRequestDeepLink(rawUrl);
+            return feedback ? openFeedbackRequestFromDeepLink(feedback) : false;
+        }
+        return false;
+    } catch {
+        return false;
+    }
+}
+
+safeHandle('deep-link:open-inbox-source', async (_event, rawUrl: string) => {
+    return openInboxSourceFromDeepLink(rawUrl);
+});
+
+// Sensitive query params that must not be logged verbatim. Anything not in
+// this set is logged as-is so worker-supplied error codes/messages are visible.
+const SENSITIVE_DEEP_LINK_PARAMS = new Set([
+    'session_token',
+    'session_jwt',
+    'token',
+    'stytch_token',
+    'oauth_state',
+    'state',
+]);
+
+/**
+ * Summarize a deep-link URL for logging. Keeps host/pathname intact, replaces
+ * any sensitive param value with `[redacted:N]` (length only), and passes
+ * everything else through. Worker error codes (`error`, `error_description`,
+ * `stytch_error_type`) end up logged verbatim so a failed sign-in is diagnosable.
+ */
+function summarizeDeepLink(url: string): { host: string; pathname: string; params: Record<string, string> } | { rawUrl: string; parseError: string } {
+    try {
+        const parsed = new URL(url);
+        const params: Record<string, string> = {};
+        for (const [key, value] of parsed.searchParams.entries()) {
+            params[key] = SENSITIVE_DEEP_LINK_PARAMS.has(key) ? `[redacted:${value.length}]` : value;
+        }
+        return { host: parsed.host, pathname: parsed.pathname, params };
+    } catch (err) {
+        return { rawUrl: url, parseError: String(err) };
+    }
+}
+
+// Handle deep link URLs (alran://...)
+app.on('open-url', ownerOnly('open-url', (event, url) => {
+    event.preventDefault();
+    logger.main.info('[DeepLink] open-url event:', summarizeDeepLink(url));
+
+    if (app.isReady()) {
+        handleDeepLink(url);
+    } else {
+        // Store the URL to handle after app is ready
+        pendingDeepLinkUrl = url;
+    }
+}));
+
+function handleAppActionLink(
+    url: string,
+    sourceWindow?: BrowserWindow | null,
+): AppAction | null {
+    const action = dispatchAppActionLink(url, {
+        openProjectManager: () => {
+            createWorkspaceManagerWindow();
+        },
+        openKeyboardShortcuts: () => {
+            const targetWindow =
+                sourceWindow && !sourceWindow.isDestroyed()
+                    ? sourceWindow
+                    : getMostRecentlyFocusedWorkspaceWindow();
+            if (!targetWindow || targetWindow.isDestroyed()) {
+                logger.main.warn('[AppAction] No workspace window available for keyboard shortcuts');
+                return;
+            }
+            targetWindow.webContents.send('open-keyboard-shortcuts');
+        },
+        recognizedNoop: (recognizedAction) => {
+            logger.main.info('[AppAction] Recognized action is not implemented yet:', recognizedAction);
+        },
+        unknownAction: (unknownUrl) => {
+            logger.main.warn('[AppAction] Unknown action link ignored:', summarizeDeepLink(unknownUrl));
+        },
+    });
+    return action;
+}
+
+// Handle deep link URL
+async function handleDeepLink(url: string): Promise<void> {
+    try {
+        const parsed = new URL(url);
+
+        // Legacy scheme callbacks are routed through the same validator, which
+        // rejects everything except a nonce-bearing 127.0.0.1 callback whose
+        // port matches the pending-flow ledger.
+        if (parsed.host === 'auth' && parsed.pathname === '/callback') {
+            // Sign-in is the Ottili Platform's, handled by the web host before this instance
+            // starts; there is no in-app sign-in callback to accept.
+            logger.main.warn('[DeepLink] Ignoring an auth callback: Alran signs in through the Ottili Platform');
+        } else if (parsed.host === 'console') {
+            // A console link the web console handed back: alran://console/<console path>
+            openConsoleDeepLink(url, getMostRecentlyFocusedWorkspaceWindow());
+        } else if (parsed.host === 'install' || parsed.pathname?.startsWith('/install/')) {
+            // Handle extension install: alran://install/com.alran.excalidraw
+            const extensionId = parsed.host === 'install'
+                ? parsed.pathname?.replace(/^\//, '')
+                : parsed.pathname?.replace('/install/', '');
+
+            if (extensionId) {
+                logger.main.info(`[DeepLink] Extension install request: ${extensionId}`);
+                queueMarketplaceInstallRequest(extensionId);
+            } else {
+                logger.main.warn('[DeepLink] Extension install missing extension ID');
+            }
+        } else if (parsed.host === 'doc' || parsed.pathname?.startsWith('/doc/')) {
+            // alran://doc/{documentId}?orgId={orgId}[&projectId={teamProjectId}]
+            const link = parseSharedDocumentDeepLink(url);
+            if (!link) {
+                logger.main.warn('[DeepLink] Shared doc link is malformed or missing documentId or orgId:', summarizeDeepLink(url));
+                return;
+            }
+            await openSharedDocumentFromDeepLink(link);
+        } else if (parsed.host === 'folder' || parsed.pathname?.startsWith('/folder/')) {
+            // alran://folder/{folderId}?orgId={orgId}[&projectId={teamProjectId}]
+            const link = parseSharedFolderDeepLink(url);
+            if (!link) {
+                logger.main.warn('[DeepLink] Shared folder link is malformed or missing folderId or orgId:', summarizeDeepLink(url));
+                return;
+            }
+            await openSharedFolderFromDeepLink(link);
+        } else if (parsed.host === FEEDBACK_REQUEST_DEEP_LINK_HOST) {
+            // alran://feedback-request/{requestId}?orgId={orgId} — the app
+            // half of the pasteable link, and the console's "Open in Alran"
+            // hand-off. Lands on the request's Inbox row.
+            const feedback = parseFeedbackRequestDeepLink(url);
+            if (!feedback) {
+                logger.main.warn('[DeepLink] Feedback request link is incomplete:', summarizeDeepLink(url));
+                return;
+            }
+            await openFeedbackRequestFromDeepLink(feedback);
+        } else if (parsed.host === 'invite' || parsed.pathname?.startsWith('/invite/')) {
+            // Handle team invitation handoff from the web console:
+            // alran://invite/{orgId}?email={email}
+            let inviteLink: InviteDeepLinkTarget;
+            try {
+                inviteLink = parseInviteDeepLink(url);
+            } catch (error) {
+                logger.main.warn('[DeepLink] Invalid invite link:', {
+                    link: summarizeDeepLink(url),
+                    error: error instanceof Error ? error.message : String(error),
+                });
+                return;
+            }
+
+            await openTeamInviteFromDeepLink(inviteLink.orgId, inviteLink.email);
+        } else if (parsed.host === 'action') {
+            handleAppActionLink(url);
+        } else if (parsed.host === 'tracker' || parsed.pathname?.startsWith('/tracker/')) {
+            // Handle tracker link:
+            // alran://tracker/{trackerId}?orgId={orgId}&view=document
+            let trackerLink: TrackerDeepLinkTarget;
+            try {
+                trackerLink = parseTrackerDeepLink(url);
+            } catch (error) {
+                logger.main.warn('[DeepLink] Invalid tracker link:', {
+                    link: summarizeDeepLink(url),
+                    error: error instanceof Error ? error.message : String(error),
+                });
+                return;
+            }
+
+            await openTrackerFromDeepLink(
+                trackerLink.trackerId,
+                trackerLink.orgId,
+                trackerLink.view,
+            );
+        } else {
+            logger.main.warn('[DeepLink] Unknown deep link:', summarizeDeepLink(url));
+        }
+    } catch (error) {
+        logger.main.error('[DeepLink] Failed to handle deep link:', error);
+    }
+}
+
+/**
+ * Snapshot the workspaces currently open across all windows, for the `nim` CLI
+ * endpoint descriptor. Best-effort and de-duplicated; falls back to recent
+ * workspaces if no windows are open yet.
+ */
+/**
+ * Workspaces we've already kicked backend-module startup for, so the per-document
+ * `mcp:updateDocumentState` events don't re-scan extension dirs on every update.
+ */
+const workspaceBackendLifecycle = new WorkspaceBackendLifecycle(getDefaultBackendModuleLifecycleDeps());
+onWorkspaceUsageChanged(() => {
+    // Startup can wait for consent. Closing a window must not wait for it.
+    void workspaceBackendLifecycle.prune().catch(error => logger.main.error('Failed to release workspace extensions:', error));
+    void sweepOpenWindowsForBackendModules().catch(error => logger.main.error('Failed to start workspace extensions:', error));
+});
+
+/**
+ * Start the backend modules of every enabled extension across the workspaces of
+ * all currently-open windows, derived from `windowStates` (main-side, NOT the
+ * renderer). The per-workspace `mcp:updateDocumentState` hook only fires once
+ * the renderer pushes document state — which is driven by MCP/agent usage — so a
+ * freshly-restarted app with an enabled engine would otherwise not start it
+ * until something touched that window's MCP surface. This sweep (run shortly
+ * after startup and on window focus) makes enabled engines come up promptly.
+ * Idempotent: workspaces already swept are skipped, and `startModule` itself is
+ * idempotent.
+ */
+async function sweepOpenWindowsForBackendModules(): Promise<boolean> {
+    const seen = new Set<string>();
+    const workspaces: string[] = [];
+    for (const state of windowStates.values()) {
+        const candidates = [
+            resolveActiveWorkspacePath(state),
+            state?.workspacePath,
+            ...(state?.additionalWorkspacePaths ?? []),
+        ];
+        for (const p of candidates) {
+            if (p && !seen.has(p)) {
+                seen.add(p);
+                workspaces.push(p);
+            }
+        }
+    }
+    let started = false;
+    for (const workspacePath of workspaces) {
+        started = (await workspaceBackendLifecycle.open(workspacePath)) || started;
+    }
+    return started;
+}
+
+function collectOpenWorkspaces(): EndpointWorkspace[] {
+    const seen = new Set<string>();
+    const out: EndpointWorkspace[] = [];
+    try {
+        for (const state of windowStates.values()) {
+            const paths = new Set<string>();
+            const active = resolveActiveWorkspacePath(state);
+            if (active) paths.add(active);
+            if (state?.workspacePath) paths.add(state.workspacePath);
+            for (const p of state?.additionalWorkspacePaths ?? []) paths.add(p);
+            for (const p of paths) {
+                if (!p || seen.has(p)) continue;
+                seen.add(p);
+                out.push({ path: p, name: path.basename(p) });
+            }
+        }
+        if (out.length === 0) {
+            for (const item of getRecentItems('workspaces')) {
+                if (!item?.path || seen.has(item.path)) continue;
+                seen.add(item.path);
+                out.push({ path: item.path, name: (item as any).name ?? path.basename(item.path) });
+            }
+        }
+    } catch {
+        /* best-effort */
+    }
+    return out;
+}
+
+/**
+ * Handle the team-invitation handoff the web console sends after it accepts an
+ * invitation in the browser: `alran://invite/{orgId}?email={email}`.
+ *
+ * Unlike the doc/folder/tracker links this does not target a workspace — a new
+ * invitee has none — so the outcome goes to whichever window is frontmost, and
+ * is queued for a renderer that has not mounted yet (cold launch from the
+ * email).
+ */
+async function openTeamInviteFromDeepLink(orgId: string, email?: string): Promise<void> {
+    const outcome = await resolveInviteDeepLink(orgId, email);
+    logger.main.info('[DeepLink] Team invite outcome:', {
+        status: outcome.status,
+        orgId,
+        hasEmail: !!email,
+    });
+
+    // The outcome is only ever read through `consume-pending-team-invite`,
+    // which clears it. The event below is a bare nudge carrying no payload, so
+    // a renderer that is mid-mount (draining) and one that is already listening
+    // cannot both apply the same invitation.
+    pendingTeamInviteOutcome = outcome;
+
+    const target = getMostRecentlyFocusedWorkspaceWindow();
+    if (!target || target.isDestroyed()) {
+        // No project window to surface this in — the workspace manager is the
+        // only place a brand-new invitee can act on it.
+        createWorkspaceManagerWindow();
+        return;
+    }
+
+    if (target.isMinimized()) target.restore();
+    target.show();
+    target.focus();
+    app.focus({ steal: true });
+    target.webContents.send('deep-link:team-invite-available');
+}
+
+/**
+ * Route a tracker deep link to the matching team workspace. Mirrors the
+ * shared-document flow, but targets tracker mode + tracker-item selection.
+ */
+async function openTrackerFromDeepLink(
+    trackerId: string,
+    orgId: string,
+    view?: TrackerDeepLinkView,
+): Promise<boolean> {
+    const trackerLink: TrackerDeepLinkTarget = {
+        trackerId,
+        orgId,
+        ...(view ? { view } : {}),
+    };
+    const reason = !isAuthenticated() ? 'not-authenticated' : 'no-workspace';
+    const workspacePath = isAuthenticated() ? await findWorkspaceForOrgId(orgId) : null;
+
+    if (!workspacePath) {
+        logger.main.warn('[DeepLink] Cannot route tracker:', { reason, ...trackerLink });
+        const fallback = getMostRecentlyFocusedWorkspaceWindow();
+        if (fallback) {
+            if (fallback.isMinimized()) fallback.restore();
+            fallback.focus();
+            fallback.webContents.send('deep-link:tracker-not-available', {
+                ...trackerLink,
+                reason,
+            });
+        }
+        return false;
+    }
+
+    // A link may address the item by an id it no longer has: `fm:<type>:<path>`
+    // links were minted before a shared plan was promoted to a stable id, and
+    // issue keys were never row ids to begin with. Resolve here, in main, so the
+    // renderer only ever receives an id it can actually select.
+    trackerLink.trackerId = await resolveTrackerDeepLinkId(database, workspacePath, trackerId);
+    if (trackerLink.trackerId !== trackerId) {
+        logger.main.info('[DeepLink] Resolved tracker id:', { from: trackerId, to: trackerLink.trackerId });
+    }
+
+    pendingTrackerLinks.set(workspacePath, trackerLink);
+
+    const existing = findWindowByWorkspace(workspacePath);
+    if (existing && !existing.isDestroyed()) {
+        if (existing.isMinimized()) existing.restore();
+        existing.focus();
+        existing.webContents.send('deep-link:open-tracker', {
+            ...trackerLink,
+            workspacePath,
+        });
+        logger.main.info('[DeepLink] Routed tracker to existing window:', {
+            workspacePath,
+            trackerId,
+            view,
+        });
+        return true;
+    }
+
+    logger.main.info('[DeepLink] Opening new window for tracker workspace:', {
+        workspacePath,
+        trackerId,
+        view,
+    });
+    createWindow(false, true, workspacePath);
+    return true;
+}
+
+// Handle file open from OS (macOS). A second instance relays it instead (above).
+app.on('open-file', ownerOnly('open-file', (event, path) => {
+    event.preventDefault();
+    logger.main.info(`open-file event received: ${path}`);
+
+    // `open -a Alran <folder>` and folders dropped on the Dock icon.
+    if (statPathKind(path) === 'directory') {
+        if (app.isReady()) {
+            openLaunchTarget({ kind: 'directory', path });
+        } else {
+            pendingWorkspacePath = path;
+        }
+        return;
+    }
+
+    if (app.isReady()) {
+        openFileWithWorkspaceDetection(path);
+    } else {
+        // Store the file path to open after app is ready
+        pendingFilePath = path;
+    }
+}));
+
+/**
+ * Open what a launch asked for in the running app. Returns false when there
+ * was nothing to open, so the caller falls back to focusing a window.
+ */
+function openLaunchTarget(target: LaunchTarget): boolean {
+    if (target.kind === 'directory') {
+        logger.main.info(`[LaunchTarget] Opening folder: ${target.path}`);
+        openOrFocusWorkspaceWindow(target.path);
+        updateTrackerSchemaWorkspace(target.path);
+        return true;
+    }
+    if (target.kind === 'file') {
+        logger.main.info(`[LaunchTarget] Opening file: ${target.path}`);
+        void openFileWithWorkspaceDetection(target.path);
+        return true;
+    }
+    logger.main.warn(`[LaunchTarget] Path does not exist: ${target.path}`);
+    return false;
+}
+
+// Helper function to open a file with workspace detection
+async function openFileWithWorkspaceDetection(filePath: string): Promise<void> {
+    // Detect which workspace this file belongs to
+    const workspacePath = detectFileWorkspace(filePath);
+
+    // The window whose rail holds the project may be showing another rail
+    // project; it switches to the file's project before the file opens. This
+    // also covers a file that window already has open.
+    if (workspacePath && loadFileIntoWorkspaceWindow(workspacePath, filePath)) {
+        return;
+    }
+
+    // Check if file is already open in a window
+    if (reloadIntoWindowWithFile(filePath)) {
+        return;
+    }
+
+    if (workspacePath) {
+        // File belongs to a known workspace
+        logger.main.info(`File belongs to workspace: ${workspacePath}`);
+
+        // No open window holds the project: create a workspace window for it
+        const workspaceWindow = createWindow(false, true, workspacePath, undefined, {
+            startupReveal: true,
+            startupFrontmost: true,
+        });
+        updateTrackerSchemaWorkspace(workspacePath);
+        // createWindow reveals the window itself — inactive while this runs
+        // during launch, activating for a file opened later.
+        loadFileIntoWindow(workspaceWindow, filePath);
+    } else {
+        // File is not in a known workspace - open it in the frontmost workspace window as an external file
+        logger.main.info(`File not in known workspace, opening as external file in frontmost window`);
+
+        const frontmostWindow = getMostRecentlyFocusedWorkspaceWindow();
+        if (frontmostWindow) {
+            await loadFileIntoWindow(frontmostWindow, filePath);
+        } else {
+            // No workspace windows open - try to detect a project root and open it
+            const suggestedWorkspace = suggestWorkspaceForFile(filePath);
+            if (suggestedWorkspace && suggestedWorkspace !== path.dirname(filePath)) {
+                logger.main.info(`Opening suggested workspace: ${suggestedWorkspace}`);
+                addToRecentItems('workspaces', suggestedWorkspace, path.basename(suggestedWorkspace));
+                const newWindow = createWindow(false, true, suggestedWorkspace, undefined, {
+                    startupReveal: true,
+                    startupFrontmost: true,
+                });
+                updateTrackerSchemaWorkspace(suggestedWorkspace);
+                loadFileIntoWindow(newWindow, filePath);
+            } else {
+                // No project root detected - use the file's directory as workspace
+                const fileDir = path.dirname(filePath);
+                logger.main.info(`Using file directory as workspace: ${fileDir}`);
+                addToRecentItems('workspaces', fileDir, path.basename(fileDir));
+                const newWindow = createWindow(false, true, fileDir, undefined, {
+                    startupReveal: true,
+                    startupFrontmost: true,
+                });
+                updateTrackerSchemaWorkspace(fileDir);
+                loadFileIntoWindow(newWindow, filePath);
+            }
+        }
+    }
+}
+
+// Parse command line arguments
+function parseCommandLineArgs() {
+    logger.main.info(`Full process.argv:`, process.argv);
+    const args = process.argv.slice(app.isPackaged ? 1 : 2);
+    logger.main.info(`Parsing command line args (after slice):`, args);
+
+    for (let i = 0; i < args.length; i++) {
+        const arg = args[i];
+        logger.main.info(`Checking arg[${i}]: "${arg}"`);
+
+        if (isSafeModeArgument(arg)) {
+            safeModeRequested = true;
+            logger.main.warn('[SAFE MODE] Session restoration will be skipped');
+        } else if (arg === '--workspace' && i + 1 < args.length) {
+            pendingWorkspacePath = args[i + 1];
+            logger.main.info(`✓ Workspace path from CLI: ${pendingWorkspacePath}`);
+        } else if (arg === '--file' && i + 1 < args.length) {
+            pendingCliFilePath = args[i + 1];
+            logger.main.info(`✓ File path from CLI (--file): ${pendingCliFilePath}`);
+        } else if (arg === '--filter' && i + 1 < args.length) {
+            pendingFilter = args[i + 1];
+            logger.main.info(`✓ Filter from CLI: ${pendingFilter}`);
+        } else if (arg.startsWith('alran://')) {
+            pendingDeepLinkUrl = arg;
+            logger.main.info(`[SingleInstance] Found deep link in argv: ${arg.substring(0, 60)}...`);
+        }
+    }
+
+    // Plain path argument: `alran .`, `alran notes.md`, or a file the
+    // OS passes as an argument on Windows/Linux.
+    const launchTarget = resolveLaunchTarget(args, process.cwd());
+    if (launchTarget?.kind === 'directory' && !pendingWorkspacePath) {
+        pendingWorkspacePath = launchTarget.path;
+        logger.main.info(`✓ Folder from CLI: ${pendingWorkspacePath}`);
+    } else if (launchTarget?.kind === 'file') {
+        pendingFilePath = launchTarget.path;
+        logger.main.info(`✓ File path from CLI: ${pendingFilePath}`);
+    } else if (launchTarget?.kind === 'missing') {
+        logger.main.warn(`Path from CLI does not exist: ${launchTarget.path}`);
+    }
+
+    // Validate --file requires --workspace
+    if (pendingCliFilePath && !pendingWorkspacePath) {
+        logger.main.warn('--file flag requires --workspace to be specified. Ignoring --file.');
+        pendingCliFilePath = null;
+    }
+
+    logger.main.info(`FINAL: pendingFilePath=${pendingFilePath}, pendingWorkspacePath=${pendingWorkspacePath}, pendingFilter=${pendingFilter}, pendingCliFilePath=${pendingCliFilePath}`);
+}
+
+
+// --- ACTIVATION DEBUGGING ---
+// Log every app activation and browser-window-focus event to trace focus stealing during launch
+const appLaunchTime = Date.now();
+function activationLog(msg: string) {
+    const elapsed = Date.now() - appLaunchTime;
+    // Use logger directly since overrideConsole() hasn't run yet at startup
+    // logger.main.info(`[ACTIVATION +${elapsed}ms] ${msg}`);
+}
+
+app.on('did-become-active', () => {
+    activationLog('app did-become-active');
+});
+
+app.on('did-resign-active', () => {
+    activationLog('app did-resign-active');
+});
+
+app.on('browser-window-focus', (_event, win) => {
+    activationLog(`browser-window-focus: window id=${win.id} title="${win.getTitle()}"`);
+});
+
+app.on('browser-window-blur', (_event, win) => {
+    activationLog(`browser-window-blur: window id=${win.id} title="${win.getTitle()}"`);
+});
+
+app.on('activate', () => {
+    activationLog('app activate event fired');
+});
+
+// Monkey-patch BrowserWindow prototype to log show/focus calls with stack traces
+const origShow = BrowserWindow.prototype.show;
+BrowserWindow.prototype.show = function(this: BrowserWindow) {
+    activationLog(`BrowserWindow.show() called on id=${this.id} title="${this.getTitle()}"\n  stack: ${new Error().stack?.split('\n').slice(1, 4).join('\n  ')}`);
+    return origShow.call(this);
+};
+
+const origShowInactive = BrowserWindow.prototype.showInactive;
+BrowserWindow.prototype.showInactive = function(this: BrowserWindow) {
+    activationLog(`BrowserWindow.showInactive() called on id=${this.id} title="${this.getTitle()}"\n  stack: ${new Error().stack?.split('\n').slice(1, 4).join('\n  ')}`);
+    return origShowInactive.call(this);
+};
+
+const origFocus = BrowserWindow.prototype.focus;
+BrowserWindow.prototype.focus = function(this: BrowserWindow) {
+    activationLog(`BrowserWindow.focus() called on id=${this.id} title="${this.getTitle()}"\n  stack: ${new Error().stack?.split('\n').slice(1, 4).join('\n  ')}`);
+    return origFocus.call(this);
+};
+// --- END ACTIVATION DEBUGGING ---
+
+// App ready handler. Electron emits ready even after an early app.quit(), so a
+// second instance must skip this explicitly (#1188).
+app.whenReady().then(ownerOnly('app initialisation', async () => {
+    workspaceBackendLifecycle.observeModuleStarts();
+    checkpoint('app-ready');
+
+    // Windows opened from here on are revealed without activating; the app is
+    // foregrounded exactly once, after the last of them is on screen.
+    beginStartupActivation();
+
+    // The default renderer session may use the microphone after Voice Mode has
+    // explicitly obtained the OS grant. Non-default sessions are deny-always.
+    installMicrophoneGate(session.defaultSession, {
+        allowWhenGranted: true,
+        label: 'default',
+    });
+
+    // Raise the file descriptor soft limit from the macOS default of 256.
+    // Alran uses recursive fs.watch, chokidar per open tab, terminal PTYs,
+    // and database connections — 256 FDs is far too low and causes silent
+    // watcher failures (EMFILE) on machines that haven't manually raised it.
+    if (process.platform === 'darwin' || process.platform === 'linux') {
+        try {
+            process.setFdLimit(10240);
+        } catch {
+            // setFdLimit may fail if the hard limit is lower — not fatal
+        }
+    }
+
+    // Apply saved spellcheck preference (enabled by default)
+    const spellcheckEnabled = getAppSetting<boolean>('spellcheckEnabled');
+    if (spellcheckEnabled === false) {
+        session.defaultSession.setSpellCheckerEnabled(false);
+    }
+
+    // Set the spellchecker LANGUAGE. Chromium otherwise defaults to en-US and
+    // ignores the OS locale, so an `en_CA` user sees Canadian spelling flagged
+    // as wrong. Prefer a saved override, else the system locale. macOS uses the
+    // OS spellchecker and ignores setSpellCheckerLanguages, so skip it there.
+    if (spellcheckEnabled !== false && process.platform !== 'darwin') {
+        try {
+            const available = session.defaultSession.availableSpellCheckerLanguages ?? [];
+            const saved = getAppSetting<string[]>('spellcheckLanguages');
+            const localeSource =
+                app.getSystemLocale?.() ||
+                app.getLocale() ||
+                process.env.LC_ALL ||
+                process.env.LANG ||
+                process.env.LC_MESSAGES;
+            const langs = resolveSpellCheckerLanguages(localeSource, available, saved);
+            if (langs.length > 0) {
+                session.defaultSession.setSpellCheckerLanguages(langs);
+            }
+        } catch {
+            // Non-fatal: fall back to Chromium's default language selection.
+        }
+    }
+
+    // Issue #146: wire up the `nim-asset://` request handler. Workspaces are
+    // added to its allowlist below, as windows register their workspace path.
+    registerNimAssetProtocolHandler();
+
+    // `nim-preview://` serves HTML/CSS/JS assets from active workspaces to the
+    // BrowserSessionService's WebContentsView. Workspaces are added to the
+    // allowlist alongside nim-asset below.
+    registerNimPreviewProtocolHandler();
+
+    // Browser session IPC handlers + state-changed event broadcast. The
+    // service itself owns the WebContentsView pool.
+    registerBrowserSessionHandlers();
+
+    // collab-asset:// document attachment handler. Same-origins the production
+    // worker request from Chromium's perspective, so we can keep
+    // webSecurity:true. The per-doc registry is populated by
+    // document-sync:open / torn down by document-sync:close-doc.
+    //
+    // No key material is wired in on purpose: attachments are encrypted at rest
+    // server-side under the team DEK, so this side only fetches and serves.
+    installCollabAssetProtocolHandler({
+        getOrgScopedJwt,
+        getAccountId: getPersonalUserId,
+        assetStore: getCollabAssetStore(),
+        getCollabHttpUrl: () => {
+            const config = getSessionSyncConfig();
+            const isDev = process.env.NODE_ENV !== 'production';
+            const env = isDev ? config?.environment : undefined;
+            return env === 'development'
+                ? 'http://localhost:8790'
+                : 'https://sync.alran.dev';
+        },
+    });
+
+    // Show splash screen immediately so the user sees something while we initialize
+    // Skip splash in Playwright tests - the splash window would be returned by firstWindow()
+    // instead of the actual workspace window, causing tests to fail
+    if (!process.env.PLAYWRIGHT) {
+        showSplashScreen();
+    }
+
+    // Override console methods to capture all console output in log file
+    // This must be called FIRST before any console.log calls
+    overrideConsole();
+
+    logger.main.info('App ready');
+
+    // Start async PATH detection early (doesn't block startup)
+    initEnhancedPath().catch(err => {
+        logger.main.warn('Failed to initialize enhanced PATH:', err);
+    });
+
+    // Run migrations based on version changes
+    runMigrations(app.getVersion());
+
+    // Track app launch for community popup fallback
+    const launchCount = incrementLaunchCount();
+    logger.main.info(`App launch count: ${launchCount}`);
+
+    // Track app launch in feature usage system
+    FeatureUsageService.getInstance().recordUsage(FEATURES.APP_LAUNCH);
+
+    // Check if Claude Code is installed (only on very first launch)
+
+    // Fire user_created event on very first launch (launchCount === 1)
+    if (launchCount === 1) {
+    }
+
+    // Parse command line arguments
+    parseCommandLineArgs();
+
+    // Initialize logging
+    initializeLogging();
+
+    // NOTE: Stytch auth is initialized lazily when sync is requested for a project
+    // This avoids loading sync code at startup and prevents IPC handler registration issues
+
+    // Initialize PGLite database
+    markStart('database-init');
+    try {
+        // Before anything can open -- and therefore CREATE -- a database at the
+        // live path, put back one that an interrupted recovery left displaced.
+        // A recovery killed between its two renames leaves no database where
+        // the app looks for it and a perfectly good copy one name over; this
+        // reads the journal that recovery wrote before it moved anything and
+        // acts on the paths recorded there. `blockDatabaseOpen` is the case
+        // where it cannot: throwing here surfaces the failure dialog, which is
+        // where the user can restore, rather than silently starting empty.
+        // `resolveDatabaseUserDataPath`, not `app.getPath('userData')`: the
+        // recovery journal is written next to the database, and
+        // `ALRAN_USER_DATA_PATH` can put the database somewhere else. Read
+        // from the wrong root this returns "no interrupted recovery" for an
+        // install that has one.
+        const interruptedRecovery = reconcileRecoveryOnStartup({
+            userDataPath: resolveDatabaseUserDataPath(),
+            log: (level, msg, meta) => logger.main[level](msg, meta),
+        });
+        if (interruptedRecovery.plan.blockDatabaseOpen) {
+            throw new Error(interruptedRecovery.plan.message);
+        }
+
+        runtimeSessionStore = await initializeDatabase();
+        markEnd('database-init');
+        logger.main.info('Database initialization completed');
+      } catch (error) {
+        logger.main.error('Error initializing database:', error);
+
+        // If the error was already handled with a user-facing dialog (e.g. DATABASE_LOCKED),
+        // don't show a second dialog. The dialog's own callback will call app.quit().
+        if (error instanceof HandledError) {
+            logger.main.info('Database error already handled via dialog, skipping redundant error UI');
+            return;
+        }
+
+        await showDatabaseStartupFailure(error);
+
+        // Exit the app
+        app.quit();
+        return;
+    }
+
+    // Set dock icon for macOS. Shared with TrayPanelWindow, which has to
+    // re-apply it after setting the activation policy.
+    applyDockIcon();
+
+    // Register all IPC handlers
+    markStart('ipc-handlers');
+    registerFileHandlers();
+    registerWorkspaceHandlers();
+    registerWorkspaceWatcherHandlers();
+    registerSettingsHandlers();
+    registerWindowHandlers();
+    registerWindowChromeHandlers();
+    registerEditorStateHandlers();
+    await registerHistoryHandlers();
+    await registerSessionHandlers();
+    await registerSessionStateHandlers();
+    await registerThemeHandlers();
+    setupWorkspaceManagerHandlers();
+    safeOn('app-action:dispatch', (event, url: unknown) => {
+        if (typeof url !== 'string') {
+            logger.main.warn('[AppAction] Ignoring non-string renderer action link');
+            return;
+        }
+        handleAppActionLink(url, BrowserWindow.fromWebContents(event.sender));
+    });
+    setupTeamManagementHandlers({
+        listTrackerItemsForOrg: async (orgId) => {
+            const workspacePath = await findWorkspaceForOrgId(orgId);
+            if (!workspacePath) return [];
+            return documentServices.get(workspacePath)?.listTrackerItems() ?? [];
+        },
+    });
+    setupTrayPanelHandlers({
+        getFeed: () => TrayManager.getInstance().buildPanelFeed(),
+        onSelectSession: (sessionId, workspacePath) =>
+            TrayManager.getInstance().handleSessionClick(sessionId, workspacePath),
+        onNewSession: () => TrayManager.getInstance().handleNewSession(),
+        onOpenApp: () => TrayManager.getInstance().handleOpenApp(),
+        onClearAllUnread: () => {
+            void TrayManager.getInstance().clearAllUnreadSessions();
+        },
+    });
+    setupMenuBarIslandHandlers({
+        onSelectSession: (sessionId, workspacePath) =>
+            TrayManager.getInstance().handleSessionClick(sessionId, workspacePath),
+        onExpandedChange: (expanded) =>
+            TrayManager.getInstance().onIslandExpandedChange(expanded),
+        onNewSession: () => TrayManager.getInstance().handleNewSession(),
+        onOpenApp: () => TrayManager.getInstance().handleOpenApp(),
+        onSettingChange: (change) => TrayManager.getInstance().applyIslandSetting(change),
+        onClearAllUnread: () => {
+            void TrayManager.getInstance().clearAllUnreadSessions();
+        },
+    });
+    setupSessionFileHandlers();
+    setupCanvasRevisionProvenanceHandlers();
+    registerSlashCommandHandlers();
+    registerActionPromptHandlers();
+    await registerUsageAnalyticsHandlers();
+    registerAttachmentHandlers();
+    registerProjectSelectionHandlers();
+    registerMultiProjectRailHandlers();
+    registerProjectAppearanceHandlers();
+    registerAnalyticsHandlers();
+    registerFeatureUsageHandlers();
+    registerNotificationHandlers();
+    registerPermissionHandlers();
+    registerGitStatusHandlers();
+    registerShellCommandHandlers();
+    registerGitHandlers();
+    registerWorktreeHandlers();
+    registerPullRequestHandlers();
+    registerGithubIssueHandlers();
+    registerReadReceiptHandlers();
+    registerTrackerPersonalStateHandlers();
+    registerTrackerPageLinkHandlers();
+    registerTrackerPageTypeHandlers();
+    registerLinkPreviewHandlers();
+    registerCodeExcerptHandlers();
+    registerWakeupHandlers();
+    registerBlitzHandlers();
+    registerProjectMigrationHandlers();
+    registerSuperLoopHandlers();
+    registerMCPConfigHandlers();
+    registerMcpSessionStatusHandlers();
+    registerPlatformProjectsHandlers();
+    const activeSqlite = database.getActiveSQLiteDatabase();
+    if (database.getEngine() === 'sqlite' && activeSqlite) {
+        const userDataPath = process.env.ALRAN_USER_DATA_PATH || app.getPath('userData');
+        registerDatabaseBrowserSqliteHandlers({
+            sqlite: activeSqlite,
+            backupService: database.getBackupService() as any,
+            sqliteFilePath: join(userDataPath, 'sqlite-db', 'alran.sqlite'),
+        });
+    } else {
+        registerDatabaseBrowserHandlers();
+    }
+    registerMigrationHandlers();
+    registerRecoveryHandlers();
+    registerTerminalHandlers();
+    registerExportHandlers();
+    registerShareHandlers();
+    registerTrackerSyncHandlers();
+    registerSemanticSearchHandlers();
+    // Reactively catalog trackers into the memory engine (when enabled) and
+    // serve Quick Open semantic search.
+    SemanticCatalogService.getInstance().start();
+    initTrackerSchemaService(); // Register IPC handlers + load built-in schemas
+    registerTrackerLifecycleIpc(); // Promote to team / archive, from the UI
+    initTrackerNavigationService();
+    initPersonalPagesService();
+    initLocalWikiService();
+    initTrackerSavedViewService();
+    initTrackerRevisionService();
+
+    // Initialize commit-tracker linking (listens to GitRefWatcher for all commits)
+    commitTrackerLinker.initialize({ getDatabase: () => database });
+    gitRefWatcher.onCommitDetected((event) => commitTrackerLinker.handleCommitDetected(event));
+
+    registerTeamHandlers();
+    registerOrgProjectWalkHandlers();
+    registerSignInAttributionHandlers();
+    registerProjectWalkClaimHandlers();
+    registerTeamInboxHandlers({
+        openInboxSource: openInboxSourceFromDeepLink,
+    });
+    registerConversationHandlers();
+    registerFeedbackRequestHandlers();
+    registerOrgSettingsHandlers();
+    registerTeamCustodyHandlers();
+    registerTeamRecoveryHandlers();
+    // Custody retirement does not prove every old organization was recovered.
+    findLegacyRecoveryKeyFiles();
+    registerCollabConversionClient();
+    registerDocumentSyncHandlers();
+    // No-op outside an unpackaged Playwright run with the collab harness env.
+    registerCollabTestIdentityHandlers();
+    getCollabOutboxDrainCoordinator().start();
+    getCollabAssetOutboxDrainCoordinator().start();
+    registerCollabBackupHandlers();
+    registerCollabV3TestHandlers();
+    registerHeapSnapshotHandlers();
+    markEnd('ipc-handlers');
+
+    // Initialize system tray for session status visibility
+    try {
+        const trayManager = TrayManager.getInstance();
+        trayManager.setDatabase(database);
+        await trayManager.initialize();
+    } catch (error) {
+        logger.main.error('[TrayManager] Failed to initialize:', error);
+    }
+
+    // User and workspace MCP configs, merged and watched; Alran Code reads
+    // them through the trust-gated loader its wiring installs.
+    mcpConfigService = new MCPConfigService();
+    mcpConfigService.startWatchingUserConfig();
+    mcpConfigService.onChange((scope, workspacePath) => {
+        logger.mcp.info('[MCP] Config changed:', { scope, workspacePath });
+        BrowserWindow.getAllWindows().forEach(window => {
+            if (!window.isDestroyed()) {
+                window.webContents.send('mcp-config-changed', { scope, workspacePath });
+            }
+        });
+    });
+
+    wireAlranCodeProvider({
+        getMcpConfigService: () => mcpConfigService,
+        securityLogger: process.env.NODE_ENV === 'development'
+            ? (message: string, data?: unknown) => logger.agentSecurity.info(message, data)
+            : undefined,
+    });
+
+    registerMockupHandlers();
+    registerDataModelHandlers();
+    registerExtensionHandlers();
+    registerExtensionPermissionHandlers();
+    registerTrackerImporterHandlers();
+    registerExtensionMarketplaceHandlers();
+    registerOffscreenEditorHandlers();
+
+    // Phase 4: install the extension-agent bridge so the runtime-side
+    // `ExtensionAgentProvider` wrapper can route to PrivilegedExtensionHost.
+    // Workspace resolution prefers the focused window's active workspace;
+    // falls back to any window with one open. Returns null if no window has
+    // a workspace path -- the bridge surfaces this as a `no-workspace` error.
+    installExtensionAgentBridge({
+      resolveActiveWorkspacePath: () => {
+        const { BrowserWindow } = require('electron') as typeof import('electron');
+        const focused = BrowserWindow.getFocusedWindow();
+        if (focused) {
+          const state = windowStates.get(focused.id);
+          const path = resolveActiveWorkspacePath(state);
+          if (path) return path;
+        }
+        for (const state of windowStates.values()) {
+          const path = resolveActiveWorkspacePath(state);
+          if (path) return path;
+        }
+        return null;
+      },
+    });
+
+    // Initialize extension file types (must happen before file operations)
+    markStart('extension-file-types');
+    await initializeExtensionFileTypes();
+    markEnd('extension-file-types');
+
+    // Initialize AI service
+    markStart('ai-service-init');
+    if (!runtimeSessionStore) {
+        throw new Error('AI session store unavailable after database initialization');
+    }
+    aiService = new AIService(runtimeSessionStore);
+    markEnd('ai-service-init');
+
+    // Recovery sweep: any queued_prompts row that was 'executing' when the
+    // app shut down is now invisible to listPending. sweepExecutingOnBoot
+    // distinguishes "delivered, but the agent was paused on a user prompt
+    // (AskUserQuestion / ExitPlanMode / permission request) at quit" from
+    // "crashed before the user message was ever sent" by checking whether
+    // an ai_agent_messages input row exists for the session at or after
+    // claimed_at. Delivered rows are marked completed; undelivered rows
+    // are rolled back to pending for retry. Without this split, a session
+    // paused on AskUserQuestion at quit gets its original user prompt
+    // re-sent on next launch (NIM-615).
+    try {
+      const { getQueuedPromptsStore } = await import('./services/RepositoryManager');
+      const queuedPromptsStore = getQueuedPromptsStore();
+      const { completed, failed, rolledBack } = await queuedPromptsStore.sweepExecutingOnBoot();
+      if (completed > 0 || failed > 0 || rolledBack > 0) {
+        logger.main.info(
+          `[Main] Boot sweep: ${completed} answered prompt(s) marked completed, ${failed} delivered-but-unanswered prompt(s) marked failed, ${rolledBack} undelivered prompt(s) rolled back to pending`
+        );
+      }
+
+    } catch (sweepErr) {
+      logger.main.error('[Main] Boot sweep failed:', sweepErr);
+    }
+
+    await recoverPendingSubmissionsOnBoot(getPendingSubmissionStore());
+
+    // Check for pending restart continuations and queue continuation prompts
+    await checkForRestartContinuation(aiService);
+
+    // The boot sweep normalizes rows to 'pending' but claims none of them, and
+    // restart continuation only queues — before this, both sat there until the
+    // user happened to open the session's transcript (#962). Hand every session
+    // with pending rows to the queue driver, which defers until a window for
+    // that workspace exists. Exactly-once is still the store's atomic claim.
+    try {
+      const { getQueuedPromptsStore } = await import('./services/RepositoryManager');
+      const { driveStrandedQueuesOnBoot } = await import('./services/ai/bootQueueRecovery');
+      const { AISessionsRepository } = await import('@alran/runtime/storage/repositories/AISessionsRepository');
+      const bootAiService = aiService;
+      await driveStrandedQueuesOnBoot({
+        listSessionIdsWithPending: () => getQueuedPromptsStore().listSessionIdsWithPending(),
+        getWorkspacePath: async (sessionId) => (await AISessionsRepository.get(sessionId))?.workspacePath,
+        requestDrive: (sessionId, workspacePath) =>
+          bootAiService.requestQueueDrive(sessionId, workspacePath, 'boot-recovery'),
+        logInfo: (message) => logger.main.info(message),
+        logWarn: (message) => logger.main.warn(message),
+      });
+    } catch (recoveryErr) {
+      logger.main.error('[Main] Boot queue recovery failed:', recoveryErr);
+    }
+
+    try {
+      await startAgentMentionDispatchService(aiService);
+    } catch (error) {
+      logger.main.error('[AgentMentionDispatch] Failed to start agent wake dispatch:', error);
+    }
+
+    // Recover any super loops that were running when the app last shut down
+    await getSuperLoopService().recoverStaleLoopState();
+
+    // Initialize Voice Mode handlers
+    // The renderer calls 'voice-mode:init' to trigger initialization
+    safeHandle('voice-mode:init', async () => {
+      return { success: true };
+    });
+    initVoiceModeService();
+    initVoiceModeSettingsHandler();
+    initDictationService();
+    registerWalkthroughHandlers();
+
+    // Start MCP SSE server
+    markStart('mcp-servers');
+
+    // Generate the per-launch bearer token before any MCP server starts.
+    // The same token is shared across all five internal MCP servers (they all
+    // run in this process). It is held in memory only -- never persisted.
+    // Issue #146: required so a malicious page in the user's browser can't
+    // invoke MCP tools against the localhost ports.
+    const mcpAuthToken = generateMcpAuthToken();
+    configureMcpServers({ mcpAuthToken });
+
+    // Test-only IPC handler: lets E2E tests verify the bearer token is
+    // enforced by the MCP servers. Mirrors the pattern used for
+    // `meta-agent:get-server-port`.
+    if (process.env.PLAYWRIGHT === '1' || process.env.PLAYWRIGHT_TEST === 'true' || process.env.NODE_ENV === 'test') {
+        safeHandle('mcp:get-server-port', async () => {
+            const port = (global as any).mcpServerPort;
+            return { success: typeof port === 'number', port: typeof port === 'number' ? port : null };
+        });
+        safeHandle('mcp:get-auth-token', async () => {
+            const token = getMcpAuthToken();
+            return { success: token !== null, token };
+        });
+    }
+
+    try {
+        const result = await startMcpHttpServer(3456);
+        mcpHttpServer = result.httpServer;
+        logger.mcp.info('MCP SSE server started on port', result.port);
+
+        // Store the actual port for providers to use
+        (global as any).mcpServerPort = result.port;
+        // Remote MCP servers reach their credentials through the gateway on
+        // this same server (docs/MCP_OAUTH.md).
+        configureMcpRemoteGatewayEndpoint({ port: result.port, getToken: getMcpAuthToken });
+
+        // MCP consolidation: all internal MCP-server enablement (port, per-ext
+        // servers, tracker opt-out) goes through the shared registry once —
+        // every provider + the CLI launcher read it via getMcpConfigService.
+        //
+        // Per-extension servers (Phase 3): each active extension gets its own
+        // deferred `alran-<ext>` server; read fresh per session-start so
+        // newly-loaded extensions get a server without an app restart.
+        //
+        // Tracker opt-out (Phase 4): read `trackers.enabled` from workspace state
+        // per config build so the Trackers settings toggle takes effect on the
+        // next session start without a restart. Returns "disabled" (true => omit
+        // `alran-trackers`); default on.
+        configureMcpServers({
+            mcpServerPort: result.port,
+            extensionMcpServerNamesLoader: (workspacePath?: string) =>
+                getActiveExtensionShortNames(workspacePath),
+            trackersAgentToolsDisabledLoader: (workspacePath?: string) =>
+                workspacePath ? !isTrackersAgentToolsEnabled(workspacePath) : false,
+        });
+
+        // Publish the loopback endpoint + per-launch token so the `nim`
+        // companion CLI can discover and talk to this running instance (live
+        // mode). The file is 0600 and removed on quit; the CLI checks pid
+        // liveness before trusting it. See mcpEndpointDescriptor.ts.
+        try {
+            writeMcpEndpointDescriptor({
+                port: result.port,
+                token: mcpAuthToken,
+                workspaces: collectOpenWorkspaces(),
+            });
+        } catch (descriptorError) {
+            logger.mcp.error('Failed to publish MCP endpoint descriptor:', descriptorError);
+        }
+
+        // Backend modules: sweep open windows after startup so enabled extension
+        // engines (e.g. project-memory) come up without waiting for an agent to
+        // touch the window's MCP surface (which is what drives the renderer
+        // mcp:updateDocumentState the per-workspace hook relies on). `windowStates`
+        // populates as windows finish restoring — AFTER this point — so retry on a
+        // short interval until a sweep finds open workspaces, then stop (later
+        // opens are covered by the focus listener + per-workspace hook). Capped so
+        // a windowless run doesn't poll forever. All paths are idempotent.
+        let backendSweepAttempts = 0;
+        const backendSweepTimer = setInterval(() => {
+            backendSweepAttempts += 1;
+            void sweepOpenWindowsForBackendModules()
+                .then((sweptAny) => {
+                    if (sweptAny || backendSweepAttempts >= 20) {
+                        clearInterval(backendSweepTimer);
+                    }
+                })
+                .catch((err) => {
+                    logger.mcp.error('Startup backend-module sweep failed:', err);
+                    if (backendSweepAttempts >= 20) clearInterval(backendSweepTimer);
+                });
+        }, 3000);
+        app.on('browser-window-focus', () => {
+            void sweepOpenWindowsForBackendModules().catch((err) =>
+                logger.mcp.error('Focus backend-module sweep failed:', err)
+            );
+        });
+    } catch (error) {
+            logger.mcp.error('Failed to start MCP SSE server:', error);
+    }
+
+    // Session metadata fns injection (MCP consolidation Phase 7: no standalone
+    // HTTP server — `update_session_meta` is served by the unified `/mcp/core`).
+    // The service still injects the title/metadata/query fns that dispatch uses.
+    try {
+        const sessionNamingService = SessionNamingService.getInstance();
+        await sessionNamingService.start();
+    } catch (error) {
+        logger.mcp.error('Failed to start session naming service:', error);
+    }
+
+    // Start extension dev MCP server (for Extension Developer Kit). Still its own
+    // standalone HTTP server (profile-gated); registers its port via the shared
+    // MCP config registry.
+    try {
+        const extensionDevService = ExtensionDevService.getInstance();
+        await extensionDevService.start();
+    } catch (error) {
+        logger.mcp.error('Failed to start extension dev MCP server:', error);
+    }
+
+    // MCP consolidation Phase 7: session-context + settings tools fold onto the
+    // unified server (`/mcp/host`); no standalone HTTP servers. The settings
+    // kill-switch (read fresh from the store per config build, so flipping
+    // `settingsAgentToolsDisabled` in Settings > Advanced takes effect on the
+    // next session start) is the only thing still wired here.
+    configureMcpServers({
+        settingsAgentToolsDisabledLoader: () => isSettingsAgentToolsDisabled(),
+    });
+
+    try {
+        const metaAgentService = MetaAgentService.getInstance();
+        await metaAgentService.start(
+            aiService,
+            (options) => notificationService.showNotificationWithResult(options),
+            (sessionId, title, body, options) =>
+                requestMobilePush(sessionId, title, body, options),
+        );
+    } catch (error) {
+        logger.mcp.error('Failed to start meta-agent MCP server:', error);
+    }
+
+    // Start session wakeup scheduler (persistent scheduled re-invocations)
+    try {
+        const aiSvcRef = aiService;
+        const scheduler = SessionWakeupScheduler.getInstance();
+        scheduler.configure({
+            store: getSessionWakeupsStore(),
+            executor: async ({ sessionId, workspacePath, prompt }) => {
+                if (!aiSvcRef) {
+                    return { triggered: false };
+                }
+                await aiSvcRef.queuePromptForSession(sessionId, prompt, undefined, {
+                  promptOrigin: 'wakeup_resume',
+                  promptProvenance: {
+                    actor: 'system',
+                    origin: 'automation',
+                  },
+                });
+                const outcome = await aiSvcRef.driveQueuedPrompts(sessionId, workspacePath, 'wakeup');
+                // A deferred outcome still counts as triggered: the queue driver
+                // owns the retry from here. Reporting false would send the row
+                // back to waiting-for-workspace, and re-firing this executor
+                // would queue a second copy of the same prompt (#962).
+                return { triggered: outcome.kind !== 'failed' };
+            },
+            broadcastChanged: (row) => {
+                for (const window of BrowserWindow.getAllWindows()) {
+                    if (!window.isDestroyed()) {
+                        try {
+                            window.webContents.send('wakeup:changed', row);
+                        } catch {
+                            // ignore -- destroyed window
+                        }
+                    }
+                }
+            },
+        });
+        await scheduler.start();
+        const wakeupsStore = getSessionWakeupsStore();
+        configureUsageLimitAutoResume({
+            store: wakeupsStore,
+            isEnabled: () => getSettingsService().get('ai.usageLimitAutoResumeEnabled'),
+            setEnabled: (enabled) => getSettingsService().set('ai.usageLimitAutoResumeEnabled', enabled),
+            create: (request) => createSessionWakeup(wakeupsStore, request),
+            cancel: (id) => scheduler.cancel(id),
+            now: () => Date.now(),
+        });
+    } catch (error) {
+        logger.mcp.error('Failed to start session wakeup scheduler:', error);
+    }
+    markEnd('mcp-servers');
+
+    // Set up IPC handler to update document state for MCP
+    safeOn('mcp:updateDocumentState', (event, state) => {
+        // Get the window that sent this message
+        const window = BrowserWindow.fromWebContents(event.sender);
+        const windowId = window?.id;
+
+        // Register the workspace-to-window mapping for routing
+        if (state?.workspacePath && windowId) {
+            // logger.mcp.info(`Registering workspace ${state.workspacePath} -> window ${windowId}`);
+            registerWorkspaceWindow(state.workspacePath, windowId);
+
+            // First time we see this workspace, start the backend modules of any
+            // enabled extension in it. This is the reliable "workspace is open in
+            // a window" signal (the renderer reports document state after init),
+            // so it doubles as the startup path for already-enabled extensions
+            // and the open-path for newly-opened workspaces. startModule is
+            // idempotent, so the guard is only an efficiency measure.
+            const ws = state.workspacePath;
+            void workspaceBackendLifecycle.open(ws).catch(
+                (err) => logger.mcp.error(`Backend-module start failed for workspace ${ws}:`, err)
+            );
+            // Issue #146: also allow `nim-asset://` to serve images from the
+            // workspace. addNimAssetRoot is idempotent.
+            addNimAssetRoot(state.workspacePath);
+            // Browser previews serve HTML/CSS/JS from the same workspace via
+            // the `nim-preview://` scheme.
+            addNimPreviewWorkspaceRoot(state.workspacePath);
+        } else {
+            logger.mcp.warn(`Cannot register workspace: workspacePath=${state?.workspacePath}, windowId=${windowId}`);
+        }
+
+        // Update document state with the workspace path (canonical identifier)
+        updateDocumentState(state);
+    });
+
+    // Set up IPC handler for extension tool registration
+    safeOn('mcp:registerExtensionTools', (event, data) => {
+        const { workspacePath, tools } = data;
+        if (workspacePath && tools) {
+            registerExtensionTools(workspacePath, tools);
+        }
+    });
+
+    // Set up IPC handler for theme changes from renderer
+    safeOn('set-theme', (event, theme: AppTheme, isDark?: boolean) => {
+        setTheme(theme, isDark);
+        FeatureUsageService.getInstance().recordUsage(FEATURES.THEME_CHANGED);
+        // User explicitly applied a theme — clear any pending fallback banner
+        clearPendingThemeFallback();
+        updateNativeTheme();
+        BrowserWindow.getAllWindows().forEach(window => {
+            window.webContents.send('theme-change', theme);
+        });
+        updateWindowTitleBars();
+    });
+
+    // Set up IPC handler for Discord invitation dismissal
+    safeOn('dismiss-discord-invitation', (event) => {
+        logger.main.info('User dismissed community popup permanently');
+        dismissCommunityPopup();
+        dismissDiscordInvitation();
+    });
+
+    // Rosetta warning: x64 build running on Apple Silicon via translation
+    safeHandle('platform:should-show-rosetta-warning', async () => {
+        return shouldShowRosettaWarning();
+    });
+
+    safeOn('dismiss-rosetta-warning', (event) => {
+        logger.main.info('User dismissed Rosetta warning permanently');
+        dismissRosettaWarning();
+    });
+
+    // Skip session restoration if opening a specific workspace from CLI
+    markStart('session-restore');
+    const shouldSkipSessionRestore = !!pendingWorkspacePath || safeModeRequested;
+    if (safeModeRequested) {
+        setSafeModeSessionStateProtection(true);
+    }
+    const sessionRestored = shouldSkipSessionRestore ? false : await restoreSessionState();
+    markEnd('session-restore');
+
+    // Note: customClaudeCodePathLoader is now set up in AIService constructor,
+    // where it has direct access to the ai-settings store that owns this value.
+
+    // Close splash screen now that initialization is done and a real window is about to show.
+    // Restored windows reveal themselves without activating; StartupActivation
+    // brings Alran to the front once, after the last of them has painted.
+    closeSplashScreen();
+
+    if (pendingWorkspacePath) {
+        // Handle workspace path from CLI
+        const workspacePath = pendingWorkspacePath;
+        const filterToApply = pendingFilter;
+        const fileToOpen = pendingCliFilePath;
+        pendingWorkspacePath = null;
+        pendingFilter = null;
+        pendingCliFilePath = null;
+
+        // Track workspace opened from CLI
+        try {
+            const { readdirSync, statSync } = await import('fs');
+            const { join } = await import('path');
+            const { GitStatusService } = await import('./services/GitStatusService');
+
+            // Count files in workspace
+            let fileCount = 0;
+            let hasSubfolders = false;
+            try {
+                const entries = readdirSync(workspacePath, { withFileTypes: true });
+                for (const entry of entries) {
+                    if (entry.isFile()) {
+                        fileCount++;
+                    } else if (entry.isDirectory() && !entry.name.startsWith('.')) {
+                        hasSubfolders = true;
+                    }
+                }
+            } catch (error) {
+                // Ignore count errors
+            }
+
+            // Bucket file count
+            let fileCountBucket = '1-10';
+            if (fileCount > 100) fileCountBucket = '100+';
+            else if (fileCount > 50) fileCountBucket = '51-100';
+            else if (fileCount > 10) fileCountBucket = '11-50';
+
+            // Check git repository status (defaults to false if git not available)
+            let isGitRepository = false;
+            let isGitHub = false;
+
+            try {
+                const gitStatusService = new GitStatusService();
+                isGitRepository = await gitStatusService.isGitRepo(workspacePath);
+                if (isGitRepository) {
+                    isGitHub = await gitStatusService.hasGitHubRemote(workspacePath);
+                }
+            } catch (gitError) {
+                // Git checks failed - continue with defaults (false, false)
+                logger.main.error('Error checking git status:', gitError);
+            }
+
+        } catch (error) {
+            logger.main.error('Error tracking workspace_opened event:', error);
+        }
+
+        // Ensure .alran/trackers/ directory exists
+        // DISABLED FOR NOW - test creates it
+        // if (workspacePath) {
+        //     const { getTrackerLoaderService } = await import('./services/TrackerLoaderService');
+        //     await getTrackerLoaderService().ensureTrackersDirectory(workspacePath);
+        // }
+
+        // Apply filter to workspace state if specified
+        if (filterToApply) {
+            const validFilters = ['all', 'markdown', 'known', 'git-uncommitted', 'git-worktree', 'ai-read', 'ai-written'];
+            if (validFilters.includes(filterToApply)) {
+                logger.main.info(`Applying filter '${filterToApply}' to workspace ${workspacePath}`);
+                updateWorkspaceState(workspacePath, (state) => {
+                    state.fileTreeFilter = filterToApply as any;
+                });
+
+                // Track git-worktree filter usage with set-once property
+                if (filterToApply === 'git-worktree') {
+                }
+            } else {
+                logger.main.warn(`Invalid filter '${filterToApply}' specified via CLI. Valid filters: ${validFilters.join(', ')}`);
+            }
+        }
+
+        const window = createWindow(false, true, workspacePath, undefined, {
+            startupReveal: true,
+            startupFrontmost: true,
+        });
+
+        setTimeout(() => {
+            // Yield before background workspace initialization so CLI opens don't
+            // inherit synchronous git/process work on the startup tick.
+            void autoMatchTeamForWorkspace(workspacePath).catch(() => {});
+            void initializeTrackerSync(workspacePath).catch(() => {});
+            // Sibling, not a step inside tracker sync: that path returns early
+            // for a workspace with no team, which is exactly the workspace whose
+            // items have nothing but a local number.
+            ensureWorkspaceLocalNumbersInBackground(workspacePath);
+            updateTrackerSchemaWorkspace(workspacePath);
+        }, 0);
+
+        window.once('ready-to-show', () => {
+            // createWindow already revealed the window; showing it again here
+            // would activate the app ahead of the single startup foregrounding.
+            // Notify renderer to ensure workspace UI syncs with the selected path
+            window.webContents.send('open-workspace-from-cli', workspacePath);
+
+            // If --file was specified, open the file after workspace UI initializes
+            if (fileToOpen) {
+                // Give the renderer time to initialize workspace mode, then load the file
+                setTimeout(() => {
+                    loadFileIntoWindow(window, fileToOpen);
+                }, 200);
+            }
+        });
+    } else if (!sessionRestored && !pendingFilePath) {
+        // No session to restore and no file to open - show Workspace Manager
+        const onboardingState = getOnboardingState();
+        if (shouldShowFirstLaunchOnboarding({
+            unifiedOnboardingCompleted: onboardingState.unifiedOnboardingCompleted,
+            launchCount: getLaunchCount(),
+        })) {
+            createWorkspaceManagerWindow({ showOnboarding: true, safeMode: safeModeRequested, startupReveal: true });
+        } else {
+            createWorkspaceManagerWindow({ safeMode: safeModeRequested, startupReveal: true });
+        }
+    } else if (pendingFilePath) {
+        // Handle pending file with workspace detection
+        const fileToOpen = pendingFilePath;
+        pendingFilePath = null;
+        await openFileWithWorkspaceDetection(fileToOpen);
+    }
+
+    // Handle pending deep link URL (e.g., auth callback)
+    if (pendingDeepLinkUrl) {
+        const urlToHandle = pendingDeepLinkUrl;
+        pendingDeepLinkUrl = null;
+        await handleDeepLink(urlToHandle);
+    }
+
+    // Every window launch intends to open has been requested. Alran comes
+    // to the front once, as soon as the last of them has painted.
+    finishStartupWindowCreation();
+
+    // Community popup fallback for passive users:
+    // show on launch 5+ if success-moment trigger (3 tool sessions) has not fired.
+    if (
+        shouldShowCommunityPopup()
+        && launchCount >= 5
+        && getCompletedSessionsWithTools() < 3
+        && !wasCommunityPopupShownThisLaunch()
+    ) {
+        setTimeout(() => {
+            if (wasCommunityPopupShownThisLaunch()) {
+                return;
+            }
+
+            const windows = BrowserWindow.getAllWindows().filter(window => !window.isDestroyed());
+            const focusedWindow = BrowserWindow.getFocusedWindow();
+            const targetWindow = focusedWindow && !focusedWindow.isDestroyed() ? focusedWindow : windows[0];
+
+            if (!targetWindow || targetWindow.isDestroyed()) {
+                return;
+            }
+
+            targetWindow.webContents.send('show-discord-invitation');
+            markCommunityPopupShown();
+        }, 2000);
+    }
+
+    // Create application menu
+    await createApplicationMenu();
+
+    // Set initial native theme
+    updateNativeTheme();
+
+    // Initialize auto-updater (only in production)
+    if (app.isPackaged) {
+        logger.main.info('Starting auto-updater service');
+        autoUpdaterService.startAutoUpdateCheck(60); // Check every hour
+    } else {
+        logger.main.info('Skipping auto-updater in development mode');
+    }
+
+    // Start performance monitoring
+    startPerformanceMonitoring();
+
+    // Mark boot as complete - all critical initialization is done
+    markBootComplete();
+
+    // Auto-update marketplace extensions (fire-and-forget, don't block startup)
+    runExtensionAutoUpdate();
+
+    // Log startup timing summary (in dev mode or when ALRAN_STARTUP_TIMING=true)
+    logSummary();
+
+    // Remove periodic menu updates - menus should update on events only
+    // This was causing high CPU usage by updating every second
+    // menuUpdateInterval = setInterval(() => {
+    //     if (!isAppQuitting && BrowserWindow.getAllWindows().length > 0) {
+    //         updateApplicationMenu();
+    //     }
+    // }, 1000);
+
+    // Save session periodically (every 30 seconds)
+    sessionSaveInterval = setInterval(async () => {
+        // Only save if app is not quitting or restarting. During a restart the
+        // good state is saved once in `before-quit`; a periodic save firing
+        // afterward (over an emptied windows map) would clobber it (NIM-869).
+        if (!isAppQuitting && !isRestarting()) {
+            await saveSessionState();
+        }
+    }, 30000);
+
+    // Monitor memory usage and perform cleanup for long-running sessions
+    memoryMonitorInterval = setInterval(() => {
+        if (!isAppQuitting) {
+            const memUsage = process.memoryUsage();
+            const uptime = Date.now() - appStartTime;
+
+            // Log memory usage every hour
+            if (uptime % 3600000 < 60000) {
+                console.log('[Memory] Usage:', JSON.stringify({
+                    rss: `${Math.round(memUsage.rss / 1024 / 1024)}MB`,
+                    heapUsed: `${Math.round(memUsage.heapUsed / 1024 / 1024)}MB`,
+                    heapTotal: `${Math.round(memUsage.heapTotal / 1024 / 1024)}MB`,
+                    uptime: `${Math.round(uptime / 1000 / 60)} minutes`
+                }));
+            }
+
+            // If memory usage is high (>1GB heap), trigger garbage collection
+            if (memUsage.heapUsed > 1024 * 1024 * 1024) {
+                if (global.gc) {
+                    console.log('[Memory] High heap usage detected, running garbage collection');
+                    global.gc();
+                }
+
+                // Also clear webContents caches for all windows
+                BrowserWindow.getAllWindows().forEach(window => {
+                    if (!window.isDestroyed()) {
+                        window.webContents.session.clearCache();
+                    }
+                });
+            }
+
+        }
+    }, 60000); // Check every minute
+
+    // Listen for system theme changes
+    let lastNativeDark = nativeTheme.shouldUseDarkColors;
+    nativeTheme.on('updated', () => {
+        const currentTheme = getTheme();
+        const isDark = nativeTheme.shouldUseDarkColors;
+        // Only react when:
+        //  - app theme is 'system', and
+        //  - the effective dark/light value actually changed
+        if (currentTheme === 'system' && isDark !== lastNativeDark) {
+            lastNativeDark = isDark;
+            // Update windows when system theme changes
+            updateWindowTitleBars();
+            // Send RESOLVED theme (light or dark) to all windows
+            const resolvedTheme = isDark ? 'dark' : 'light';
+            BrowserWindow.getAllWindows().forEach(window => {
+                window.webContents.send('theme-change', resolvedTheme);
+            });
+        }
+    });
+}));
+
+// Its activate and window-all-closed handlers open the Project Manager, which a
+// second instance waiting for open-file on macOS must not do (#1188).
+if (ownsAppLifecycle()) {
+    initializeApplicationWindowRecovery({
+        // quit-and-install strips before-quit, so isAppQuitting never flips on that path.
+        isQuitting: () => isAppQuitting || isAppRestarting || AutoUpdaterService.isUpdatingApp(),
+        getPreferredProjectWindow: getMostRecentlyFocusedWorkspaceWindow,
+        getWorkspaceManagerWindow,
+        createWorkspaceManagerWindow,
+        wasWorkspaceManagerManuallyClosed,
+    });
+}
+
+let migrationQuitDraining = false;
+const shutdownForRestart = createRestartShutdown({
+    beginRestart: () => {
+        console.log('[QUIT] Restart signal detected, saving session state before restart');
+        isAppRestarting = true;
+        isAppQuitting = true;
+        // The normal quit path below never runs on restart, and a live tray
+        // repaints the menu bar island into a fresh window mid-quit.
+        try {
+            TrayManager.getInstance().shutdown();
+        } catch (error) {
+            console.error('[QUIT] Error shutting down TrayManager for restart:', error);
+        }
+        if (sessionSaveInterval) clearInterval(sessionSaveInterval);
+        sessionSaveInterval = null;
+    },
+    saveSessionState,
+    // The normal quit cleanup below never runs on restart. Without this the
+    // process groups of extension-started commands outlive the app and keep
+    // their ports. A failure here must not block the restart.
+    stopCommandTerminals: () => stopAllBackendTerminals().catch((error) => {
+        console.error('[QUIT] Error stopping extension command terminals for restart:', error);
+    }),
+    restartAborted: resumeBackendTerminalsAfterAbortedQuit,
+    flushPendingBackups: flushPendingCollabBackups,
+    quit: () => {
+        console.log('[QUIT] Session state saved for restart');
+        app.quit();
+    },
+});
+// A second instance never booted the app, so it has nothing of its own to
+// clean up: this cleanup would back up and close the primary's database (#1188).
+app.on('before-quit', ownerOnly('quit cleanup', async (event) => {
+    if (migrationQuitDraining || migrationNeedsQuitDrain()) {
+        event.preventDefault();
+        if (!migrationQuitDraining) {
+            migrationQuitDraining = true;
+            try {
+                await drainMigrationForQuit();
+            } catch (error) {
+                logger.main.warn('[Migration] Quit drain failed', error);
+                migrationQuitDraining = false;
+                endDatabaseOperationShutdown();
+                return;
+            }
+            migrationQuitDraining = false;
+            app.quit();
+        }
+        return;
+    }
+    getCollabOutboxDrainCoordinator().stop();
+    getCollabAssetOutboxDrainCoordinator().stop();
+    console.log('[QUIT] before-quit event triggered');
+
+    // If auto-updater is updating, don't prevent quit
+    if (AutoUpdaterService.isUpdatingApp()) {
+        console.log('[QUIT] Auto-updater is updating, allowing quit');
+        return;
+    }
+
+    // Handle repeated restart requests before the already-quitting shortcut.
+    if (fs.existsSync(getRestartSignalPath())) {
+        try {
+            await shutdownForRestart(event);
+        } catch (error) {
+            console.error('[QUIT] Error saving session state for restart:', error);
+            dialog.showErrorBox('Unable to restart Alran',
+                'Restart stopped before closing your project windows. Please try restarting again.\n\n' +
+                (error instanceof Error ? error.message : String(error)));
+        }
+        // Don't delete the file here - dev-loop.sh needs it to know to restart
+        return;
+    }
+
+    // If we're already quitting, don't prevent default to avoid infinite loop
+    if (isAppQuitting) {
+        return;
+    }
+
+    // Check for active AI sessions before proceeding
+    // Skip in Playwright test environment to allow clean test teardown
+    if (hasActiveStreamingSessions() && !process.env.PLAYWRIGHT) {
+        event.preventDefault();
+
+
+        const response = await dialog.showMessageBox({
+            type: 'warning',
+            title: 'AI Session in Progress',
+            message: 'An AI session is currently running.',
+            detail: 'If you quit now, the current AI response will be lost. Are you sure you want to quit?',
+            buttons: ['Quit Anyway', 'Cancel'],
+            defaultId: 1,
+            cancelId: 1
+        });
+
+        if (response.response !== 0) {
+            // User cancelled - stay running.
+            endDatabaseOperationShutdown();
+            console.log('[QUIT] User cancelled quit due to active AI session');
+            return;
+        }
+
+        // User clicked "Quit Anyway". Fall through to the graceful cleanup block
+        // below (event.preventDefault was already called above) so the database
+        // is checkpointed, closed, and its lock released. The old code called
+        // app.quit() and returned here, which skipped cleanup on BOTH passes (the
+        // second before-quit short-circuits on isAppQuitting), leaking
+        // alran-db.pid and forcing the next launch onto stale-lock detection.
+        console.log('[QUIT] User confirmed quit with active AI session');
+    }
+
+    // Prevent default to do async cleanup
+    event.preventDefault();
+
+    // Mark app as quitting to prevent interval operations
+    isAppQuitting = true;
+
+    // Start stopping extension-started commands now (the quit can no longer be
+    // cancelled) so their grace period overlaps the rest of the cleanup instead
+    // of starting late in the force-quit budget. shutdownTerminalHandlers()
+    // awaits this same stop before destroying PTYs.
+    void stopAllBackendTerminals().catch((error) => {
+        console.error('[QUIT] Error stopping extension command terminals:', error);
+    });
+
+    // Revoke source readers and drain their commits before database shutdown.
+
+    // Live collaboration backups are debounced. Flush the latest decrypted
+    // snapshots before renderer teardown so a quick quit cannot drop them.
+    await flushPendingCollabBackups();
+
+    // Setup force quit timer - allow enough time for database backup + close
+    // Database operations: backup (up to 5s) + close worker (up to 5s) + buffer (5s/3s)
+    // The close budget is 5s instead of 2s because PGLite runs Postgres in --single
+    // mode (no background checkpointer), so close() now issues an explicit CHECKPOINT
+    // first; on a large WAL that can take several seconds. Force-quit total bumped
+    // accordingly so the new close budget isn't preempted.
+    // This is CRITICAL for Windows where forced shutdowns need proper cleanup time
+    const forceQuitDelay = app.isPackaged ? 15000 : 13000;
+    setupForceQuit(forceQuitDelay);
+
+    let debugLog: string | null = null;
+    let canWriteLogs = false;
+
+    // stop analytics
+    await analytics.destroy();
+
+    // Shutdown tray
+    try {
+        TrayManager.getInstance().shutdown();
+    } catch (error) {
+        console.error('[QUIT] Error shutting down TrayManager:', error);
+    }
+
+    try {
+        shutdownAgentMentionDispatchService();
+        shutdownTeamInboxHandlers();
+    } catch (error) {
+        console.error('[QUIT] Error shutting down Teams inbox:', error);
+    }
+    try {
+        shutdownConversationHandlers();
+    } catch (error) {
+        console.error('[QUIT] Error shutting down Teams conversations:', error);
+    }
+    try {
+        shutdownFeedbackRequestHandlers();
+    } catch (error) {
+        console.error('[QUIT] Error shutting down feedback requests:', error);
+    }
+
+    // Check if we can write to userData directory
+    try {
+        const userDataPath = app.getPath('userData');
+        debugLog = path.join(userDataPath, 'preditor-debug.log');
+
+        // Test write permission
+        fs.accessSync(userDataPath, fs.constants.W_OK);
+        canWriteLogs = true;
+        fs.appendFileSync(debugLog, `\n[QUIT] before-quit event at ${new Date().toISOString()}\n`);
+        fs.appendFileSync(debugLog, `[QUIT] User: ${process.env.USER || 'unknown'}, UID: ${process.getuid?.() || 'unknown'}\n`);
+    } catch (e) {
+        console.error('[QUIT] Cannot write to userData directory:', e);
+        canWriteLogs = false;
+    }
+
+    try {
+        // Clear ALL intervals first (should not fail)
+        if (sessionSaveInterval) {
+            clearInterval(sessionSaveInterval);
+            sessionSaveInterval = null;
+        }
+        if (menuUpdateInterval) {
+            clearInterval(menuUpdateInterval);
+            menuUpdateInterval = null;
+        }
+        if (memoryMonitorInterval) {
+            clearInterval(memoryMonitorInterval);
+            memoryMonitorInterval = null;
+        }
+
+        // Stop the PR review polling scheduler (issue #307, Phase D).
+        try {
+            stopPullRequestPollScheduler();
+        } catch (e) {
+            console.error('[QUIT] Failed to stop PR poll scheduler:', e);
+        }
+
+        // CRITICAL: Stop performance monitoring - this has an interval that keeps the process alive!
+        stopPerformanceMonitoring();
+
+        if (canWriteLogs) {
+            logger.session.info('App quitting, intervals cleared');
+        }
+    } catch (error) {
+        console.error('Error clearing intervals:', error);
+        if (canWriteLogs && debugLog) {
+            try {
+                fs.appendFileSync(debugLog, `[QUIT] Error clearing intervals: ${error}\n`);
+            } catch (e) {}
+        }
+    }
+
+    // Clean up all file watchers FIRST - these can keep the process alive
+    try {
+        const t1 = Date.now();
+        console.log(`[QUIT] [${t1}] About to clean up file watchers`);
+        if (canWriteLogs && debugLog) {
+            try {
+                fs.appendFileSync(debugLog, '[QUIT] Cleaning up file watchers\n');
+            } catch (e) {}
+        }
+
+        console.log(`[QUIT] [${t1}] Calling stopAllFileWatchers...`);
+        await stopAllFileWatchers();
+        const t2 = Date.now();
+        console.log(`[QUIT] [${t2}] stopAllFileWatchers returned (${t2-t1}ms)`);
+
+        console.log(`[QUIT] [${t2}] Calling stopAllWorkspaceWatchers...`);
+        await stopAllWorkspaceWatchers();
+        const t3 = Date.now();
+        console.log(`[QUIT] [${t3}] stopAllWorkspaceWatchers returned (${t3-t2}ms)`);
+
+        // Tear down any in-flight browser preview sessions so we don't leak
+        // WebContentsViews if the host windows are torn down asynchronously.
+        try {
+            BrowserSessionService.getInstance().cleanup();
+        } catch (e) {
+            console.warn('[QUIT] BrowserSessionService cleanup error:', e);
+        }
+
+        if (canWriteLogs && debugLog) {
+            try {
+                fs.appendFileSync(debugLog, '[QUIT] File watchers cleaned up\n');
+            } catch (e) {}
+        }
+    } catch (error) {
+        console.error('[QUIT] Error cleaning up file watchers:', error);
+        if (canWriteLogs && debugLog) {
+            try {
+                fs.appendFileSync(debugLog, `[QUIT] Error cleaning up file watchers: ${error}\n`);
+            } catch (e) {}
+        }
+    }
+
+    try {
+        // Clean up session state manager
+        const t3_5 = Date.now();
+        console.log(`[QUIT] [${t3_5}] Shutting down session state manager`);
+        if (canWriteLogs && debugLog) {
+            try {
+                fs.appendFileSync(debugLog, '[QUIT] Shutting down session state manager\n');
+            } catch (e) {}
+        }
+        await shutdownSessionStateHandlers();
+        const t3_6 = Date.now();
+        console.log(`[QUIT] [${t3_6}] Session state manager shutdown (${t3_6-t3_5}ms)`);
+
+        // Shutdown terminal sessions
+        await shutdownTerminalHandlers();
+        console.log(`[QUIT] Terminal sessions shutdown`);
+
+    } catch (error) {
+        console.error('[QUIT] Error shutting down session state manager:', error);
+        if (canWriteLogs && debugLog) {
+            try {
+                fs.appendFileSync(debugLog, `[QUIT] Error shutting down session state manager: ${error}\n`);
+            } catch (e) {}
+        }
+    }
+
+    try {
+        // Clean up AI service
+        const t4 = Date.now();
+        console.log(`[QUIT] [${t4}] Cleaning up AI service`);
+        if (aiService) {
+            if (canWriteLogs && debugLog) {
+                try {
+                    fs.appendFileSync(debugLog, '[QUIT] Destroying AI service\n');
+                } catch (e) {}
+            }
+            aiService.destroy();
+            aiService = null;
+        }
+        const t5 = Date.now();
+        console.log(`[QUIT] [${t5}] AI service cleanup complete (${t5-t4}ms)`);
+    } catch (error) {
+        console.error('[QUIT] Error destroying AI service:', error);
+        if (canWriteLogs && debugLog) {
+            try {
+                fs.appendFileSync(debugLog, `[QUIT] Error destroying AI service: ${error}\n`);
+            } catch (e) {}
+        }
+    }
+
+    try {
+        // Shutdown MCP HTTP server with timeout
+        const t6 = Date.now();
+        console.log(`[QUIT] [${t6}] Shutting down MCP HTTP server`);
+        if (canWriteLogs && debugLog) {
+            try {
+                fs.appendFileSync(debugLog, '[QUIT] Shutting down MCP HTTP server\n');
+            } catch (e) {}
+        }
+
+        // Add timeout to prevent hanging
+        const shutdownPromise = shutdownHttpServer();
+        const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 500));
+        await Promise.race([shutdownPromise, timeoutPromise]);
+        const t7 = Date.now();
+        console.log(`[QUIT] [${t7}] MCP HTTP server shutdown complete (${t7-t6}ms)`);
+
+        mcpHttpServer = null;
+
+        // Remove the nim CLI endpoint descriptor so a stale token/port can't be
+        // discovered after this instance exits.
+        try {
+            removeMcpEndpointDescriptor();
+        } catch (e) {}
+
+        // Clean up MCP config service file watchers
+        if (mcpConfigService && !mcpConfigServiceCleanedUp) {
+            try {
+                mcpConfigServiceCleanedUp = true;
+                mcpConfigService.cleanup();
+                mcpConfigService = null;
+                console.log('[QUIT] MCP config service cleaned up');
+            } catch (error) {
+                console.error('[QUIT] Error cleaning up MCP config service:', error);
+            }
+        }
+
+        if (canWriteLogs && debugLog) {
+            try {
+                fs.appendFileSync(debugLog, '[QUIT] MCP HTTP server shutdown complete\n');
+            } catch (e) {}
+        }
+    } catch (error) {
+        console.error('[QUIT] Error closing MCP server:', error);
+        if (canWriteLogs && debugLog) {
+            try {
+                fs.appendFileSync(debugLog, `[QUIT] Error closing MCP server: ${error}\n`);
+            } catch (e) {}
+        }
+    }
+
+    try {
+        // Shutdown session naming MCP HTTP server
+        const t6a = Date.now();
+        console.log(`[QUIT] [${t6a}] Shutting down session naming MCP HTTP server`);
+        if (canWriteLogs && debugLog) {
+            try {
+                fs.appendFileSync(debugLog, '[QUIT] Shutting down session naming MCP HTTP server\n');
+            } catch (e) {}
+        }
+
+        const sessionNamingService = SessionNamingService.getInstance();
+        const shutdownPromise = sessionNamingService.shutdown();
+        const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 500));
+        await Promise.race([shutdownPromise, timeoutPromise]);
+        const t7a = Date.now();
+        console.log(`[QUIT] [${t7a}] Session naming MCP HTTP server shutdown complete (${t7a-t6a}ms)`);
+
+        if (canWriteLogs && debugLog) {
+            try {
+                fs.appendFileSync(debugLog, '[QUIT] Session naming MCP HTTP server shutdown complete\n');
+            } catch (e) {}
+        }
+    } catch (error) {
+        console.error('[QUIT] Error closing session naming MCP server:', error);
+        if (canWriteLogs && debugLog) {
+            try {
+                fs.appendFileSync(debugLog, `[QUIT] Error closing session naming MCP server: ${error}\n`);
+            } catch (e) {}
+        }
+    }
+
+    try {
+        // Stop session wakeup scheduler (clears timer; rows in DB persist for next launch)
+        SessionWakeupScheduler.getInstance().stop();
+    } catch (error) {
+        console.error('[QUIT] Error stopping session wakeup scheduler:', error);
+    }
+
+    try {
+        // Shutdown extension dev MCP server
+        const extensionDevService = ExtensionDevService.getInstance();
+        const shutdownPromise = extensionDevService.shutdown();
+        const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 500));
+        await Promise.race([shutdownPromise, timeoutPromise]);
+        console.log('[QUIT] Extension dev MCP server shutdown complete');
+    } catch (error) {
+        console.error('[QUIT] Error closing extension dev MCP server:', error);
+    }
+
+    // Super Loop progress MCP server shutdown skipped (server disabled)
+
+    // MCP consolidation Phase 7: session-context / settings / meta-agent tools
+    // are served by the unified server; no standalone HTTP servers to tear down.
+    // The meta-agent service shutdown still detaches its state listener.
+    try {
+        const metaAgentService = MetaAgentService.getInstance();
+        const shutdownPromise = metaAgentService.shutdown();
+        const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 500));
+        await Promise.race([shutdownPromise, timeoutPromise]);
+        console.log('[QUIT] Meta-agent service shutdown complete');
+    } catch (error) {
+        console.error('[QUIT] Error shutting down meta-agent service:', error);
+    }
+
+    try {
+        // Cleanup services (placeholder for future cleanup)
+    } catch (error) {
+        console.error('[QUIT] Error cleaning up mockup screenshot service:', error);
+    }
+
+    try {
+        // CRITICAL: Save session state BEFORE destroying windows
+        // Destroying windows removes them from the windows Map, so save must happen first
+        const t10 = Date.now();
+        console.log(`[QUIT] [${t10}] Saving session state`);
+        if (canWriteLogs) {
+            if (debugLog) {
+                try {
+                    fs.appendFileSync(debugLog, '[QUIT] Saving session state\n');
+                } catch (e) {}
+            }
+
+            // Wrap session save with timeout
+            const savePromise = new Promise(async (resolve, reject) => {
+                try {
+                    await saveSessionState();
+                    resolve(true);
+                } catch (error) {
+                    reject(error);
+                }
+            });
+            const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(false), 300));
+            await Promise.race([savePromise, timeoutPromise]);
+            const t11 = Date.now();
+            console.log(`[QUIT] [${t11}] Session state saved (${t11-t10}ms)`);
+
+            if (debugLog) {
+                try {
+                    fs.appendFileSync(debugLog, '[QUIT] Session state saved\n');
+                } catch (e) {}
+            }
+        } else {
+            console.log('[QUIT] Skipping session save - no write permissions');
+        }
+    } catch (error) {
+        console.error('[QUIT] Error saving session state:', error);
+        if (canWriteLogs && debugLog) {
+            try {
+                fs.appendFileSync(debugLog, `[QUIT] Error saving session: ${error}\n`);
+            } catch (e) {}
+        }
+    }
+
+    // Create database backup (async, but don't wait too long)
+    try {
+        const t11a = Date.now();
+        console.log(`[QUIT] [${t11a}] Creating database backup...`);
+        if (canWriteLogs && debugLog) {
+            try { fs.appendFileSync(debugLog, '[QUIT] Creating database backup\n'); } catch (e) {}
+        }
+
+        // Import database and create backup (with timeout)
+        const { getDatabase, stopPeriodicBackupTimer } = await import('./database/initialize');
+        const db = getDatabase();
+
+        // Stop the 4h periodic backup timer before doing anything else.
+        // If it fires after we close the DB, better-sqlite3's setImmediate-
+        // driven backup step throws "database connection is not open" from
+        // inside an async chain we no longer await.
+        stopPeriodicBackupTimer();
+
+        if (db) {
+            const backupPromise = db.createBackup();
+            const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve({ success: false, error: 'Timeout' }), 5000));
+            const backupResult: any = await Promise.race([backupPromise, timeoutPromise]);
+
+            const t11b = Date.now();
+            if (backupResult.success) {
+                console.log(`[QUIT] [${t11b}] Database backup created successfully (${t11b-t11a}ms)`);
+                if (canWriteLogs && debugLog) {
+                    try { fs.appendFileSync(debugLog, `[QUIT] Database backup created (${t11b-t11a}ms)\n`); } catch (e) {}
+                }
+            } else {
+                console.log(`[QUIT] [${t11b}] Database backup failed (${t11b-t11a}ms): ${backupResult.error}`);
+                if (canWriteLogs && debugLog) {
+                    try { fs.appendFileSync(debugLog, `[QUIT] Database backup failed: ${backupResult.error}\n`); } catch (e) {}
+                }
+            }
+
+            // Clean up old corrupted backups
+            const backupService = db.getBackupService();
+            if (backupService) {
+                try {
+                    await backupService.cleanupOldCorruptedBackups?.();
+                    console.log('[QUIT] Old corrupted backups cleaned up');
+                    if (canWriteLogs && debugLog) {
+                        try { fs.appendFileSync(debugLog, '[QUIT] Old backups cleaned up\n'); } catch (e) {}
+                    }
+                } catch (error) {
+                    console.error('[QUIT] Error cleaning up old backups:', error);
+                }
+            }
+
+            // CRITICAL: Close database worker to ensure PGlite releases lock files
+            // This is essential for Windows where forced shutdowns may not give cleanup time
+            const t11c = Date.now();
+            console.log(`[QUIT] [${t11c}] Closing database worker...`);
+            if (canWriteLogs && debugLog) {
+                try { fs.appendFileSync(debugLog, '[QUIT] Closing database worker\n'); } catch (e) {}
+            }
+
+            try {
+                const closePromise = db.close();
+                // 5s instead of 2s: db.close() now issues an explicit CHECKPOINT first
+                // (PGLite --single mode has no background checkpointer), which can take
+                // several seconds when WAL is large.
+                const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 5000));
+                await Promise.race([closePromise, timeoutPromise]);
+                const t11d = Date.now();
+                console.log(`[QUIT] [${t11d}] Database worker closed (${t11d-t11c}ms)`);
+                if (canWriteLogs && debugLog) {
+                    try { fs.appendFileSync(debugLog, `[QUIT] Database worker closed (${t11d-t11c}ms)\n`); } catch (e) {}
+                }
+            } catch (closeError) {
+                console.error('[QUIT] Error closing database worker:', closeError);
+                if (canWriteLogs && debugLog) {
+                    try { fs.appendFileSync(debugLog, `[QUIT] Error closing database worker: ${closeError}\n`); } catch (e) {}
+                }
+            }
+        } else {
+            console.log('[QUIT] Database not initialized, skipping backup');
+        }
+    } catch (error) {
+        console.error('[QUIT] Error creating database backup:', error);
+        if (canWriteLogs && debugLog) {
+            try { fs.appendFileSync(debugLog, `[QUIT] Error creating backup: ${error}\n`); } catch (e) {}
+        }
+    }
+
+    // Aggressively close all windows to avoid any close prompts or handlers
+    // IMPORTANT: This must happen AFTER saving session state
+    try {
+        const t12 = Date.now();
+        const all = BrowserWindow.getAllWindows();
+        console.log(`[QUIT] [${t12}] Destroying ${all.length} windows`);
+        if (canWriteLogs && debugLog) {
+            try { fs.appendFileSync(debugLog, `[QUIT] Destroying ${all.length} windows\n`); } catch (e) {}
+        }
+        for (const win of all) {
+            try {
+                win.removeAllListeners('close');
+                if (!win.isDestroyed()) win.destroy();
+            } catch {}
+        }
+        const t13 = Date.now();
+        console.log(`[QUIT] [${t13}] Windows destroyed (${t13-t12}ms)`);
+    } catch {}
+
+    // After all cleanup, quit the app
+    const t14 = Date.now();
+    console.log(`[QUIT] [${t14}] All cleanup complete, checking for active handles`);
+    if (canWriteLogs && debugLog) {
+        try {
+            fs.appendFileSync(debugLog, '[QUIT] All cleanup complete, quitting app\n');
+
+            // Log what's still keeping the process alive
+            const activeHandles = (process as any)._getActiveHandles?.();
+            const activeRequests = (process as any)._getActiveRequests?.();
+
+            if (activeHandles && activeHandles.length > 0) {
+                fs.appendFileSync(debugLog, `[QUIT] WARNING: ${activeHandles.length} handles still active:\n`);
+                activeHandles.forEach((handle: any, i: number) => {
+                    const name = handle.constructor.name;
+                    let details = `  ${i}: ${name}`;
+                    if (name === 'Server' || name === 'Socket' || name === 'TCP') {
+                        try {
+                            details += ` (address: ${handle.address?.() || 'unknown'})`;
+                        } catch (e) {}
+                    }
+                    if (name === 'FSWatcher') {
+                        details += ' (file watcher!) - FORCE CLOSING';
+                        // Force close ANY FSWatcher we find
+                        try {
+                            handle.close();
+                            fs.appendFileSync(debugLog, `    FORCE CLOSED FSWatcher ${i}\n`);
+                        } catch (e) {
+                            fs.appendFileSync(debugLog, `    Failed to force close: ${e}\n`);
+                        }
+                    }
+                    if (name === 'Timer' || name === 'Timeout') {
+                        details += ' (timer/interval!)';
+                    }
+                    fs.appendFileSync(debugLog, details + '\n');
+                });
+            }
+
+            if (activeRequests && activeRequests.length > 0) {
+                fs.appendFileSync(debugLog, `[QUIT] WARNING: ${activeRequests.length} requests still active\n`);
+            }
+        } catch (e) {}
+    }
+
+    // Ensure process terminates even if something re-hooks quit
+    // Use a short delay to allow logs to flush
+    const t15 = Date.now();
+    console.log(`[QUIT] [${t15}] Setting exit timeout`);
+    setTimeout(() => {
+        const t16 = Date.now();
+        console.log(`[QUIT] [${t16}] Calling app.exit(0) (${t16-t15}ms after timeout set)`);
+        try { app.exit(0); } catch {}
+    }, 50);
+}));
+
+// Windows-specific shutdown signal handlers
+// Windows sends different signals than Unix systems during forced shutdowns
+if (process.platform === 'win32') {
+  // Handle SIGBREAK (Windows equivalent of SIGTERM for graceful shutdown)
+  process.on('SIGBREAK', () => {
+    console.log('[SHUTDOWN] SIGBREAK received (Windows graceful shutdown)');
+    logger.main.info('SIGBREAK received, initiating graceful shutdown');
+    if (!isAppQuitting) {
+      app.quit();
+    }
+  });
+
+  // Handle SIGINT (Ctrl+C in console, or task manager "End Task")
+  process.on('SIGINT', () => {
+    console.log('[SHUTDOWN] SIGINT received');
+    logger.main.info('SIGINT received, initiating graceful shutdown');
+    if (!isAppQuitting) {
+      app.quit();
+    }
+  });
+
+  // Handle SIGTERM (sent by Windows Update restart, shutdown -s, etc.)
+  // Note: Windows doesn't always send this, but handle it if it does
+  process.on('SIGTERM', () => {
+    console.log('[SHUTDOWN] SIGTERM received (Windows forced shutdown)');
+    logger.main.info('SIGTERM received, initiating graceful shutdown');
+    if (!isAppQuitting) {
+      app.quit();
+    }
+  });
+}

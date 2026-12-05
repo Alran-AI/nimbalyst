@@ -1,0 +1,57 @@
+/**
+ * Single source of truth for "does the host need an API key before this
+ * built-in provider can run?".
+ *
+ * `SessionData.provider` is typed `AIProviderType | string`, which widens a
+ * caller-side switch to `string` and removes the exhaustiveness check.
+ *
+ * Callers narrow to `AIProviderType` first and call this; the `never` check in
+ * `default` makes a newly-added provider a typecheck failure here instead of a
+ * runtime failure in front of the user.
+ *
+ * Extension-agent providers never reach this function — they defer auth to
+ * their own backend module and are filtered out by `resolveExtensionAgentRef`
+ * / `isExtensionAgentProvider` (see providerResolution.ts).
+ */
+
+import type { AIProviderType } from '@alran/runtime/ai/server/types';
+
+export interface ProviderAuthRequirement {
+  /** The host must hold an explicitly-configured API key before sending. */
+  requiresApiKey: boolean;
+  /** Surfaced to the user when `requiresApiKey` and no key is configured. */
+  missingKeyMessage: string;
+  /**
+   * Value to hand a provider that takes an apiKey argument but authenticates
+   * some other way. Undefined means "pass whatever the settings store had".
+   */
+  placeholderApiKey?: string;
+}
+
+const NEEDS_NO_KEY: ProviderAuthRequirement = {
+  requiresApiKey: false,
+  missingKeyMessage: 'API key not configured',
+};
+
+/**
+ * Returns null for a provider id that is not a built-in provider, so callers
+ * can keep their existing "Unknown provider" error for junk persisted on a
+ * session row.
+ */
+export function resolveProviderAuthRequirement(
+  provider: AIProviderType
+): ProviderAuthRequirement | null {
+  switch (provider) {
+    // Alran Code signs in to the Ottili Platform through its own login; the
+    // host holds no key for it, and deliberately has no env-var fallback.
+    case 'alran-code':
+      return NEEDS_NO_KEY;
+    default: {
+      // Compile-time exhaustiveness: adding a member to AIProviderType without
+      // a case here fails the typecheck rather than the user's send.
+      const unhandled: never = provider;
+      void unhandled;
+      return null;
+    }
+  }
+}

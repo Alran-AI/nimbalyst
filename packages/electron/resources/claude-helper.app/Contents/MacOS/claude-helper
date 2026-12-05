@@ -1,0 +1,23 @@
+#!/bin/bash
+# Wrapper script that executes the Alran Electron binary in Node mode
+# This wrapper exists in an app bundle with LSUIElement=true to prevent dock icons
+#
+# IMPORTANT: We use "$ALRAN_BIN" "$@" (not exec) to keep this process as the parent.
+# This ensures macOS uses THIS app bundle's LSUIElement setting, not Alran's.
+
+# Get the directory where this script lives
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+# Navigate up to find the main Alran binary
+# From: Alran.app/Contents/Resources/claude-helper.app/Contents/MacOS/claude-helper
+#       ../  -> claude-helper.app/Contents/MacOS
+#       ../  -> claude-helper.app/Contents
+#       ../  -> claude-helper.app
+#       ../  -> Resources
+#       ../  -> Contents
+#       MacOS/Alran -> Contents/MacOS/Alran
+ALRAN_BIN="$SCRIPT_DIR/../../../../MacOS/Alran"
+
+# Run the Alran binary as a child process (not exec) so this app bundle stays "active"
+# and macOS uses our LSUIElement=true setting
+"$ALRAN_BIN" "$@"

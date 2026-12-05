@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "mode": "url",
+  "title": "New Browser Session",
+  "url": "https://alran.dev",
+  "viewportPreset": "desktop",
+  "autoReloadOnSave": false
+}

@@ -8,8 +8,8 @@
  * unchanged. The values are never defined in the web app — every call site
  * degrades to the web path.
  *
- * TODO(ade): when packages/web ships its own host bridge (Phase 3), replace
- * this stub with the real, typed contract implemented by the web host.
+ * The browser workbench (packages/electron/web-host) provides the real bridge
+ * at runtime; this stub only keeps the runtime package compiling on its own.
  */
 
 interface Window {

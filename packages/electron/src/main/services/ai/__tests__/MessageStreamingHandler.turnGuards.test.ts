@@ -1,0 +1,324 @@
+// @vitest-environment node
+
+import { EventEmitter } from "events";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  pushChange: vi.fn(),
+  providerFactory: {
+    getProvider: vi.fn(),
+    createProvider: vi.fn(),
+  },
+  stateManager: {
+    startSession: vi.fn(),
+    updateActivity: vi.fn(),
+    endSession: vi.fn(),
+    isSessionActive: vi.fn(() => false),
+    // No follow-up adopted the turn's query: the not-executing publish proceeds.
+    getSessionState: vi.fn(() => undefined),
+  },
+}));
+
+// MessageStreamingHandler pulls in most of the main process. Everything below
+// exists only to let it import; nothing here is under test.
+vi.mock("electron", async () => ({
+  app: (await import("../../../../../test-stubs/privateUserData")).testApp,
+  BrowserWindow: {
+    fromWebContents: vi.fn(() => null),
+    getAllWindows: vi.fn(() => []),
+  },
+}));
+
+vi.mock("@alran/runtime/ai/server", () => ({
+  ProviderFactory: mocks.providerFactory,
+  ModelRegistry: {
+    getModelsForProvider: vi.fn(async () => []),
+    getDefaultModel: vi.fn(),
+  },
+  OpenAICodexProvider: {
+    normalizeModelSelection: vi.fn((model: string) => model),
+  },
+  isAgentProvider: vi.fn((provider: string) => provider === "opencode"),
+  onAgentMessageBatch: vi.fn(() => vi.fn()),
+  buildMetaAgentSystemPrompt: vi.fn(),
+  buildDevAgentSystemPrompt: vi.fn(),
+}));
+
+vi.mock("@alran/runtime/ai/server/SessionStateManager", () => ({
+  getSessionStateManager: vi.fn(() => mocks.stateManager),
+}));
+
+vi.mock("@alran/runtime/ai/server/utils/errorDetection", () => ({
+  isBedrockToolSearchError: vi.fn(() => false),
+}));
+
+vi.mock("@alran/runtime/ai/server/effortLevels", () => ({
+  resolveEffortLevel: vi.fn(() => undefined),
+  resolveThinkingMode: vi.fn(() => undefined),
+}));
+
+vi.mock("@alran/runtime/storage/repositories/AISessionsRepository", () => ({
+  AISessionsRepository: { get: vi.fn() },
+}));
+
+vi.mock("@alran/runtime/types/MCPServerConfig", () => ({
+  buildMcpSessionStatusSnapshot: vi.fn(() => ({})),
+}));
+
+vi.mock("../tools", () => ({
+  toolRegistry: { getAll: vi.fn(() => []) },
+}));
+
+vi.mock("../providerResolution", () => ({
+  resolveExtensionAgentRef: vi.fn(() => null),
+  // OpenCode discovers its tools over MCP, so it is not a tool-loop provider.
+  usesHostSuppliedToolLoop: vi.fn(() => false),
+}));
+
+vi.mock("../../../extensions/AgentProviderRegistry", () => ({
+  getAgentProviderRegistry: vi.fn(),
+}));
+
+vi.mock("../../SoundNotificationService", () => ({
+  SoundNotificationService: {
+    getInstance: vi.fn(() => ({ playCompletionSound: vi.fn() })),
+  },
+}));
+
+vi.mock("../../NotificationService", () => ({
+  notificationService: { showNotification: vi.fn() },
+}));
+
+vi.mock("../../../../shared/notificationTitle", () => ({
+  composeNotificationTitle: vi.fn(),
+}));
+
+vi.mock("../../../utils/logger", () => ({
+  logger: {
+    ai: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+    main: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+  },
+}));
+
+vi.mock("../../../window/WindowManager", () => ({
+  windowStates: new Map(),
+  findWindowByWorkspace: vi.fn(() => null),
+}));
+
+vi.mock("../../SessionFileTracker", () => ({
+  sessionFileTracker: { trackUserMessage: vi.fn() },
+}));
+
+vi.mock("../../CodexEditWindowRegistry", () => ({
+  codexEditWindowRegistry: { clearSession: vi.fn() },
+  shouldOpenCodexEditWindow: vi.fn(() => false),
+}));
+
+vi.mock("../../ToolCallMatcher", () => ({
+  toolCallMatcher: { matchSession: vi.fn(async () => 0) },
+  unwrapShellCommand: vi.fn(),
+}));
+
+vi.mock("../../FeatureUsageService.ts", () => ({
+  FeatureUsageService: {
+    getInstance: vi.fn(() => ({ recordUsage: vi.fn() })),
+  },
+  FEATURES: {
+    AI_PROMPT_SUBMITTED: "ai_prompt_submitted",
+  },
+}));
+
+vi.mock("../../ToolUsageService", () => ({
+  ToolUsageService: { getInstance: vi.fn() },
+}));
+
+vi.mock("../../../HistoryManager", () => ({
+  historyManager: {},
+}));
+
+vi.mock("../../../file/WorkspaceEventBus", () => ({
+  addGitignoreBypass: vi.fn(),
+}));
+
+vi.mock("../../SyncManager", () => ({
+  getSyncProvider: vi.fn(() => ({ pushChange: mocks.pushChange })),
+  isDesktopTrulyAway: vi.fn(() => false),
+}));
+
+vi.mock("../mobilePushRequest", () => ({
+  requestMobilePush: vi.fn(),
+}));
+
+vi.mock("../supersedeOpenQuestions", () => ({
+  supersedeOpenQuestions: vi.fn(async () => ({ superseded: [], skipped: [] })),
+}));
+vi.mock("../pendingPromptPersistence", () => ({
+  setSessionPendingPrompt: vi.fn(),
+  hasSessionPendingPrompt: vi.fn(() => false),
+  onPendingPromptCleared: vi.fn(() => () => {}),
+}));
+vi.mock("../sessionInboxService", () => ({
+  sessionInbox: {
+    current: vi.fn(),
+    begin: vi.fn(),
+    end: vi.fn(async () => {}),
+  },
+}));
+vi.mock("../../../mcp/httpServer", () => ({
+  updateDocumentState: vi.fn(),
+  registerWorkspaceWindow: vi.fn(),
+}));
+
+vi.mock("../../AgentWorkflowService", () => ({
+  getAgentWorkflowService: vi.fn(),
+}));
+
+vi.mock("../../../mcp/metaAgentServer", () => ({
+  getMetaAgentOpenAITools: vi.fn(),
+}));
+
+vi.mock("../../../mcp/devAgentTools", () => ({
+  getDevAgentOpenAITools: vi.fn(),
+  resolveDevToolScope: vi.fn(),
+}));
+
+vi.mock("../../MetaAgentService", () => ({
+  MetaAgentService: { getInstance: vi.fn() },
+}));
+
+vi.mock("../wikiSkillAvailability", () => ({ isWikiSkillAvailable: () => false }));
+
+vi.mock("../../../utils/store", () => ({
+  getDefaultEffortLevel: vi.fn(() => undefined),
+  getDefaultThinkingMode: vi.fn(() => undefined),
+  getAppSetting: vi.fn(() => undefined),
+  shouldShowCommunityPopup: vi.fn(() => false),
+  markCommunityPopupShown: vi.fn(),
+  wasCommunityPopupShownThisLaunch: vi.fn(() => false),
+  incrementCompletedSessionsWithTools: vi.fn(),
+}));
+
+vi.mock("../childSessionTakeover", () => ({
+  disableParentNotificationsAfterDirectTakeover: vi.fn(),
+}));
+
+vi.mock("../sessionSettlePolicy", () => ({
+  shouldSettleUnterminatedTurn: vi.fn(() => false),
+}));
+
+vi.mock("../../tutorial/tutorialAnalytics", () => ({
+  captureTutorialMilestone: vi.fn(),
+}));
+
+import { MessageStreamingHandler } from "../MessageStreamingHandler";
+import { logger } from "../../../utils/logger";
+import { resetPushOutcomeWarnings } from "@alran/runtime/sync/pushOutcome";
+
+/**
+ * OpenCode replaces its whole config on every `initialize`, which is how the
+ * session model was lost in #730. This records both the initialize calls and
+ * the config in force at the request boundary, which is what the turn runs.
+ */
+class RecordingProvider extends EventEmitter {
+  config: Record<string, unknown> = {};
+  initializeConfigs: Array<Record<string, unknown>> = [];
+  requestConfigs: Array<Record<string, unknown>> = [];
+
+  constructor(private readonly chunks: Array<Record<string, unknown>> = []) {
+    super();
+  }
+
+  async initialize(config: Record<string, unknown>) {
+    this.initializeConfigs.push(config);
+    this.config = config;
+  }
+
+  registerToolHandler() {}
+
+  getCapabilities() {
+    return { supportsFileTools: true };
+  }
+
+  async *sendMessage() {
+    this.requestConfigs.push(this.config);
+    for (const chunk of this.chunks) yield chunk;
+  }
+}
+
+function openCodeSession(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "opencode-session",
+    provider: "opencode",
+    model: "opencode:anthropic/claude-sonnet-4",
+    providerConfig: {},
+    messages: [{ role: "assistant", content: "Existing turn", timestamp: 1 }],
+    workspacePath: "/workspace",
+    ...overrides,
+  };
+}
+
+async function runTurn(options: {
+  session: Record<string, unknown>;
+  provider: RecordingProvider;
+  sessionManager?: Record<string, unknown>;
+}) {
+  mocks.providerFactory.createProvider.mockReturnValue(options.provider);
+
+  const service = {
+    sessionManager: {
+      loadSession: vi.fn(async () => options.session),
+      addMessage: vi.fn(),
+      ...options.sessionManager,
+    },
+    analytics: { sendEvent: vi.fn() },
+    sendMessageHandler: null,
+    processingQueuedPromptIds: new Set(),
+    matchDebounceTimers: new Map(),
+    sessionsProcessingQueue: new Set(),
+    documentContextService: {
+      prepareContext: vi.fn(() => ({
+        documentContext: {},
+        userMessageAdditions: {},
+      })),
+    },
+    hooklessWatcher: {
+      ensureForSession: vi.fn(),
+      stopForSession: vi.fn(),
+      scheduleStop: vi.fn(),
+    },
+    getSettingsStore: vi.fn(),
+    getApiKeyForProvider: vi.fn(() => undefined),
+    tryDispatchNextQueuedPrompt: vi.fn(async () => false),
+    requestQueueDrive: vi.fn(),
+    createToolHandler: vi.fn(() => vi.fn()),
+  };
+
+  await new MessageStreamingHandler(service as never).handle(
+    {
+      sender: { id: 7, isDestroyed: vi.fn(() => false), send: vi.fn() },
+    } as never,
+    "Prompt",
+    undefined,
+    options.session.id as string,
+    options.session.workspacePath as string
+  );
+}
+
+describe("MessageStreamingHandler turn guards", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.providerFactory.getProvider.mockReturnValue(null);
+  });
+  it("refuses to run a turn on a workstream container before any provider or transcript side effect", async () => {
+    const provider = new RecordingProvider();
+    const addMessage = vi.fn();
+    await expect(runTurn({
+      session: openCodeSession({ id: "ws", provider: "alran-code", sessionType: "workstream" }),
+      provider,
+      sessionManager: { addMessage },
+    })).rejects.toThrow(/workstream/);
+    expect(addMessage).not.toHaveBeenCalled();
+    expect(mocks.providerFactory.createProvider).not.toHaveBeenCalled();
+    expect(provider.requestConfigs).toEqual([]);
+  });
+});

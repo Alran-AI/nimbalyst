@@ -2,6 +2,7 @@
 # carries registry/auth.
 packages:
   - packages/runtime
+  - packages/electron
   - packages/cli
   - packages/tracker-core
   - packages/tracker-schema
@@ -14,7 +15,6 @@ packages:
   - packages/tracker-builtins
   - packages/local-wiki
   - packages/wiki-web
-  - packages/web
   - packages/web-editors
   - packages/ios
   - packages/android
@@ -51,6 +51,8 @@ verifyDepsBeforeRun: warn
 allowBuilds:
   '@fortawesome/fontawesome-free': true
   '@vscode/ripgrep': true
+  # Windows installer tooling of the desktop build; not used by the browser build
+  electron-winstaller: false
   better-sqlite3: true
   bufferutil: true
   core-js: true
@@ -91,4 +93,5 @@ overrides:
 patchedDependencies:
   '@lexical/yjs@0.53.0': patches/@lexical__yjs@0.53.0.patch
   '@revolist/revogrid@4.21.4': patches/@revolist__revogrid@4.21.4.patch
+  ghostty-web@0.4.0-next.20.g1858a59: patches/ghostty-web@0.4.0-next.20.g1858a59.patch
   react-dom@19.2.7: patches/react-dom@19.2.7.patch

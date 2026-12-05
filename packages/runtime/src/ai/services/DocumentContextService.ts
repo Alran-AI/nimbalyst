@@ -352,9 +352,9 @@ export class DocumentContextService implements IDocumentContextService {
     if (useDiff) {
       baseContext.documentDiff = transitionResult.documentDiff;
     } else if (rawContext?.content) {
-      // Truncate content if requested (claude-code uses this to reduce context usage)
+      // Truncate content if requested (Alran Code uses this to reduce context usage)
       // Chat providers can optionally use truncation via options
-      const shouldTruncate = options?.truncateContent ?? (providerType === 'claude-code');
+      const shouldTruncate = options?.truncateContent ?? (providerType === 'alran-code');
       const truncateLength = options?.truncateLength ?? DocumentContextService.DEFAULT_TRUNCATE_LENGTH;
 
       if (shouldTruncate && rawContext.content.length > truncateLength) {
@@ -569,10 +569,10 @@ export class DocumentContextService implements IDocumentContextService {
       // tells it how. Inlining the doc on every turn would balloon the prompt.
       // For collab docs on chat providers: still inline (they have no MCP /
       // readCollabDoc fallback).
-      // For filesystem files: original behavior (claude-code has Read tool;
+      // For filesystem files: original behavior (Alran Code has a read tool;
       // chat providers get content inline).
       const isCollab = isCollabDocumentFileType(context.fileType);
-      const isClaudeCodeCollab = isCollab && providerType === 'claude-code';
+      const isClaudeCodeCollab = isCollab && providerType === 'alran-code';
       if (!isPullRequest && !isGithubIssue) {
         if (transition === 'modified' && context.documentDiff && !isClaudeCodeCollab) {
           prompt += `\nThe document has changed since your last message:\n<DOCUMENT_DIFF>\n${context.documentDiff}\n</DOCUMENT_DIFF>\n`;
@@ -580,7 +580,7 @@ export class DocumentContextService implements IDocumentContextService {
           prompt += `\n(Document content unchanged since last message.)\n`;
         } else if (
           context.content
-          && (providerType !== 'claude-code' || isExtensionPanel)
+          && (providerType !== 'alran-code' || isExtensionPanel)
         ) {
           prompt += `\n<DOCUMENT_CONTENT>\n${context.content}\n</DOCUMENT_CONTENT>\n`;
           if (context.contentTruncated) {

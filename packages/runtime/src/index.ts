@@ -12,9 +12,7 @@ export * from './ai/streaming';
 export * from './ai/tools';
 export * from './ai/modelConstants';
 export * from './ai/adapters/sessionStore';
-export { slimClaudeCodeChunkForStorage } from './ai/server/providers/claudeCode/toolChunkUtils';
 export {
-  capClaudeCodeChunkForStorage,
   capToolResultContent,
   capToolResultText,
   STORAGE_TOOL_RESULT_BUDGET_BYTES,

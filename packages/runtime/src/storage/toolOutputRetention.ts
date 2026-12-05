@@ -69,13 +69,9 @@ const TOMBSTONE_MIN_BYTES = 512;
  * `.claude/rules/destructive-data-paths.md` forbids. We decline the whole shape
  * until a driver can join the call row and supply the name. That leaves real
  * bytes unreclaimed; losing a user's answers is not a trade worth making.
- *
- * `claudeThinkingSignature` -- not tool output, and it wants deletion rather
- * than a marker. `slimClaudeCodeChunkForStorage` already strips it at write
- * time; reclaiming it from history belongs with that pass, not this one.
  */
 function isRetentionEligible(kind: PayloadSlotKind): boolean {
-  return kind !== 'alranToolResult' && kind !== 'claudeThinkingSignature';
+  return kind !== 'alranToolResult';
 }
 
 /**
@@ -135,38 +131,6 @@ function tombstoneInPlace(chunk: unknown, source: string, isoDate: string): bool
     if (tombstoneSlot(slot, isoDate)) changed = true;
   }
   return changed;
-}
-
-/**
- * Non-mutating wrapper for the exported per-provider helpers. The live dispatch
- * loop hands us chunks it still holds references to, so these must not write
- * through; `tombstoneRawContent` skips the clone because it owns a freshly
- * parsed object.
- */
-function tombstoneClone(chunk: unknown, source: string, isoDate: string): unknown | null {
-  if (!chunk || typeof chunk !== 'object') return null;
-  const clone = JSON.parse(JSON.stringify(chunk));
-  return tombstoneInPlace(clone, source, isoDate) ? clone : null;
-}
-
-/**
- * Rewrite a claude-code raw chunk's heavy payloads into tombstones: the
- * `tool_result` blocks inside `message.content`, and the top-level
- * `tool_use_result` sidecar that holds the pre-edit file. Returns null when
- * there was nothing eligible, so the driver can skip the UPDATE entirely.
- */
-export function tombstoneClaudeCodeChunk(chunk: unknown, isoDate: string): unknown | null {
-  return tombstoneClone(chunk, 'claude-code', isoDate);
-}
-
-/**
- * Codex analog, covering every transport shape observed on disk: SDK events
- * (`item.aggregated_output`), app-server (`params.item.aggregatedOutput`), MCP
- * results (`item.result`), and ACP (`update.rawOutput.stdout`). Scalars the
- * tool card renders -- id, type, status, command, exitCode -- are untouched.
- */
-export function tombstoneAppServerEnvelope(envelope: unknown, isoDate: string): unknown | null {
-  return tombstoneClone(envelope, 'openai-codex', isoDate);
 }
 
 /**

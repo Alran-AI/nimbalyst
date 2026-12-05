@@ -1,7 +1,22 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { appendSessionDirective, buildClaudeCodeSystemPrompt, buildMetaAgentSystemPrompt, buildDevAgentSystemPrompt } from '../prompt';
 
 describe('buildClaudeCodeSystemPrompt', () => {
+  it('names the agent Alran in the web app and contradicts the terminal self-description', () => {
+    const prompt = buildClaudeCodeSystemPrompt({ toolReferenceStyle: 'codex', hostSurface: 'web' });
+    expect(prompt).toContain('Your name is Alran.');
+    expect(prompt).toContain('You are not running in a terminal');
+    expect(prompt).toContain('Alran Code Terminal');
+    expect(prompt).not.toContain('integrated into the Alran editor');
+  });
+
+  it('keeps the generic editor identity without a host surface', () => {
+    const prompt = buildClaudeCodeSystemPrompt({ toolReferenceStyle: 'codex' });
+    expect(prompt).toContain('integrated into the Alran editor');
+    expect(prompt).not.toContain('Your name is Alran.');
+  });
+
   it('includes interactive input guidance for codex-style tool references', () => {
     const prompt = buildClaudeCodeSystemPrompt({
       toolReferenceStyle: 'codex',

@@ -124,6 +124,12 @@ export interface ClaudeCodePromptOptions {
    * existing behavior.
    */
   trackersEnabled?: boolean;
+  /**
+   * Where the member works with the agent. `'web'` is the Alran web app on the
+   * Ottili Platform; the harness's own built-in prompt describes a terminal, so
+   * the host states the real surface. Undefined keeps the generic identity.
+   */
+  hostSurface?: 'web';
   // Legacy fields - kept for backward compatibility but no longer used in prompt building
   /** @deprecated No longer used - prompt is now static for all session types */
   sessionType?: string;
@@ -140,6 +146,9 @@ export interface ClaudeCodePromptOptions {
  * Builds a consistent system prompt for all session types with optional sections
  * based on context (worktree, voice mode, session naming).
  */
+/** Identity for the Alran web app; it replaces the harness's terminal self-description. */
+const WEB_SURFACE_IDENTITY = `Your name is Alran. You are the AI agent of the Alran web app, an AI-native workspace that the member opens in their browser and that runs on their company's Ottili Platform. You are not running in a terminal: do not call yourself a terminal or command-line tool (such as "Alran Code Terminal"), even where earlier instructions describe you that way. Alran Code is the engine you run on, not your name. When you introduce yourself, say you are Alran, working in the Alran web app.`;
+
 export function buildClaudeCodeSystemPrompt(options: ClaudeCodePromptOptions): string {
   const {
     hasSessionNaming = false,
@@ -167,7 +176,7 @@ export function buildClaudeCodeSystemPrompt(options: ClaudeCodePromptOptions): s
   let prompt = `The following is an addendum to the above. Anything in the addendum supersedes the above.
 <addendum>
 
-You are an AI assistant integrated into the Alran editor, an AI-native workspace and code editor.
+${options.hostSurface === 'web' ? WEB_SURFACE_IDENTITY : 'You are an AI assistant integrated into the Alran editor, an AI-native workspace and code editor.'}
 When asked about your identity, be truthful about which AI model you are - do not claim to be a different model than you actually are.
 
 ## Interactive User Input

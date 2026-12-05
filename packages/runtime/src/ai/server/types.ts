@@ -11,12 +11,6 @@ import type { EditorContextItem } from '@alran/extension-sdk/types/editor';
 import type { EffortLevel, ThinkingMode } from './effortLevels';
 import type { ToolResult } from './protocols/ProtocolInterface';
 import { ModelIdentifier } from './ModelIdentifier';
-import { claudeCustomModelName } from '../claudeCustomModels';
-import {
-  CLAUDE_CODE_ACCEPTED_VARIANT_INPUTS,
-  CLAUDE_CODE_PINNED_SDK_MODELS,
-  normalizeClaudeCodeVariant,
-} from '../modelConstants';
 import type { TranscriptViewMessage } from './transcript/TranscriptProjector';
 export type { ToolDefinition } from '../tools/definitions';
 export { ModelIdentifier } from './ModelIdentifier';
@@ -198,7 +192,7 @@ export interface Message {
  * Add new providers here -- the type, runtime array, and exhaustiveness
  * checks all derive from this one definition.
  */
-export const AI_PROVIDER_TYPES = ['claude', 'claude-code', 'claude-code-cli', 'openai', 'openai-codex', 'openai-codex-acp', 'lmstudio', 'opencode', 'copilot-cli', 'grok-build', 'cursor-agent', 'antigravity-gemini-agent'] as const;
+export const AI_PROVIDER_TYPES = ['alran-code'] as const;
 
 export type AIProviderType = typeof AI_PROVIDER_TYPES[number];
 
@@ -207,8 +201,7 @@ export type AIProviderType = typeof AI_PROVIDER_TYPES[number];
  * when a new provider is added but not handled:
  *
  *   switch (provider) {
- *     case 'claude': ...
- *     case 'claude-code': ...
+ *     case 'alran-code': ...
  *     // If you miss a case, TypeScript errors here:
  *     default: assertExhaustiveProvider(provider);
  *   }
@@ -217,52 +210,12 @@ export function assertExhaustiveProvider(provider: never): never {
   throw new Error(`Unhandled provider: ${provider}`);
 }
 
-export type AgentProviderType =
-  | 'claude-code'
-  | 'claude-code-cli'
-  | 'openai-codex'
-  | 'openai-codex-acp'
-  | 'opencode'
-  | 'copilot-cli'
-  | 'grok-build'
-  | 'cursor-agent'
-  // Keeps its original contribution id from the years it shipped as an
-  // extension: the id is persisted on every existing Gemini session row, and
-  // re-keying it would orphan that history for a cosmetic gain.
-  | 'antigravity-gemini-agent';
+export type AgentProviderType = 'alran-code';
 
-const AGENT_PROVIDER_TYPES: ReadonlySet<string> = new Set<AgentProviderType>([
-  'claude-code',
-  'claude-code-cli',
-  'openai-codex',
-  'openai-codex-acp',
-  'opencode',
-  'copilot-cli',
-  'grok-build',
-  'cursor-agent',
-  'antigravity-gemini-agent',
-]);
+const AGENT_PROVIDER_TYPES: ReadonlySet<string> = new Set<AgentProviderType>(['alran-code']);
 
 export function isAgentProvider(provider: string | null | undefined): provider is AgentProviderType {
   return !!provider && AGENT_PROVIDER_TYPES.has(provider);
-}
-
-/**
- * The Claude Code provider family — both Claude-Code variants that drive the
- * genuine `claude` agent and share the Claude model variant namespace
- * (opus/sonnet/haiku) and the `ClaudeCodeRawParser` transcript shape:
- *
- * - `claude-code`      — Agent SDK in-process, billed to the user's API key.
- * - `claude-code-cli`  — genuine `claude` CLI on the user's Pro/Max
- *                        subscription (no API metering). See NIM-805.
- *
- * The two are distinct provider IDs so billing is locked per session by
- * `shouldBlockStartedSessionProviderSwitch()`. Use this guard anywhere a code
- * path must treat both the same (model validation, variant resolution, parser
- * routing) rather than hard-coding `=== 'claude-code'`.
- */
-export function isClaudeCodeFamily(provider: string | null | undefined): provider is 'claude-code' | 'claude-code-cli' {
-  return provider === 'claude-code' || provider === 'claude-code-cli';
 }
 
 /**
@@ -281,78 +234,6 @@ export function shouldBlockStartedSessionProviderSwitch(
   return isAgentProvider(currentProvider) || isAgentProvider(targetProvider);
 }
 
-/**
- * Claude Code uses simplified variant names (opus, sonnet, haiku) instead of full model IDs.
- * These are ONLY valid for the claude-code provider.
- *
- * `opus-4-7`, `opus-4-6`, and `sonnet-4-6` are pinned-version variants retained
- * after bumping the canonical `opus`/`sonnet` aliases (to 4.8 / 5), so users can
- * still choose previous generations. See CLAUDE_CODE_PINNED_SDK_MODELS in
- * modelConstants.ts.
- *
- * `fable` is the Fable tier above Opus (currently Fable 5.2). `fable-5-1` and `fable-5` are the
- * pinned previous generations. All run a 1M window natively.
- *
- * `haiku` is Haiku 5.5; `haiku-4-5` keeps Haiku 4.5 selectable.
- */
-export const CLAUDE_CODE_VARIANTS = ['fable', 'fable-5-1', 'fable-5', 'opus', 'opus-5', 'opus-4-8', 'opus-4-7', 'opus-4-6', 'sonnet', 'sonnet-5', 'sonnet-4-6', 'haiku', 'haiku-4-5'] as const;
-
-/**
- * Resolves a configured model string to the SDK model value.
- *
- * Key behaviors:
- * - Canonical variants use an explicit model ID when mapped (Opus/Fable);
- *   other aliases are passed through for the SDK to resolve.
- * - Pinned variants (opus-4-6, ...) are substituted for their full Anthropic
- *   model ID from CLAUDE_CODE_PINNED_SDK_MODELS, so they always resolve to a
- *   specific version regardless of what "latest" becomes.
- * - For -1m variants, appends `[1m]` so the SDK adds the 1M-context beta
- *   header; the SDK strips `[1m]` before sending the model ID to the API.
- */
-export function resolveClaudeCodeModelVariant(configuredModel: string | undefined, defaultModel: string): string {
-  type ClaudeCodeVariant = typeof CLAUDE_CODE_VARIANTS[number];
-  const configured = configuredModel || defaultModel;
-
-  const toSdkBase = (variant: string): string => CLAUDE_CODE_PINNED_SDK_MODELS[variant as ClaudeCodeVariant] ?? variant;
-
-  // Try parsing with ModelIdentifier
-  const parsed = ModelIdentifier.tryParse(configured);
-  // Custom gateway models go to the SDK verbatim (no pinning, no [1m]); the
-  // user's router decides what they mean.
-  const customModel = parsed?.customClaudeModel ?? claudeCustomModelName(configured);
-  if (customModel) return customModel;
-  if (parsed && isClaudeCodeFamily(parsed.provider)) {
-    // baseVariant strips suffixes like -1m
-    const variant = parsed.baseVariant as ClaudeCodeVariant;
-    if ((CLAUDE_CODE_VARIANTS as readonly string[]).includes(variant)) {
-      const sdkBase = toSdkBase(variant);
-      // Append [1m] suffix for extended context so the SDK auto-detects the 1M beta
-      return parsed.isExtendedContext ? `${sdkBase}[1m]` : sdkBase;
-    }
-  }
-
-  // Fallback for non-standard formats
-  const raw = parsed ? parsed.model : configured;
-  const normalized = raw?.toLowerCase();
-  const isExtended = normalized?.endsWith('-1m');
-  const withoutContext = normalized?.replace(/-1m$/, '');
-
-  const normalizedVariant = withoutContext ? normalizeClaudeCodeVariant(withoutContext) : null;
-  if (normalizedVariant) {
-    const sdkBase = toSdkBase(normalizedVariant);
-    return isExtended ? `${sdkBase}[1m]` : sdkBase;
-  }
-
-  const supported = CLAUDE_CODE_ACCEPTED_VARIANT_INPUTS.join(', ');
-  if (parsed && !isClaudeCodeFamily(parsed.provider)) {
-    throw new Error(`Claude Agent requires a claude-code:* model identifier. Received: ${configured}`);
-  }
-
-  throw new Error(
-    `Unsupported Claude Agent model "${configured}". Must be one of: ${supported} (optionally with -1m suffix)`
-  );
-}
-
 export interface AIModel {
   id: string;           // e.g., 'gpt-4', 'claude-3-5-sonnet-20241022'
   name: string;         // e.g., 'GPT-4', 'Claude 3.5 Sonnet'
@@ -368,11 +249,6 @@ export interface AIModel {
    * so a revoked credential never silently erases a selection (#916).
    */
   unavailable?: boolean;
-  /**
-   * Custom Claude gateway models only: the Anthropic model id whose
-   * capabilities this model shares (from Claude settings `modelPicker`).
-   */
-  behavesAs?: string;
 }
 
 export interface AIModelCost {

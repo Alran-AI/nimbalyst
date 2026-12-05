@@ -18,7 +18,7 @@ describe('DocumentContextService', () => {
           content: 'const x = 1;',
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.documentContext.documentTransition).toBe('opened');
         expect(result.documentContext.filePath).toBe('/test/file.ts');
@@ -34,10 +34,10 @@ describe('DocumentContextService', () => {
         };
 
         // First message - opened
-        service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         // Second message - same content
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.documentContext.documentTransition).toBe('none');
         // Content should be omitted when nothing changed - AI already has the context
@@ -61,10 +61,10 @@ describe('DocumentContextService', () => {
         };
 
         // First message - opened
-        service.prepareContext(rawContext1, 'session-1', 'claude', undefined);
+        service.prepareContext(rawContext1, 'session-1', 'alran-code', undefined);
 
         // Second message - modified
-        const result = service.prepareContext(rawContext2, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext2, 'session-1', 'alran-code', undefined);
 
         expect(result.documentContext.documentTransition).toBe('modified');
       });
@@ -83,10 +83,10 @@ describe('DocumentContextService', () => {
         };
 
         // First message - opened file1
-        service.prepareContext(rawContext1, 'session-1', 'claude', undefined);
+        service.prepareContext(rawContext1, 'session-1', 'alran-code', undefined);
 
         // Second message - switched to file2
-        const result = service.prepareContext(rawContext2, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext2, 'session-1', 'alran-code', undefined);
 
         expect(result.documentContext.documentTransition).toBe('switched');
         expect(result.documentContext.previousFilePath).toBe('/test/file1.ts');
@@ -101,10 +101,10 @@ describe('DocumentContextService', () => {
         };
 
         // First message - opened
-        service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         // Second message - no file
-        const result = service.prepareContext(undefined, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(undefined, 'session-1', 'alran-code', undefined);
 
         expect(result.documentContext.documentTransition).toBe('closed');
         expect(result.documentContext.previousFilePath).toBe('/test/file.ts');
@@ -112,27 +112,7 @@ describe('DocumentContextService', () => {
     });
 
     describe('content vs diff decision', () => {
-      it('sends full content for non-claude-code providers', () => {
-        const rawContext1: RawDocumentContext = {
-          filePath: '/test/file.ts',
-          fileType: 'typescript',
-          content: 'const x = 1;',
-        };
-
-        const rawContext2: RawDocumentContext = {
-          filePath: '/test/file.ts',
-          fileType: 'typescript',
-          content: 'const x = 2;',
-        };
-
-        service.prepareContext(rawContext1, 'session-1', 'claude', undefined);
-        const result = service.prepareContext(rawContext2, 'session-1', 'claude', undefined);
-
-        expect(result.documentContext.content).toBe('const x = 2;');
-        expect(result.documentContext.documentDiff).toBeUndefined();
-      });
-
-      it('sends diff instead of content for claude-code on modified transition', () => {
+      it('sends diff instead of content for Alran Code on modified transition', () => {
         // Use a larger file so the diff is smaller than the full content
         const largeContent1 = `// This is a test file with lots of content
 function test1() {
@@ -202,8 +182,8 @@ function test6() {
           content: largeContent2,
         };
 
-        service.prepareContext(rawContext1, 'session-1', 'claude-code', undefined);
-        const result = service.prepareContext(rawContext2, 'session-1', 'claude-code', undefined);
+        service.prepareContext(rawContext1, 'session-1', 'alran-code', undefined);
+        const result = service.prepareContext(rawContext2, 'session-1', 'alran-code', undefined);
 
         expect(result.documentContext.documentTransition).toBe('modified');
         expect(result.documentContext.content).toBeUndefined();
@@ -212,21 +192,21 @@ function test6() {
         expect(result.documentContext.documentDiff).toContain('+const x = 2;');
       });
 
-      it('sends full content for claude-code on opened transition', () => {
+      it('sends full content for Alran Code on opened transition', () => {
         const rawContext: RawDocumentContext = {
           filePath: '/test/file.ts',
           fileType: 'typescript',
           content: 'const x = 1;',
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude-code', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.documentContext.documentTransition).toBe('opened');
         expect(result.documentContext.content).toBe('const x = 1;');
         expect(result.documentContext.documentDiff).toBeUndefined();
       });
 
-      it('truncates content to 2000 characters for claude-code', () => {
+      it('truncates content to 2000 characters for Alran Code', () => {
         // Create content longer than 2000 characters
         const longContent = 'x'.repeat(3000);
 
@@ -236,29 +216,13 @@ function test6() {
           content: longContent,
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude-code', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.documentContext.content).toHaveLength(2000);
         expect(result.documentContext.contentTruncated).toBe(true);
       });
 
-      it('does not truncate content for chat providers', () => {
-        // Create content longer than 2000 characters
-        const longContent = 'x'.repeat(3000);
-
-        const rawContext: RawDocumentContext = {
-          filePath: '/test/file.ts',
-          fileType: 'typescript',
-          content: longContent,
-        };
-
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
-
-        expect(result.documentContext.content).toHaveLength(3000);
-        expect(result.documentContext.contentTruncated).toBeUndefined();
-      });
-
-      it('does not truncate content under 2000 characters for claude-code', () => {
+      it('does not truncate content under 2000 characters for Alran Code', () => {
         const shortContent = 'const x = 1;';
 
         const rawContext: RawDocumentContext = {
@@ -267,13 +231,13 @@ function test6() {
           content: shortContent,
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude-code', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.documentContext.content).toBe(shortContent);
         expect(result.documentContext.contentTruncated).toBeUndefined();
       });
 
-      it('includes truncation notice in document context prompt for chat providers', () => {
+      it('excludes content entirely for Alran Code (no truncation notice needed)', () => {
         const longContent = 'x'.repeat(3000);
 
         const rawContext: RawDocumentContext = {
@@ -282,25 +246,9 @@ function test6() {
           content: longContent,
         };
 
-        // Use a chat provider (like 'claude') which includes content in the prompt
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined, { truncateContent: true });
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
-        expect(result.userMessageAdditions.documentContextPrompt).toContain('Content truncated to first 2000 characters');
-        expect(result.userMessageAdditions.documentContextPrompt).toContain('Use the Read tool to see the full file');
-      });
-
-      it('excludes content entirely for claude-code (no truncation notice needed)', () => {
-        const longContent = 'x'.repeat(3000);
-
-        const rawContext: RawDocumentContext = {
-          filePath: '/test/file.ts',
-          fileType: 'typescript',
-          content: longContent,
-        };
-
-        const result = service.prepareContext(rawContext, 'session-1', 'claude-code', undefined);
-
-        // claude-code should not get DOCUMENT_CONTENT at all
+        // Alran Code should not get DOCUMENT_CONTENT at all
         expect(result.userMessageAdditions.documentContextPrompt).not.toContain('<DOCUMENT_CONTENT>');
         expect(result.userMessageAdditions.documentContextPrompt).not.toContain('Content truncated');
       });
@@ -316,7 +264,7 @@ function test6() {
           textSelectionTimestamp: 123456,  // Timestamp is separate
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.documentContext.textSelection).toBe('const x');
       });
@@ -333,7 +281,7 @@ function test6() {
           },
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         // textSelection is now just the text string
         expect(result.documentContext.textSelection).toBe('const x');
@@ -351,7 +299,7 @@ function test6() {
           },
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.documentContext.textSelection).toBe('const x');
       });
@@ -365,7 +313,7 @@ function test6() {
           textSelectionTimestamp: 123456,
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.documentContext.textSelection).toBe('const x');
       });
@@ -377,7 +325,7 @@ function test6() {
           content: 'const x = 1;',
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.documentContext.textSelection).toBeUndefined();
       });
@@ -391,7 +339,7 @@ function test6() {
           content: 'const x = 1;',
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', {
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', {
           enteringPlanMode: true,
           planFilePath: '/plans/test-plan.md',
         });
@@ -401,34 +349,18 @@ function test6() {
         expect((result.userMessageAdditions as any).planModeDeactivation).toBeUndefined();
       });
 
-      it('builds document context prompt with file path and content', () => {
+      it('excludes DOCUMENT_CONTENT for Alran Code sessions', () => {
         const rawContext: RawDocumentContext = {
           filePath: '/test/file.ts',
           fileType: 'typescript',
           content: 'const x = 1;',
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.userMessageAdditions.documentContextPrompt).toBeDefined();
         expect(result.userMessageAdditions.documentContextPrompt).toContain('<ACTIVE_DOCUMENT>/test/file.ts</ACTIVE_DOCUMENT>');
-        expect(result.userMessageAdditions.documentContextPrompt).toContain('<DOCUMENT_CONTENT>');
-        expect(result.userMessageAdditions.documentContextPrompt).toContain('const x = 1;');
-        expect(result.userMessageAdditions.documentContextPrompt).toContain('</DOCUMENT_CONTENT>');
-      });
-
-      it('excludes DOCUMENT_CONTENT for claude-code sessions', () => {
-        const rawContext: RawDocumentContext = {
-          filePath: '/test/file.ts',
-          fileType: 'typescript',
-          content: 'const x = 1;',
-        };
-
-        const result = service.prepareContext(rawContext, 'session-1', 'claude-code', undefined);
-
-        expect(result.userMessageAdditions.documentContextPrompt).toBeDefined();
-        expect(result.userMessageAdditions.documentContextPrompt).toContain('<ACTIVE_DOCUMENT>/test/file.ts</ACTIVE_DOCUMENT>');
-        // Should NOT include DOCUMENT_CONTENT for claude-code (it has file system access)
+        // Should NOT include DOCUMENT_CONTENT for Alran Code (it has file system access)
         expect(result.userMessageAdditions.documentContextPrompt).not.toContain('<DOCUMENT_CONTENT>');
         expect(result.userMessageAdditions.documentContextPrompt).not.toContain('const x = 1;');
       });
@@ -450,7 +382,7 @@ function test6() {
         const result = service.prepareContext(
           rawContext,
           'session-pr',
-          'claude-code',
+          'alran-code',
           undefined,
         );
         const prompt = result.userMessageAdditions.documentContextPrompt ?? '';
@@ -478,7 +410,7 @@ function test6() {
             content: 'const x = 1;',
           },
           'session-file-to-pr',
-          'claude-code',
+          'alran-code',
           undefined,
         );
 
@@ -496,7 +428,7 @@ function test6() {
             ],
           },
           'session-file-to-pr',
-          'claude-code',
+          'alran-code',
           undefined,
         );
         const prompt = result.userMessageAdditions.documentContextPrompt ?? '';
@@ -517,7 +449,7 @@ function test6() {
         const result = service.prepareContext(
           rawContext,
           'session-extension-panel',
-          'claude-code',
+          'alran-code',
           undefined,
         );
         const prompt = result.userMessageAdditions.documentContextPrompt ?? '';
@@ -537,12 +469,11 @@ function test6() {
           content: 'const x = 1;',
         };
 
-        const result = service.prepareContext(rawContext, 'session-plain-regression', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-plain-regression', 'alran-code', undefined);
 
         expect(result.userMessageAdditions.documentContextPrompt).toBe(
           'The user is currently looking at this document. They are not necessarily asking you about this document, but they may be. Use your best judgement to decide if they are making a general request or asking specifically about this document.\n'
           + '<ACTIVE_DOCUMENT>/test/file.ts</ACTIVE_DOCUMENT>\n'
-          + '\n<DOCUMENT_CONTENT>\nconst x = 1;\n</DOCUMENT_CONTENT>\n'
           + '\nWhen the user says "this file", "this document", or "here", they mean "/test/file.ts", not any other files in context.\n',
         );
       });
@@ -557,7 +488,7 @@ function test6() {
         const result = service.prepareContext(
           rawContext,
           'session-collab-regression',
-          'claude-code',
+          'alran-code',
           undefined,
         );
         const prompt = result.userMessageAdditions.documentContextPrompt ?? '';
@@ -576,7 +507,7 @@ function test6() {
 
       it('points an agent on a wiki page at /wiki:update only when the wiki skills are on', () => {
         const prompt = (filePath: string, fileType: string, wikiSkillAvailable: boolean) =>
-          service.prepareContext({ filePath, fileType, content: '' }, `wiki-${filePath}-${wikiSkillAvailable}`, 'claude-code', undefined, { wikiSkillAvailable })
+          service.prepareContext({ filePath, fileType, content: '' }, `wiki-${filePath}-${wikiSkillAvailable}`, 'alran-code', undefined, { wikiSkillAvailable })
             .userMessageAdditions.documentContextPrompt ?? '';
         for (const [uri, fileType] of [
           ['collab://org:o:doc:d', 'collab-markdown'],
@@ -598,7 +529,7 @@ function test6() {
           cursorPosition: { line: 5, column: 10 },
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.userMessageAdditions.documentContextPrompt).toContain('Cursor: Line 5, Column 10');
       });
@@ -611,7 +542,7 @@ function test6() {
           textSelection: 'const x',
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.userMessageAdditions.documentContextPrompt).toContain('<SELECTED_TEXT>');
         expect(result.userMessageAdditions.documentContextPrompt).toContain('const x');
@@ -627,7 +558,7 @@ function test6() {
           textSelectionTimestamp: Date.now() - 120000, // 2 minutes ago
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.userMessageAdditions.documentContextPrompt).toContain('selection was made over a minute ago');
       });
@@ -660,8 +591,8 @@ function test6() {
           content: largeContent2,
         };
 
-        service.prepareContext(rawContext1, 'session-1', 'claude-code', undefined);
-        const result = service.prepareContext(rawContext2, 'session-1', 'claude-code', undefined);
+        service.prepareContext(rawContext1, 'session-1', 'alran-code', undefined);
+        const result = service.prepareContext(rawContext2, 'session-1', 'alran-code', undefined);
 
         expect(result.userMessageAdditions.documentContextPrompt).toContain('<DOCUMENT_DIFF>');
         expect(result.userMessageAdditions.documentContextPrompt).toContain('-const x = 1;');
@@ -675,8 +606,8 @@ function test6() {
           content: 'const x = 1;',
         };
 
-        service.prepareContext(rawContext, 'session-1', 'claude', undefined);
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.userMessageAdditions.documentContextPrompt).toContain('Document content unchanged');
       });
@@ -687,8 +618,8 @@ function test6() {
           content: 'const x = 1;',
         };
 
-        service.prepareContext(rawContext, 'session-1', 'claude', undefined);
-        const result = service.prepareContext(undefined, 'session-1', 'claude', undefined);
+        service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
+        const result = service.prepareContext(undefined, 'session-1', 'alran-code', undefined);
 
         expect(result.userMessageAdditions.documentContextPrompt).toContain('closed the document');
         expect(result.userMessageAdditions.documentContextPrompt).toContain('/test/file.ts');
@@ -705,8 +636,8 @@ function test6() {
           content: 'const y = 2;',
         };
 
-        service.prepareContext(rawContext1, 'session-1', 'claude', undefined);
-        const result = service.prepareContext(rawContext2, 'session-1', 'claude', undefined);
+        service.prepareContext(rawContext1, 'session-1', 'alran-code', undefined);
+        const result = service.prepareContext(rawContext2, 'session-1', 'alran-code', undefined);
 
         expect(result.userMessageAdditions.documentContextPrompt).toContain('switched from');
         expect(result.userMessageAdditions.documentContextPrompt).toContain('/test/file1.ts');
@@ -725,7 +656,7 @@ function test6() {
           },
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.userMessageAdditions.documentContextPrompt).toContain('<SELECTED_MOCKUP_ELEMENT>');
         expect(result.userMessageAdditions.documentContextPrompt).toContain('Tag: <button>');
@@ -741,7 +672,7 @@ function test6() {
           mockupDrawing: 'data:image/png;base64,iVBORw0KGgoAAAANS...',  // Data URL indicates annotation exists
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.userMessageAdditions.documentContextPrompt).toContain('drawn annotations');
         expect(result.userMessageAdditions.documentContextPrompt).toContain('capture_editor_screenshot');
@@ -755,7 +686,7 @@ function test6() {
           content: 'const x = 1;',
         };
 
-        const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
         expect(result.userMessageAdditions.editingInstructions).toBeDefined();
         expect(result.userMessageAdditions.editingInstructions).toContain('<OPEN_FILE_INSTRUCTIONS>');
@@ -771,16 +702,16 @@ function test6() {
         };
 
         // First message
-        const result1 = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result1 = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
         expect(result1.userMessageAdditions.editingInstructions).toBeDefined();
 
         // Second message
-        const result2 = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result2 = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
         expect(result2.userMessageAdditions.editingInstructions).toBeUndefined();
       });
 
       it('does not add editing instructions when no document is open', () => {
-        const result = service.prepareContext(undefined, 'session-1', 'claude', undefined);
+        const result = service.prepareContext(undefined, 'session-1', 'alran-code', undefined);
 
         expect(result.userMessageAdditions.editingInstructions).toBeUndefined();
       });
@@ -792,15 +723,15 @@ function test6() {
         };
 
         // Session 1 - first message
-        const result1 = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result1 = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
         expect(result1.userMessageAdditions.editingInstructions).toBeDefined();
 
         // Session 2 - first message (should also get instructions)
-        const result2 = service.prepareContext(rawContext, 'session-2', 'claude', undefined);
+        const result2 = service.prepareContext(rawContext, 'session-2', 'alran-code', undefined);
         expect(result2.userMessageAdditions.editingInstructions).toBeDefined();
 
         // Session 1 - second message (no instructions)
-        const result3 = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+        const result3 = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
         expect(result3.userMessageAdditions.editingInstructions).toBeUndefined();
       });
     });
@@ -821,15 +752,15 @@ function test6() {
       };
 
       // Session 1
-      const result1a = service.prepareContext(rawContext1, 'session-1', 'claude', undefined);
+      const result1a = service.prepareContext(rawContext1, 'session-1', 'alran-code', undefined);
       expect(result1a.documentContext.documentTransition).toBe('opened');
 
       // Session 2
-      const result2a = service.prepareContext(rawContext2, 'session-2', 'claude', undefined);
+      const result2a = service.prepareContext(rawContext2, 'session-2', 'alran-code', undefined);
       expect(result2a.documentContext.documentTransition).toBe('opened');
 
       // Session 1 again - should remember state
-      const result1b = service.prepareContext(rawContext1, 'session-1', 'claude', undefined);
+      const result1b = service.prepareContext(rawContext1, 'session-1', 'alran-code', undefined);
       expect(result1b.documentContext.documentTransition).toBe('none');
     });
 
@@ -840,14 +771,14 @@ function test6() {
         content: 'const x = 1;',
       };
 
-      service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+      service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
       expect(service.getSessionState('session-1')).toBeDefined();
 
       service.clearSessionState('session-1');
       expect(service.getSessionState('session-1')).toBeUndefined();
 
       // Next message should be "opened" again
-      const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+      const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
       expect(result.documentContext.documentTransition).toBe('opened');
     });
 
@@ -858,10 +789,10 @@ function test6() {
         content: 'const x = 1;',
       };
 
-      service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+      service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
       expect(service.getSessionState('session-1')).toBeDefined();
 
-      service.prepareContext(undefined, 'session-1', 'claude', undefined);
+      service.prepareContext(undefined, 'session-1', 'alran-code', undefined);
       expect(service.getSessionState('session-1')).toBeUndefined();
     });
 
@@ -872,7 +803,7 @@ function test6() {
         content: 'const x = 1;',
       };
 
-      service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+      service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
       const state = service.getSessionState('session-1');
       expect(state).toBeDefined();
@@ -895,7 +826,7 @@ function test6() {
         content: 'const x = 1;',
       };
 
-      service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+      service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
       // Wait for async callback
       await new Promise(resolve => setTimeout(resolve, 10));
@@ -920,8 +851,8 @@ function test6() {
         content: 'const x = 1;',
       };
 
-      service.prepareContext(rawContext, 'session-1', 'claude', undefined);
-      service.prepareContext(undefined, 'session-1', 'claude', undefined);
+      service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
+      service.prepareContext(undefined, 'session-1', 'alran-code', undefined);
 
       // Wait for async callbacks
       await new Promise(resolve => setTimeout(resolve, 10));
@@ -946,7 +877,7 @@ function test6() {
 
       // We need the actual hash - let's first compute it
       service.clearSessionState('session-1');
-      const firstResult = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+      const firstResult = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
       const actualHash = service.getSessionState('session-1')?.contentHash;
 
       // Now test with correct hash
@@ -956,7 +887,7 @@ function test6() {
         contentHash: actualHash!,
       });
 
-      const result = service.prepareContext(rawContext, 'session-1', 'claude', undefined);
+      const result = service.prepareContext(rawContext, 'session-1', 'alran-code', undefined);
 
       // Should detect content is unchanged since hash matches
       expect(result.documentContext.documentTransition).toBe('none');
@@ -969,7 +900,7 @@ function test6() {
         fileType: 'typescript',
         content: 'const x = 1;',
       };
-      service.prepareContext(originalContext, 'temp-session', 'claude', undefined);
+      service.prepareContext(originalContext, 'temp-session', 'alran-code', undefined);
       const originalHash = service.getSessionState('temp-session')?.contentHash;
 
       // Simulate app restart with persisted hash (but no content)
@@ -985,7 +916,7 @@ function test6() {
         content: 'const x = 999;',
       };
 
-      const result = service.prepareContext(modifiedContext, 'session-1', 'claude', undefined);
+      const result = service.prepareContext(modifiedContext, 'session-1', 'alran-code', undefined);
 
       // Should detect modification but cannot provide diff (no previous content)
       expect(result.documentContext.documentTransition).toBe('modified');
@@ -1007,7 +938,7 @@ function test6() {
         ],
       };
 
-      const result = service.prepareContext(rawContext, 'session-items', 'claude', undefined);
+      const result = service.prepareContext(rawContext, 'session-items', 'alran-code', undefined);
       const prompt = result.userMessageAdditions.documentContextPrompt ?? '';
 
       expect(prompt).toContain('<SELECTED_ITEMS>');
@@ -1029,7 +960,7 @@ function test6() {
         ],
       };
 
-      const result = service.prepareContext(rawContext, 'session-data', 'claude', undefined);
+      const result = service.prepareContext(rawContext, 'session-data', 'alran-code', undefined);
       const prompt = result.userMessageAdditions.documentContextPrompt ?? '';
 
       // R12 opted in -> data present; C3 did not -> data omitted
@@ -1053,7 +984,7 @@ function test6() {
         ],
       };
 
-      const result = service.prepareContext(rawContext, 'session-unsafe', 'claude', undefined);
+      const result = service.prepareContext(rawContext, 'session-unsafe', 'alran-code', undefined);
       const prompt = result.userMessageAdditions.documentContextPrompt ?? '';
 
       expect(prompt).toContain('label="Text &quot;quoted&quot; &lt;node&gt;"');
@@ -1068,7 +999,7 @@ function test6() {
         content: 'const x = 1;',
       };
 
-      const result = service.prepareContext(rawContext, 'session-empty', 'claude', undefined);
+      const result = service.prepareContext(rawContext, 'session-empty', 'alran-code', undefined);
       const prompt = result.userMessageAdditions.documentContextPrompt ?? '';
 
       expect(prompt).not.toContain('<SELECTED_ITEMS>');

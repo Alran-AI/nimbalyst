@@ -135,22 +135,12 @@ export interface MCPServerConfig {
 
 /** Provider IDs for enabledForProviders field */
 export const MCP_PROVIDER_IDS = {
-  CLAUDE_AGENT: 'claude-agent',
-  CODEX: 'codex',
-  COPILOT: 'copilot',
-  GROK: 'grok',
-  CURSOR: 'cursor',
+  ALRAN_CODE: 'alran-code',
 } as const;
 
 export type MCPProviderId = typeof MCP_PROVIDER_IDS[keyof typeof MCP_PROVIDER_IDS];
 
-export const ALL_MCP_PROVIDER_IDS: MCPProviderId[] = [
-  MCP_PROVIDER_IDS.CLAUDE_AGENT,
-  MCP_PROVIDER_IDS.CODEX,
-  MCP_PROVIDER_IDS.COPILOT,
-  MCP_PROVIDER_IDS.GROK,
-  MCP_PROVIDER_IDS.CURSOR,
-];
+export const ALL_MCP_PROVIDER_IDS: MCPProviderId[] = [MCP_PROVIDER_IDS.ALRAN_CODE];
 
 /**
  * Determine if an MCP server is enabled for a given provider.

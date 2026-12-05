@@ -573,27 +573,10 @@ export function resolveClaudeCodeParentContextWindow(
 export const CLAUDE_CODE_SAFE_FALLBACK_MODEL = 'claude-code:opus' as const;
 
 export const DEFAULT_MODELS = {
-  claude: 'claude:claude-opus-5-5',
-  openai: 'openai:gpt-6.1-sol',
-  // Plain `opus` (not `opus-1m`): a plan-gated auto-upgrade gives Max/Team/
-  // Enterprise 1M on the plain alias, while an explicit `[1m]` would spend usage
-  // credits on Pro. The default must not opt anyone into that — see
-  // CLAUDE_CODE_SAFE_FALLBACK_MODEL.
-  'claude-code': 'claude-code:opus',
-  'claude-code-cli': 'claude-code-cli:opus',
-  'openai-codex': 'openai-codex:gpt-6.2-sol',
-  // The deprecated ACP transport runs an older codex build with no GPT-6
-  // catalog entries, so it stays on GPT-5.6.
-  'openai-codex-acp': 'openai-codex-acp:gpt-5.6-sol',
-  lmstudio: 'lmstudio:local-model',
-  opencode: 'opencode:anthropic/claude-sonnet-4-5',
-  'copilot-cli': 'copilot-cli:default',
-  // Both catalogs are discovered from the CLI (`grok models`,
-  // `cursor-agent --list-models`) rather than curated here — a hand-maintained
-  // list is what hid newly released models in NIM-1486. These are only the
-  // fallbacks used when the CLI cannot be reached.
-  'grok-build': 'grok-build:grok-4.6',
-  'cursor-agent': 'cursor-agent:auto',
+  // Not a value Alran Code offers, so the protocol leaves the model the member
+  // configured in Alran Code in place. Real choices are `alran-code:<value>`
+  // ids from Alran Code's own model config option.
+  'alran-code': 'alran-code:default',
 };
 
 /**

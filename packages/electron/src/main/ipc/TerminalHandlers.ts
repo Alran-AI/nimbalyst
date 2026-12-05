@@ -1,0 +1,554 @@
+/**
+ * TerminalHandlers - IPC handlers for terminal operations
+ *
+ * Provides the bridge between renderer process and TerminalSessionManager.
+ * Terminals are stored in a dedicated terminal store (not the AI sessions database).
+ */
+
+import { BrowserWindow } from 'electron';
+import { getTerminalSessionManager } from '../services/TerminalSessionManager';
+import { getEnhancedPath } from '../services/shellEnvironment';
+import {
+  installBackendTerminalsHost,
+  stopAllBackendTerminals,
+  stopCommandTerminalForTabClose,
+  withLiveCommandTerminalStatus,
+} from '../extensions/backendTerminals';
+import type { ChatAttachment } from '@alran/runtime/ai/server/types';
+import { ShellDetector } from '../services/ShellDetector';
+import { safeHandle } from '../utils/ipcRegistry';
+import { ulid } from 'ulid';
+import {
+  createTerminalInstance,
+  deleteTerminalInstance,
+  getTerminalInstance,
+  insertTerminalInstance,
+  listTerminals,
+  setActiveTerminal,
+  getActiveTerminalId,
+  setTabOrder,
+  getWorkspaceTerminalState,
+  getTerminalPanelState,
+  updateTerminalPanelState,
+  setTerminalPanelVisible,
+  setTerminalPanelHeight,
+  updateTerminalInstance,
+  type TerminalInstance,
+} from '../utils/terminalStore';
+import { getDatabase } from '../database/initialize';
+import { createWorktreeStore } from '../services/WorktreeStore';
+
+// Track if handlers are registered
+let handlersRegistered = false;
+
+/**
+ * Fetch worktree display name from the database
+ * Returns displayName if available, otherwise falls back to branch name
+ */
+async function fetchWorktreeName(worktreeId: string): Promise<string | undefined> {
+  try {
+    const db = getDatabase();
+    if (db) {
+      const worktreeStore = createWorktreeStore(db);
+      const worktree = await worktreeStore.get(worktreeId);
+      if (worktree) {
+        if (worktree.displayName) {
+          return worktree.displayName;
+        }
+        // Strip 'worktree/' prefix from branch name if present
+        const branch = worktree.branch;
+        return branch.startsWith('worktree/') ? branch.slice('worktree/'.length) : branch;
+      }
+    }
+  } catch (err) {
+    console.warn('[TerminalHandlers] Failed to fetch worktree name:', err);
+  }
+  return undefined;
+}
+
+export function registerTerminalHandlers(): void {
+  if (handlersRegistered) {
+    console.log('[TerminalHandlers] Handlers already registered, skipping');
+    return;
+  }
+
+  handlersRegistered = true;
+  const manager = getTerminalSessionManager();
+
+  // Command terminals that extension backend modules start
+  // (`ctx.services.terminals`) run on this same manager and tab store.
+  installBackendTerminalsHost({
+    manager,
+    store: {
+      getWorkspaceTerminalState,
+      insertTerminalInstance,
+      updateTerminalInstance,
+      deleteTerminalInstance,
+      setActiveTerminal,
+    },
+    baseEnv: () => ({
+      ...process.env,
+      PATH: getEnhancedPath(),
+      TERM: 'xterm-256color',
+      COLORTERM: 'truecolor',
+      LANG: process.env.LANG || 'en_US.UTF-8',
+    }),
+    broadcast: (channel, payload) => {
+      for (const window of BrowserWindow.getAllWindows()) {
+        if (!window.isDestroyed()) window.webContents.send(channel, payload);
+      }
+    },
+  });
+
+  /**
+   * Create a new terminal
+   * Creates both the store entry and the PTY process
+   */
+  safeHandle(
+    'terminal:create',
+    async (
+      _event,
+      payload: {
+        workspacePath: string;
+        cwd?: string;
+        worktreeId?: string;
+        title?: string;
+        source?: 'panel' | 'worktree';
+      }
+    ) => {
+      try {
+        const terminalId = ulid();
+        const terminalCwd = payload.cwd || payload.workspacePath;
+        const now = Date.now();
+
+        // Create PTY process first to get shell info
+        await manager.createTerminal(terminalId, {
+          cwd: terminalCwd,
+          workspacePath: payload.workspacePath,
+        });
+
+        const terminalInfo = manager.getTerminalInfo(terminalId);
+
+        // Fetch worktree name if worktreeId is provided
+        const worktreeName = payload.worktreeId ? await fetchWorktreeName(payload.worktreeId) : undefined;
+
+        // Create terminal instance in store
+        const instance: TerminalInstance = {
+          id: terminalId,
+          title: payload.title || 'Terminal',
+          shellName: terminalInfo?.shell.name || 'unknown',
+          shellPath: terminalInfo?.shell.path || '',
+          cwd: terminalInfo?.cwd || terminalCwd,
+          worktreeId: payload.worktreeId,
+          worktreeName,
+          createdAt: now,
+          lastActiveAt: now,
+          historyFile: terminalInfo?.historyFile,
+          cols: terminalInfo?.cols,
+          rows: terminalInfo?.rows,
+        };
+
+        createTerminalInstance(payload.workspacePath, instance);
+
+        console.log(`[TerminalHandlers] Created terminal ${terminalId}`);
+
+        // Track terminal creation
+
+        return {
+          success: true,
+          terminalId,
+          shell: terminalInfo?.shell,
+          instance,
+        };
+      } catch (error) {
+        console.error('[TerminalHandlers] Error creating terminal:', error);
+        return { success: false, error: String(error) };
+      }
+    }
+  );
+
+  safeHandle('terminal:get-available-shells', async () => {
+    return ShellDetector.getAvailableShells();
+  });
+
+  /**
+   * Legacy handler for backward compatibility
+   * @deprecated Use terminal:create instead
+   */
+  safeHandle(
+    'terminal:create-session',
+    async (
+      _event,
+      payload: {
+        workspacePath: string;
+        cwd?: string;
+        worktreeId?: string;
+        worktreePath?: string;
+      }
+    ) => {
+      // Redirect to new handler
+      const terminalId = ulid();
+      const terminalCwd = payload.worktreePath || payload.cwd || payload.workspacePath;
+      const now = Date.now();
+
+      try {
+        await manager.createTerminal(terminalId, {
+          cwd: terminalCwd,
+          workspacePath: payload.workspacePath,
+        });
+
+        const terminalInfo = manager.getTerminalInfo(terminalId);
+
+        // Fetch worktree name if worktreeId is provided
+        const worktreeName = payload.worktreeId ? await fetchWorktreeName(payload.worktreeId) : undefined;
+
+        // Create terminal instance in store
+        const instance: TerminalInstance = {
+          id: terminalId,
+          title: 'Terminal',
+          shellName: terminalInfo?.shell.name || 'unknown',
+          shellPath: terminalInfo?.shell.path || '',
+          cwd: terminalInfo?.cwd || terminalCwd,
+          worktreeId: payload.worktreeId,
+          worktreeName,
+          createdAt: now,
+          lastActiveAt: now,
+          historyFile: terminalInfo?.historyFile,
+          cols: terminalInfo?.cols,
+          rows: terminalInfo?.rows,
+        };
+
+        createTerminalInstance(payload.workspacePath, instance);
+
+        console.log(`[TerminalHandlers] Created terminal session ${terminalId} (legacy)`);
+
+
+        return {
+          success: true,
+          sessionId: terminalId,
+          shell: terminalInfo?.shell,
+        };
+      } catch (error) {
+        console.error('[TerminalHandlers] Error creating terminal session:', error);
+        return { success: false, error: String(error) };
+      }
+    }
+  );
+
+  /**
+   * Initialize PTY for an existing terminal
+   * Used when reopening a terminal tab
+   */
+  safeHandle(
+    'terminal:initialize',
+    async (
+      _event,
+      terminalId: string,
+      options: {
+        workspacePath: string;
+        cwd?: string;
+        cols?: number;
+        rows?: number;
+      }
+      ) => {
+      try {
+        // A command terminal shows one command an extension started. Its tab
+        // never gets an interactive shell: when the command is not running
+        // the tab only replays its saved output.
+        if (getTerminalInstance(options.workspacePath, terminalId)?.kind === 'command') {
+          const active = manager.isTerminalActive(terminalId);
+          if (active && options.cols && options.rows) {
+            manager.resizeTerminal(terminalId, options.cols, options.rows);
+          }
+          return { success: true, alreadyActive: true, commandRunning: active };
+        }
+
+        // Check if already active
+        if (manager.isTerminalActive(terminalId)) {
+          if (options.cols && options.rows) {
+            manager.resizeTerminal(terminalId, options.cols, options.rows);
+          }
+          const updates: Partial<Omit<TerminalInstance, 'id'>> = {
+            lastActiveAt: Date.now(),
+          };
+          if (options.cols !== undefined) updates.cols = options.cols;
+          if (options.rows !== undefined) updates.rows = options.rows;
+          updateTerminalInstance(options.workspacePath, terminalId, updates);
+          return { success: true, alreadyActive: true };
+        }
+
+        // Create PTY process with workspace context
+        await manager.createTerminal(terminalId, {
+          ...options,
+          workspacePath: options.workspacePath,
+        });
+
+        // Update last active timestamp
+        updateTerminalInstance(options.workspacePath, terminalId, {
+          lastActiveAt: Date.now(),
+        });
+
+        return { success: true };
+      } catch (error) {
+        console.error('[TerminalHandlers] Error initializing terminal:', error);
+        return { success: false, error: String(error) };
+      }
+    }
+  );
+
+  /**
+   * Check if a terminal is active
+   */
+  safeHandle('terminal:is-active', async (_event, sessionId: string) => {
+    return manager.isTerminalActive(sessionId);
+  });
+
+  /**
+   * Write data to a terminal (user input)
+   */
+  safeHandle('terminal:write', async (_event, sessionId: string, data: string) => {
+    manager.writeToTerminal(sessionId, data);
+    return { success: true };
+  });
+
+  /**
+   * Resize a terminal
+   */
+  safeHandle('terminal:resize', async (_event, sessionId: string, cols: number, rows: number) => {
+    manager.resizeTerminal(sessionId, cols, rows);
+    return { success: true };
+  });
+
+  safeHandle(
+    'terminal:update-render-state',
+    async (
+      _event,
+      sessionId: string,
+      updates: {
+        workspacePath?: string;
+        cols?: number;
+        rows?: number;
+        cursorX?: number;
+        cursorY?: number;
+        screenLines?: string[];
+      }
+    ) => {
+      manager.updateTerminalRenderState(sessionId, updates);
+      return { success: true };
+    }
+  );
+
+  /**
+   * Get scrollback buffer for restoration
+   */
+  safeHandle('terminal:get-scrollback', async (_event, sessionId: string) => {
+    if (!sessionId || typeof sessionId !== 'string') {
+      throw new Error('sessionId is required and must be a string');
+    }
+
+    const inMemory = manager.getScrollbackBuffer(sessionId);
+    if (inMemory !== null) {
+      return inMemory;
+    }
+    return await manager.getStoredScrollback(sessionId);
+  });
+
+  safeHandle(
+    'terminal:get-restore-snapshot',
+    async (_event, workspacePath: string, sessionId: string) => {
+      if (!sessionId || typeof sessionId !== 'string') {
+        throw new Error('sessionId is required and must be a string');
+      }
+      if (!workspacePath || typeof workspacePath !== 'string') {
+        throw new Error('workspacePath is required and must be a string');
+      }
+      return await manager.getRestoreSnapshot(sessionId, workspacePath);
+    }
+  );
+
+  /**
+   * Clear scrollback buffer (used when scrollback is corrupted)
+   */
+  safeHandle('terminal:clear-scrollback', async (_event, sessionId: string) => {
+    if (!sessionId || typeof sessionId !== 'string') {
+      throw new Error('sessionId is required and must be a string');
+    }
+    await manager.clearScrollback(sessionId);
+    return { success: true };
+  });
+
+  /**
+   * Destroy a terminal
+   */
+  safeHandle('terminal:destroy', async (_event, sessionId: string) => {
+    await manager.destroyTerminal(sessionId);
+    return { success: true };
+  });
+
+  /**
+   * Get terminal info (PTY info)
+   */
+  safeHandle('terminal:get-info', async (_event, terminalId: string) => {
+    return manager.getTerminalInfo(terminalId);
+  });
+
+  // =========================================================================
+  // Terminal Store Operations
+  // =========================================================================
+
+  /**
+   * List all terminals for a workspace
+   */
+  safeHandle(
+    'terminal:list',
+    async (_event, workspacePath: string) => {
+      const live = withLiveCommandTerminalStatus(getWorkspaceTerminalState(workspacePath));
+      return listTerminals(workspacePath).map((terminal) => live.terminals[terminal.id] ?? terminal);
+    }
+  );
+
+  /**
+   * Get a single terminal instance
+   */
+  safeHandle(
+    'terminal:get',
+    async (_event, workspacePath: string, terminalId: string) => {
+      return getTerminalInstance(workspacePath, terminalId);
+    }
+  );
+
+  /**
+   * Update terminal metadata (title, etc.)
+   */
+  safeHandle(
+    'terminal:update',
+    async (
+      _event,
+      workspacePath: string,
+      terminalId: string,
+      updates: Partial<Omit<TerminalInstance, 'id' | 'createdAt'>>
+    ) => {
+      const updated = updateTerminalInstance(workspacePath, terminalId, {
+        ...updates,
+        lastActiveAt: Date.now(),
+      });
+      return { success: !!updated, terminal: updated };
+    }
+  );
+
+  /**
+   * Delete a terminal (also destroys PTY if active)
+   */
+  safeHandle(
+    'terminal:delete',
+    async (_event, workspacePath: string, terminalId: string) => {
+      // Closing a command terminal's tab stops the command, process group and
+      // all, before the PTY goes away.
+      await stopCommandTerminalForTabClose(terminalId);
+      // Destroy PTY if active
+      if (manager.isTerminalActive(terminalId)) {
+        await manager.destroyTerminal(terminalId);
+      }
+      // Delete from store (also deletes scrollback file)
+      deleteTerminalInstance(workspacePath, terminalId);
+      return { success: true };
+    }
+  );
+
+  /**
+   * Set active terminal
+   */
+  safeHandle(
+    'terminal:set-active',
+    async (_event, workspacePath: string, terminalId: string | undefined) => {
+      setActiveTerminal(workspacePath, terminalId);
+      return { success: true };
+    }
+  );
+
+  /**
+   * Get active terminal ID
+   */
+  safeHandle(
+    'terminal:get-active',
+    async (_event, workspacePath: string) => {
+      return getActiveTerminalId(workspacePath);
+    }
+  );
+
+  /**
+   * Update tab order
+   */
+  safeHandle(
+    'terminal:set-tab-order',
+    async (_event, workspacePath: string, tabOrder: string[]) => {
+      setTabOrder(workspacePath, tabOrder);
+      return { success: true };
+    }
+  );
+
+  /**
+   * Get workspace terminal state (all terminals + active + tab order)
+   */
+  safeHandle(
+    'terminal:get-workspace-state',
+    async (_event, workspacePath: string) => {
+      return withLiveCommandTerminalStatus(getWorkspaceTerminalState(workspacePath));
+    }
+  );
+
+  // =========================================================================
+  // Panel State Operations
+  // =========================================================================
+
+  /**
+   * Get terminal panel state (height, visibility) for a workspace
+   */
+  safeHandle('terminal:get-panel-state', async (_event, workspacePath: string) => {
+    return getTerminalPanelState(workspacePath);
+  });
+
+  /**
+   * Update terminal panel state for a workspace
+   */
+  safeHandle(
+    'terminal:update-panel-state',
+    async (_event, workspacePath: string, updates: { panelHeight?: number; panelVisible?: boolean }) => {
+      return updateTerminalPanelState(workspacePath, updates);
+    }
+  );
+
+  /**
+   * Set panel visibility for a workspace
+   */
+  safeHandle('terminal:set-panel-visible', async (_event, workspacePath: string, visible: boolean) => {
+    setTerminalPanelVisible(workspacePath, visible);
+    return { success: true };
+  });
+
+  /**
+   * Set panel height for a workspace
+   */
+  safeHandle('terminal:set-panel-height', async (_event, workspacePath: string, height: number) => {
+    setTerminalPanelHeight(workspacePath, height);
+    return { success: true };
+  });
+
+  console.log('[TerminalHandlers] Registered');
+}
+
+/**
+ * Shutdown handler - destroy all terminals on app quit
+ */
+export async function shutdownTerminalHandlers(): Promise<void> {
+  const manager = getTerminalSessionManager();
+  // Destroying a PTY only signals its direct child. Stop extension-started
+  // commands by process group first so a dev server's children do not outlive
+  // the app holding their ports.
+  try {
+    await stopAllBackendTerminals();
+  } catch (error) {
+    console.error('[TerminalHandlers] Failed to stop extension command terminals:', error);
+  }
+  await manager.destroyAllTerminals();
+}

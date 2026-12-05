@@ -27,11 +27,11 @@ afterEach(cleanup);
 
 describe('SessionReferenceChip', () => {
   it('renders the session provider glyph instead of the generic icon', () => {
-    renderChip({ id: SESSION_ID, title: 'PR 978 contribution review', provider: 'claude-code' });
+    renderChip({ id: SESSION_ID, title: 'PR 978 contribution review', provider: 'alran-code' });
 
     const icon = document.querySelector('.session-reference-chip-icon');
-    expect(icon?.getAttribute('data-provider')).toBe('claude-code');
-    // `claude-code` is a custom brand SVG, not a material-symbols ligature.
+    expect(icon?.getAttribute('data-provider')).toBe('alran-code');
+    // `alran-code` is the Alran mark as an SVG, not a material-symbols ligature.
     expect(icon?.querySelector('svg')).toBeTruthy();
     expect(icon?.textContent).not.toContain('forum');
     screen.getByText('PR 978 contribution review');
