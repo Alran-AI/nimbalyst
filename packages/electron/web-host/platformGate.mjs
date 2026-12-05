@@ -64,11 +64,15 @@ export function createPlatformGate({ platformUrl, sessions, aiUrl = null, aiCred
   const aiUpstream = aiUrl ? new URL(aiUrl.replace(/\/+$/, '')) : null;
 
   /** Send `req` to `target` (a full URL) with `headers`, streaming both ways. */
-  function forward(req, res, target, headers) {
+  function forward(req, res, target, headers, intercept = null) {
     const via = target.protocol === 'https:' ? https : http;
     const upstreamReq = via.request(
       { protocol: target.protocol, hostname: target.hostname, port: target.port || undefined, method: req.method, path: `${target.pathname}${target.search}`, headers },
       (upstreamRes) => {
+        if (intercept?.(upstreamRes)) {
+          upstreamRes.resume();
+          return;
+        }
         const out = {};
         for (const [key, value] of Object.entries(upstreamRes.headers)) {
           if (!DROP_RESPONSE_HEADERS.has(key.toLowerCase()) && value !== undefined) out[key] = value;
@@ -127,7 +131,14 @@ export function createPlatformGate({ platformUrl, sessions, aiUrl = null, aiCred
         headers.host = aiUpstream.host;
         headers.authorization = `Bearer ${credential.token}`;
         if (credential.companyId) headers['x-ottili-company'] = credential.companyId;
-        return forward(req, res, new URL(`${aiUpstream.pathname}${aiPath}`, aiUpstream), headers);
+        return forward(req, res, new URL(`${aiUpstream.pathname}${aiPath}`, aiUpstream), headers, (upstreamRes) => {
+          // A 401 here is about the host's credential, not the member: passed through, Alran Code
+          // would tell the member to sign in again, which cannot help.
+          if (upstreamRes.statusCode !== 401) return false;
+          log(`[platform-gate] AI Platform refused the host credential (${member.subjectId}); renew the host login named by ALRAN_AI_SESSION_FILE`);
+          problem(res, 503, 'ai_host_credential_expired', 'The model access of this Alran host has ended; the host operator has to renew it');
+          return true;
+        });
       }
       if (!METHODS.has(req.method ?? '') || !allowedPlatformPath(req.url)) {
         req.resume();
