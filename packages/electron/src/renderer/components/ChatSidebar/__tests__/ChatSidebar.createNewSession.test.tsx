@@ -16,7 +16,7 @@ vi.mock('../../../store', async () => {
 vi.mock('../../../store/atoms/appSettings', async () => {
   const { atom } = await import('jotai');
   return {
-    defaultAgentModelAtom: atom('claude-code:sonnet'),
+    defaultAgentModelAtom: atom('alran-code:default'),
   };
 });
 
@@ -65,8 +65,8 @@ describe('ChatSidebar createNewSession ref action', () => {
       {
         session: {
           id: 'new-chat-session',
-          provider: 'claude-code',
-          model: 'claude-code:sonnet',
+          provider: 'alran-code',
+          model: 'alran-code:default',
           title: 'Chat',
         },
         workspaceId: '/workspace',
@@ -121,8 +121,8 @@ describe('ChatSidebar createNewSession ref action', () => {
       {
         session: {
           id: 'new-chat-session',
-          provider: 'claude-code',
-          model: 'claude-code:sonnet',
+          provider: 'alran-code',
+          model: 'alran-code:default',
           title: 'Chat with Source',
         },
         workspaceId: '/workspace',

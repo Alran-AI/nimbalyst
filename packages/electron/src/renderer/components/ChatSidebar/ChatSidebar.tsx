@@ -6,11 +6,10 @@
  * Supports resizable width and collapse/expand functionality.
  */
 
-import { isAvailableAgentProvider } from '../../utils/availableProvider';
+import { isAvailableAgentProvider, resolveNewSessionModel } from '../../utils/availableProvider';
 import React, { useRef, useEffect, useState, useCallback, forwardRef, useImperativeHandle, useMemo } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
-import { ModelIdentifier } from '@alran/runtime/ai/server/types';
 import { SessionTranscript, SessionTranscriptRef } from '../UnifiedAI/SessionTranscript';
 import { SessionDropdown } from '../AIChat/SessionDropdown';
 import type { EditorRevealPosition } from '../TabEditor/editorRevealCommand';
@@ -128,16 +127,14 @@ export const ChatSidebar = forwardRef<ChatSidebarRef, ChatSidebarProps>(({
 
   const handleNewSession = useCallback(async () => {
     const newSessionId = crypto.randomUUID();
-    // Parse provider from defaultModel using ModelIdentifier
-    const modelId = defaultModel ? ModelIdentifier.tryParse(defaultModel) : null;
-    const provider = modelId?.provider || 'alran-code';
+    const { provider, model } = resolveNewSessionModel(defaultModel);
     const result = await window.electronAPI.invoke(
       'sessions:create',
       {
         session: {
           id: newSessionId,
           provider,
-          model: defaultModel,
+          model,
           title: newSessionTitle,
         },
         workspaceId: workspacePath,
@@ -275,16 +272,14 @@ export const ChatSidebar = forwardRef<ChatSidebarRef, ChatSidebarProps>(({
 
         // No chat sessions exist - create a new one
         const newSessionId = crypto.randomUUID();
-        // Parse provider from defaultModel using ModelIdentifier
-        const modelId = defaultModel ? ModelIdentifier.tryParse(defaultModel) : null;
-        const provider = modelId?.provider || 'alran-code';
+        const { provider, model } = resolveNewSessionModel(defaultModel);
         const result = await window.electronAPI.invoke(
           'sessions:create',
           {
             session: {
               id: newSessionId,
               provider,
-              model: defaultModel,
+              model,
               title: 'New Session',
             },
             workspaceId: workspacePath,

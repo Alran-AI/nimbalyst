@@ -88,7 +88,7 @@ describe('SessionLaunchPopup', () => {
     testStore.set(selectedWorkstreamAtom('/workspace'), { type: 'session', id: 'existing-session' });
     testStore.set(windowModeAtom, 'files');
     testStore.set(agentModeSettingsAtom, {
-      defaultModel: 'claude-code:sonnet',
+      defaultModel: 'alran-code:default',
       defaultEffortLevel: 'high',
       defaultThinkingMode: 'enabled',
     });
@@ -134,8 +134,8 @@ describe('SessionLaunchPopup', () => {
     expect(createCall?.[1]).toMatchObject({
       workspaceId: '/workspace',
       session: {
-        provider: 'claude-code',
-        model: 'claude-code:sonnet',
+        provider: 'alran-code',
+        model: 'alran-code:default',
         mode: 'agent',
         metadata: { effortLevel: 'high', thinkingMode: 'enabled' },
       },
@@ -174,7 +174,7 @@ describe('SessionLaunchPopup', () => {
     testStore.set(activeWorkspacePathAtom, '/workspace');
     initWorkstreamState('/workspace');
     testStore.set(agentModeSettingsAtom, {
-      defaultModel: 'claude-code:sonnet',
+      defaultModel: 'alran-code:default',
       defaultEffortLevel: 'high',
       defaultThinkingMode: 'disabled',
     });
@@ -196,12 +196,39 @@ describe('SessionLaunchPopup', () => {
     expect(createCall?.[1].session.metadata).toMatchObject({ thinkingMode: 'disabled' });
   });
 
-  it('moves the popup by dragging its title bar and closes from the title bar', async () => {
+  it('starts on the Alran Code default when the stored default belongs to a removed agent', async () => {
     const testStore = createStore();
     testStore.set(activeWorkspacePathAtom, '/workspace');
     initWorkstreamState('/workspace');
     testStore.set(agentModeSettingsAtom, {
       defaultModel: 'claude-code:sonnet',
+      defaultEffortLevel: 'high',
+      defaultThinkingMode: 'disabled',
+    });
+    render(
+      <Provider store={testStore}>
+        <SessionLaunchPopup workspacePath="/workspace" />
+      </Provider>,
+    );
+
+    act(() => testStore.set(sessionLaunchPopupRequestAtom, 1));
+    const input = await screen.findByTestId('session-launch-popup-input');
+    fireEvent.change(input, { target: { value: 'Quick lookup' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Start Session' }));
+
+    await waitFor(() => {
+      expect(invoke.mock.calls.some(([channel]) => channel === 'sessions:create')).toBe(true);
+    });
+    const createCall = invoke.mock.calls.find(([channel]) => channel === 'sessions:create');
+    expect(createCall?.[1].session).toMatchObject({ provider: 'alran-code', model: 'alran-code:default' });
+  });
+
+  it('moves the popup by dragging its title bar and closes from the title bar', async () => {
+    const testStore = createStore();
+    testStore.set(activeWorkspacePathAtom, '/workspace');
+    initWorkstreamState('/workspace');
+    testStore.set(agentModeSettingsAtom, {
+      defaultModel: 'alran-code:default',
       defaultEffortLevel: 'high',
       defaultThinkingMode: 'enabled',
     });
@@ -241,36 +268,37 @@ describe('SessionLaunchPopup', () => {
 describe('launchSessionPrompt', () => {
   afterEach(() => cleanup());
 
-  it('explicitly starts and submits genuine CLI sessions from the user-triggered popup', async () => {
-    const ensureClaudeCliSession = vi.fn().mockResolvedValue({ success: true });
-    const submitClaudeCliPrompt = vi.fn().mockResolvedValue({ success: true });
-    Object.defineProperty(window, 'electronAPI', {
-      configurable: true,
-      value: {
-        terminal: { ensureClaudeCliSession, submitClaudeCliPrompt },
-      },
-    });
+  it('sends the first turn through ai:sendMessage and surfaces a refused start', async () => {
+    const invokeMock = vi.fn().mockResolvedValue({ success: true });
+    Object.defineProperty(window, 'electronAPI', { configurable: true, value: { invoke: invokeMock } });
 
     await launchSessionPrompt({
       sessionId: 'session-1',
       workspacePath: '/workspace',
-      provider: 'claude-code-cli',
-      model: 'claude-code-cli:sonnet',
+      provider: 'alran-code',
+      model: 'alran-code:default',
       prompt: 'Run the tests',
       mode: 'agent',
       attachments: [],
     });
 
-    expect(ensureClaudeCliSession).toHaveBeenCalledWith({
+    expect(invokeMock).toHaveBeenCalledWith(
+      'ai:sendMessage',
+      'Run the tests',
+      { attachments: undefined, mode: 'agent', inputType: 'user' },
+      'session-1',
+      '/workspace',
+    );
+
+    invokeMock.mockResolvedValueOnce({ success: false, error: 'Alran Code is not running' });
+    await expect(launchSessionPrompt({
       sessionId: 'session-1',
       workspacePath: '/workspace',
-      model: 'claude-code-cli:sonnet',
-    });
-    expect(submitClaudeCliPrompt).toHaveBeenCalledWith({
-      sessionId: 'session-1',
-      workspacePath: '/workspace',
-      prompt: 'Run the tests',
+      provider: 'alran-code',
+      model: 'alran-code:default',
+      prompt: 'Again',
+      mode: 'agent',
       attachments: [],
-    });
+    })).rejects.toThrow('Alran Code is not running');
   });
 });

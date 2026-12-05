@@ -31,7 +31,7 @@ vi.mock('../../../store', async () => {
 vi.mock('../../../store/atoms/appSettings', async () => {
   const { atom } = await import('jotai');
   return {
-    defaultAgentModelAtom: atom('claude-code:sonnet'),
+    defaultAgentModelAtom: atom('alran-code:default'),
   };
 });
 
@@ -52,7 +52,7 @@ describe('ChatSidebar loadSession vs auto-init', () => {
         if (channel === 'sessions:list') {
           return {
             success: true,
-            sessions: [{ id: 'most-recent-chat', worktreeId: null, childCount: 0 }],
+            sessions: [{ id: 'most-recent-chat', provider: 'alran-code', worktreeId: null, childCount: 0 }],
           };
         }
         return { success: true };
@@ -98,8 +98,8 @@ describe('ChatSidebar loadSession vs auto-init', () => {
         return {
           success: true,
           sessions: [
-            { id: 'wrapper', worktreeId: null, sessionType: 'workstream', childCount: 1, messageCount: 0 },
-            { id: 'conversation-parent', worktreeId: null, sessionType: 'session', childCount: 4, messageCount: 12 },
+            { id: 'wrapper', provider: 'alran-code', worktreeId: null, sessionType: 'workstream', childCount: 1, messageCount: 0 },
+            { id: 'conversation-parent', provider: 'alran-code', worktreeId: null, sessionType: 'session', childCount: 4, messageCount: 12 },
           ],
         };
       }
@@ -120,8 +120,8 @@ describe('ChatSidebar loadSession vs auto-init', () => {
         return {
           success: true,
           sessions: [
-            { id: 'meta-parent', worktreeId: null, sessionType: 'session', agentRole: 'meta-agent', childCount: 3, messageCount: 20 },
-            { id: 'ordinary-chat', worktreeId: null, sessionType: 'session', childCount: 0, messageCount: 5 },
+            { id: 'meta-parent', provider: 'alran-code', worktreeId: null, sessionType: 'session', agentRole: 'meta-agent', childCount: 3, messageCount: 20 },
+            { id: 'ordinary-chat', provider: 'alran-code', worktreeId: null, sessionType: 'session', childCount: 0, messageCount: 5 },
           ],
         };
       }

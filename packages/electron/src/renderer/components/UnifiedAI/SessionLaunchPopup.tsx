@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import type { ChatAttachment } from '@alran/runtime/ai/server/types';
-import { ModelIdentifier } from '@alran/runtime/ai/server/types';
+import { resolveNewSessionModel } from '../../utils/availableProvider';
 import { AIInput, type AIInputRef } from './AIInput';
 import { LaunchPopupShell, useLaunchPopupToggle } from '../LaunchPopup/LaunchPopupShell';
 import { expandSessionMentions } from './sessionMentions';
@@ -93,9 +93,7 @@ export const SessionLaunchPopup: React.FC<SessionLaunchPopupProps> = ({ workspac
   const setDraftRef = useRef(setDraft);
   setDraftRef.current = setDraft;
 
-  const selectedModel = draft.model ?? defaultModel;
-  const parsedModel = selectedModel ? ModelIdentifier.tryParse(selectedModel) : null;
-  const provider = parsedModel?.provider ?? 'alran-code';
+  const { provider, model: selectedModel } = resolveNewSessionModel(draft.model ?? defaultModel);
   const effortLevel = draft.effortLevel ?? defaultEffortLevel;
   const thinkingMode = resolveThinkingMode(draft.thinkingMode, defaultThinkingMode);
 

@@ -25,6 +25,14 @@ export function resolveSessionModelSelection(
   }
 
   const parsedModel = ModelIdentifier.tryParse(requestedModel);
+  if (!parsedModel && requestedModel.includes(':')) {
+    // Qualified by a provider this app no longer runs (a stored `claude-code:sonnet`): never hand
+    // that id to the requested provider, which would reject it; start on its default instead.
+    return {
+      provider: requestedProvider,
+      model: ModelIdentifier.getDefaultModelId(requestedProvider),
+    };
+  }
   return {
     provider: parsedModel?.provider ?? requestedProvider,
     model: requestedModel,

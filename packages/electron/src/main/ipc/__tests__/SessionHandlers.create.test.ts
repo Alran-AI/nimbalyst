@@ -13,7 +13,7 @@ beforeAll(async () => {
 
 it('creates a workstream container row and never lets the renderer type any other session', async () => {
   const create = (session: Record<string, unknown>) =>
-    h.handlers.get('sessions:create')!({}, { session: { provider: 'claude-code', ...session }, workspaceId: '/p' });
+    h.handlers.get('sessions:create')!({}, { session: { provider: 'alran-code', ...session }, workspaceId: '/p' });
   await create({ id: 'ws', sessionType: 'workstream', metadata: { userWorkstream: true } });
   await create({ id: 'other', sessionType: 'blitz' });
   expect(h.create.mock.calls[0][0]).toMatchObject({ id: 'ws', sessionType: 'workstream', metadata: { userWorkstream: true } });

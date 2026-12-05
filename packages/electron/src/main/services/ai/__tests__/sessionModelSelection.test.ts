@@ -22,4 +22,11 @@ describe('resolveSessionModelSelection', () => {
     expect(selection.provider).toBe('alran-code');
     expect(selection.model).toBe(ModelIdentifier.getDefaultModelId('alran-code'));
   });
+
+  it('starts on the provider default for a model of a removed agent', () => {
+    expect(resolveSessionModelSelection('alran-code', 'claude-code:sonnet')).toEqual({
+      provider: 'alran-code',
+      model: ModelIdentifier.getDefaultModelId('alran-code'),
+    });
+  });
 });
