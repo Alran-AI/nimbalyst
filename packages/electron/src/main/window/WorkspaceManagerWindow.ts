@@ -357,13 +357,6 @@ export async function openWorkspaceWindow(workspacePath: string, options?: OpenW
       }
 
       const analytics = AnalyticsService.getInstance();
-      analytics.sendEvent('workspace_opened', {
-        fileCount: bucketFileCount(files.length),
-        hasSubfolders: await hasSubfolders(workspacePath),
-        source: 'dialog',
-        isGitRepository,
-        isGitHub,
-      });
     } catch (error) {
       console.error('Error tracking workspace_opened event:', error);
     }

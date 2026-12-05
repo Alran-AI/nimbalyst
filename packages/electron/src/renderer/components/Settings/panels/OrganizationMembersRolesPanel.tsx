@@ -110,20 +110,8 @@ export function OrganizationMembersRolesPanel({
     try {
       const result = await window.electronAPI.organization.removeMember(orgId, member.memberId);
       if (result?.success === false) throw new Error(result.error ?? 'Could not remove member');
-      trackTeamAnalyticsEvent('team_member_removed', {
-        surface: 'desktop',
-        callerRole: analyticsCallerRole,
-        memberState: isPending ? 'pending' : 'active',
-      });
       await refresh();
     } catch (reason) {
-      trackTeamAnalyticsEvent('team_operation_failed', {
-        surface: 'desktop',
-        operation: 'remove_member',
-        entryPoint: 'organization_manager',
-        callerRole: analyticsCallerRole,
-        errorCategory: categorizeTeamAnalyticsError('organization', reason),
-      });
       setError(String(reason));
     }
   }, [orgId, analyticsCallerRole, refresh]);
@@ -173,22 +161,9 @@ export function OrganizationMembersRolesPanel({
                     void window.electronAPI.organization.updateMemberRole(orgId, member.memberId, nextRole)
                       .then((result) => {
                         if (result?.success === false) throw new Error(result.error ?? 'Could not update member role');
-                        trackTeamAnalyticsEvent('team_member_role_changed', {
-                          surface: 'desktop',
-                          callerRole: analyticsCallerRole,
-                          fromRole: normalizeTeamAnalyticsCallerRole(member.role),
-                          toRole: normalizeTeamAnalyticsCallerRole(nextRole),
-                        });
                         return refresh();
                       })
                       .catch((reason) => {
-                        trackTeamAnalyticsEvent('team_operation_failed', {
-                          surface: 'desktop',
-                          operation: 'change_member_role',
-                          entryPoint: 'organization_manager',
-                          callerRole: analyticsCallerRole,
-                          errorCategory: categorizeTeamAnalyticsError('organization', reason),
-                        });
                         setError(String(reason));
                       });
                   }}
@@ -237,12 +212,6 @@ export function OrganizationMembersRolesPanel({
           workspacePath={workspacePath}
           onClose={() => setInviteOpen(false)}
           onInvited={(result) => {
-            trackTeamAnalyticsEvent('team_invitation_sent', {
-              surface: 'desktop',
-              entryPoint: 'organization_manager',
-              callerRole: analyticsCallerRole,
-              memberCountBucket: bucketMemberCount(members.length + result.invited.length),
-            });
             // Partial outcomes are surfaced rather than folded into success:
             // an inviter who is told nothing believes every address went out
             // and every folder landed.
@@ -253,13 +222,6 @@ export function OrganizationMembersRolesPanel({
             ];
             setError(problems.length > 0 ? problems.join('\n') : null);
             if (result.failed.length > 0) {
-              trackTeamAnalyticsEvent('team_operation_failed', {
-                surface: 'desktop',
-                operation: 'send_invitation',
-                entryPoint: 'organization_manager',
-                callerRole: analyticsCallerRole,
-                errorCategory: categorizeTeamAnalyticsError('organization', result.failed[0]?.error),
-              });
             }
             void refresh();
           }}

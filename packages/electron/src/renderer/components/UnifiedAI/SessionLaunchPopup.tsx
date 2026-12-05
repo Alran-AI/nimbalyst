@@ -162,20 +162,8 @@ export const SessionLaunchPopup: React.FC<SessionLaunchPopupProps> = ({ workspac
     // Denominator for the send wall, before every guard — see
     // shared/analytics/sendOutcomes.ts. This surface always starts a session's
     // first turn, so `isFirstMessageInSession` is unconditionally true here.
-    const blocked = (reason: SendBlockedReason) =>
-      trackSendWallEvent('ai_send_blocked', {
-        surface: 'launch_popup',
-        reason,
-        provider: toStableAnalyticsCategory(provider),
-      });
-
-    trackSendWallEvent('ai_message_submit_attempted', {
-      surface: 'launch_popup',
-      provider: toStableAnalyticsCategory(provider),
-      promptLengthBucket: bucketPromptLength(prompt.length),
-      isFirstMessageInSession: true,
-      sessionMode: toStableAnalyticsCategory(draft.mode),
-    });
+    // Blocked sends were reported to product analytics, which Alran does not have.
+    const blocked = (_reason: SendBlockedReason) => {};
 
     if (!prompt) {
       blocked('empty_draft');

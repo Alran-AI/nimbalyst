@@ -375,19 +375,6 @@ export const CollaborativeTabEditor: React.FC<CollaborativeTabEditorProps> = ({
     // restart_restore is excluded from the activation and retention funnels, so
     // an unattributed edit can never inflate them.
     const source = activeConfig.analyticsSource ?? 'restart_restore';
-    trackTeamAnalyticsEvent('collab_document_first_edited', {
-      surface: 'desktop',
-      source,
-      actorType: activeConfig.analyticsActorType ?? (source === 'agent_tool' ? 'agent' : 'user'),
-      documentType: toStableAnalyticsCategory(activeConfig.documentType ?? 'markdown'),
-      editorCategory: activeConfig.editorId?.startsWith('builtin.monaco')
-        ? 'monaco'
-        : activeConfig.editorId?.startsWith('builtin.lexical') || (activeConfig.documentType ?? 'markdown') === 'markdown'
-          ? 'lexical'
-          : 'extension',
-      connectionPath: source === 'restart_restore' ? 'resume' : 'initial',
-      wasOffline: status !== 'connected' && status !== 'replaying',
-    });
   }, [activeConfig]);
 
   useEffect(() => {
@@ -587,15 +574,6 @@ export const CollaborativeTabEditor: React.FC<CollaborativeTabEditorProps> = ({
       const completedAt = performance.now();
       if (lastOutboxReportAt !== null && completedAt - lastOutboxReportAt < OUTBOX_REPORT_COOLDOWN_MS) return;
       lastOutboxReportAt = completedAt;
-      trackTeamAnalyticsEvent('collab_outbox_replay_completed', {
-        surface: 'desktop',
-        resourceType: 'document',
-        outcome: state === 'clean' ? 'success' : 'failed',
-        ...(state === 'rejected' ? { errorCategory: 'rejected' as const } : {}),
-        itemCountBucket: bucketItemCount(cycle.itemCount),
-        durationCategory: bucketDuration(completedAt - cycle.startedAt),
-        retryCountBucket: bucketRetryCount(cycle.retryCount),
-      });
     };
     let interactiveRecorded = false;
     let caughtUpRecorded = false;

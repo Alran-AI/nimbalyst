@@ -1,6 +1,5 @@
 import React from 'react';
 import { useAtom } from 'jotai';
-import { usePostHog } from 'posthog-js/react';
 import { SettingsToggle } from '../SettingsToggle';
 import {
   advancedSettingsAtom,
@@ -21,7 +20,6 @@ import {
  * are user-facing and discoverable.
  */
 export function BetaFeaturesPanel() {
-  const posthog = usePostHog();
   const [settings] = useAtom(advancedSettingsAtom);
   const [, updateSettings] = useAtom(setAdvancedSettingsAtom);
   const { betaFeatures, enableAllBetaFeatures } = settings;
@@ -49,10 +47,6 @@ export function BetaFeaturesPanel() {
                   enableAllBetaFeatures: enabled,
                   betaFeatures: newFeatures,
                 });
-                posthog?.capture('beta_feature_toggled', {
-                  feature_tag: 'all',
-                  enabled,
-                });
               }}
               name="Enable All Beta Features"
               description="Automatically enable all current and future beta features."
@@ -72,10 +66,6 @@ export function BetaFeaturesPanel() {
                   onChange={(e) => {
                     const checked = e.target.checked;
                     updateSettings({ betaFeatures: { ...betaFeatures, [feature.tag]: checked } });
-                    posthog?.capture('beta_feature_toggled', {
-                      feature_tag: feature.tag,
-                      enabled: checked,
-                    });
                   }}
                   className="setting-checkbox w-4 h-4 mt-0.5 cursor-pointer shrink-0 accent-[var(--nim-primary)]"
                   disabled={enableAllBetaFeatures}

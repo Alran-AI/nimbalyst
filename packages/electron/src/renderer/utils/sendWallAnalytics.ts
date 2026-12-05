@@ -1,4 +1,3 @@
-import posthog from 'posthog-js';
 import {
   validateSendWallEvent,
   type SendWallEventName,
@@ -35,5 +34,6 @@ export function trackSendWallEvent<E extends SendWallEventName>(
   event: E,
   properties: SendWallProperties<E>,
 ): boolean {
-  return captureSendWallEvent(posthog, event, properties);
+  // Alran sends no product analytics: there is no analytics client.
+  return captureSendWallEvent(null, event, properties);
 }

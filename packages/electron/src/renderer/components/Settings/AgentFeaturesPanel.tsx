@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { usePostHog } from 'posthog-js/react';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import {
   advancedSettingsAtom,
@@ -36,7 +35,6 @@ interface WorkflowExportSettings {
 type AttachmentStagingMode = 'temp' | 'workspace' | 'custom';
 
 export function AgentFeaturesPanel() {
-  const posthog = usePostHog();
   const [externalSessionFollowEnabled, setExternalSessionFollowEnabled] = useAtom(settingAtom('app.externalSessionFollowEnabled'));
   const [settings] = useAtom(advancedSettingsAtom);
   const [, updateSettings] = useAtom(setAdvancedSettingsAtom);
@@ -89,11 +87,6 @@ export function AgentFeaturesPanel() {
   const handleAlphaToggle = (tag: AlphaFeatureTag, enabled: boolean) => {
     updateSettings({
       alphaFeatures: { ...alphaFeatures, [tag]: enabled },
-    });
-    posthog?.capture('alpha_feature_toggled', {
-      feature_tag: tag,
-      enabled,
-      source: 'agent_features_panel',
     });
   };
 
@@ -256,7 +249,6 @@ export function AgentFeaturesPanel() {
           checked={autoCommitEnabled}
           onChange={(checked) => {
             setAutoCommitEnabled(checked);
-            posthog?.capture('auto_commit_toggled', { enabled: checked });
           }}
           name="Auto-approve Commits"
           description="Automatically approve when Claude proposes git commits."

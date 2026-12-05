@@ -13,10 +13,6 @@ import { startTutorialProject } from '../window/WorkspaceManagerWindow.ts';
  * yet, then opens it (or focuses the window that already has it).
  */
 export async function launchTutorialFromMenu(): Promise<void> {
-    AnalyticsService.getInstance().sendEvent('help_accessed', {
-        helpType: 'tutorial',
-        context: 'menu',
-    });
 
     const result = await startTutorialProject('help_menu');
     if (!result.success) {

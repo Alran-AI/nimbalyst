@@ -189,23 +189,6 @@ export async function initializeDatabase(): Promise<SessionStore> {
     // fires *after* a migration. `pglite_dir_size_bytes` is what tells us how
     // long a forced migration would take for the heavy tail.
     try {
-      AnalyticsService.getInstance().sendEvent('database_backend_active', {
-        active_backend: backendChoice.backend,
-        reason: backendChoice.reason,
-        pglite_dir_size_bytes: dirSizeBytes(path.join(userDataPath, 'pglite-db')),
-        migration_attempts: backendChoice.state?.migrationAttempts?.count ?? 0,
-        // A durable refusal only emits `migration_refused` on the launch that
-        // reaches the verdict -- re-emitting an unchanged verdict every launch
-        // would be noise. Without this the blocked population is invisible
-        // from the second launch onward, which is the same blind spot that let
-        // #1347 run for nine months.
-        migration_blocked_reason: backendChoice.state?.migrationBlocked?.reasonCode ?? 'none',
-        // A cutover that startup could neither finish nor roll back is the
-        // shape #1347 stayed invisible in for nine months. It rides the
-        // existing per-launch heartbeat rather than a new event: the value is
-        // a bounded reason code, never a path or a byte count.
-        cutover_reconcile: cutover.outcome === 'none' ? 'none' : cutover.reasonCode,
-      });
     } catch (heartbeatErr) {
       logger.main.warn('[Database] backend heartbeat failed', heartbeatErr);
     }
@@ -238,18 +221,8 @@ export async function initializeDatabase(): Promise<SessionStore> {
     try {
       const artifacts = findRecoveryArtifacts(userDataPath);
       if (artifacts.migratedDirs.length > 0) {
-        AnalyticsService.getInstance().sendEvent('pglite_legacy_dir_present', {
-          active_backend: backendChoice.backend,
-        });
       }
       if (artifacts.corruptionBackupDirs.length > 0) {
-        AnalyticsService.getInstance().sendEvent('pglite_corruption_backup_present', {
-          active_backend: backendChoice.backend,
-          reason: backendChoice.reason,
-          backup_dir_count: artifacts.corruptionBackupDirs.length,
-          backup_dir_bytes: largestDirBytes(userDataPath, artifacts.corruptionBackupDirs),
-          live_pglite_dir_bytes: dirSizeBytes(path.join(userDataPath, 'pglite-db')),
-        });
         logger.main.warn(
           `[Database] ${artifacts.corruptionBackupDirs.length} renamed-aside PGLite database(s) present; the newest is ${artifacts.corruptionBackupDirs[artifacts.corruptionBackupDirs.length - 1]}`,
         );

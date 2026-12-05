@@ -257,13 +257,6 @@ export async function archiveWorktree(worktreeId: string, workspacePath: string)
 
     // Track archive initiation
     const analyticsService = AnalyticsService.getInstance();
-    analyticsService.sendEvent('worktree_archived', {
-      session_count: sessionIds.length,
-      worktree_age_days: worktreeAgeDays,
-      failed_sessions: failedSessions,
-      has_uncommitted_changes: hasUncommittedChanges,
-      has_unmerged_changes: hasUnmergedChanges,
-    });
 
     // Step 4: Queue the slow cleanup work
     const cleanupArchivedWorktree = createWorktreeArchiveCleanup({
@@ -280,16 +273,8 @@ export async function archiveWorktree(worktreeId: string, workspacePath: string)
 
         // Track successful completion
         const durationMs = Date.now() - archiveStartTime;
-        analyticsService.sendEvent('worktree_archive_completed', {
-          session_count: sessionIds.length,
-          duration_ms: durationMs,
-        });
       } catch (error) {
         // Track failure
-        analyticsService.sendEvent('worktree_archive_failed', {
-          error_type: error instanceof Error ? error.constructor.name : 'Unknown',
-          stage: 'removing-worktree',
-        });
         throw error;
       }
     };
@@ -308,10 +293,6 @@ export async function archiveWorktree(worktreeId: string, workspacePath: string)
 
     // Track failure during setup/session archiving
     const analyticsService = AnalyticsService.getInstance();
-    analyticsService.sendEvent('worktree_archive_failed', {
-      error_type: error instanceof Error ? error.constructor.name : 'Unknown',
-      stage: 'archiving-sessions',
-    });
 
     return {
       success: false,
@@ -470,14 +451,6 @@ export function registerWorktreeHandlers(): void {
         // Track worktree creation
         const analyticsService = AnalyticsService.getInstance();
         FeatureUsageService.getInstance().recordUsage(FEATURES.WORKTREE_CREATED);
-        analyticsService.sendEvent('worktree_created', {
-          duration_ms: totalDuration,
-          retry_count: attempt - 1,
-          // 'picker' for an explicit base; otherwise where the resolver took
-          // the default from (project-setting, remote-default, current-branch,
-          // fallback). 'default' predates the resolver.
-          base_branch_source: baseBranch ? 'picker' : (worktree.baseBranchSource ?? 'default'),
-        });
 
         return {
           success: true,
@@ -1276,10 +1249,6 @@ export function registerWorktreeHandlers(): void {
 
       // Track merge attempt
       const analyticsService = AnalyticsService.getInstance();
-      analyticsService.sendEvent('worktree_merge_attempted', {
-        success: result.success,
-        had_conflicts: !!(result.conflictedFiles && result.conflictedFiles.length > 0),
-      });
 
       return {
         success: result.success,
@@ -1291,10 +1260,6 @@ export function registerWorktreeHandlers(): void {
 
       // Track merge failure
       const analyticsService = AnalyticsService.getInstance();
-      analyticsService.sendEvent('worktree_merge_attempted', {
-        success: false,
-        had_conflicts: false,
-      });
 
       return {
         success: false,
@@ -1339,11 +1304,6 @@ export function registerWorktreeHandlers(): void {
 
       // Track rebase attempt
       const analyticsService = AnalyticsService.getInstance();
-      analyticsService.sendEvent('worktree_rebase_attempted', {
-        success: result.success,
-        had_conflicts: !!(result.conflictedFiles && result.conflictedFiles.length > 0),
-        had_untracked_files_conflict: !!(result.untrackedFiles && result.untrackedFiles.length > 0),
-      });
 
       return {
         success: result.success,
@@ -1357,11 +1317,6 @@ export function registerWorktreeHandlers(): void {
 
       // Track rebase failure
       const analyticsService = AnalyticsService.getInstance();
-      analyticsService.sendEvent('worktree_rebase_attempted', {
-        success: false,
-        had_conflicts: false,
-        had_untracked_files_conflict: false,
-      });
 
       return {
         success: false,

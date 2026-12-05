@@ -45,26 +45,8 @@ export function ProjectAccessEditor({ orgId, projectId }: { orgId: string; proje
                   : window.electronAPI.invoke('org:revoke-project-access', orgId, projectId, member.memberId);
                 void promise.then((result) => {
                   if (result?.success === false) throw new Error(result.error ?? 'Could not change project access');
-                  trackTeamAnalyticsEvent('team_project_access_changed', {
-                    surface: 'desktop',
-                    action: role ? 'granted' : 'revoked',
-                    callerRole: normalizeTeamAnalyticsCallerRole(callerRole),
-                    // The analytics contract has no commenter value yet; report it
-                    // as unknown rather than miscount it as a member or viewer.
-                    targetRole: role === 'project-admin' ? 'admin'
-                      : role === 'project-viewer' ? 'viewer'
-                      : role === 'project-commenter' ? 'unknown'
-                      : 'member',
-                  });
                   return refresh();
                 }).catch((error) => {
-                  trackTeamAnalyticsEvent('team_operation_failed', {
-                    surface: 'desktop',
-                    operation: 'change_project_access',
-                    entryPoint: 'project_sharing',
-                    callerRole: normalizeTeamAnalyticsCallerRole(callerRole),
-                    errorCategory: categorizeTeamAnalyticsError('project', error),
-                  });
                 });
               }}
             >

@@ -17,5 +17,4 @@ export async function persistOnboardingCompletion(data: OnboardingData): Promise
   // Reported here rather than at the call sites so a new completion path cannot
   // silently skip it, as the project-manager onboarding window did when it was
   // added.
-  captureOnboardingCompletion(data);
 }

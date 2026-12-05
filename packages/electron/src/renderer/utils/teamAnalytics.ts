@@ -1,4 +1,3 @@
-import posthog from 'posthog-js';
 import {
   buildTeamAnalyticsCapture,
   type TeamAnalyticsEventName,
@@ -33,5 +32,6 @@ export function trackTeamAnalyticsEvent<E extends TeamAnalyticsEventName>(
   event: E,
   properties: TeamAnalyticsProperties<E>,
 ): boolean {
-  return captureTeamAnalyticsEvent(posthog, event, properties);
+  // Alran sends no product analytics: there is no analytics client.
+  return captureTeamAnalyticsEvent(null, event, properties);
 }

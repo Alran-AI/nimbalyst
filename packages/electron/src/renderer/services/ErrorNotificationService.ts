@@ -4,7 +4,6 @@
  * Provides a centralized way to show errors to users instead of silent console.log failures
  */
 
-import posthog from 'posthog-js';
 
 export type ErrorSeverity = 'error' | 'warning' | 'info';
 
@@ -294,10 +293,6 @@ if (typeof window !== 'undefined') {
     }
 
     // Track in PostHog - DO NOT include the message as it may contain PII
-    posthog.capture('uncaught_error', {
-      errorType: 'exception',
-      errorCategory: categorizeError(event.error),
-    });
 
     errorNotificationService.showError(
       'Uncaught Error',
@@ -327,10 +322,6 @@ if (typeof window !== 'undefined') {
     }
 
     // Track in PostHog - DO NOT include the message as it may contain PII
-    posthog.capture('uncaught_error', {
-      errorType: 'unhandled_rejection',
-      errorCategory: categorizeError(reason),
-    });
 
     errorNotificationService.showError(
       'Unhandled Promise Rejection',

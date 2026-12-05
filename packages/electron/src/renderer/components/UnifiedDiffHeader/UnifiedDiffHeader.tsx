@@ -19,7 +19,6 @@
 import React from 'react';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { ProviderIcon } from '@alran/runtime/ui/icons/ProviderIcons';
-import { usePostHog } from 'posthog-js/react';
 import type { UnifiedDiffHeaderProps } from './DiffCapabilities';
 
 /**
@@ -54,7 +53,6 @@ export const UnifiedDiffHeader: React.FC<UnifiedDiffHeaderProps> = ({
   editorType,
   readOnlyWhileReviewing = false,
 }) => {
-  const posthog = usePostHog();
   const { changeGroups } = capabilities;
   const hasChangeGroups = changeGroups && changeGroups.count > 0;
   const hasSelection = changeGroups && changeGroups.currentIndex !== null && changeGroups.currentIndex >= 0;
@@ -63,36 +61,20 @@ export const UnifiedDiffHeader: React.FC<UnifiedDiffHeaderProps> = ({
     (changeGroups?.onAcceptCurrent !== undefined && changeGroups?.onRejectCurrent !== undefined);
 
   const handleAcceptAll = () => {
-    posthog?.capture('ai_diff_accepted', {
-      acceptType: 'all',
-      editorType,
-    });
     capabilities.onAcceptAll();
   };
 
   const handleRejectAll = () => {
-    posthog?.capture('ai_diff_rejected', {
-      rejectType: 'all',
-      editorType,
-    });
     capabilities.onRejectAll();
   };
 
   const handleAcceptCurrent = () => {
     if (!changeGroups?.onAcceptCurrent) return;
-    posthog?.capture('ai_diff_accepted', {
-      acceptType: 'partial',
-      editorType,
-    });
     changeGroups.onAcceptCurrent();
   };
 
   const handleRejectCurrent = () => {
     if (!changeGroups?.onRejectCurrent) return;
-    posthog?.capture('ai_diff_rejected', {
-      rejectType: 'partial',
-      editorType,
-    });
     changeGroups.onRejectCurrent();
   };
 

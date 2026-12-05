@@ -97,14 +97,6 @@ function trackMcpTrackerMutation(
   trackerType: string,
   shared: boolean,
 ): void {
-  trackTrackerMutation({
-    itemId,
-    action,
-    actorType: 'agent',
-    collaborationScope: shared ? 'shared' : 'personal',
-    trackerType,
-    view: 'agent_tool',
-  });
 }
 
 function trackerRadarAdvisory(item: TrackerItem | null | undefined, workspacePath?: string): string {

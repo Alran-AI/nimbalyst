@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import { usePostHog } from 'posthog-js/react';
 
 export interface DiscordInvitationProps {
   isOpen: boolean;
@@ -78,7 +77,6 @@ export const DiscordInvitation: React.FC<DiscordInvitationProps> = ({
   onClose,
   onDismiss
 }) => {
-  const posthog = usePostHog();
   const logoSrc = new URL('/alran-logo.png', import.meta.url).href;
 
   // Map social link names to their channel identifiers
@@ -93,14 +91,7 @@ export const DiscordInvitation: React.FC<DiscordInvitationProps> = ({
 
   if (!isOpen) return null;
 
-  const handleOpenLink = (url: string, linkName?: string) => {
-    // Track social link click
-    if (linkName && posthog) {
-      const channel = channelMap[linkName as keyof typeof channelMap] || linkName.toLowerCase();
-      posthog.capture('social_link_clicked', {
-        channel,
-      });
-    }
+  const handleOpenLink = (url: string, _linkName?: string) => {
     window.electronAPI.invoke('open-external', url);
   };
 

@@ -433,7 +433,6 @@ export class ElectronCollabHost implements CollabHost<ElectronDocsCapability> {
   }
 
   trackEvent(name: string, props: Record<string, unknown>): void {
-    trackTeamAnalyticsEvent(name as Parameters<typeof trackTeamAnalyticsEvent>[0], props);
   }
 
   /** Electron-only compatibility access; shared code consumes `documents`. */

@@ -15,7 +15,6 @@ import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { store } from '@alran/runtime/store';
 import { TerminalPanel } from '../Terminal/TerminalPanel';
 import { TerminalTab } from './TerminalTab';
-import { usePostHog } from 'posthog-js/react';
 import {
   terminalListAtom,
   terminalListWorkspaceAtom,
@@ -112,7 +111,6 @@ export const TerminalBottomPanel: React.FC<TerminalBottomPanelProps> = ({
   const [isResizing, setIsResizing] = useState(false);
   const resizeStartY = useRef<number>(0);
   const resizeStartHeight = useRef<number>(0);
-  const posthog = usePostHog();
 
   // Get the currently viewed worktree ID from the selected workstream
   const selectedWorkstream = useAtomValue(selectedWorkstreamAtom(workspacePath));
@@ -161,12 +159,7 @@ export const TerminalBottomPanel: React.FC<TerminalBottomPanelProps> = ({
   useEffect(() => {
     const previous = lastVisibility.current;
     lastVisibility.current = { workspacePath, visible };
-    if (visible && !previous.visible && previous.workspacePath === workspacePath && posthog) {
-      posthog.capture('terminal_panel_opened', {
-        terminalCount: terminals.length,
-      });
-    }
-  }, [visible, workspacePath, posthog, terminals.length]);
+  }, [visible, workspacePath, terminals.length]);
 
   // Create new terminal
   const handleCreateTerminal = useCallback(async () => {

@@ -827,20 +827,10 @@ export const TrackerMainView: React.FC<TrackerMainViewProps> = ({
 
   const handleItemSelect = useCallback((itemId: string) => {
     const item = filteredItems.find(candidate => candidate.id === itemId);
-    trackTeamAnalyticsEvent('tracker_item_clicked', {
-      surface: 'desktop',
-      collaborationScope: item
-        ? (hasTeam && teamSyncedTypes.has(item.primaryType) ? 'shared' : 'personal')
-        : 'unknown',
-    });
     setModeLayout({ selectedItemId: itemId });
   }, [filteredItems, hasTeam, setModeLayout, teamSyncedTypes]);
 
   const trackTableSort = useCallback(() => {
-    trackTeamAnalyticsEvent('tracker_table_sort', {
-      surface: 'desktop',
-      collaborationScope: visibleCollaborationScope,
-    });
   }, [visibleCollaborationScope]);
 
   const handleCloseDetail = useCallback(() => {

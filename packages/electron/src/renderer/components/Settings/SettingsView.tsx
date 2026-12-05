@@ -2,7 +2,6 @@ import { hasCapability } from '../../utils/webCapabilities';
 import { ProjectAppearancePanel } from './panels/ProjectAppearancePanel';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { usePostHog } from 'posthog-js/react';
 import { MaterialSymbol } from '@alran/runtime';
 import { store } from '@alran/runtime/store';
 import { SettingsSidebar, type SettingsCategory } from './SettingsSidebar';
@@ -108,7 +107,6 @@ export function SettingsView({
   marketplaceInstallRequest = null,
   onMarketplaceInstallRequestHandled,
 }: SettingsViewProps) {
-  const posthog = usePostHog();
   const developerMode = useAtomValue(developerModeAtom);
   const teamsConfigured = useAtomValue(teamsConfiguredAtom);
   const pgliteActive = useAtomValue(dbActiveBackendAtom) === 'pglite';

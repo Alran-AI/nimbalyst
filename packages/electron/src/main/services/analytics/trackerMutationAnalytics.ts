@@ -42,14 +42,6 @@ export function trackTrackerMutation(params: {
   if (params.action === 'field_changed' && !fieldChangeThrottle.shouldEmit(`${params.itemId}:field_changed`)) {
     return;
   }
-  sendTeamAnalyticsEvent(params.client ?? AnalyticsService.getInstance(), 'tracker_item_mutated', {
-    surface: 'desktop',
-    actorType: params.actorType,
-    action: params.action,
-    collaborationScope: params.collaborationScope,
-    trackerType: toStableAnalyticsCategory(params.trackerType),
-    view: params.view,
-  });
 }
 
 /** A deleted item can never emit again; free its throttle slot. */

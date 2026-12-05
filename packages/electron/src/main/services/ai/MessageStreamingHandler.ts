@@ -116,7 +116,6 @@ import { disableParentNotificationsAfterDirectTakeover } from './childSessionTak
 import { installScopedProviderListener } from './providerListenerRegistry';
 import { shouldSettleUnterminatedTurn } from './sessionSettlePolicy';
 import { captureTutorialMilestone } from '../tutorial/tutorialAnalytics';
-import { trackSendBlocked } from '../analytics/sendWallAnalytics';
 import { addNimAssetRoot } from '../../protocols/nimAssetProtocol';
 import { registerSessionWorktreeAssetRoot } from '../../protocols/nimAssetWorktreeRoots';
 import type Store from 'electron-store';
@@ -171,7 +170,6 @@ export type SendMessageHandler = (
 interface AIServiceInternal {
   // Shared state
   sessionManager: SessionManager;
-  analytics: { sendEvent(event: string, props?: any): void };
   sendMessageHandler: SendMessageHandler | null;
   processingQueuedPromptIds: Set<string>;
   matchDebounceTimers: Map<string, ReturnType<typeof setTimeout>>;
@@ -416,7 +414,6 @@ export class MessageStreamingHandler {
     if (queuedPromptId) {
       if (this.svc.processingQueuedPromptIds.has(queuedPromptId)) {
         logger.main.info(`[AIService] SKIPPING duplicate queued prompt: ${queuedPromptId}`);
-        trackSendBlocked('duplicate_prompt');
         return { content: '' }; // Already being processed, return empty response
       }
 
@@ -454,7 +451,6 @@ export class MessageStreamingHandler {
 
     // ALWAYS load session by ID - never use "current" session (causes cross-window issues)
     if (!sessionId) {
-      trackSendBlocked('no_session_id');
       throw new Error('No session ID provided - cannot send message');
     }
 
@@ -466,7 +462,6 @@ export class MessageStreamingHandler {
 
     // Require workspace path for AI operations
     if (!workspacePath) {
-      trackSendBlocked('no_workspace');
       throw new Error('No workspace path available - AI operations require an open workspace');
     }
 
@@ -475,7 +470,6 @@ export class MessageStreamingHandler {
     perfLog.sessionLoadTime = Date.now() - loadStartTime;
 
     if (!session) {
-      trackSendBlocked('session_not_found');
       throw new Error(sessionNotFoundMessage(sessionId, workspacePath, await AISessionsRepository.get(sessionId).catch(() => null)));
     }
 
@@ -483,7 +477,6 @@ export class MessageStreamingHandler {
     // Verify we got the right session
     if (session.id !== sessionId) {
       console.error(`[AIService] CRITICAL ERROR: Requested session ${sessionId} but got session ${session.id}!`);
-      trackSendBlocked('session_mismatch', session.provider);
       throw new Error(`Session mismatch: requested ${sessionId} but got ${session.id}`);
     }
 
@@ -605,7 +598,6 @@ export class MessageStreamingHandler {
         // provider from reaching a `default:` throw on the send path.
         const authRequirement = resolveProviderAuthRequirement(session.provider as AIProviderType);
         if (!authRequirement) {
-          trackSendBlocked('no_provider', session.provider);
           throw new Error(`Unknown provider: ${session.provider}`);
         }
         requiresApiKey = authRequirement.requiresApiKey;
@@ -616,7 +608,6 @@ export class MessageStreamingHandler {
       }
 
       if (!apiKey && requiresApiKey) {
-        trackSendBlocked('no_api_key', session.provider);
         throw new Error(errorMessage);
       }
 
@@ -1124,24 +1115,6 @@ export class MessageStreamingHandler {
     const slashCommandInfo = detectAlranSlashCommand(message, effectiveWorkspacePath);
     const contentMode = (documentContext as any)?.contentMode;
     const fileExtension = getFileExtensionForAnalytics(documentContext?.filePath);
-    this.svc.analytics.sendEvent('ai_message_sent', {
-      provider: session.provider,
-      hasDocumentContext: !!documentContext,
-      hasAttachments: !!(attachments && attachments.length > 0),
-      attachmentCount: attachments?.length || 0,
-      messageLength: bucketMessageLength(message.length),
-      contentMode: contentMode || 'unknown',
-      // Include session mode (planning/agent) when available
-      ...(session.mode && { sessionMode: session.mode }),
-      // Include file extension when document context is present
-      ...(fileExtension && { fileExtension }),
-      // Slash command tracking - only included if a Alran package command was used
-      ...(slashCommandInfo && {
-        usedSlashCommand: true,
-        slashCommandName: slashCommandInfo.commandName,
-        slashCommandPackageId: slashCommandInfo.packageId,
-      }),
-    });
 
     // Separates "opened the tutorial" from "actually used it". No-ops for every
     // other workspace.
@@ -2038,12 +2011,6 @@ export class MessageStreamingHandler {
             // Track stream interruption due to error. errorCategory lets us
             // split resume_mismatch / stream_closed / auth / ... instead of
             // lumping every Claude Code failure into a single bucket.
-            this.svc.analytics.sendEvent('ai_stream_interrupted', {
-              provider: session.provider,
-              chunksReceived: chunkCount,
-              reason: 'error',
-              errorCategory: categorizeAIError(chunk.error),
-            });
 
             // Detect Bedrock tool search error even if runtime didn't flag it
             const errorMsg = chunk.error || 'Unknown error occurred';
@@ -2158,15 +2125,6 @@ export class MessageStreamingHandler {
             const toolsUsed = toolCalls.map(tc => tc.name).filter((name, index, self) => self.indexOf(name) === index);
             const usedChartTool = toolsUsed.some(name => name === 'display_chart' || name === 'mcp__alran__display_chart');
 
-            this.svc.analytics.sendEvent('ai_response_received', {
-              provider: session.provider,
-              responseType,
-              toolsUsed,
-              usedChartTool,
-              responseTime: bucketResponseTime(perfLog.totalTime),
-              chunkCount: bucketChunkCount(chunkCount),
-              totalLength: bucketContentLength(fullResponse.length)
-            });
 
             // Update session token usage if available
             if (tokenUsage) {
@@ -2552,23 +2510,6 @@ export class MessageStreamingHandler {
 
       console.error(`${logPrefix} Error after ${errorTime}ms:`, error);
 
-      // Track AI request failure (only if we have session info)
-      if (session) {
-        this.svc.analytics.sendEvent('ai_request_failed', {
-          provider: session.provider,
-          errorType: categorizeAIError(error),
-          retryAttempt: 0  // We don't currently track retry attempts
-        });
-
-        // Track ai_response_received with error
-        this.svc.analytics.sendEvent('ai_response_received', {
-          provider: session.provider,
-          responseType: 'error',
-          toolsUsed: [],
-          usedChartTool: false,
-          responseTime: bucketResponseTime(errorTime)
-        });
-      }
 
       // Mark session as error and end it
       if (session?.id) {

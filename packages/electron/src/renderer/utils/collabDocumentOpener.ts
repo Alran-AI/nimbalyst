@@ -529,19 +529,6 @@ export async function openCollabDocumentViaIPC(options: {
     throw new Error(`Failed to open collaborative document ${realUri}`);
   }
 
-  trackTeamAnalyticsEvent('collab_document_opened', {
-    surface: 'desktop',
-    source: options.analyticsSource,
-    actorType: options.analyticsActorType ?? 'user',
-    documentType: toStableAnalyticsCategory(documentType),
-    editorCategory: options.editorId?.startsWith('builtin.monaco')
-      ? 'monaco'
-      : options.editorId?.startsWith('builtin.lexical') || documentType === 'markdown'
-        ? 'lexical'
-        : 'extension',
-    wasUnread: options.analyticsWasUnread ?? false,
-    connectionPath: 'initial',
-  });
 
   return tabId;
 }

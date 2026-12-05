@@ -18,14 +18,12 @@ export function trackFolderCreated(params: {
   source: 'sidebar' | 'agent_tool';
   nested: boolean;
 }): void {
-  trackTeamAnalyticsEvent('collab_folder_created', params);
 }
 
 export function trackFolderRenamed(params: {
   actorType: CollabIndexActor;
   source: 'sidebar' | 'agent_tool' | 'legacy_folder';
 }): void {
-  trackTeamAnalyticsEvent('collab_folder_renamed', params);
 }
 
 export function trackFolderMoved(params: {
@@ -33,7 +31,6 @@ export function trackFolderMoved(params: {
   source: 'sidebar' | 'agent_tool';
   toRoot: boolean;
 }): void {
-  trackTeamAnalyticsEvent('collab_folder_moved', params);
 }
 
 export function trackFolderDeleted(params: {
@@ -44,19 +41,12 @@ export function trackFolderDeleted(params: {
   /** Subfolders removed, excluding the folder itself. */
   subfolderCount: number;
 }): void {
-  trackTeamAnalyticsEvent('collab_folder_deleted', {
-    actorType: params.actorType,
-    source: params.source,
-    documentCountBucket: bucketItemCount(params.documentCount),
-    subfolderCountBucket: bucketItemCount(params.subfolderCount),
-  });
 }
 
 export function trackFolderLinkCopied(params: {
   actorType: CollabIndexActor;
   entryPoint: 'sidebar' | 'context_menu' | 'agent_tool';
 }): void {
-  trackTeamAnalyticsEvent('collab_folder_link_copied', params);
 }
 
 export function trackDocumentAction(params: {
@@ -73,11 +63,4 @@ export function trackDocumentAction(params: {
   documentType: string | null | undefined;
   entryPoint: 'sidebar' | 'home' | 'editor' | 'context_menu' | 'agent_tool';
 }): void {
-  trackTeamAnalyticsEvent('collab_document_action', {
-    surface: 'desktop',
-    action: params.action,
-    actorType: params.actorType,
-    documentType: toStableAnalyticsCategory(params.documentType),
-    entryPoint: params.entryPoint,
-  });
 }

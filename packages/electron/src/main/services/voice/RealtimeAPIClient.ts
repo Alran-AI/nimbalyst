@@ -501,10 +501,6 @@ export class RealtimeAPIClient implements VoiceEngineRegistrar {
         this.model = FALLBACK_MODEL;
         console.warn(`[RealtimeAPIClient] ${PRIMARY_MODEL} unavailable, falling back to ${FALLBACK_MODEL}`, { error: redactVoiceDiagnostic(error, this.apiKey) });
         try {
-          AnalyticsService.getInstance().sendEvent('voice_model_fallback', {
-            from: PRIMARY_MODEL,
-            to: FALLBACK_MODEL,
-          });
         } catch { /* analytics is best-effort */ }
         await this.openSocket();
         return;
@@ -660,11 +656,6 @@ export class RealtimeAPIClient implements VoiceEngineRegistrar {
         if (serverVoice && serverVoice !== this.voice) {
           console.warn(`[RealtimeAPIClient] Voice mismatch: requested=${this.voice} server=${serverVoice}`);
           try {
-            AnalyticsService.getInstance().sendEvent('voice_voice_mismatch', {
-              requested: this.voice,
-              server: serverVoice,
-              model: this.model,
-            });
           } catch { /* analytics is best-effort */ }
         }
         break;

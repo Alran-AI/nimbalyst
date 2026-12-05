@@ -134,10 +134,6 @@ export function registerWorkspaceHandlers() {
             await writeFile(filePath, content, 'utf-8');
 
             // Track file creation from menu
-            analytics.sendEvent('file_created', {
-                creationType: 'new_file_menu',
-                fileType: getFileType(filePath)
-            });
 
             return { success: true, filePath };
         } catch (error: any) {
@@ -655,9 +651,6 @@ export function registerWorkspaceHandlers() {
             });
 
             // Track file rename
-            analytics.sendEvent('file_renamed', {
-                fileType: getFileType(newPath)
-            });
 
             return { success: true, newPath };
         } catch (error: any) {
@@ -702,10 +695,6 @@ export function registerWorkspaceHandlers() {
 
             // Track file deletion (only for files, not directories)
             if (!isDirectory) {
-                analytics.sendEvent('file_deleted', {
-                    fileType: getFileType(filePath),
-                    source: 'workspace_tree'
-                });
             }
 
             // Clear file path for windows that have this file open
@@ -1007,11 +996,6 @@ export function registerWorkspaceHandlers() {
             const analytics = AnalyticsService.getInstance();
             const fileExt = extname(filePath).toLowerCase();
             const isDirectory = existsSync(filePath) && statSync(filePath).isDirectory();
-            analytics.sendEvent('file_opened_in_external_editor', {
-                editor_type: editorType,
-                file_extension: isDirectory ? 'directory' : fileExt,
-                is_directory: isDirectory,
-            });
 
             return { success: true };
         } catch (error: any) {

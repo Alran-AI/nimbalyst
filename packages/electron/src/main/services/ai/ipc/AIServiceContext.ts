@@ -26,7 +26,6 @@ import type { InterruptCurrentTurnResult } from '../AIService';
 export interface AIServiceContext {
   // --- shared state -------------------------------------------------------
   sessionManager: SessionManager;
-  analytics: { sendEvent(event: string, props?: any): void };
   /**
    * Read at registration time by `ai:sendMessage`, so it is non-null here even
    * though AIService's own field starts null — the service assigns it from

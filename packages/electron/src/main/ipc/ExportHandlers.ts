@@ -276,9 +276,6 @@ export function registerExportHandlers() {
         logger.file.info(`[ExportHandlers] Session HTML exported: ${result.filePath}`);
 
         // Track successful session export
-        AnalyticsService.getInstance().sendEvent('session_exported', {
-          format: 'html',
-        });
 
         return { success: true, filePath: result.filePath };
       } catch (error) {
@@ -349,9 +346,6 @@ export function registerExportHandlers() {
         await writeClipboardText(lines.join('\n'));
 
         // Track successful session export to clipboard
-        AnalyticsService.getInstance().sendEvent('session_exported', {
-          format: 'clipboard',
-        });
 
         return { success: true };
       } catch (error) {

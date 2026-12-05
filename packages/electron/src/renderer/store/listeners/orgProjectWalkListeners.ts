@@ -38,9 +38,6 @@ import { windowFocusedAtom } from '../atoms/windowFocus';
  * being reconstructed from dialog-open bookkeeping.
  */
 export function onProjectWalkPresented(_org: { orgId: string; name: string }): void {
-  trackTeamAnalyticsEvent('team_project_walk_presented', {
-    surface: 'desktop',
-  });
 }
 
 /**
@@ -51,11 +48,6 @@ export function onProjectWalkFinished(
   _org: { orgId: string; name: string },
   _outcome: ProjectWalkOutcome,
 ): void {
-  trackTeamAnalyticsEvent('team_project_walk_completed', {
-    surface: 'desktop',
-    folderSource: _outcome.completed ? _outcome.folderSource : 'not_applicable',
-    skipped: !_outcome.completed && _outcome.skipped,
-  });
 }
 
 /**

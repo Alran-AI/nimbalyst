@@ -41,27 +41,15 @@ export function registerAnalyticsHandlers() {
 
   // Track keyboard shortcut usage from renderer
   safeOn("analytics:keyboard-shortcut", (_event, data: { shortcut: string; context: string }) => {
-    analytics.sendEvent('keyboard_shortcut_used', {
-      shortcut: data.shortcut,
-      context: data.context,
-    });
     featureUsage.recordUsage(FEATURES.KEYBOARD_SHORTCUT_USED);
   });
 
   // Track toolbar button clicks from renderer
   safeOn("analytics:toolbar-button", (_event, data: { button: string; isFirstUse: boolean }) => {
-    analytics.sendEvent('toolbar_button_clicked', {
-      button: data.button,
-      isFirstUse: data.isFirstUse,
-    });
   });
 
   // Track feature first use
   safeOn("analytics:feature-first-use", (_event, data: { feature: string; daysSinceInstall: string }) => {
-    analytics.sendEvent('feature_first_use', {
-      feature: data.feature,
-      daysSinceInstall: data.daysSinceInstall,
-    });
   });
 
   // Track update toast actually displayed. Fired from the renderer after
@@ -75,9 +63,5 @@ export function registerAnalyticsHandlers() {
   safeOn("analytics:update-toast-shown", (_event, data: { releaseChannel: string; newVersion: string }) => {
     if (lastToastShownVersion === data.newVersion) return;
     lastToastShownVersion = data.newVersion;
-    analytics.sendEvent('update_toast_shown', {
-      release_channel: data.releaseChannel,
-      new_version: data.newVersion,
-    });
   });
 }

@@ -107,7 +107,6 @@ import { sessionPromptAdditionsAtom, sessionLastSubmitAtAtom, sessionDraftLocalM
 import { sessionViewRetention } from '../../store/sessionViewRetention';
 import { clearAIInputHistoryAtom } from '../../store/atoms/aiInputUndo';
 import { scrollToTeammateAtom, scrollToMessageAtom, requestOpenSessionAtom } from '../../store/atoms/agentMode';
-import { usePostHog } from 'posthog-js/react';
 import { trackSendWallEvent } from '../../utils/sendWallAnalytics';
 import {
   bucketPromptLength,
@@ -360,7 +359,6 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
   additionalTeammates,
   waitingForNoun,
 }, ref) => {
-  const posthog = usePostHog();
   const inputRef = useRef<AIInputRef>(null);
   // Guards the await between Enter and the composer clearing against a second send.
   const submittingRef = useRef(false);
@@ -909,14 +907,6 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
       : !modelSelected
         ? 'no_models_available'
         : 'none';
-    trackSendWallEvent('composer_state_reported', {
-      surface: 'transcript',
-      sendEnabled: disabledReason === 'none',
-      disabledReason,
-      providerSelected,
-      modelSelected,
-      provider: toStableAnalyticsCategory(provider),
-    });
   }, [sessionId, provider, currentModel]);
 
   const handleSend = useCallback(async () => {
@@ -929,20 +919,8 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
     // `ai:sendMessage`. Every path out of this function that is not a send must
     // emit `ai_send_blocked` with a reason, or the funnel silently loses the
     // attempt — which is the exact ambiguity this instrumentation removes.
-    const blocked = (reason: SendBlockedReason) =>
-      trackSendWallEvent('ai_send_blocked', {
-        surface: 'transcript',
-        reason,
-        provider: toStableAnalyticsCategory(provider),
-      });
-
-    trackSendWallEvent('ai_message_submit_attempted', {
-      surface: 'transcript',
-      provider: toStableAnalyticsCategory(provider),
-      promptLengthBucket: bucketPromptLength(currentDraftInput.trim().length),
-      isFirstMessageInSession: !sessionHasMessages,
-      sessionMode: toStableAnalyticsCategory(aiMode),
-    });
+    // Blocked sends were reported to product analytics, which Alran does not have.
+    const blocked = (_reason: SendBlockedReason) => {};
 
     if (!currentDraftInput.trim()) {
       blocked('empty_draft');
@@ -1356,11 +1334,7 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
     const previousLevel = effortLevel;
     await updateSessionMetadataField(sessionId, 'effortLevel', level, null, updateSessionStore);
     setAgentModeSettings({ defaultEffortLevel: level });
-    posthog?.capture('ai_effort_level_changed', {
-      effort_level: level,
-      previous_level: previousLevel,
-    });
-  }, [sessionId, updateSessionStore, setAgentModeSettings, effortLevel, posthog]);
+  }, [sessionId, updateSessionStore, setAgentModeSettings, effortLevel]);
 
   const handleThinkingModeChange = useCallback(async (mode: ThinkingMode) => {
     const previousMode = thinkingMode;
@@ -1368,12 +1342,7 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
     // Sticky across sessions: without this the selector reset to "Extended: On"
     // at the start of every new session (GitHub #1034).
     setAgentModeSettings({ defaultThinkingMode: mode });
-    posthog?.capture('ai_thinking_mode_changed', {
-      thinking_mode: mode,
-      previous_mode: previousMode,
-      model: currentModel,
-    });
-  }, [sessionId, updateSessionStore, thinkingMode, currentModel, posthog]);
+  }, [sessionId, updateSessionStore, thinkingMode, currentModel]);
 
   const handleCommandSelect = useCallback((command: string) => {
     setDraftInput(command);
@@ -1395,14 +1364,11 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
         setAiMode('agent');
 
         // Track exit plan mode response
-        posthog?.capture('exit_plan_mode_response', {
-          decision: 'approved',
-        });
       }
     } catch (error) {
       console.error('[SessionTranscript] Failed to send ExitPlanMode approval:', error);
     }
-  }, [respondToPrompt, setAiMode, posthog]);
+  }, [respondToPrompt, setAiMode]);
 
   const handleExitPlanModeDeny = useCallback(async (requestId: string, confirmSessionId: string, feedback?: string) => {
     try {
@@ -1415,14 +1381,10 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
       });
 
       // Track exit plan mode response
-      posthog?.capture('exit_plan_mode_response', {
-        decision: 'denied',
-        has_feedback: !!feedback,
-      });
     } catch (error) {
       console.error('[SessionTranscript] Failed to send ExitPlanMode denial:', error);
     }
-  }, [respondToPrompt, posthog]);
+  }, [respondToPrompt]);
 
   const openSessionWithDraft = useCallback((targetSessionId: string, draftInput: string) => {
     if (!workspacePath) {
@@ -1485,29 +1447,22 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
       openSessionWithDraft(newSessionId, implementationPrompt);
       await stopExitPlanModeSession(requestId, confirmSessionId, { kind: 'session' });
 
-      posthog?.capture('exit_plan_mode_response', {
-        decision: 'start_new_session',
-        is_worktree: !!worktreeId,
-      });
 
       console.log('[SessionTranscript] Created new session for implementation:', newSessionId, 'with draft prompt:', implementationPrompt);
     } catch (error) {
       console.error('[SessionTranscript] Failed to start new session for implementation:', error);
     }
-  }, [sessionChildren, sessionParentId, workspacePath, worktreeId, onCreateWorktreeSession, createChildSession, sessionWorktreePath, posthog, defaultModel, openSessionWithDraft, stopExitPlanModeSession]);
+  }, [sessionChildren, sessionParentId, workspacePath, worktreeId, onCreateWorktreeSession, createChildSession, sessionWorktreePath, defaultModel, openSessionWithDraft, stopExitPlanModeSession]);
 
   const handleExitPlanModeCancel = useCallback(async (requestId: string, confirmSessionId: string) => {
     try {
       await stopExitPlanModeSession(requestId, confirmSessionId);
 
       // Track cancellation
-      posthog?.capture('exit_plan_mode_response', {
-        decision: 'cancelled',
-      });
     } catch (error) {
       console.error('[SessionTranscript] Failed to cancel ExitPlanMode:', error);
     }
-  }, [stopExitPlanModeSession, posthog]);
+  }, [stopExitPlanModeSession]);
 
   // Note: AskUserQuestion, ToolPermission handlers removed - now handled by inline widgets via InteractiveWidgetHost
 
@@ -1533,13 +1488,9 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
       // AskUserQuestion operations
       askUserQuestionSubmit: async (questionId: string, answers: Record<string, string>) => {
         await window.electronAPI.invoke('claude-code:answer-question', { questionId, answers, sessionId });
-        posthog?.capture('ask_user_question_answered', {
-          numQuestions: Object.keys(answers).length,
-        });
       },
       askUserQuestionCancel: async (questionId: string) => {
         await window.electronAPI.invoke('claude-code:cancel-question', { questionId, sessionId });
-        posthog?.capture('ask_user_question_cancelled');
       },
 
       // RequestUserInput operations - durable prompt path
@@ -1556,10 +1507,6 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
         for (const a of Object.values(answers)) {
           fieldTypeCounts[a.type] = (fieldTypeCounts[a.type] ?? 0) + 1;
         }
-        posthog?.capture('request_user_input_answered', {
-          numFields: Object.keys(answers).length,
-          fieldTypeCounts,
-        });
         refreshPendingPrompts(sessionId);
       },
       requestUserInputCancel: async (promptId: string) => {
@@ -1570,7 +1517,6 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
           response: { answers: {}, cancelled: true },
           respondedBy: 'desktop' as const,
         });
-        posthog?.capture('request_user_input_cancelled');
         refreshPendingPrompts(sessionId);
       },
 
@@ -1596,10 +1542,6 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
           response,
         });
 
-        posthog?.capture('tool_permission_responded', {
-          decision: response.decision,
-          scope: response.scope,
-        });
 
         // Refresh pending prompts from DB
         refreshPendingPrompts(sessionId);
@@ -1854,10 +1796,6 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
             feedback
           );
 
-          posthog?.capture('super_loop_blocked_feedback_submitted', {
-            superLoopId,
-            feedbackLength: feedback.length,
-          });
 
           return { success: true };
         } catch (error) {
@@ -1916,7 +1854,6 @@ const LocalSessionTranscript = forwardRef<SessionTranscriptRef, SessionTranscrip
       openPage: (uri: string) => openAgentEditedPage(uri, workspacePath || ''),
       revealCommandTerminal: (owner) => revealOwnedTerminal({ workspacePath: workspacePath || '', ...owner }),
       trackEvent: (eventName: string, properties?: Record<string, unknown>) => {
-        posthog?.capture(eventName, properties);
       },
   };
   liveHostRef.current = liveHost;

@@ -456,11 +456,6 @@ export function registerShareHandlers() {
           ? await getValidJwt(accountResolution.personalOrgId)
           : null;
         if (!jwt || !accountResolution) {
-          AnalyticsService.getInstance().sendEvent('known_error', {
-            errorId: 'share_not_signed_in',
-            context: 'share',
-            content_type: 'session',
-          });
           return { success: false, error: 'No signed-in account is available for this share.' };
         }
 
@@ -531,10 +526,6 @@ export function registerShareHandlers() {
         invalidateShareListCache();
 
         // Track successful session share
-        AnalyticsService.getInstance().sendEvent('content_shared', {
-          content_type: 'session',
-          is_update: !!data.isUpdate,
-        });
 
         return {
           success: true,
@@ -549,11 +540,6 @@ export function registerShareHandlers() {
         logger.file.error(`[ShareHandlers] Share failed: ${errorMessage}`);
 
         // Track share upload failure
-        AnalyticsService.getInstance().sendEvent('known_error', {
-          errorId: 'share_upload_failed',
-          context: 'share',
-          content_type: 'session',
-        });
 
         return { success: false, error: errorMessage };
       }
@@ -612,7 +598,6 @@ export function registerShareHandlers() {
         logger.file.info(`[ShareHandlers] Share deleted: ${shareId}`);
 
         // Track successful share deletion
-        AnalyticsService.getInstance().sendEvent('share_deleted');
 
         return { success: true };
       } catch (error) {
@@ -648,11 +633,6 @@ export function registerShareHandlers() {
         ? await getValidJwt(accountResolution.personalOrgId)
         : null;
       if (!jwt || !accountResolution) {
-        AnalyticsService.getInstance().sendEvent('known_error', {
-          errorId: 'share_not_signed_in',
-          context: 'share',
-          content_type: 'file',
-        });
         return { success: false, error: 'No signed-in account is available for this share.' };
       }
 
@@ -723,10 +703,6 @@ export function registerShareHandlers() {
         invalidateShareListCache();
 
         // Track successful file share
-        AnalyticsService.getInstance().sendEvent('content_shared', {
-          content_type: 'file',
-          is_update: !!data.isUpdate,
-        });
 
         return {
           success: true,
@@ -741,11 +717,6 @@ export function registerShareHandlers() {
         logger.file.error(`[ShareHandlers] File share failed: ${errorMessage}`);
 
         // Track file share upload failure
-        AnalyticsService.getInstance().sendEvent('known_error', {
-          errorId: 'share_upload_failed',
-          context: 'share',
-          content_type: 'file',
-        });
 
         return { success: false, error: errorMessage };
       }

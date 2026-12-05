@@ -345,11 +345,6 @@ export async function createApplicationMenu() {
                         const state = windowStates.get(windowId);
                         if (state?.mode !== 'workspace' || !state.workspacePath) return;
 
-                        AnalyticsService.getInstance().sendEvent('menu_action_used', {
-                            menu: 'file',
-                            action: 'new_browser_tab',
-                            hasKeyboardEquivalent: true,
-                        });
 
                         // Switch to files mode first (in case we're in agent mode),
                         // then open the browser virtual tab once the mode settles.
@@ -363,11 +358,6 @@ export async function createApplicationMenu() {
                     id: 'file-new-extension-project',
                     label: 'New Extension Project...',
                     click: async () => {
-                        AnalyticsService.getInstance().sendEvent('menu_action_used', {
-                            menu: 'file',
-                            action: 'new_extension_project',
-                            hasKeyboardEquivalent: false,
-                        });
 
                         await showNewExtensionProjectDialog(getFocusedWindow());
                     }
@@ -376,9 +366,6 @@ export async function createApplicationMenu() {
                     id: 'file-import-claude-code-sessions',
                     label: 'Import earlier sessions...',
                     click: async () => {
-                        AnalyticsService.getInstance().sendEvent('claude_code_import_dialog_opened', {
-                            source: 'file_menu',
-                        });
                         const focused = getFocusedWindow();
                         if (focused) {
                             focused.webContents.send('show-session-import-dialog');
@@ -480,11 +467,6 @@ export async function createApplicationMenu() {
                     label: 'Open Project...',
                     click: async () => {
                         // Track menu action
-                        AnalyticsService.getInstance().sendEvent('menu_action_used', {
-                            menu: 'file',
-                            action: 'open_project',
-                            hasKeyboardEquivalent: true,
-                        });
 
                         createWorkspaceManagerWindow();
                     }
@@ -502,11 +484,6 @@ export async function createApplicationMenu() {
                         const state = windowStates.get(windowId);
                         if (state?.mode !== 'workspace' || !state.workspacePath) return;
 
-                        AnalyticsService.getInstance().sendEvent('menu_action_used', {
-                            menu: 'file',
-                            action: 'attach_folder',
-                            hasKeyboardEquivalent: false,
-                        });
 
                         // The renderer owns the picker and the trust prompt, so
                         // every attach entry point runs the same flow.
@@ -524,10 +501,6 @@ export async function createApplicationMenu() {
                       accelerator: KeyboardShortcuts.window.aiModels,
                       click: async () => {
                           // Track settings opened
-                          AnalyticsService.getInstance().sendEvent('global_settings_opened', {
-                              source: 'menu',
-                              section: 'general',
-                          });
                           // Switch to settings mode in the focused window
                           const focused = getFocusedWindow();
                           if (focused && !isAboutWindow(focused)) {
@@ -972,11 +945,6 @@ export async function createApplicationMenu() {
                                 await createApplicationMenu();
 
                                 // Track theme change
-                                AnalyticsService.getInstance().sendEvent('theme_changed', {
-                                    fromTheme,
-                                    toTheme: 'light',
-                                    isFirstChange,
-                                });
                             }
                         },
                         {
@@ -1001,11 +969,6 @@ export async function createApplicationMenu() {
                                 await createApplicationMenu();
 
                                 // Track theme change
-                                AnalyticsService.getInstance().sendEvent('theme_changed', {
-                                    fromTheme,
-                                    toTheme: 'dark',
-                                    isFirstChange,
-                                });
                             }
                         },
                         {
@@ -1030,11 +993,6 @@ export async function createApplicationMenu() {
                                 await createApplicationMenu();
 
                                 // Track theme change
-                                AnalyticsService.getInstance().sendEvent('theme_changed', {
-                                    fromTheme,
-                                    toTheme: 'crystal-dark',
-                                    isFirstChange,
-                                });
                             }
                         },
                         {
@@ -1061,11 +1019,6 @@ export async function createApplicationMenu() {
                                 await createApplicationMenu();
 
                                 // Track theme change
-                                AnalyticsService.getInstance().sendEvent('theme_changed', {
-                                    fromTheme,
-                                    toTheme: 'system',
-                                    isFirstChange,
-                                });
                             }
                         }
                     ]
@@ -1093,11 +1046,6 @@ export async function createApplicationMenu() {
                     accelerator: KeyboardShortcuts.window.workspaceManager,
                     click: async () => {
                         // Track menu action
-                        AnalyticsService.getInstance().sendEvent('menu_action_used', {
-                            menu: 'window',
-                            action: 'project_manager',
-                            hasKeyboardEquivalent: true,
-                        });
                         createWorkspaceManagerWindow();
                     }
                 },
@@ -1114,11 +1062,6 @@ export async function createApplicationMenu() {
                     visible: isDev || getHasOrganizationsForMenu(),
                     accelerator: KeyboardShortcuts.window.organizationManager,
                     click: async () => {
-                        AnalyticsService.getInstance().sendEvent('menu_action_used', {
-                            menu: 'window',
-                            action: 'organization_manager',
-                            hasKeyboardEquivalent: true,
-                        });
                         createTeamManagementWindow();
                     }
                 },
@@ -1191,10 +1134,6 @@ export async function createApplicationMenu() {
                     label: 'AI Usage Report',
                     click: async () => {
                         // Track menu action
-                        AnalyticsService.getInstance().sendEvent('menu_action_used', {
-                            menu: 'window',
-                            action: 'ai_usage_report',
-                        });
                         createAIUsageReportWindow();
                     }
                 },
@@ -1257,11 +1196,6 @@ export async function createApplicationMenu() {
                 {
                     label: 'New Extension Project...',
                     click: async () => {
-                        AnalyticsService.getInstance().sendEvent('menu_action_used', {
-                            menu: 'developer',
-                            action: 'new_extension_project',
-                            hasKeyboardEquivalent: false,
-                        });
 
                         await showNewExtensionProjectDialog(getFocusedWindow());
                     }
@@ -1655,10 +1589,6 @@ export async function createApplicationMenu() {
                     accelerator: KeyboardShortcuts.window.aiModels,
                     click: async () => {
                         // Track settings opened
-                        AnalyticsService.getInstance().sendEvent('global_settings_opened', {
-                            source: 'menu',
-                            section: 'general',
-                        });
                         // Switch to settings mode in the focused window
                         const focused = getFocusedWindow();
                         if (focused && !isAboutWindow(focused)) {
@@ -1718,20 +1648,12 @@ export async function createApplicationMenu() {
                     label: 'Documentation',
                     click: async () => {
                         // Track help accessed
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'docs',
-                            context: 'menu',
-                        });
                         openExternalInBackground('https://docs.alran.dev/');
                     }
                 },
                 {
                     label: 'Install Chrome Extension',
                     click: async () => {
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'chrome_extension',
-                            context: 'menu',
-                        });
                         openExternalInBackground('https://chromewebstore.google.com/detail/alran-web-clipper/fdbmklnnkalihoblphakoebgmieljkbb');
                     }
                 },
@@ -1739,10 +1661,6 @@ export async function createApplicationMenu() {
                 ...(isExtensionDevToolsEnabled() ? [{
                     label: 'Extension SDK Documentation',
                     click: async () => {
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'extension_sdk_docs',
-                            context: 'menu',
-                        });
                         const sdkDocsPath = getExtensionSDKDocsPath();
                         if (sdkDocsPath) {
                             // Open as a workspace window. The docs ship with the
@@ -1763,10 +1681,6 @@ export async function createApplicationMenu() {
                     accelerator: 'CmdOrCtrl+/',
                     click: async () => {
                         // Track help accessed
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'keyboard_shortcuts',
-                            context: 'menu',
-                        });
                         const focusedWindow = getFocusedWindow();
                         if (focusedWindow) {
                             focusedWindow.webContents.send('open-keyboard-shortcuts');
@@ -1777,10 +1691,6 @@ export async function createApplicationMenu() {
                 {
                     label: 'Send Feedback...',
                     click: async () => {
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'feedback',
-                            context: 'menu',
-                        });
                         const focusedWindow = getFocusedWindow();
                         if (focusedWindow) {
                             focusedWindow.webContents.send('open-feedback');
@@ -1790,20 +1700,12 @@ export async function createApplicationMenu() {
                 {
                     label: 'Browse Issues on GitHub',
                     click: async () => {
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'github_issues',
-                            context: 'menu',
-                        });
                         openExternalInBackground('https://github.com/Alran-AI/nimbalyst/issues');
                     }
                 },
                 {
                     label: 'GitHub Discussions',
                     click: async () => {
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'github_discussions',
-                            context: 'menu',
-                        });
                         openExternalInBackground('https://github.com/Alran-AI/nimbalyst/discussions');
                     }
                 },
@@ -1814,7 +1716,6 @@ export async function createApplicationMenu() {
                         {
                             label: 'Join Discord',
                             click: async () => {
-                                AnalyticsService.getInstance().sendEvent('help_accessed', { helpType: 'discord', context: 'menu' });
                                 openExternalInBackground('https://discord.gg/ubZDt4esEn');
                             }
                         },
@@ -1822,35 +1723,30 @@ export async function createApplicationMenu() {
                         {
                             label: 'YouTube',
                             click: async () => {
-                                AnalyticsService.getInstance().sendEvent('help_accessed', { helpType: 'youtube', context: 'menu' });
                                 openExternalInBackground('https://youtube.com/@alran');
                             }
                         },
                         {
                             label: 'LinkedIn',
                             click: async () => {
-                                AnalyticsService.getInstance().sendEvent('help_accessed', { helpType: 'linkedin', context: 'menu' });
                                 openExternalInBackground('https://linkedin.com/company/alran');
                             }
                         },
                         {
                             label: 'X (Twitter)',
                             click: async () => {
-                                AnalyticsService.getInstance().sendEvent('help_accessed', { helpType: 'x', context: 'menu' });
                                 openExternalInBackground('https://x.com/alran');
                             }
                         },
                         {
                             label: 'TikTok',
                             click: async () => {
-                                AnalyticsService.getInstance().sendEvent('help_accessed', { helpType: 'tiktok', context: 'menu' });
                                 openExternalInBackground('https://www.tiktok.com/@alran');
                             }
                         },
                         {
                             label: 'Instagram',
                             click: async () => {
-                                AnalyticsService.getInstance().sendEvent('help_accessed', { helpType: 'instagram', context: 'menu' });
                                 openExternalInBackground('https://www.instagram.com/alran');
                             }
                         },
@@ -1872,10 +1768,6 @@ export async function createApplicationMenu() {
                     label: 'Welcome',
                     click: async () => {
                         // Track help accessed
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'welcome',
-                            context: 'menu',
-                        });
                         // Send message to renderer to open welcome tab
                         const focusedWindow = getFocusedWindow();
                         if (focusedWindow) {
@@ -1887,20 +1779,12 @@ export async function createApplicationMenu() {
                     label: 'Documentation',
                     click: async () => {
                         // Track help accessed
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'docs',
-                            context: 'menu',
-                        });
                         openExternalInBackground('https://docs.alran.dev/');
                     }
                 },
                 {
                     label: 'Install Chrome Extension',
                     click: async () => {
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'chrome_extension',
-                            context: 'menu',
-                        });
                         openExternalInBackground('https://chromewebstore.google.com/detail/alran-web-clipper/fdbmklnnkalihoblphakoebgmieljkbb');
                     }
                 },
@@ -1908,10 +1792,6 @@ export async function createApplicationMenu() {
                 ...(isExtensionDevToolsEnabled() ? [{
                     label: 'Extension SDK Documentation',
                     click: async () => {
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'extension_sdk_docs',
-                            context: 'menu',
-                        });
                         const sdkDocsPath = getExtensionSDKDocsPath();
                         if (sdkDocsPath) {
                             // Open as a workspace window. The docs ship with the
@@ -1932,10 +1812,6 @@ export async function createApplicationMenu() {
                     accelerator: 'CmdOrCtrl+/',
                     click: async () => {
                         // Track help accessed
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'keyboard_shortcuts',
-                            context: 'menu',
-                        });
                         const focusedWindow = getFocusedWindow();
                         if (focusedWindow) {
                             focusedWindow.webContents.send('open-keyboard-shortcuts');
@@ -1946,10 +1822,6 @@ export async function createApplicationMenu() {
                 {
                     label: 'Send Feedback...',
                     click: async () => {
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'feedback',
-                            context: 'menu',
-                        });
                         const focusedWindow = getFocusedWindow();
                         if (focusedWindow) {
                             focusedWindow.webContents.send('open-feedback');
@@ -1959,20 +1831,12 @@ export async function createApplicationMenu() {
                 {
                     label: 'Browse Issues on GitHub',
                     click: async () => {
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'github_issues',
-                            context: 'menu',
-                        });
                         openExternalInBackground('https://github.com/Alran-AI/nimbalyst/issues');
                     }
                 },
                 {
                     label: 'GitHub Discussions',
                     click: async () => {
-                        AnalyticsService.getInstance().sendEvent('help_accessed', {
-                            helpType: 'github_discussions',
-                            context: 'menu',
-                        });
                         openExternalInBackground('https://github.com/Alran-AI/nimbalyst/discussions');
                     }
                 },
@@ -1983,7 +1847,6 @@ export async function createApplicationMenu() {
                         {
                             label: 'Join Discord',
                             click: async () => {
-                                AnalyticsService.getInstance().sendEvent('help_accessed', { helpType: 'discord', context: 'menu' });
                                 openExternalInBackground('https://discord.gg/ubZDt4esEn');
                             }
                         },
@@ -1991,35 +1854,30 @@ export async function createApplicationMenu() {
                         {
                             label: 'YouTube',
                             click: async () => {
-                                AnalyticsService.getInstance().sendEvent('help_accessed', { helpType: 'youtube', context: 'menu' });
                                 openExternalInBackground('https://youtube.com/@alran');
                             }
                         },
                         {
                             label: 'LinkedIn',
                             click: async () => {
-                                AnalyticsService.getInstance().sendEvent('help_accessed', { helpType: 'linkedin', context: 'menu' });
                                 openExternalInBackground('https://linkedin.com/company/alran');
                             }
                         },
                         {
                             label: 'X (Twitter)',
                             click: async () => {
-                                AnalyticsService.getInstance().sendEvent('help_accessed', { helpType: 'x', context: 'menu' });
                                 openExternalInBackground('https://x.com/alran');
                             }
                         },
                         {
                             label: 'TikTok',
                             click: async () => {
-                                AnalyticsService.getInstance().sendEvent('help_accessed', { helpType: 'tiktok', context: 'menu' });
                                 openExternalInBackground('https://www.tiktok.com/@alran');
                             }
                         },
                         {
                             label: 'Instagram',
                             click: async () => {
-                                AnalyticsService.getInstance().sendEvent('help_accessed', { helpType: 'instagram', context: 'menu' });
                                 openExternalInBackground('https://www.instagram.com/alran');
                             }
                         },

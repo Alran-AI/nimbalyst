@@ -55,11 +55,6 @@ export function registerTurnControlHandlers(ctx: AIServiceContext): void {
       const providerType = (provider as any).providerType || 'unknown';
 
       // Track stream interruption
-      ctx.analytics.sendEvent('ai_stream_interrupted', {
-        provider: providerType,
-        chunksReceived: chunksReceived || 0,
-        reason: 'user_cancel'
-      });
 
       // Defensive cleanup: if the in-flight turn was processing a queued
       // prompt, drop the in-memory guard and unwedge any DB row stuck in
@@ -89,7 +84,6 @@ export function registerTurnControlHandlers(ctx: AIServiceContext): void {
 
       provider.abort();
       // console.log(`[AIService] Cancelled request for session ${sessionId}`);
-      ctx.analytics.sendEvent('cancel_ai_request', {provider: providerType})
       await ctx.forceSessionIdleOnCancel(sessionId);
       return { success: true };
     }

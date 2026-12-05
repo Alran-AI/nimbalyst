@@ -51,7 +51,6 @@ export function trackCreateAiSession(params: CreateSessionAnalytics): void {
       hadPrefilledPrompt: !!params.hadPrefilledPrompt,
     });
 
-    AnalyticsService.getInstance().sendEvent(payload.event, payload.properties);
   } catch (error) {
     // Analytics is best-effort and must never fail a session creation.
     logger.main.warn('[session-launch analytics] Rejected event payload', {

@@ -1,5 +1,4 @@
 import React, { useCallback, useState } from 'react';
-import { usePostHog } from 'posthog-js/react';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 
 export type FeedbackKind = 'bug' | 'feature';
@@ -30,7 +29,6 @@ export const FeedbackIntakeDialog: React.FC<FeedbackIntakeDialogProps> = ({
   onClose,
   onLaunch,
 }) => {
-  const posthog = usePostHog();
   const [selectedKind, setSelectedKind] = useState<FeedbackKind | null>(null);
   const [mayGatherLogs, setMayGatherLogs] = useState(true);
   const [shouldCreateMockup, setShouldCreateMockup] = useState(false);
@@ -43,10 +41,9 @@ export const FeedbackIntakeDialog: React.FC<FeedbackIntakeDialogProps> = ({
         ? { kind: selectedKind, mayGatherLogs }
         : { kind: selectedKind, shouldCreateMockup };
 
-    posthog?.capture('feedback_intake_launched', launchOptions);
     onLaunch(launchOptions);
     onClose();
-  }, [mayGatherLogs, onClose, onLaunch, posthog, selectedKind, shouldCreateMockup]);
+  }, [mayGatherLogs, onClose, onLaunch, selectedKind, shouldCreateMockup]);
 
   const handleSelectKind = useCallback(
     (kind: FeedbackKind) => {
@@ -56,18 +53,16 @@ export const FeedbackIntakeDialog: React.FC<FeedbackIntakeDialogProps> = ({
           ? { kind, mayGatherLogs }
           : { kind, shouldCreateMockup };
 
-      posthog?.capture('feedback_intake_type_selected', launchOptions);
     },
-    [mayGatherLogs, posthog, shouldCreateMockup],
+    [mayGatherLogs, shouldCreateMockup],
   );
 
   const handleOpenExternal = useCallback(
     (url: string, target: 'issues' | 'discussions' | 'email') => {
-      posthog?.capture('feedback_external_link_clicked', { target });
       window.electronAPI?.invoke('open-external', url);
       onClose();
     },
-    [posthog, onClose],
+    [onClose],
   );
 
   if (!isOpen) return null;

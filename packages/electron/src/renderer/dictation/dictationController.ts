@@ -9,7 +9,6 @@
  * Never submits anything. Separate from Voice Mode.
  */
 
-import posthog from 'posthog-js';
 import { store } from '@alran/runtime/store';
 import {
   DICTATION_IPC,
@@ -548,7 +547,8 @@ export function getDictationController(): DictationController {
       notify: (title, message) => {
         errorNotificationService.showWarning(title, message, { allowDuplicate: true });
       },
-      capture: (event, properties) => posthog.capture(event, properties),
+      // Alran sends no product analytics; dictation events are not recorded.
+      capture: () => {},
       contextStrings: () =>
         gatherDictationContextStrings(store.get(activeFilePathAtom), store.get(rawFileTreeAtom) as any),
       newId: () => crypto.randomUUID(),

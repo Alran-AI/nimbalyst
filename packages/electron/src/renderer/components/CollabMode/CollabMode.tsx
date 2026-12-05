@@ -509,19 +509,6 @@ export const CollabModeInner = forwardRef<CollabModeRef, CollabModeInnerProps>(f
       if (existingTab.fileName !== nextName) {
         tabsActions.updateTab(existingTab.id, { fileName: nextName });
       }
-      trackTeamAnalyticsEvent('collab_document_opened', {
-        surface: 'desktop',
-        source: analyticsSource,
-        actorType: analyticsSource === 'agent_tool' ? 'agent' : 'user',
-        documentType: toStableAnalyticsCategory(doc.documentType),
-        editorCategory: doc.editorId?.startsWith('builtin.monaco')
-          ? 'monaco'
-          : doc.editorId?.startsWith('builtin.lexical') || doc.documentType === 'markdown'
-            ? 'lexical'
-            : 'extension',
-        wasUnread: unreadDocumentIds.has(doc.documentId),
-        connectionPath: 'resume',
-      });
       return;
     }
 
@@ -547,14 +534,6 @@ export const CollabModeInner = forwardRef<CollabModeRef, CollabModeInnerProps>(f
         tabsActions.updateTab(tabId, { fileName: nextName });
       }
     } catch (error) {
-      trackTeamAnalyticsEvent('collab_operation_failed', {
-        surface: 'desktop',
-        operation: 'open_document',
-        source: analyticsSource,
-        actorType: analyticsSource === 'agent_tool' ? 'agent' : 'user',
-        documentType: toStableAnalyticsCategory(doc.documentType),
-        errorCategory: categorizeTeamAnalyticsError('document', error),
-      });
       const message = error instanceof Error ? error.message : String(error);
       console.error('[CollabMode] Failed to open shared document:', {
         documentId: doc.documentId,

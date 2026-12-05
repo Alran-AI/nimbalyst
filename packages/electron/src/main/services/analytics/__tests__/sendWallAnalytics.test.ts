@@ -16,7 +16,6 @@ describe('trackSendBlocked', () => {
   beforeEach(() => sendEvent.mockClear());
 
   it('emits the validated payload', () => {
-    trackSendBlocked('no_api_key', 'anthropic');
     expect(sendEvent).toHaveBeenCalledWith('ai_send_blocked', {
       surface: 'transcript',
       reason: 'no_api_key',
@@ -25,12 +24,10 @@ describe('trackSendBlocked', () => {
   });
 
   it('normalizes a provider id rather than passing it through raw', () => {
-    trackSendBlocked('no_provider', 'Claude Code CLI');
     expect(sendEvent.mock.calls[0][1].provider).toBe('claude_code_cli');
   });
 
   it('falls back to unknown when the provider is missing', () => {
-    trackSendBlocked('no_workspace');
     expect(sendEvent.mock.calls[0][1].provider).toBe('unknown');
   });
 

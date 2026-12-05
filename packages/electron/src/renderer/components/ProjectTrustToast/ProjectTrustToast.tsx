@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAtomValue } from 'jotai';
-import { usePostHog } from 'posthog-js/react';
 import { permissionsChangedVersionAtom } from '../../store/atoms/permissions';
 import { requestConfirmation } from '../../dialogs/requestConfirmation';
 import {
@@ -38,7 +37,6 @@ export const ProjectTrustToast: React.FC<ProjectTrustToastProps> = ({
   forceShow = false,
   onDismiss,
 }) => {
-  const posthog = usePostHog();
   const [isVisible, setIsVisible] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isChangingMode, setIsChangingMode] = useState(false);
@@ -209,11 +207,6 @@ export const ProjectTrustToast: React.FC<ProjectTrustToastProps> = ({
         selectedChoice
       );
 
-      posthog?.capture('trust_dialog_saved', {
-        permissionMode: settings.permissionMode,
-        isChangingMode,
-        allowAllUsesClassifier: settings.allowAllUsesClassifier,
-      });
 
       setIsVisible(false);
       setIsChangingMode(false);
@@ -229,7 +222,6 @@ export const ProjectTrustToast: React.FC<ProjectTrustToastProps> = ({
     isSubmitting,
     selectedChoice,
     onDismiss,
-    posthog,
     isChangingMode,
     suppressPermissionChangeEvents,
     releasePermissionChangeSuppression,
@@ -259,10 +251,6 @@ export const ProjectTrustToast: React.FC<ProjectTrustToastProps> = ({
         'permissions:revokeWorkspaceTrust',
         workspacePath
       );
-      posthog?.capture('permission_setting_changed', {
-        action: 'revoke_trust',
-        source: 'trust_toast',
-      });
     } catch (error) {
       console.error('[ProjectTrustToast] Failed to revoke trust:', error);
       releasePermissionChangeSuppression();
@@ -275,7 +263,6 @@ export const ProjectTrustToast: React.FC<ProjectTrustToastProps> = ({
     projectName,
     suppressPermissionChangeEvents,
     onDismiss,
-    posthog,
     releasePermissionChangeSuppression,
   ]);
 

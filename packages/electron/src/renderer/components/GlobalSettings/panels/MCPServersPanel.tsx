@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { usePostHog } from 'posthog-js/react';
 import { useAtomValue } from 'jotai';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { ErrorBoundary } from '../../ErrorBoundary';
@@ -644,7 +643,6 @@ interface MCPServersPanelProps {
 }
 
 function MCPServersPanelInner({ scope = 'user', workspacePath }: MCPServersPanelProps = {}) {
-  const posthog = usePostHog();
   const { theme } = useTheme();
   const isDark = theme === 'dark' || theme === 'crystal-dark';
   const appEnabledProviders = useAtomValue(enabledProvidersAtom);
@@ -1095,10 +1093,6 @@ function MCPServersPanelInner({ scope = 'user', workspacePath }: MCPServersPanel
     result: MCPOAuthTriggerResult,
     retryAfterCacheClear = false
   ) => {
-    posthog?.capture('mcp_oauth_authorize', buildMCPOAuthAnalyticsProperties(result, {
-      templateId: selectedTemplate?.id || null,
-      retryAfterCacheClear,
-    }));
   };
 
   /**
@@ -1383,14 +1377,6 @@ function MCPServersPanelInner({ scope = 'user', workspacePath }: MCPServersPanel
 
       // Track successful MCP server configuration
       const isNewServer = !selectedServer || selectedServer.name !== formName.trim();
-      posthog?.capture('mcp_server_added', {
-        templateId: selectedTemplate?.id || null,
-        scope,
-        isCustom: !selectedTemplate,
-        authType: selectedTemplate?.authType || 'none',
-        transportType: formType,
-        isNew: isNewServer
-      });
 
       const saveDuration = performance.now() - saveStart;
       console.log(`[MCPServersPanel] autoSave completed in ${saveDuration.toFixed(0)}ms`);
@@ -1636,11 +1622,6 @@ function MCPServersPanelInner({ scope = 'user', workspacePath }: MCPServersPanel
         setTestMessage('Connection successful');
         setTestHelpUrl(null);
         // Track successful test
-        posthog?.capture('mcp_server_test_result', {
-          templateId: selectedTemplate?.id || null,
-          success: true,
-          durationMs
-        });
       } else {
         setTestStatus('error');
         // Show a specific message for Figma OAuth configs that fail
@@ -1653,12 +1634,6 @@ function MCPServersPanelInner({ scope = 'user', workspacePath }: MCPServersPanel
         }
         setTestHelpUrl(result.helpUrl || null);
         // Track failed test
-        posthog?.capture('mcp_server_test_result', {
-          templateId: selectedTemplate?.id || null,
-          success: false,
-          errorType: categorizeTestError(result.error),
-          durationMs
-        });
       }
     } catch (error: unknown) {
       const errorMsg = error instanceof Error ? error.message : 'Test failed';
@@ -1666,11 +1641,6 @@ function MCPServersPanelInner({ scope = 'user', workspacePath }: MCPServersPanel
       setTestMessage(errorMsg);
       setTestHelpUrl(null);
       // Track test exception
-      posthog?.capture('mcp_server_test_result', {
-        templateId: selectedTemplate?.id || null,
-        success: false,
-        errorType: 'exception'
-      });
     }
   };
 

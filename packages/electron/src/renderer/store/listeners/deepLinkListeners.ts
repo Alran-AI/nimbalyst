@@ -202,12 +202,6 @@ async function trackTeamInviteOutcome(outcome: TeamInviteOutcome): Promise<void>
       // A failed enrichment must not suppress the resolved invitation event.
     }
   }
-  trackTeamAnalyticsEvent('team_invitation_accepted', {
-    surface: 'desktop',
-    entryPoint: 'deep_link',
-    projectMatched,
-    status: outcome.status,
-  });
 }
 
 /**

@@ -415,9 +415,6 @@ export class PGLiteDatabaseWorker {
         logger.main.warn('[PGLite Worker] Checking for backups...');
 
         // Track corruption detection
-        this.analytics.sendEvent('database_corruption_detected', {
-          hasBackups: !!(this.backupService && this.backupService.hasBackups())
-        });
 
         // Check if we have backups available
         if (this.backupService && this.backupService.hasBackups()) {
@@ -429,9 +426,6 @@ export class PGLiteDatabaseWorker {
           if (response.response === 0) {
             // User chose to restore from backup
             logger.main.info('[PGLite Worker] User chose to restore from backup');
-            this.analytics.sendEvent('database_corruption_recovery_choice', {
-              choice: 'restore_from_backup'
-            });
 
             // Don't close yet - we need the worker for backup verification!
             // The restore process will handle closing and reopening
@@ -441,10 +435,6 @@ export class PGLiteDatabaseWorker {
 
             if (restoreResult.success) {
               logger.main.info(`[PGLite Worker] Successfully restored from ${restoreResult.source} backup`);
-              this.analytics.sendEvent('database_corruption_restore_result', {
-                success: true,
-                source: restoreResult.source
-              });
 
               // Worker was closed during restore - recreate it
               logger.main.info('[PGLite Worker] Recreating worker thread after restore...');
@@ -453,10 +443,6 @@ export class PGLiteDatabaseWorker {
               this.showInfoDialog('Database Restored', `Your database has been successfully restored from the ${restoreResult.source} backup.`);
             } else {
               logger.main.error('[PGLite Worker] Failed to restore from backup:', restoreResult.error);
-              this.analytics.sendEvent('database_corruption_restore_result', {
-                success: false,
-                errorType: restoreResult.error?.includes('verification') ? 'verification_failed' : 'restore_failed'
-              });
 
               this.showInfoDialog('Restore Failed', 'Failed to restore from backup. Starting with a fresh database.', restoreResult.error);
             }
@@ -469,28 +455,15 @@ export class PGLiteDatabaseWorker {
             if (confirmed) {
               // User confirmed starting fresh
               logger.main.info('[PGLite Worker] User confirmed starting fresh');
-              this.analytics.sendEvent('database_corruption_recovery_choice', {
-                choice: 'start_fresh',
-                confirmed: true
-              });
             } else {
               // User cancelled - go back to restore option
               logger.main.info('[PGLite Worker] User cancelled start fresh - attempting restore');
-              this.analytics.sendEvent('database_corruption_recovery_choice', {
-                choice: 'start_fresh',
-                confirmed: false
-              });
 
               // Attempt restore as fallback
               const restoreResult = await this.backupService.restoreFromBackup();
 
               if (restoreResult.success) {
                 logger.main.info(`[PGLite Worker] Successfully restored from ${restoreResult.source} backup`);
-                this.analytics.sendEvent('database_corruption_restore_result', {
-                  success: true,
-                  source: restoreResult.source,
-                  trigger: 'cancel_start_fresh'
-                });
 
                 // Worker was closed during restore - recreate it
                 logger.main.info('[PGLite Worker] Recreating worker thread after restore...');
@@ -499,11 +472,6 @@ export class PGLiteDatabaseWorker {
                 this.showInfoDialog('Database Restored', `Your database has been successfully restored from the ${restoreResult.source} backup.`);
               } else {
                 logger.main.error('[PGLite Worker] Failed to restore from backup:', restoreResult.error);
-                this.analytics.sendEvent('database_corruption_restore_result', {
-                  success: false,
-                  errorType: restoreResult.error?.includes('verification') ? 'verification_failed' : 'restore_failed',
-                  trigger: 'cancel_start_fresh'
-                });
 
                 this.showInfoDialog('Restore Failed', 'Failed to restore from backup. Starting with a fresh database.', restoreResult.error);
               }
@@ -512,10 +480,6 @@ export class PGLiteDatabaseWorker {
         } else {
           // No backups available - just show the auto-recovery notification
           logger.main.warn('[PGLite Worker] No backups available - fresh database created');
-          this.analytics.sendEvent('database_corruption_recovery_choice', {
-            choice: 'auto_fresh',
-            reason: 'no_backups_available'
-          });
 
           dialog.showMessageBox({
             type: 'warning',
@@ -589,7 +553,6 @@ export class PGLiteDatabaseWorker {
         }).catch(() => ({ response: 0 } as Electron.MessageBoxReturnValue));
 
         if (response.response === 1 && lockFilePath) {
-          this.analytics.sendEvent('database_lock_ambiguous_force_unlock', { lockPid });
           try {
             fs.unlinkSync(lockFilePath);
             logger.main.info(`[PGLite Worker] User chose to force-unlock; removed ${lockFilePath}. Retrying init.`);
@@ -611,7 +574,6 @@ export class PGLiteDatabaseWorker {
         }
 
         // User cancelled - quit cleanly without removing the lock.
-        this.analytics.sendEvent('database_lock_ambiguous_cancel', { lockPid });
         this.showErrorAndQuit(
           'Database Locked',
           'Alran cannot start while the database lock state is uncertain.',
@@ -644,9 +606,6 @@ export class PGLiteDatabaseWorker {
 
         if (hasBackups) {
           logger.main.info('[PGLite Worker] Init failed but backups available - offering restore');
-          this.analytics.sendEvent('database_init_failed_with_backups', {
-            hasBackups: true
-          });
 
           // Use shared recovery dialog with Quit option (since app can't continue without recovery)
           const response = await dialog.showMessageBox(this.getRecoveryDialogOptions(true));
@@ -654,9 +613,6 @@ export class PGLiteDatabaseWorker {
           if (response.response === 0) {
             // Restore from backup
             logger.main.info('[PGLite Worker] User chose to restore from backup after init failure');
-            this.analytics.sendEvent('database_init_failed_recovery_choice', {
-              choice: 'restore_from_backup'
-            });
 
             // backupService is guaranteed non-null here (checked via hasBackups above)
             const restoreResult = await this.backupService!.restoreFromBackup();
@@ -690,19 +646,11 @@ export class PGLiteDatabaseWorker {
             if (!confirmed) {
               // User cancelled - quit since we can't continue without recovery
               logger.main.info('[PGLite Worker] User cancelled start fresh');
-              this.analytics.sendEvent('database_init_failed_recovery_choice', {
-                choice: 'start_fresh',
-                confirmed: false
-              });
               app.quit();
               return;
             }
 
             logger.main.info('[PGLite Worker] User confirmed start fresh after init failure');
-            this.analytics.sendEvent('database_init_failed_recovery_choice', {
-              choice: 'start_fresh',
-              confirmed: true
-            });
 
             try {
               await this.deleteDatabaseDirectory();
@@ -1282,10 +1230,6 @@ class ActiveDatabaseFacade implements AppDatabase {
     const suppressedSinceLastReport = this.errorTelemetryLimiter.admit(properties);
     if (suppressedSinceLastReport === null) return;
     try {
-      AnalyticsService.getInstance().sendEvent('database_error', {
-        ...properties,
-        suppressedSinceLastReport,
-      });
     } catch (analyticsError) {
       // Telemetry must never turn a database failure into a second one.
       logger.main.warn('[Database] failed to report database_error', analyticsError);

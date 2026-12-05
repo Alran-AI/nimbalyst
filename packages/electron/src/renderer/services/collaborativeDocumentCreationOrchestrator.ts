@@ -700,16 +700,6 @@ export class CollaborativeDocumentCreationOrchestrator {
           openSource,
         );
       }
-      trackTeamAnalyticsEvent('collab_document_created', {
-        surface: 'desktop',
-        source: input.analyticsSource ?? 'new_document',
-        actorType: input.analyticsActorType ?? 'user',
-        documentType: toStableAnalyticsCategory(descriptor.documentType),
-        editorCategory: descriptor.editor.kind,
-        nested: input.parentFolderId !== null,
-        linkedDocumentCountBucket: bucketItemCount(input.analyticsLinkedDocumentCount ?? 0),
-        assetMigrationOutcome: input.analyticsAssetMigrationOutcome ?? 'not_needed',
-      });
       return document;
     } catch (cause) {
       if (configResolved) {
@@ -729,14 +719,6 @@ export class CollaborativeDocumentCreationOrchestrator {
         announced,
         { cause },
       );
-      trackTeamAnalyticsEvent('collab_operation_failed', {
-        surface: 'desktop',
-        operation: input.analyticsSource === 'share_to_team' ? 'share_to_team' : 'create_document',
-        source: input.analyticsSource ?? 'new_document',
-        actorType: input.analyticsActorType ?? 'user',
-        documentType: toStableAnalyticsCategory(input.descriptor.documentType),
-        errorCategory: categorizeTeamAnalyticsError('document', normalized),
-      });
       throw normalized;
     }
   }

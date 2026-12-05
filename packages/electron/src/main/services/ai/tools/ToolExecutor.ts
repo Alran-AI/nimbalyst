@@ -56,7 +56,6 @@ export class ToolExecutor extends EventEmitter {
    * Execute applyDiff tool
   */
   async applyDiff(args: DiffArgs & { targetFilePath?: string }): Promise<DiffResult> {
-    analytics.sendEvent('apply_diff_tool');
     const resultChannel = `applyDiff-result-${Date.now()}`;
     const replacementCount = Array.isArray(args?.replacements) ? args.replacements.length : undefined;
     logger.ai.info('[ToolExecutor] applyDiff invoked', {
@@ -137,10 +136,6 @@ export class ToolExecutor extends EventEmitter {
     }
 
     // Track ai_stream_content_used analytics event
-    analytics.sendEvent('ai_stream_content_used', {
-      position: positionType,
-      contentLength: this.bucketContentLength(args.content.length)
-    });
 
     // Pre-register bypass for the target file
     if (this.workspaceId && args.targetFilePath) {
@@ -283,7 +278,6 @@ export class ToolExecutor extends EventEmitter {
    * Execute createDocument tool
    */
   async createDocument(args: { filePath: string; initialContent?: string; switchToFile?: boolean }): Promise<any> {
-    analytics.sendEvent('create_document_tool');
     const resultChannel = `createDocument-result-${Date.now()}`;
     logger.ai.info('[ToolExecutor] createDocument invoked', {
       filePath: args?.filePath,
@@ -421,7 +415,6 @@ export class ToolExecutor extends EventEmitter {
    * Execute a custom/renderer tool
    */
   private async executeCustomTool(tool: ToolDefinition, args: any): Promise<any> {
-    analytics.sendEvent('execute_custom_tool');
     const correlationId = `tool-${tool.name}-${Date.now()}`;
     
     return new Promise((resolve, reject) => {

@@ -380,14 +380,6 @@ export async function shareFileToTeam(params: {
     return { status: "failed", error: message };
   };
   const trackShareFailure = (error: unknown) => {
-    trackTeamAnalyticsEvent("collab_operation_failed", {
-      surface: "desktop",
-      operation: "share_to_team",
-      source: "share_to_team",
-      actorType: "user",
-      documentType: toStableAnalyticsCategory(answers.descriptor.documentType),
-      errorCategory: categorizeTeamAnalyticsError("document", error),
-    });
   };
 
   const matchedSuffix =
@@ -528,15 +520,6 @@ export async function shareFileToTeam(params: {
   }
 
   if (migrationToast.kind === "total-failure") {
-    trackTeamAnalyticsEvent("collab_share_asset_migration_completed", {
-      surface: "desktop",
-      outcome: "failed",
-      assetCountBucket: bucketItemCount(migrationToast.failedCount ?? 0),
-      linkedDocumentCountBucket: bucketItemCount(
-        selectedEmbeddedDocumentPaths.length
-      ),
-      errorCategory: "asset_migration_failed",
-    });
     trackShareFailure(new Error("Asset migration failed"));
     return fail(
       `All ${
@@ -678,20 +661,6 @@ export async function shareFileToTeam(params: {
     linkedFailureCount > 0
       ? "partial"
       : "success";
-  trackTeamAnalyticsEvent("collab_share_asset_migration_completed", {
-    surface: "desktop",
-    outcome: migrationOutcome,
-    assetCountBucket: bucketItemCount(assetCount),
-    linkedDocumentCountBucket: bucketItemCount(
-      linkedCount + linkedFailureCount
-    ),
-    ...(migrationToast.kind === "partial" ||
-    migrationToast.kind === "unavailable"
-      ? { errorCategory: "asset_migration_failed" as const }
-      : linkedFailureCount > 0
-      ? { errorCategory: "linked_document_failed" as const }
-      : {}),
-  });
 
   // Remember the destination folder so the next share defaults to it.
   if (

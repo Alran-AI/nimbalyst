@@ -42,7 +42,6 @@ import { logger } from '../../utils/logger';
 import { getSettingsService } from '../SettingsService';
 import { subscribeProviderSettingsInvalidation } from './providerSettingsCacheInvalidation';
 import { findWindowByWorkspace, createWindow, isAppQuitting } from '../../window/WindowManager';
-import {AnalyticsService} from "../analytics/AnalyticsService.ts";
 import {
   getAIProviderOverrides,
   getDefaultEffortLevel,
@@ -130,7 +129,6 @@ export interface InterruptCurrentTurnResult {
 export class AIService {
   private sessionManager: SessionManager;
   private settingsStore: Store<Record<string, unknown>> | null = null;
-  private readonly analytics = AnalyticsService.getInstance();
   private cachedNormalizedProviderSettings: Record<string, any> | null = null;
   // Store reference to sendMessage handler for queue processing
   private sendMessageHandler: ((event: Electron.IpcMainInvokeEvent, message: string, documentContext?: DocumentContext, sessionId?: string, workspacePath?: string) => Promise<{ content: string }>) | null = null;
@@ -923,7 +921,6 @@ export class AIService {
   private buildIpcContext(): AIServiceContext {
     return {
       sessionManager: this.sessionManager,
-      analytics: this.analytics,
       // Same value the field was just assigned. Taken from the source so the
       // context's non-null type holds without a narrowing assertion.
       sendMessageHandler: this.streamingHandler.handle,

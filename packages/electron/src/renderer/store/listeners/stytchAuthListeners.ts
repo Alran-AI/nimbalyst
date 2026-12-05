@@ -46,11 +46,6 @@ async function trackMembershipSignInCompleted(userId: string | null): Promise<vo
   const hasPending = result.teams.some((team: { membershipType?: string }) => (
     !!team.membershipType && team.membershipType !== 'active_member'
   ));
-  trackTeamAnalyticsEvent('team_sign_in_completed', {
-    surface: 'desktop',
-    membershipState: hasActive && hasPending ? 'mixed' : hasActive ? 'active' : 'pending',
-    organizationCountBucket: bucketOrganizationCount(result.teams.length),
-  });
 }
 
 export async function refreshPersonalAccountsDirectory(): Promise<PersonalAccountSummary[]> {

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { usePostHog } from 'posthog-js/react';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { SettingsToggle } from '../SettingsToggle';
 import { HelpTooltip } from '../../../help';
@@ -138,7 +137,6 @@ function ShellCommandRow() {
 }
 
 export function AdvancedPanel() {
-  const posthog = usePostHog();
   // App-level advanced settings from Jotai atoms
   const [settings] = useAtom(advancedSettingsAtom);
   const [, updateSettings] = useAtom(setAdvancedSettingsAtom);
@@ -172,23 +170,10 @@ export function AdvancedPanel() {
   // Handle developer mode change
   const handleDeveloperModeChange = async (enabled: boolean) => {
     updateDeveloperSettings({ developerMode: enabled });
-
-    // Track mode change in PostHog
-    if (posthog) {
-      posthog.capture('developer_mode_changed', {
-        developer_mode: enabled,
-        source: 'settings',
-        is_initial: false,
-      });
-
-      // Update person property
-      posthog.people.set({ developer_mode: enabled });
-    }
   };
 
   const {
     releaseChannel,
-    analyticsEnabled,
     extensionDevToolsEnabled,
     walkthroughsEnabled,
     walkthroughsViewedCount,
@@ -433,9 +418,6 @@ export function AdvancedPanel() {
             onChange={(e) => {
               const newChannel = e.target.value as ReleaseChannel;
               updateSettings({ releaseChannel: newChannel });
-              posthog?.capture('release_channel_changed', {
-                channel: newChannel,
-              });
             }}
             className="setting-select mt-2 w-full py-2 px-3 pr-9 rounded-md text-sm bg-[var(--nim-bg-secondary)] border border-[var(--nim-border)] text-[var(--nim-text)] outline-none appearance-none bg-[url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%236b7280%22%20d%3D%22M3%204.5L6%207.5L9%204.5%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[right_12px_center] focus:border-[var(--nim-primary)]"
           >
@@ -463,13 +445,6 @@ export function AdvancedPanel() {
         <UnlimitedProjectsToggle />
 
         <RestorePreviousProjectsToggle />
-
-        <SettingsToggle
-          checked={analyticsEnabled}
-          onChange={(checked) => updateSettings({ analyticsEnabled: checked })}
-          name="Send Anonymous Usage Data"
-          description="Help improve Alran by sending anonymous usage data. No prompts or personal info collected."
-        />
 
         <SettingsToggle
           checked={spellcheckEnabled}

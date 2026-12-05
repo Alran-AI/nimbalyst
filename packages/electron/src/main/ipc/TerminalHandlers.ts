@@ -154,10 +154,6 @@ export function registerTerminalHandlers(): void {
         console.log(`[TerminalHandlers] Created terminal ${terminalId}`);
 
         // Track terminal creation
-        AnalyticsService.getInstance().sendEvent('terminal_created', {
-          shell: terminalInfo?.shell.name || 'unknown',
-          source: payload.source || 'panel',
-        });
 
         return {
           success: true,
@@ -227,9 +223,6 @@ export function registerTerminalHandlers(): void {
 
         console.log(`[TerminalHandlers] Created terminal session ${terminalId} (legacy)`);
 
-        AnalyticsService.getInstance().sendEvent('terminal_created', {
-          shell: terminalInfo?.shell.name || 'unknown',
-        });
 
         return {
           success: true,

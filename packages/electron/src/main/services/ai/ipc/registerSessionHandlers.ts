@@ -168,10 +168,6 @@ export function registerSessionHandlers(ctx: AIServiceContext): void {
     const featureTracking = FeatureTrackingService.getInstance();
     if (featureTracking.isFirstUse('ai_chat')) {
       const daysSinceInstall = featureTracking.getDaysSinceInstall();
-      AnalyticsService.getInstance().sendEvent('feature_first_use', {
-        feature: 'ai_chat',
-        daysSinceInstall,
-      });
     }
 
     // Create and initialize provider. Extension-contributed agent providers
@@ -328,11 +324,6 @@ export function registerSessionHandlers(ctx: AIServiceContext): void {
       const messageCount = session.messages.length;
       const createdAt = session.createdAt || Date.now();
 
-      ctx.analytics.sendEvent('ai_session_resumed', {
-        provider: session.provider,
-        messageCount: bucketCount(messageCount),
-        ageInDays: bucketAgeInDays(createdAt)
-      });
 
       // Separates "opened the tutorial" from "actually used it". No-ops for
       // every other workspace.

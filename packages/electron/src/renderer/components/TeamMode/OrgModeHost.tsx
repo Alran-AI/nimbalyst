@@ -73,11 +73,6 @@ function OrgModeHostContent({
 
   const selectOrganization = useCallback((orgId: string) => {
     const selectedOrganization = organizations.find((organization) => organization.orgId === orgId);
-    trackTeamAnalyticsEvent('team_organization_switched', {
-      surface: 'desktop',
-      entryPoint: 'org_switcher',
-      callerRole: normalizeTeamAnalyticsCallerRole(selectedOrganization?.role),
-    });
     onOrgIdChange?.(orgId);
     void persistLastSelectedOrgId(orgId);
   }, [onOrgIdChange, organizations]);
@@ -110,10 +105,6 @@ function OrgModeHostContent({
   useEffect(() => {
     if (!isActive || !directory.complete || workspaceLoading || (!orgId && workspacePath && workspaceTarget?.path !== workspacePath) || surfaceOpenRecordedRef.current) return;
     surfaceOpenRecordedRef.current = true;
-    trackTeamAnalyticsEvent('team_surface_opened', {
-      surface: 'desktop', entryPoint: 'account_org_list', hasActiveOrganization: !!team,
-      callerRole: normalizeTeamAnalyticsCallerRole(team?.role),
-    });
   }, [directory.complete, isActive, orgId, team, workspaceLoading, workspacePath, workspaceTarget]);
 
   // Every arm carries the title-bar strip: the traffic lights are drawn over

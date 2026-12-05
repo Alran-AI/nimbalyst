@@ -277,7 +277,6 @@ export class VoiceToolRegistry {
           const prompt = args.prompt;
 
           // Track prompt submission (no content for privacy)
-          AnalyticsService.getInstance().sendEvent('voice_prompt_submitted');
 
           if (!h.onSubmitPrompt) {
             throw new Error('No submit prompt callback registered');

@@ -233,11 +233,6 @@ export async function openFile(options: OpenFileOptions): Promise<OpenFileResult
 
   // Send analytics (unless skipped)
   if (!skipAnalytics) {
-    analytics.sendEvent('file_opened', {
-      source,
-      fileType: getFileType(filePath),
-      hasWorkspace: !!workspacePath
-    });
   }
 
   // Note: We don't focus here - let macOS handle window ordering naturally.

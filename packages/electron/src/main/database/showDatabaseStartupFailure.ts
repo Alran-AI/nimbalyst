@@ -67,13 +67,6 @@ export async function showDatabaseStartupFailure(
       error,
       database.getEngine()
     );
-    analytics.sendEvent("known_error", {
-      errorId: isWasmRuntimeCrash
-        ? "pglite_wasm_runtime_crash"
-        : "database_initialization_failed",
-      context: "database_initialization",
-      ...initializationError,
-    });
   } catch {
     // Analytics failure shouldn't block error handling
   }
@@ -205,14 +198,6 @@ export async function showDatabaseStartupFailure(
     // there was no way to see how many users it sent to delete their
     // database. Report that it was shown and what the user did.
     try {
-      AnalyticsService.getInstance().sendEvent("database_init_failure_dialog", {
-        backup_count: backups.length,
-        largest_backup_bytes: backups.reduce(
-          (max, b) => Math.max(max, b.bytes),
-          0
-        ),
-        action: dialogOutcome.reportedAction,
-      });
     } catch {
       // Analytics failure shouldn't block error handling
     }

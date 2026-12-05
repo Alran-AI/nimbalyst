@@ -573,26 +573,11 @@ export function WorkspaceProjectSharingPanel({ workspacePath }: WorkspaceProject
     reason: unknown,
     area: 'organization' | 'project' = 'organization',
   ) => {
-    trackTeamAnalyticsEvent('team_operation_failed', {
-      surface: 'desktop',
-      operation,
-      entryPoint: 'project_sharing',
-      callerRole: analyticsCallerRole,
-      errorCategory: area === 'project'
-        ? categorizeTeamAnalyticsError('project', reason)
-        : categorizeTeamAnalyticsError('organization', reason),
-    });
   }, [analyticsCallerRole]);
 
   useEffect(() => {
     if (initialLoading || surfaceOpenedRef.current) return;
     surfaceOpenedRef.current = true;
-    trackTeamAnalyticsEvent('team_surface_opened', {
-      surface: 'desktop',
-      entryPoint: 'project_sharing',
-      hasActiveOrganization: !!team,
-      callerRole: analyticsCallerRole,
-    });
   }, [analyticsCallerRole, initialLoading, team]);
 
   // Load Stytch auth state on mount
@@ -770,14 +755,6 @@ export function WorkspaceProjectSharingPanel({ workspacePath }: WorkspaceProject
       suggestedName: workspacePath?.split('/').pop() || 'my-project',
       entryPoint: 'project_sharing',
       onOrganizationCreated: () => {
-        trackTeamAnalyticsEvent('team_project_added', {
-          surface: 'desktop',
-          entryPoint: 'project_sharing',
-          callerRole: 'owner',
-          organizationWasNew: true,
-          hasGitRemote: !!gitRemote,
-          projectCountBucket: bucketProjectCount(1),
-        });
         void loadTeamData();
       },
     });
@@ -812,14 +789,6 @@ export function WorkspaceProjectSharingPanel({ workspacePath }: WorkspaceProject
     try {
       const result = await (window as any).electronAPI.team.addProject(orgId, workspacePath);
       if (result.success) {
-        trackTeamAnalyticsEvent('team_project_added', {
-          surface: 'desktop',
-          entryPoint: 'project_sharing',
-          callerRole: 'admin',
-          organizationWasNew: false,
-          hasGitRemote: !!gitRemote,
-          projectCountBucket: bucketProjectCount(projects.length + 1),
-        });
         await loadTeamData();
         await loadAdminOrgs();
       } else {
@@ -840,12 +809,6 @@ export function WorkspaceProjectSharingPanel({ workspacePath }: WorkspaceProject
     try {
       const result = await (window as any).electronAPI.team.invite(team.orgId, email);
       if (result.success) {
-        trackTeamAnalyticsEvent('team_invitation_sent', {
-          surface: 'desktop',
-          entryPoint: 'project_sharing',
-          callerRole: analyticsCallerRole,
-          memberCountBucket: bucketMemberCount(team.members.length + 1),
-        });
         // Optimistic update -- add pending member
         setTeam({
           ...team,
@@ -892,11 +855,6 @@ export function WorkspaceProjectSharingPanel({ workspacePath }: WorkspaceProject
     try {
       const result = await (window as any).electronAPI.team.removeMember(team.orgId, memberId);
       if (result.success) {
-        trackTeamAnalyticsEvent('team_member_removed', {
-          surface: 'desktop',
-          callerRole: analyticsCallerRole,
-          memberState: isPending ? 'pending' : 'active',
-        });
         // Optimistic update
         setTeam({
           ...team,
@@ -919,11 +877,6 @@ export function WorkspaceProjectSharingPanel({ workspacePath }: WorkspaceProject
     try {
       const result = await (window as any).electronAPI.team.acceptInvite(pendingInvite.orgId);
       if (result.success) {
-        trackTeamAnalyticsEvent('team_invitation_accepted', {
-          surface: 'desktop',
-          entryPoint: 'project_sharing',
-          projectMatched: true,
-        });
         setPendingInvite(null);
         await loadTeamData();
       } else {
@@ -944,12 +897,6 @@ export function WorkspaceProjectSharingPanel({ workspacePath }: WorkspaceProject
     try {
       const result = await (window as any).electronAPI.team.setProjectIdentity(team.orgId, workspacePath);
       if (result.success) {
-        trackTeamAnalyticsEvent('team_project_identity_changed', {
-          surface: 'desktop',
-          action: 'linked',
-          callerRole: analyticsCallerRole,
-          hasGitRemote: !!gitRemote,
-        });
         await loadTeamData();
       } else {
         setError(result.error || 'Failed to link project');
@@ -974,12 +921,6 @@ export function WorkspaceProjectSharingPanel({ workspacePath }: WorkspaceProject
     try {
       const result = await (window as any).electronAPI.team.clearProjectIdentity(team.orgId);
       if (result.success) {
-        trackTeamAnalyticsEvent('team_project_identity_changed', {
-          surface: 'desktop',
-          action: 'unlinked',
-          callerRole: analyticsCallerRole,
-          hasGitRemote: !!gitRemote,
-        });
         await loadTeamData();
       } else {
         setError(result.error || 'Failed to unlink project');
@@ -998,12 +939,6 @@ export function WorkspaceProjectSharingPanel({ workspacePath }: WorkspaceProject
       const result = await (window as any).electronAPI.team.updateRole(team.orgId, memberId, newRole);
       if (result.success) {
         const previousRole = team.members.find((member) => member.id === memberId)?.role ?? 'unknown';
-        trackTeamAnalyticsEvent('team_member_role_changed', {
-          surface: 'desktop',
-          callerRole: analyticsCallerRole,
-          fromRole: normalizeTeamAnalyticsCallerRole(previousRole),
-          toRole: normalizeTeamAnalyticsCallerRole(newRole),
-        });
         // Optimistic update
         setTeam({
           ...team,
@@ -1034,12 +969,6 @@ export function WorkspaceProjectSharingPanel({ workspacePath }: WorkspaceProject
     try {
       const result = await (window as any).electronAPI.team.deleteTeam(team.orgId);
       if (result.success) {
-        trackTeamAnalyticsEvent('team_organization_deleted', {
-          surface: 'desktop',
-          callerRole: analyticsCallerRole,
-          memberCountBucket: bucketMemberCount(team.members.length),
-          projectCountBucket: bucketProjectCount(projects.length),
-        });
         setTeam(null);
       } else {
         setError(result.error || 'Failed to delete organization');

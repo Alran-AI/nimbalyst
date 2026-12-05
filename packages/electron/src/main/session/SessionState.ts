@@ -185,13 +185,6 @@ export async function restoreSessionState(): Promise<boolean> {
                             }
 
                             const analytics = AnalyticsService.getInstance();
-                            analytics.sendEvent('workspace_opened', {
-                                fileCount: fileCountBucket,
-                                hasSubfolders,
-                                source: 'startup_restore',
-                                isGitRepository,
-                                isGitHub,
-                            });
                         } catch (error) {
                             logger.session.error('Error tracking workspace_opened event:', error);
                         }

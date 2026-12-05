@@ -19,7 +19,6 @@ import React, {
   memo,
 } from 'react';
 import { useAtomValue, useSetAtom, useStore } from 'jotai';
-import { usePostHog } from 'posthog-js/react';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { ProviderIcon } from '@alran/runtime/ui/icons/ProviderIcons';
 import { getFileName, getRelativeDir } from '../utils/pathUtils';
@@ -1240,7 +1239,6 @@ const FilesPane: React.FC<FilesPaneProps> = memo(({
   onShowFileSessions,
   onClose,
 }) => {
-  const posthog = usePostHog();
   const revealFolder = useSetAtom(revealFolderAtom);
   const sharedDocuments = useAtomValue(sharedDocumentsAtom);
   const sharedFolders = useAtomValue(sharedFoldersAtom);
@@ -1324,11 +1322,6 @@ const FilesPane: React.FC<FilesPaneProps> = memo(({
                     : c <= 100
                       ? '51-100'
                       : '100+';
-            posthog?.capture('workspace_search_used', {
-              resultCount: resultCountBucket,
-              queryLength: queryLengthCategory,
-              searchType: 'file_name',
-            });
           } catch {
             /* ignore */
           }
@@ -1342,7 +1335,7 @@ const FilesPane: React.FC<FilesPaneProps> = memo(({
     return () => {
       if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
     };
-  }, [query, extFilter, sourceScope, workspacePath, recentFiles, posthog]);
+  }, [query, extFilter, sourceScope, workspacePath, recentFiles]);
 
   const recentItems: FileItem[] = useMemo(
     () =>
@@ -1559,7 +1552,6 @@ const InFilesPane: React.FC<InFilesPaneProps> = memo(({
   onFileSelect,
   onClose,
 }) => {
-  const posthog = usePostHog();
   const [results, setResults] = useState<FileItem[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -1622,11 +1614,6 @@ const InFilesPane: React.FC<InFilesPaneProps> = memo(({
                     : c <= 100
                       ? '51-100'
                       : '100+';
-            posthog?.capture('workspace_search_used', {
-              resultCount: resultCountBucket,
-              queryLength: queryLengthCategory,
-              searchType: 'content',
-            });
           } catch {
             /* ignore */
           }
@@ -1638,7 +1625,7 @@ const InFilesPane: React.FC<InFilesPaneProps> = memo(({
     return () => {
       if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
     };
-  }, [isOpen, isActive, query, workspacePath, posthog]);
+  }, [isOpen, isActive, query, workspacePath]);
 
   // Reset cached lastQuery when modal closes
   useEffect(() => {

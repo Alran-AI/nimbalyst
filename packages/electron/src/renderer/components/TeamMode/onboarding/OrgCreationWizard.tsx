@@ -418,22 +418,9 @@ export function OrgCreationWizard({
     await runStep(async (current) => {
       const next = await runCreateOrganization(current, wizardApi);
       if (!next.createdOrgId) {
-        trackTeamAnalyticsEvent('team_operation_failed', {
-          surface: 'desktop',
-          operation: 'create_organization',
-          entryPoint,
-          errorCategory: categorizeTeamAnalyticsError('organization', next.error),
-        });
         return next;
       }
       if (!current.createdOrgId) {
-        trackTeamAnalyticsEvent('team_organization_created', {
-          surface: 'desktop',
-          entryPoint,
-          projectAttached: current.workspacePath !== null,
-          encryptionMode: 'server_managed',
-          memberCountBucket: bucketMemberCount(1),
-        });
         onOrganizationCreated?.(next.createdOrgId);
       }
       return advance(next);
@@ -477,11 +464,6 @@ export function OrgCreationWizard({
       const next = await runSendInvites(staged, wizardApi);
       const sent = next.invitedEmails.length - current.invitedEmails.length;
       if (sent > 0) {
-        trackTeamAnalyticsEvent('team_invitation_sent', {
-          surface: 'desktop',
-          entryPoint,
-          memberCountBucket: bucketMemberCount(sent + 1),
-        });
       }
       return next.error ? next : advance(next);
     });

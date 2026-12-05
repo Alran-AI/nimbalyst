@@ -364,7 +364,6 @@ async function doInitializeTrackerSync(workspacePath: string): Promise<void> {
     logger.main.error('[TrackerSyncManager] database not available; cannot start engine');
     const healthProperties = healthAttempt.observe('error', new Error('Local sync database unavailable'));
     if (healthProperties) {
-      sendTeamAnalyticsEvent(trackerSyncAnalytics, 'collab_sync_attempt_completed', healthProperties);
     }
     return;
   }
@@ -425,7 +424,6 @@ async function doInitializeTrackerSync(workspacePath: string): Promise<void> {
     onStatusChange: (status) => {
       const healthProperties = healthAttempt.observe(status);
       if (healthProperties) {
-        sendTeamAnalyticsEvent(trackerSyncAnalytics, 'collab_sync_attempt_completed', healthProperties);
       }
       // logger.main.info('[TrackerSyncManager] onStatusChange for', workspacePath, '->', status);
       const entry = engines.get(workspacePath);
@@ -492,29 +490,12 @@ async function doInitializeTrackerSync(workspacePath: string): Promise<void> {
           'sync',
           `${rejection.rejection.code} ${rejection.rejection.message}`,
         );
-        sendTeamAnalyticsEvent(trackerSyncAnalytics, 'tracker_mutation_rejected', {
-          surface: 'desktop',
-          // A rejection names the item, not which mutation produced it.
-          action: 'unknown',
-          trackerType,
-          errorCategory,
-        });
-        sendTeamAnalyticsEvent(trackerSyncAnalytics, 'collab_server_mutation_rejected', {
-          surface: 'desktop',
-          resourceType: 'tracker',
-          operation: 'mutation',
-          errorCategory,
-          // `connectionPath` is intentionally omitted: a rejection arrives on
-          // whatever connection is open and we cannot attribute it to an
-          // initial connect versus a reconnect without guessing.
-        });
       });
       emitRejection(workspacePath, rejection);
     },
     onBootstrapError: (err) => {
       const healthProperties = healthAttempt.observe('error', err);
       if (healthProperties) {
-        sendTeamAnalyticsEvent(trackerSyncAnalytics, 'collab_sync_attempt_completed', healthProperties);
       }
       // Surface engine bootstrap failures explicitly. Without this the
       // engine sits at `syncing` indefinitely (the catch in runBootstrap
@@ -554,7 +535,6 @@ async function doInitializeTrackerSync(workspacePath: string): Promise<void> {
   } catch (err) {
     const healthProperties = healthAttempt.observe('error', err);
     if (healthProperties) {
-      sendTeamAnalyticsEvent(trackerSyncAnalytics, 'collab_sync_attempt_completed', healthProperties);
     }
     logger.main.error('[TrackerSyncManager] engine.connect failed for', workspacePath, ':', err);
   }
@@ -651,11 +631,6 @@ async function backfillSharedLocalItems(workspacePath: string): Promise<void> {
 function emitTrackerDrainAbort(event: TrackerDrainAbort): void {
   lastDrainAbortByWorkspace.set(event.workspacePath, event);
   broadcastToAllWindows('tracker-sync:drain-aborted', event);
-  sendTeamAnalyticsEvent(trackerSyncAnalytics, 'tracker_drain_aborted', {
-    reason: event.reason,
-    trackerTypeCount: bucketItemCount(event.trackerTypes.length),
-    rowsHeldBack: bucketItemCount(event.heldBack),
-  });
 }
 
 /** Cleared on the next successful drain, so a transient failure self-heals. */

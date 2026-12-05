@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
-import { usePostHog } from 'posthog-js/react';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { FloatingPortal, useFloatingMenu } from '../../hooks/useFloatingMenu';
 import { useMenuTypeahead } from '../../hooks/useMenuTypeahead';
@@ -38,7 +37,6 @@ function firstLinePreview(body: string, maxLen = 80): string {
 export function ActionPromptsDropdown({ open, onOpenChange, workspacePath, onInsert, onLaunchNewSession }: ActionPromptsDropdownProps) {
   const state = useAtomValue(actionPromptsAtomFamily(workspacePath));
   const setState = useSetAtom(actionPromptsAtomFamily(workspacePath));
-  const posthog = usePostHog();
 
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -95,14 +93,6 @@ export function ActionPromptsDropdown({ open, onOpenChange, workspacePath, onIns
         void onLaunchNewSession(action);
         menu.setIsOpen(false);
         try {
-          posthog?.capture('action_prompt_launched_new_session', {
-            actionCount: actions.length,
-            bodyLength: action.body.length,
-            model: action.config?.model ?? null,
-            foreground: action.config?.foreground ?? true,
-            autoSubmit: action.config?.autoSubmit ?? true,
-            worktree: action.config?.worktree ?? false,
-          });
         } catch {
           // analytics is best-effort
         }
@@ -112,15 +102,11 @@ export function ActionPromptsDropdown({ open, onOpenChange, workspacePath, onIns
       onInsert(action.body, { model: action.config?.model, effort: action.config?.effort });
       menu.setIsOpen(false);
       try {
-        posthog?.capture('action_prompt_inserted', {
-          actionCount: actions.length,
-          bodyLength: action.body.length,
-        });
       } catch {
         // analytics is best-effort
       }
     },
-    [onInsert, onLaunchNewSession, menu, posthog, actions.length]
+    [onInsert, onLaunchNewSession, menu, actions.length]
   );
 
   const handleSeed = useCallback(async () => {

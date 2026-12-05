@@ -1,6 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { usePostHog } from 'posthog-js/react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import type { ContentMode } from '../../types/WindowModeTypes';
@@ -129,7 +128,6 @@ export const NavigationGutter: React.FC<NavigationGutterProps> = ({
   activeExtensionBottomPanel,
   onExtensionBottomPanelChange,
 }) => {
-  const posthog = usePostHog();
   const developerMode = useAtomValue(developerModeAtom);
   // While the multi-project rail is visible, app-wide items and the account
   // button render there instead of in this per-project gutter.
@@ -247,10 +245,6 @@ export const NavigationGutter: React.FC<NavigationGutterProps> = ({
                 opts.onReclick?.();
               } else {
                 if (opts.contentMode !== contentMode) {
-                  posthog?.capture('content_mode_switched', {
-                    fromMode: contentMode,
-                    toMode: opts.contentMode,
-                  });
                 }
                 onContentModeChange(opts.contentMode);
               }
@@ -302,11 +296,6 @@ export const NavigationGutter: React.FC<NavigationGutterProps> = ({
           }
           // Mode navigation dismisses panels; open the requested panel after it.
           onExtensionPanelChange?.(newPanelId);
-          posthog?.capture('extension_panel_toggled', {
-            panelId: panel.id,
-            placement: panel.placement,
-            action: newPanelId ? 'activated' : 'deactivated',
-          });
         }}
         title={panel.label}
         aria-label={panel.label}
@@ -334,11 +323,6 @@ export const NavigationGutter: React.FC<NavigationGutterProps> = ({
           onClick={() => {
             const newPanelId = isActive ? null : panel.id;
             onExtensionBottomPanelChange?.(newPanelId);
-            posthog?.capture('extension_panel_toggled', {
-              panelId: panel.id,
-              placement: 'bottom',
-              action: newPanelId ? 'activated' : 'deactivated',
-            });
           }}
           title={panel.label}
           aria-label={panel.label}

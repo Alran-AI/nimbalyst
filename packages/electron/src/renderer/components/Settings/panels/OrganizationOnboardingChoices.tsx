@@ -52,11 +52,6 @@ export function OrganizationOnboardingChoices({
     void window.electronAPI.organization.acceptInvitation(invitation.orgId)
       .then(async (result: { success?: boolean; error?: string }) => {
         if (result?.success === false) throw new Error(result.error ?? 'Could not accept invitation');
-        trackTeamAnalyticsEvent('team_invitation_accepted', {
-          surface: 'desktop',
-          entryPoint: 'organization_manager',
-          projectMatched: false,
-        });
         // Land the new member in the organization on #general rather than
         // leaving them looking at a settings list.
         if (!(await queueOrgWindowGeneralRoute(invitation.orgId))) {
@@ -71,12 +66,6 @@ export function OrganizationOnboardingChoices({
         onChanged();
       })
       .catch((reason: unknown) => {
-        trackTeamAnalyticsEvent('team_operation_failed', {
-          surface: 'desktop',
-          operation: 'accept_invitation',
-          entryPoint: 'organization_manager',
-          errorCategory: categorizeTeamAnalyticsError('organization', reason),
-        });
         onError(String(reason));
       });
   };

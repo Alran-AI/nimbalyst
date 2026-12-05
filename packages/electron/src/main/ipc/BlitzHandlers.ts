@@ -316,13 +316,6 @@ export function registerBlitzHandlers(): void {
 
       // Track analytics
       const analyticsService = AnalyticsService.getInstance();
-      analyticsService.sendEvent('blitz_created', {
-        worktree_count: totalWorktrees,
-        model_count: modelConfig.length,
-        prompt_length: prompt.trim().length,
-        duration_ms: duration,
-        error_count: errors.length,
-      });
 
       // Emit event to renderer
       emitBlitzCreated(blitzId, workspacePath);

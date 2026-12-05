@@ -64,7 +64,6 @@ export function emitMigrationOutcome(outcome: MigrationOutcome): void {
 
   const { name, properties } = buildEvent(outcome);
   try {
-    AnalyticsService.getInstance().sendEvent(name, properties);
   } catch (err) {
     logger.main.warn('[Migration] outcome event failed to send', err);
   }
@@ -82,13 +81,6 @@ export function emitRolloutDecision(decision: RolloutDecision): boolean {
   const analytics = AnalyticsService.getInstance();
   if (!analytics.canEvaluateRemoteConfig()) return false;
   try {
-    analytics.sendEvent('migration_rollout_decision', {
-      configVersion: decision.configVersion,
-      evaluated_channel: decision.evaluatedChannel,
-      source_bytes_bucket: decision.sourceBytesBucket,
-      decision: decision.decision,
-      skip_reason: decision.skipReason,
-    });
     return true;
   } catch (err) {
     logger.main.warn('[Migration] rollout decision event failed to send', err);

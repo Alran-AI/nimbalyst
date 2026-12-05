@@ -28,10 +28,6 @@ export function captureTutorialStarted(
   entryPoint: TutorialEntryPoint,
   reused: boolean
 ): void {
-  AnalyticsService.getInstance().sendEvent("tutorial_started", {
-    entryPoint,
-    reused,
-  });
 }
 
 // Milestones answer "did this user ever get this far", so one per workspace per
@@ -60,7 +56,4 @@ export async function captureTutorialMilestone(
   if (reportedMilestones.has(key)) return;
   reportedMilestones.add(key);
 
-  AnalyticsService.getInstance().sendEvent("tutorial_progressed", {
-    milestone,
-  });
 }

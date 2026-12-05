@@ -232,12 +232,6 @@ export class AttachmentService {
           }
 
           // Track compression failures for monitoring
-          this.analytics.sendEvent('known_error', {
-            errorId: 'image_compression_failed',
-            context: 'attachment_save',
-            errorType,
-            mimeType
-          });
 
           // Keep original buffer, mimeType, and name
         }
@@ -281,7 +275,6 @@ export class AttachmentService {
         addedAt: timestamp
       };
 
-      this.analytics.sendEvent('add_attachment');
       return { success: true, attachment };
     } catch (error) {
       console.error('[AttachmentService] Failed to save attachment', error);
@@ -317,7 +310,6 @@ export class AttachmentService {
         }
       }
 
-      this.analytics.sendEvent('delete_attachment');
       return { success: false, error: 'Attachment not found' };
     } catch (error) {
       console.error('[AttachmentService] Failed to delete attachment', error);

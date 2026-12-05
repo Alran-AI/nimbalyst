@@ -39,14 +39,6 @@ export async function requestMobilePush(
   try {
     const result = await syncProvider.requestMobilePush(sessionId, title, body, options);
 
-    AnalyticsService.getInstance().sendEvent('mobile_push_requested', {
-      reason: options.reason ?? 'unspecified',
-      forced: options.force === true,
-      accepted: result.accepted,
-      attemptedCount: result.attemptedCount,
-      deliveredCount: result.deliveredCount,
-      rejection: result.rejection ?? null,
-    });
 
     return result;
   } catch (err) {

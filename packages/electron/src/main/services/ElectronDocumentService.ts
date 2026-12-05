@@ -129,7 +129,6 @@ function trackTrackerMutation(params: {
   trackerType: string;
   view: 'service' | 'detail';
 }): void {
-  emitTrackerMutation({ ...params, actorType: 'user', client: trackerAnalytics });
 }
 
 export interface ParsedInlineTrackerCandidate extends Omit<TrackerItem, 'id'> {
@@ -3845,7 +3844,6 @@ export function setupDocumentServiceHandlers(resolver: DocumentServiceResolver) 
   });
 
   registerTrackerCreationHandlers(requireDocumentService, (item, shared) => {
-    trackTrackerMutation({ itemId: item.id, action: 'created', collaborationScope: shared ? 'shared' : 'personal', trackerType: item.type, view: 'service' });
   });
 
   /**
@@ -3925,13 +3923,6 @@ export function setupDocumentServiceHandlers(resolver: DocumentServiceResolver) 
         console.error('[DocumentService] inverse relationship propagation failed:', invErr);
       }
 
-      trackTrackerMutation({
-        itemId: item.id,
-        action: trackerMutationAction(updates),
-        collaborationScope: trackerCollaborationScope(sharingPolicy, item),
-        trackerType: item.type,
-        view: 'service',
-      });
 
       return { success: true, item };
     } catch (error) {
@@ -3972,13 +3963,6 @@ export function setupDocumentServiceHandlers(resolver: DocumentServiceResolver) 
       const item = await requireDocumentService(event).setTrackerItemPublished(payload.itemId, payload.published);
       const policy = getEffectiveTrackerSharingPolicy(item.workspace, item.type);
       const teamVisible = shouldSyncTrackerItem(policy, item);
-      sendTeamAnalyticsEvent(trackerAnalytics, 'tracker_item_scope_changed', {
-        surface: 'desktop',
-        actorType: 'user',
-        fromScope: payload.published ? 'personal' : 'shared',
-        toScope: payload.published ? 'shared' : 'personal',
-        trackerType: toStableAnalyticsCategory(item.type),
-      });
       return { success: true, item, teamVisible };
     } catch (error) {
       console.error('[DocumentService] set-tracker-item-published failed:', error);
@@ -4060,15 +4044,6 @@ export function setupDocumentServiceHandlers(resolver: DocumentServiceResolver) 
     try {
       const item = await requireDocumentService(event).archiveTrackerItem(payload.itemId, payload.archive);
       const policy = getEffectiveTrackerSharingPolicy(item.workspace, item.type);
-      trackTrackerMutation({
-        itemId: payload.itemId,
-        // Archive/unarchive is a discrete lifecycle decision, not a text edit,
-        // so it reports as a status change rather than the throttled catch-all.
-        action: 'status_changed',
-        collaborationScope: trackerCollaborationScope(policy, item),
-        trackerType: item.type,
-        view: 'detail',
-      });
       return { success: true, item };
     } catch (error) {
       console.error('[DocumentService] tracker-item-archive failed:', error);
@@ -4091,13 +4066,6 @@ export function setupDocumentServiceHandlers(resolver: DocumentServiceResolver) 
       if (deleted) {
         const policy = getEffectiveTrackerSharingPolicy(deleted.workspace, deleted.type);
         const data = parseJsonColumn<Record<string, any>>(deleted.data) ?? {};
-        trackTrackerMutation({
-          itemId: payload.itemId,
-          action: 'deleted',
-          collaborationScope: trackerCollaborationScope(policy, data),
-          trackerType: deleted.type,
-          view: 'detail',
-        });
         forgetTrackerMutationThrottle(payload.itemId);
       }
       return { success: true };
@@ -4153,13 +4121,6 @@ export function setupDocumentServiceHandlers(resolver: DocumentServiceResolver) 
       } catch (invErr) {
         console.error('[DocumentService] inverse relationship propagation failed (in-file):', invErr);
       }
-      trackTrackerMutation({
-        itemId: payload.itemId,
-        action: trackerMutationAction(payload.updates),
-        collaborationScope: trackerCollaborationScope(policy, item),
-        trackerType: item.type,
-        view: 'detail',
-      });
       return { success: true, item };
     } catch (error) {
       console.error('[DocumentService] tracker-item-update-in-file failed:', error);
@@ -4355,16 +4316,6 @@ export function setupDocumentServiceHandlers(resolver: DocumentServiceResolver) 
       // Trigger sync
       await syncAfterCommentMutation(event, payload.itemId, row.rows[0].workspace, row.rows[0].type);
 
-      trackTrackerMutation({
-        itemId: payload.itemId,
-        action: 'commented',
-        collaborationScope: trackerCollaborationScope(
-          getEffectiveTrackerSharingPolicy(row.rows[0].workspace, row.rows[0].type),
-          data,
-        ),
-        trackerType: row.rows[0].type,
-        view: 'detail',
-      });
 
       return { success: true, commentId };
     } catch (error) {

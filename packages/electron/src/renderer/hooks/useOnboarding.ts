@@ -1,6 +1,5 @@
 import { useEffect, useCallback, useRef } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
-import { usePostHog } from 'posthog-js/react';
 import { dialogRef, dialogReadyAtom } from '../contexts/DialogContext';
 import { DIALOG_IDS } from '../dialogs';
 import type { OnboardingData, UnifiedOnboardingData, RosettaWarningData, MigrationConsentData } from '../dialogs';
@@ -39,7 +38,6 @@ export function useOnboarding({
   isInitializing,
   setActiveMode,
 }: UseOnboardingOptions): UseOnboardingReturn {
-  const posthog = usePostHog();
   const dialogReady = useAtomValue(dialogReadyAtom);
   const updateDeveloperSettings = useSetAtom(setDeveloperFeatureSettingsAtom);
 
@@ -81,17 +79,12 @@ export function useOnboarding({
       onboardingCompleted: true, // Keep for backward compatibility
     });
 
-    // Track skip event
-    if (posthog) {
-      posthog.capture('unified_onboarding_skipped');
-    }
-
     onboardingOpenRef.current = false;
 
     // After onboarding closes, check if we need to show platform warnings
     checkRosettaWarning();
     checkMigrationConsent();
-  }, [posthog]);
+  }, []);
 
   // Check if we should show the Rosetta warning (x64 build on Apple Silicon)
   const checkRosettaWarning = useCallback(async () => {
@@ -111,13 +104,10 @@ export function useOnboarding({
       if (dialogRef.current) {
         dialogRef.current.open<RosettaWarningData>(DIALOG_IDS.ROSETTA_WARNING, {
           onClose: () => {
-            posthog?.capture('rosetta_warning_closed');
           },
           onDismiss: () => {
-            posthog?.capture('rosetta_warning_dismissed_forever');
           },
           onDownload: () => {
-            posthog?.capture('rosetta_warning_download_clicked');
             window.electronAPI.openExternal('https://alran.dev');
           },
         });
@@ -125,7 +115,7 @@ export function useOnboarding({
     } catch (error) {
       console.error('[useOnboarding] Error checking Rosetta warning:', error);
     }
-  }, [workspaceMode, posthog]);
+  }, [workspaceMode]);
 
   // Offer to migrate a database above the automatic SQLite ceiling. Main
   // answers `show: true` to one window per launch, and only when boot decided
@@ -138,19 +128,14 @@ export function useOnboarding({
         | { show: true; sourceBytesBucket: string }
         | { show: false };
       if (!claim.show || !dialogRef.current) return;
-      posthog?.capture('migration_consent_prompt_shown', { source_bytes_bucket: claim.sourceBytesBucket });
       dialogRef.current.open<MigrationConsentData>(DIALOG_IDS.MIGRATION_CONSENT, {
         onAnswer: (accepted) => {
-          posthog?.capture('migration_consent_prompt_answered', {
-            answer: accepted ? 'accepted' : 'dismissed',
-            source_bytes_bucket: claim.sourceBytesBucket,
-          });
         },
       });
     } catch (error) {
       console.error('[useOnboarding] Error checking migration consent prompt:', error);
     }
-  }, [workspaceMode, posthog]);
+  }, [workspaceMode]);
 
   // Check for unified onboarding on first launch
   // Wait for: initialization complete, dialog system ready, workspace mode

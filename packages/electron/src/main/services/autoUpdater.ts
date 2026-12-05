@@ -181,11 +181,6 @@ export class AutoUpdaterService {
       const errorPlan = planUpdateErrorEmit(this.updateAnalytics, stage, errorType);
       this.updateAnalytics = errorPlan.next;
       if (errorPlan.emit) {
-        AnalyticsService.getInstance().sendEvent('update_error', {
-          stage,
-          error_type: errorType,
-          release_channel: getReleaseChannel()
-        });
       }
       this.downloadStartTime = null;
       this.downloadRetryAttempted = false;
@@ -250,11 +245,6 @@ export class AutoUpdaterService {
       const downloadPlan = planDownloadCompletedEmit(this.updateAnalytics, info.version);
       this.updateAnalytics = downloadPlan.next;
       if (downloadPlan.emit) {
-        AnalyticsService.getInstance().sendEvent('update_download_completed', {
-          release_channel: getReleaseChannel(),
-          new_version: info.version,
-          duration_category: getDurationCategory(downloadDuration)
-        });
       }
       this.downloadStartTime = null;
 
@@ -469,10 +459,6 @@ export class AutoUpdaterService {
         // Track download started (user action tracking is done in renderer)
         this.downloadStartTime = Date.now();
         this.downloadRetryAttempted = false;
-        AnalyticsService.getInstance().sendEvent('update_download_started', {
-          release_channel: getReleaseChannel(),
-          new_version: this.pendingUpdateInfo?.version || 'unknown'
-        });
 
         // Windows: clear out any stale/locked installer left in the pending dir
         // before starting a fresh download, to avoid EPERM on the final rename.
@@ -496,11 +482,6 @@ export class AutoUpdaterService {
         const errorPlan = planUpdateErrorEmit(this.updateAnalytics, 'download', errorType);
         this.updateAnalytics = errorPlan.next;
         if (errorPlan.emit) {
-          AnalyticsService.getInstance().sendEvent('update_error', {
-            stage: 'download',
-            error_type: errorType,
-            release_channel: getReleaseChannel()
-          });
         }
 
         this.sendToFrontmostWindow('update-toast:error', {
@@ -513,9 +494,6 @@ export class AutoUpdaterService {
       log.info('Update toast: Installing update...');
 
       // Track install initiated
-      AnalyticsService.getInstance().sendEvent('update_install_initiated', {
-        new_version: this.pendingUpdateInfo?.version || 'unknown'
-      });
 
       this.performQuitAndInstall();
     });
@@ -529,9 +507,6 @@ export class AutoUpdaterService {
     safeOn('update-toast:install-when-idle', () => {
       log.info('Update toast: Deferring install until AI sessions finish...');
 
-      AnalyticsService.getInstance().sendEvent('update_install_deferred', {
-        new_version: this.pendingUpdateInfo?.version || 'unknown'
-      });
 
       // Subscribe to session state changes to detect when all sessions complete
       const stateManager = getSessionStateManager();

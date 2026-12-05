@@ -282,11 +282,6 @@ export function registerFileHandlers() {
 
             const classifiedError = classifyFileSaveError(error);
             if (saveFailureTelemetry.shouldReport(filePath, saveSource, classifiedError.errorCode)) {
-                analytics.sendEvent('file_save_failed', {
-                    ...classifiedError,
-                    fileType: filePath ? getFileType(filePath) : 'unknown',
-                    isAutoSave: saveSourceAnalytics.isAutoSave,
-                });
             }
 
             return {
@@ -361,11 +356,6 @@ export function registerFileHandlers() {
 
             const classifiedError = classifyFileSaveError(error);
             // Track save failure
-            analytics.sendEvent('file_save_failed', {
-                ...classifiedError,
-                fileType: state?.filePath ? getFileType(state.filePath) : 'unknown',
-                isAutoSave: false
-            });
 
             return null;
         }
@@ -485,10 +475,6 @@ export function registerFileHandlers() {
             console.log('[CREATE_DOC] File created successfully');
 
             // Track file creation
-            analytics.sendEvent('file_created', {
-                creationType: 'ai_tool',
-                fileType: getFileType(absolutePath)
-            });
 
             // Add to recent files
             addWorkspaceRecentFile(workspacePath, absolutePath);

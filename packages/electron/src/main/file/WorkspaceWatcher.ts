@@ -74,10 +74,6 @@ export function registerWorkspaceWatcherHandlers() {
                 }
 
                 const analytics = AnalyticsService.getInstance();
-                analytics.sendEvent('workspace_file_tree_expanded', {
-                    depth,
-                    fileCount: bucketFileCount(fileCount),
-                });
             }
         } catch (error) {
             logger.workspaceWatcher.error('Error tracking workspace_file_tree_expanded event:', error);

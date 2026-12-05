@@ -260,7 +260,6 @@ export function registerWindowHandlers() {
         const now = Date.now();
         if (now - lastForegroundedEventAt >= FOREGROUND_THROTTLE_MS) {
             lastForegroundedEventAt = now;
-            AnalyticsService.getInstance().sendEvent('app_foregrounded');
         }
     });
 

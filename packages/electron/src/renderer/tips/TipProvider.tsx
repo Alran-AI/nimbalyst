@@ -20,7 +20,6 @@
 
 import React, { useEffect, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
-import { usePostHog } from 'posthog-js/react';
 import type { ContentMode, TipDefinition, TipTriggerContext } from './types';
 import { activeTipIdAtom } from './atoms';
 import { walkthroughStateAtom, isWalkthroughActiveAtom } from '../walkthroughs/atoms';
@@ -46,7 +45,6 @@ interface TipProviderProps {
 }
 
 export function TipProvider({ children, currentMode, workspacePath }: TipProviderProps) {
-  const posthog = usePostHog();
 
   const walkthroughState = useAtomValue(walkthroughStateAtom);
   const isWalkthroughActive = useAtomValue(isWalkthroughActiveAtom);
@@ -180,12 +178,8 @@ export function TipProvider({ children, currentMode, workspacePath }: TipProvide
         }
       })();
 
-      posthog?.capture('tip_shown', {
-        tip_id: tip.id,
-        tip_name: tip.name,
-      });
     },
-    [posthog, setActiveTipId]
+    [setActiveTipId]
   );
 
   // Stable ref for showTip so eligibility evaluation can call it
@@ -196,31 +190,20 @@ export function TipProvider({ children, currentMode, workspacePath }: TipProvide
   const handleAction = useCallback(() => {
     if (!activeTip?.content.action) return;
 
-    posthog?.capture('tip_action_clicked', {
-      tip_id: activeTip.id,
-      tip_name: activeTip.name,
-      action_label: activeTip.content.action.label,
-    });
 
     activeTip.content.action.onClick?.();
     markTipCompleted(activeTip.id, activeTip.version);
     setActiveTipId(null);
-  }, [activeTip, posthog, setActiveTipId]);
+  }, [activeTip, setActiveTipId]);
 
   // Handle secondary action click
   const handleSecondaryAction = useCallback(() => {
     if (!activeTip?.content.secondaryAction) return;
 
-    posthog?.capture('tip_action_clicked', {
-      tip_id: activeTip.id,
-      tip_name: activeTip.name,
-      action_label: activeTip.content.secondaryAction.label,
-      action_type: 'secondary',
-    });
 
     activeTip.content.secondaryAction.onClick?.();
     // Secondary action doesn't dismiss the tip
-  }, [activeTip, posthog]);
+  }, [activeTip]);
 
   // Evaluate eligibility and show the highest-priority eligible tip. Synchronous
   // and idempotent (the activeTipId guard prevents replacing a shown tip), so it
@@ -302,12 +285,7 @@ export function TipProvider({ children, currentMode, workspacePath }: TipProvide
     // Force-show the tip, bypassing cooldown and condition checks
     setActiveTipId(tip.id);
     recordTipShown(tip.id, tip.version);
-    posthog?.capture('tip_shown', {
-      tip_id: tip.id,
-      tip_name: tip.name,
-      source: 'developer_menu',
-    });
-  }, [triggerCommand, setActiveTipId, posthog]);
+  }, [triggerCommand, setActiveTipId]);
 
   // React to tip reset commands from Developer menu
   const resetCommand = useAtomValue(tipResetCommandAtom);

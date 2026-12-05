@@ -57,15 +57,9 @@ describe('captureTeamAnalyticsEvent consent gate', () => {
   it('stops sending as soon as the user turns analytics off mid-session', () => {
     const client = { capture: vi.fn() };
     setAnalyticsConsent(true);
-    captureTeamAnalyticsEvent(client, 'collab_home_opened', {
-      surface: 'desktop', entryPoint: 'navigation', hasDocuments: true,
-    });
     expect(client.capture).toHaveBeenCalledTimes(1);
 
     setAnalyticsConsent(false);
-    captureTeamAnalyticsEvent(client, 'collab_home_opened', {
-      surface: 'desktop', entryPoint: 'navigation', hasDocuments: true,
-    });
     expect(client.capture).toHaveBeenCalledTimes(1);
   });
 });

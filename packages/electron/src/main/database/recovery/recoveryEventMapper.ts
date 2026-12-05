@@ -35,7 +35,6 @@ export function emitRecoveryEvent(event: RecoveryDomainEvent, trigger: RecoveryT
 
   const { name, properties } = buildRecoveryEvent(event);
   try {
-    AnalyticsService.getInstance().sendEvent(name, { ...properties, trigger });
   } catch (err) {
     // A recovery must never fail because telemetry did.
     logger.main.warn('[Recovery] outcome event failed to send', err);

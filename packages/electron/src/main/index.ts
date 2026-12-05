@@ -1557,9 +1557,6 @@ app.whenReady().then(ownerOnly('app initialisation', async () => {
 
     // Fire user_created event on very first launch (launchCount === 1)
     if (launchCount === 1) {
-        analytics.sendEvent('user_created', {
-            $set_once: { first_seen_version: app.getVersion() },
-        });
     }
 
     // Parse command line arguments
@@ -2235,13 +2232,6 @@ app.whenReady().then(ownerOnly('app initialisation', async () => {
                 logger.main.error('Error checking git status:', gitError);
             }
 
-            analytics.sendEvent('workspace_opened', {
-                fileCount: fileCountBucket,
-                hasSubfolders,
-                source: 'cli',
-                isGitRepository,
-                isGitHub,
-            });
         } catch (error) {
             logger.main.error('Error tracking workspace_opened event:', error);
         }
@@ -2264,12 +2254,6 @@ app.whenReady().then(ownerOnly('app initialisation', async () => {
 
                 // Track git-worktree filter usage with set-once property
                 if (filterToApply === 'git-worktree') {
-                    analytics.sendEvent('workspace_opened_with_filter', {
-                        filter: 'git-worktree',
-                        $set_once: {
-                            'ever_opened_direct_to_worktree': true
-                        }
-                    });
                 }
             } else {
                 logger.main.warn(`Invalid filter '${filterToApply}' specified via CLI. Valid filters: ${validFilters.join(', ')}`);
@@ -2558,9 +2542,6 @@ app.on('before-quit', ownerOnly('quit cleanup', async (event) => {
     if (hasActiveStreamingSessions() && !process.env.PLAYWRIGHT) {
         event.preventDefault();
 
-        analytics.sendEvent('quit_confirmation_shown', {
-            reason: 'active_ai_session'
-        });
 
         const response = await dialog.showMessageBox({
             type: 'warning',
@@ -2576,9 +2557,6 @@ app.on('before-quit', ownerOnly('quit cleanup', async (event) => {
             // User cancelled - stay running.
             endDatabaseOperationShutdown();
             console.log('[QUIT] User cancelled quit due to active AI session');
-            analytics.sendEvent('quit_confirmation_result', {
-                result: 'cancelled'
-            });
             return;
         }
 
@@ -2589,9 +2567,6 @@ app.on('before-quit', ownerOnly('quit cleanup', async (event) => {
         // second before-quit short-circuits on isAppQuitting), leaking
         // alran-db.pid and forcing the next launch onto stale-lock detection.
         console.log('[QUIT] User confirmed quit with active AI session');
-        analytics.sendEvent('quit_confirmation_result', {
-            result: 'quit_anyway'
-        });
     }
 
     // Prevent default to do async cleanup

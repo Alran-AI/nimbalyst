@@ -2,7 +2,6 @@ import { refreshOrganizationDirectory } from '../../../store/listeners/stytchAut
 import { organizationDirectoryStateAtom } from '../../../store/atoms/settingsDomains';
 import { DeviceInventoryPanel } from './DeviceInventoryPanel';
 import React, { useState, useEffect } from 'react';
-import { usePostHog } from 'posthog-js/react';
 import { useAtom, useAtomValue } from 'jotai';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { QRPairingModal } from './QRPairingModal';
@@ -36,7 +35,6 @@ interface Project {
 export type PersonalSyncSection = 'accounts' | 'mobile' | 'devices';
 
 export function SyncPanel({ section }: { section: PersonalSyncSection }) {
-  const posthog = usePostHog();
   const { confirm } = useDialog();
   const isDevelopment = import.meta.env.DEV;
 
@@ -152,9 +150,7 @@ export function SyncPanel({ section }: { section: PersonalSyncSection }) {
     setConfig(newConfig);
 
     if (next.enabled && !config.enabled) {
-      posthog?.capture('sync_enabled', { projectCount: next.enabledProjects.length });
     } else if (!next.enabled && config.enabled) {
-      posthog?.capture('sync_disabled', { projectCount: 0 });
     }
 
     for (const path of docSyncTurnedOn) {
@@ -281,7 +277,6 @@ export function SyncPanel({ section }: { section: PersonalSyncSection }) {
   };
 
   const handleAddAccount = async () => {
-    posthog?.capture('sync_add_account');
     dialogRef.current?.open(DIALOG_IDS.ACCOUNT_LOGIN, { mode: 'add-account' });
   };
 
@@ -556,7 +551,6 @@ export function SyncPanel({ section }: { section: PersonalSyncSection }) {
                       return;
                     }
                     setPairError(null);
-                    posthog?.capture('sync_qr_pairing_opened');
                     setShowQRModal(true);
                   }}
                   disabled={!effectiveServerUrl}
@@ -760,7 +754,6 @@ export function SyncPanel({ section }: { section: PersonalSyncSection }) {
           {!showDeleteConfirm ? (
             <button
               onClick={() => {
-                posthog?.capture('account_deletion_started');
                 setShowDeleteConfirm(true);
                 setDeleteError(null);
               }}

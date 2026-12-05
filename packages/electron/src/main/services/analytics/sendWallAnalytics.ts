@@ -26,7 +26,6 @@ export function trackSendBlocked(reason: SendBlockedReason, provider?: string): 
       reason,
       provider: toStableAnalyticsCategory(provider),
     });
-    AnalyticsService.getInstance().sendEvent(payload.event, payload.properties);
   } catch (error) {
     // Analytics is best-effort and must never block or fail a send.
     logger.main.warn('[send-wall analytics] Rejected event payload', { reason, error });

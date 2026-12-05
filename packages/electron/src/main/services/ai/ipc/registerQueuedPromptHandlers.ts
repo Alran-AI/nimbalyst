@@ -152,13 +152,6 @@ export function registerQueuedPromptHandlers(ctx: AIServiceContext): void {
     try {
       if (queuedSession) {
         const fileExtension = getFileExtensionForAnalytics(documentContext?.filePath);
-        AnalyticsService.getInstance().sendEvent('ai_message_queued', {
-          provider: queuedSession.provider,
-          source: 'local',
-          hasDocumentContext: !!documentContext,
-          hasAttachments: !!(attachments && attachments.length > 0),
-          ...(fileExtension && { fileExtension }),
-        });
       }
     } catch (analyticsError) {
       logger.main.warn('[AIService] Failed to track ai_message_queued:', analyticsError);

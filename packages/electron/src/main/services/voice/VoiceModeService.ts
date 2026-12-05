@@ -107,10 +107,6 @@ function getDurationCategory(durationMs: number): 'short' | 'medium' | 'long' {
  */
 function sendSessionEndedEvent(reason: string, startTime: number): void {
   const durationMs = Date.now() - startTime;
-  AnalyticsService.getInstance().sendEvent('voice_session_ended', {
-    reason,
-    durationCategory: getDurationCategory(durationMs),
-  });
 }
 
 let activeVoiceSession: VoiceSession | null = null;
@@ -1579,7 +1575,6 @@ export function initVoiceModeService() {
       };
 
       // Track session started
-      AnalyticsService.getInstance().sendEvent('voice_session_started');
 
       console.log(`[VoiceModeService] Voice mode activated for sessionId: ${sessionId} engine=${engineId}`);
 

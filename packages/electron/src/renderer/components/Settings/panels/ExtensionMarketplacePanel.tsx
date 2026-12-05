@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAtomValue } from 'jotai';
-import { usePostHog } from 'posthog-js/react';
 import { MaterialSymbol } from '@alran/runtime/ui/icons/MaterialSymbol';
 import { useTheme } from '../../../hooks/useTheme';
 import { marketplaceInstallProgressAtom } from '../../../store/atoms/appCommands';
@@ -96,7 +95,6 @@ export function ExtensionMarketplacePanel({
   onInstallRequestHandled,
   onViewInstalled,
 }: ExtensionMarketplacePanelProps) {
-  const posthog = usePostHog();
   const { theme } = useTheme();
 
   // All hooks must be declared before any early returns
@@ -139,7 +137,6 @@ export function ExtensionMarketplacePanel({
   useEffect(() => {
     if (hasAcceptedRisk) {
       loadData();
-      posthog?.capture('extension_marketplace_viewed');
     }
   }, [hasAcceptedRisk]);
 
@@ -168,7 +165,6 @@ export function ExtensionMarketplacePanel({
   const handleAcceptRisk = async () => {
     await window.electronAPI.invoke('app-settings:set', 'marketplaceRiskAccepted', true);
     setHasAcceptedRisk(true);
-    posthog?.capture('extension_marketplace_risk_accepted');
   };
 
   const loadData = async () => {
@@ -231,11 +227,6 @@ export function ExtensionMarketplacePanel({
         setInstallStatus(prev => ({ ...prev, [extension.id]: 'installed' }));
         setStatusMessage(`${extension.name} installed successfully`);
 
-        posthog?.capture('extension_marketplace_installed', {
-          extensionId: extension.id,
-          source: 'marketplace',
-          category: extension.categories[0],
-        });
 
         // Refresh installed list
         const [installedResult, allExtensionsResult] = await Promise.all([
@@ -259,7 +250,7 @@ export function ExtensionMarketplacePanel({
     }
 
     setTimeout(() => setStatusMessage(''), 5000);
-  }, [posthog]);
+  }, []);
 
   const handleUninstall = useCallback(async (extensionId: string) => {
     const ext = registry?.extensions.find(e => e.id === extensionId);
@@ -274,7 +265,6 @@ export function ExtensionMarketplacePanel({
         setInstallStatus(prev => ({ ...prev, [extensionId]: 'idle' }));
         setStatusMessage(`${name} uninstalled`);
 
-        posthog?.capture('extension_marketplace_uninstalled', { extensionId });
 
         const [installedResult, allExtensionsResult] = await Promise.all([
           window.electronAPI.invoke('extension-marketplace:get-installed'),
@@ -295,7 +285,7 @@ export function ExtensionMarketplacePanel({
     }
 
     setTimeout(() => setStatusMessage(''), 5000);
-  }, [registry, posthog]);
+  }, [registry]);
 
   const handleGithubInstall = useCallback(async () => {
     if (!githubUrl.trim()) return;
@@ -313,10 +303,6 @@ export function ExtensionMarketplacePanel({
         setStatusMessage(`Extension installed from GitHub`);
         setGithubUrl('');
 
-        posthog?.capture('extension_marketplace_installed', {
-          extensionId: result.extensionId,
-          source: 'github-url',
-        });
 
         const installedResult = await window.electronAPI.invoke('extension-marketplace:get-installed');
         if (installedResult.success) {
@@ -333,7 +319,7 @@ export function ExtensionMarketplacePanel({
     }
 
     setTimeout(() => setStatusMessage(''), 5000);
-  }, [githubUrl, posthog, installProgress?.version]);
+  }, [githubUrl, installProgress?.version]);
 
   const isExtensionInstalled = useCallback((extensionId: string): boolean => {
     return !!installedExtensions[extensionId] || allInstalledIds.has(extensionId);
@@ -369,11 +355,6 @@ export function ExtensionMarketplacePanel({
           return next;
         });
 
-        posthog?.capture('extension_marketplace_updated', {
-          extensionId: extension.id,
-          fromVersion: availableUpdates[extension.id]?.currentVersion,
-          toVersion: extension.version,
-        });
 
         const [installedResult, allExtensionsResult] = await Promise.all([
           window.electronAPI.invoke('extension-marketplace:get-installed'),
@@ -396,7 +377,7 @@ export function ExtensionMarketplacePanel({
     }
 
     setTimeout(() => setStatusMessage(''), 5000);
-  }, [posthog, availableUpdates]);
+  }, [availableUpdates]);
 
   const handleUpdateAll = useCallback(async () => {
     if (!registry) return;

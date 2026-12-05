@@ -32,7 +32,6 @@ function emitExportPhase(phase: ExportPhase, details: Record<string, unknown>): 
   else logger.main.warn(`[LocalWikiExport] Export of database Personal pages ${phase}`, details);
   try {
     const { workspacePath: _ws, root: _root, error: _error, ...counts } = details;
-    AnalyticsService.getInstance().sendEvent('local_wiki_export', { phase, ...counts });
   } catch (error) {
     logger.main.warn('[LocalWikiExport] Could not send the export event', { error });
   }

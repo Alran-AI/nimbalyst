@@ -223,19 +223,12 @@ export function registerMigrationHandlers(): void {
           userDataPath: getUserDataPath(),
           schemaDir: getSchemaDir(),
         });
-        AnalyticsService.getInstance().sendEvent(
-          'migration_dry_run_completed',
-          buildMigrationDryRunCompletedProperties(result),
-        );
         return { success: true as const, result };
       } catch (err) {
         const cancellation = dryRunCancellationBuffer();
         if (cancellation && Atomics.load(new Int32Array(cancellation), 0)) {
           logger.main.info('[Migration] Dry run cancelled; active database unchanged');
         } else {
-          AnalyticsService.getInstance().sendEvent('migration_dry_run_failed', {
-            ...classifyDatabaseError(err),
-          });
         }
         return { success: false as const, error: (err as Error).message };
       }

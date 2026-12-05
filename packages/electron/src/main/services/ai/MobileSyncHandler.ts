@@ -203,12 +203,6 @@ export class MobileSyncHandler {
                     return AISessionsRepository.get(id);
                   },
                   trackQueued: (provider) => {
-                    AnalyticsService.getInstance().sendEvent('ai_message_queued', {
-                      provider,
-                      source: 'mobile',
-                      hasDocumentContext: false,
-                      hasAttachments: false,
-                    });
                   },
                   notifyWindow: ({ sessionId: id, promptCount, workspacePath }) => {
                     // Only the window owning this workspace, or multiple windows

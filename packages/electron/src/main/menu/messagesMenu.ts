@@ -28,11 +28,6 @@ export function buildMessagesMenu(): any {
         label,
         accelerator,
         click: async () => {
-            AnalyticsService.getInstance().sendEvent('menu_action_used', {
-                menu: 'messages',
-                action,
-                hasKeyboardEquivalent: true,
-            });
             sendOrgWindowCommand(id);
         },
     });

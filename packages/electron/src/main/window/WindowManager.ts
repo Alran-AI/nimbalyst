@@ -345,10 +345,6 @@ export function createWindow(
             const featureTracking = FeatureTrackingService.getInstance();
             if (featureTracking.isFirstUse('workspace')) {
                 const daysSinceInstall = featureTracking.getDaysSinceInstall();
-                AnalyticsService.getInstance().sendEvent('feature_first_use', {
-                    feature: 'workspace',
-                    daysSinceInstall,
-                });
             }
 
             // Restore navigation history for this workspace
