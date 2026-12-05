@@ -544,10 +544,10 @@ export function registerBlitzHandlers(): void {
       const blitzMetadata = (blitzSession?.metadata ?? {}) as any;
       const originalPrompt = blitzMetadata.prompt ?? '';
 
-      // Use configured analysis model, falling back to claude-code:opus-1m
-      const analysisModelId = blitzMetadata.analysisModel || 'claude-code:opus-1m';
+      // Use configured analysis model, falling back to the default model
+      const analysisModelId = blitzMetadata.analysisModel || 'alran-code:default';
       const parsedModel = ModelIdentifier.tryParse(analysisModelId);
-      const analysisProvider = parsedModel?.provider || 'claude-code';
+      const analysisProvider = parsedModel?.provider || 'alran-code';
 
       // Create the analysis session
       const analysisSessionId = crypto.randomUUID();

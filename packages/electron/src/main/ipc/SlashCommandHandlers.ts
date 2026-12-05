@@ -13,7 +13,7 @@ export function registerSlashCommandHandlers() {
     try {
       const {
         workspacePath,
-        provider = 'claude-code',
+        provider = 'alran-code',
         sdkCommands = [],
         sdkSkills = [],
       } = payload;
@@ -45,7 +45,7 @@ export function registerSlashCommandHandlers() {
       const {
         workspacePath,
         commandName,
-        provider = 'claude-code',
+        provider = 'alran-code',
         sdkCommands = [],
         sdkSkills = [],
       } = payload;

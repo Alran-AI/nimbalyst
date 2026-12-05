@@ -89,13 +89,6 @@ export async function settleOrphanedRequestUserInput(args: {
     console.warn(`[SessionHandlers] Session not found for orphaned PromptForUserInput answer: ${sessionId}`);
     return;
   }
-  // As in the AskUserQuestion fallback: the CLI path's send-message handler
-  // types into the live CLI composer as if the user wrote it, and nothing there
-  // resumes from a stored provider session.
-  if (session.provider === 'claude-code-cli') {
-    console.warn(`[SessionHandlers] No live waiter for PromptForUserInput on claude-code-cli; not auto-resuming: ${sessionId}`);
-    return;
-  }
   // Another prompt is blocking the turn right now (the answer was for an older
   // card). Resuming would abort that turn, since sendMessage replaces the
   // running request; the answer is queued for when it ends (NIM-7649).

@@ -27,7 +27,7 @@ export function registerExtensionChatHandlers(ctx: AIServiceContext): void {
     options: { prompt: string; sessionName?: string; provider?: string; model?: string; workspacePath?: string }
   ) => {
     const { prompt, sessionName } = options;
-    const provider = (options.provider || 'claude-code') as AIProviderType;
+    const provider = (options.provider || 'alran-code') as AIProviderType;
     if (!prompt) {
       throw new Error('prompt is required');
     }

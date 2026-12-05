@@ -212,7 +212,7 @@ export const META_AGENT_TOOL_DEFS: Array<{
         provider: {
           type: "string",
           description:
-            "Optional. OMIT to inherit the calling session provider and model (recommended: a Gemini meta-agent then spawns Gemini children). Set this only to deliberately run the child on a different provider, and if you set it, also pass a matching model (e.g. provider claude-code with model claude-code:opus). Do NOT set claude-code with a non-claude-code model.",
+            "Optional. OMIT to inherit the calling session provider and model. The only provider is alran-code; if you set it, pass an alran-code model as well.",
         },
         model: {
           type: "string",
@@ -285,7 +285,7 @@ export const META_AGENT_TOOL_DEFS: Array<{
         model: {
           type: "string",
           description:
-            "Optional explicit model identifier (e.g. 'claude-code:opus'). When omitted, the new session uses the global default model unless inheritModel=true. Wins over inheritModel when both are set.",
+            "Optional explicit model identifier (e.g. 'alran-code:default'). When omitted, the new session uses the global default model unless inheritModel=true. Wins over inheritModel when both are set.",
         },
         inheritModel: {
           type: "boolean",

@@ -46,8 +46,7 @@ import { resolveEffortLevel, resolveThinkingMode } from '@alran/runtime/ai/serve
 import type { RawDocumentContext } from '@alran/runtime/ai/services/types';
 import type { DocumentContextService } from '@alran/runtime/ai/services/DocumentContextService';
 import { AISessionsRepository } from '@alran/runtime/storage/repositories/AISessionsRepository';
-import { resolveClaudeCodeParentContextWindow } from '@alran/runtime/ai/modelConstants';
-import { accumulateClaudeCodeTurnUsage, accumulateProviderTurnUsage } from './tokenUsageAccumulation';
+import { accumulateProviderTurnUsage } from './tokenUsageAccumulation';
 import { provisionalTitleForFirstMessage } from './provisionalSessionTitle';
 import { sessionNotFoundMessage } from './sessionNotFoundMessage';
 import {
@@ -60,20 +59,6 @@ import { resolveExtensionAgentRef } from './providerResolution';
 import { resolveToolLoopTurnConfig } from './toolLoopTurnConfig';
 import { resolveProviderAuthRequirement } from './providerAuthRequirement';
 import { isWikiSkillAvailable } from './wikiSkillAvailability';
-
-/**
- * Read the OpenCode session role the user picked, from session metadata.
- *
- * OpenCode-only: `opencodeAgent` names an `app.agents` primary agent and means
- * nothing to any other provider, so it is never forwarded to one.
- */
-function resolveOpenCodeAgentRole(session: { provider?: string; metadata?: unknown }): string | undefined {
-  if (session.provider !== 'opencode') return undefined;
-  const role = (session.metadata as Record<string, unknown> | undefined)?.opencodeAgent;
-  if (typeof role !== 'string') return undefined;
-  const trimmed = role.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
-}
 
 import { extractFilePath } from './tools/extractFilePath';
 import { SoundNotificationService } from '../SoundNotificationService';
@@ -166,17 +151,6 @@ function resolveWorkspaceFileAttributionMode(
   const live = liveProvider?.getFileChangeFidelity?.();
   if (live) return attributionModeForProvider(providerName, live, shellWindow);
 
-  // Codex is the only provider whose fidelity is a user-selected setting: the
-  // legacy SDK transport has no `fileChange` item. Without a live instance to
-  // ask, read the setting rather than crediting it with the app-server's
-  // structured changes.
-  if (
-    providerName === 'openai-codex'
-    && getAppSetting<{ transport?: 'sdk' | 'app-server' }>('openaiCodex')?.transport === 'sdk'
-  ) {
-    return 'fuzzy';
-  }
-
   return attributionModeForProvider(providerName, fileChangeFidelityForProviderType(providerName), shellWindow);
 }
 
@@ -208,7 +182,6 @@ interface AIServiceInternal {
   // Helper methods
   getSettingsStore(): Store<Record<string, unknown>>;
   getApiKeyForProvider(provider: string, workspacePath?: string): string | undefined;
-  buildClaudeCodeRuntimeConfig(session: SessionData, workspacePath?: string): Promise<ProviderConfig>;
   continueQueuedPromptChain(
     sessionId: string,
     workspacePath: string,
@@ -246,21 +219,6 @@ interface AIServiceInternal {
     worktreePath: string,
     event: Electron.IpcMainInvokeEvent,
   ): Promise<void>;
-}
-
-/**
- * Codex `apply_patch` tool args carry per-file change descriptors under
- * `changes: { [path]: { type: 'add'|'update'|'delete'|'move', unified_diff?, move_path? } }`.
- * Returns the entry's type for a given file path, or null if the args don't
- * match the apply_patch shape (e.g. a non-Codex tool).
- */
-function extractApplyPatchEntryType(args: any, filePath: string): string | null {
-  const changes = args?.changes;
-  if (!changes || typeof changes !== 'object' || Array.isArray(changes)) return null;
-  const entry = (changes as Record<string, unknown>)[filePath];
-  if (!entry || typeof entry !== 'object') return null;
-  const type = (entry as { type?: unknown }).type;
-  return typeof type === 'string' ? type : null;
 }
 
 // Notification listeners outlive the local `session` reference loaded at the top
@@ -617,18 +575,11 @@ export class MessageStreamingHandler {
 
     // Get or create provider for this session
     const providerStartTime = Date.now();
-    const isProviderClaudeCode = session.provider === 'claude-code';
-
-    // if (isProviderClaudeCode) {
-    // }
-
     let provider = ProviderFactory.getProvider(session.provider as AIProviderType, session.id);
     perfLog.getProviderTime = Date.now() - providerStartTime;
 
     // If provider doesn't exist, create and initialize it
     if (!provider) {
-      if (isProviderClaudeCode) {
-      }
 
       // Get the correct API key based on provider
       let apiKey: string | undefined;
@@ -670,8 +621,6 @@ export class MessageStreamingHandler {
       }
 
       // Create the provider
-      if (isProviderClaudeCode) {
-      }
       if (extensionAgentRef) {
         // Route to the extension-agent factory branch. createExtensionAgentProvider
         // is a thin wrapper that defers lazy-spawn of the backend module to the
@@ -697,8 +646,6 @@ export class MessageStreamingHandler {
         provider = ProviderFactory.createProvider(session.provider as AIProviderType, session.id);
       }
 
-      if (isProviderClaudeCode) {
-      }
 
       const reinitEffortLevel = resolveEffortLevel((session.metadata as any)?.effortLevel, getDefaultEffortLevel());
       const reinitConfig: any = {
@@ -708,40 +655,25 @@ export class MessageStreamingHandler {
         // Effort level: explicit session value, else the app-wide default the
         // selector displays (Opus 4.6 adaptive reasoning).
         ...(reinitEffortLevel && { effortLevel: reinitEffortLevel }),
-        ...(isProviderClaudeCode ? {
-          thinkingMode: resolveThinkingMode((session.metadata as any)?.thinkingMode, getDefaultThinkingMode()),
-        } : {}),
       };
 
-      // Add baseUrl for LMStudio
-      if (session.provider === 'lmstudio') {
-        const providerSettings = this.svc.getSettingsStore().get('providerSettings', {}) as any;
-        reinitConfig.baseUrl = providerSettings['lmstudio']?.baseUrl || 'http://127.0.0.1:8234';
-      }
-
-      // Pass model to provider config for all providers including claude-code
-      // Claude Code uses the model field to select variants (opus/sonnet/haiku)
+      // Pass the session's model to the provider.
       if (session.model || session.providerConfig?.model) {
         const fullModel = session.model || session.providerConfig?.model;
 
         if (fullModel) {
-          // For claude-code, pass the full model ID (e.g., "claude-code:opus")
-          // For other providers, extract the model-only part
-          if (isProviderClaudeCode) {
-            reinitConfig.model = fullModel;
+          // Alran Code takes the full model ID (e.g. "alran-code:default").
+          const modelForProvider = extractModelForProvider(fullModel, session.provider as AIProviderType);
+          if (modelForProvider !== null) {
+            reinitConfig.model = modelForProvider;
           } else {
-            const modelForProvider = extractModelForProvider(fullModel, session.provider as AIProviderType);
-            if (modelForProvider !== null) {
-              reinitConfig.model = modelForProvider;
-            } else {
-              // extractModelForProvider returned null - fall back to default
-              const defaultModel = await ModelRegistry.getDefaultModel(session.provider as AIProviderType);
-              if (defaultModel) {
-                const defaultModelForProvider = extractModelForProvider(defaultModel, session.provider as AIProviderType);
-                if (defaultModelForProvider !== null) {
-                  reinitConfig.model = defaultModelForProvider;
-                  logger.main.info(`[AIService] Fell back to default model "${defaultModel}" for provider ${session.provider}`);
-                }
+            // extractModelForProvider returned null - fall back to default
+            const defaultModel = await ModelRegistry.getDefaultModel(session.provider as AIProviderType);
+            if (defaultModel) {
+              const defaultModelForProvider = extractModelForProvider(defaultModel, session.provider as AIProviderType);
+              if (defaultModelForProvider !== null) {
+                reinitConfig.model = defaultModelForProvider;
+                logger.main.info(`[AIService] Fell back to default model "${defaultModel}" for provider ${session.provider}`);
               }
             }
           }
@@ -750,20 +682,13 @@ export class MessageStreamingHandler {
         // No model specified - get default
         const defaultModel = await ModelRegistry.getDefaultModel(session.provider as AIProviderType);
         if (defaultModel) {
-          if (isProviderClaudeCode) {
-            reinitConfig.model = defaultModel;
-          } else {
-            const defaultModelForProvider = extractModelForProvider(defaultModel, session.provider as AIProviderType);
-            if (defaultModelForProvider !== null) {
-              reinitConfig.model = defaultModelForProvider;
-            }
+          const defaultModelForProvider = extractModelForProvider(defaultModel, session.provider as AIProviderType);
+          if (defaultModelForProvider !== null) {
+            reinitConfig.model = defaultModelForProvider;
           }
         }
       }
 
-      if (isProviderClaudeCode) {
-        const safeConfig = { ...reinitConfig, apiKey: reinitConfig.apiKey ? '***' : undefined };
-      }
       const safeConfig = { ...reinitConfig, apiKey: reinitConfig.apiKey ? '***' : undefined };
       const initStartTime = Date.now();
 
@@ -771,13 +696,7 @@ export class MessageStreamingHandler {
         await provider.initialize(reinitConfig);
         perfLog.providerInitTime = Date.now() - initStartTime;
 
-        if (isProviderClaudeCode) {
-        }
       } catch (initError: any) {
-        if (isProviderClaudeCode) {
-          console.error('[CLAUDE-CODE-SERVICE] Failed to initialize provider:', initError);
-          console.error('[CLAUDE-CODE-SERVICE] Init config was:', reinitConfig);
-        }
 
         // Add provider initialization error as an assistant message in the conversation
         // This provides better UX than showing a generic "Failed to load session" error
@@ -837,55 +756,6 @@ export class MessageStreamingHandler {
           `DB has providerSessionId="${session.providerSessionId}" but provider reports ` +
           `"${restoredId ?? 'undefined'}". Resume would silently start a fresh conversation.`
         );
-      }
-    }
-
-    // Chat providers are lightweight direct API clients, and unlike agent
-    // providers they do not maintain provider-side conversation state. Refresh
-    // their runtime config from the persisted session before each send so a
-    // cached provider cannot keep an empty or stale model after the picker
-    // updates session.model and invalidates the prior instance.
-    if (['claude', 'openai', 'lmstudio'].includes(session.provider)) {
-      let expectedModel: string | undefined;
-      const fullModel = session.model || session.providerConfig?.model;
-      if (fullModel) {
-        const modelForProvider = extractModelForProvider(fullModel, session.provider as AIProviderType);
-        if (modelForProvider !== null) {
-          expectedModel = modelForProvider;
-        }
-      }
-
-      if (!expectedModel) {
-        const defaultModel = await ModelRegistry.getDefaultModel(session.provider as AIProviderType);
-        const defaultModelForProvider = extractModelForProvider(defaultModel, session.provider as AIProviderType);
-        if (defaultModelForProvider !== null) {
-          expectedModel = defaultModelForProvider;
-        }
-      }
-
-      const currentModel = ((provider as any).config as ProviderConfig | undefined)?.model;
-      if (expectedModel && currentModel !== expectedModel) {
-        const effectiveWorkspacePath = session.workspacePath || workspacePath;
-        const apiKey = session.provider === 'lmstudio'
-          ? 'not-required'
-          : this.svc.getApiKeyForProvider(session.provider, effectiveWorkspacePath);
-        if (!apiKey && session.provider !== 'lmstudio') {
-          throw new Error(session.provider === 'openai' ? 'OpenAI API key not configured' : 'Anthropic API key not configured');
-        }
-
-        const refreshedConfig: ProviderConfig = {
-          apiKey,
-          model: expectedModel,
-          maxTokens: (session.providerConfig as any)?.maxTokens,
-          temperature: (session.providerConfig as any)?.temperature,
-        };
-
-        if (session.provider === 'lmstudio') {
-          const providerSettings = this.svc.getSettingsStore().get('providerSettings', {}) as any;
-          refreshedConfig.baseUrl = providerSettings['lmstudio']?.baseUrl || 'http://127.0.0.1:8234';
-        }
-
-        await provider.initialize(refreshedConfig);
       }
     }
 
@@ -1336,8 +1206,9 @@ export class MessageStreamingHandler {
     const setup = beginTurnSetup(session.id, { submissionId: (documentContext as any)?.submissionId });
     try {
       this.turnsInFlight.set(session.id, (this.turnsInFlight.get(session.id) ?? 0) + 1);
-      inboxTurn = ['claude-code', 'openai-codex'].includes(session.provider)
-        ? await setup.stage('inbox', () => sessionInbox.begin(session.id, session.workspacePath ?? workspacePath)) : undefined;
+      // The mid-turn inbox reads its delivery receipts from provider raw rows
+      // and has no reader for Alran Code's rows yet, so it is not opened.
+      inboxTurn = undefined;
       await setup.stage('supersede-questions', () => supersedeOpenQuestions({ sessionId: session.id, provider: session.provider, context: documentContext }));
       let fullResponse = '';
       let lastTextSection = '';  // Track text after the last tool call (for notifications)
@@ -1374,50 +1245,25 @@ export class MessageStreamingHandler {
       });
 
       // Stream the response
-      const isClaudeCode = session.provider === 'claude-code';
-      const logPrefix = isClaudeCode ? '[CLAUDE-CODE-SERVICE]' : '[AIService]';
+      const logPrefix = '[AIService]';
 
-      if (isClaudeCode) {
-        // Refresh provider config every turn so auth/key changes in settings apply immediately.
-        const refreshedConfig = await setup.stage('runtime-config', () => this.svc.buildClaudeCodeRuntimeConfig(session, effectiveWorkspacePath));
-        await setup.stage('initialize', () => provider.initialize(refreshedConfig));
-
-        //   messageLength: message.length,
-        //   hasContext: !!documentContext,
-        //   sessionId: session.id,
-        //   sessionMessages: sessionMessages.length,
-        //   workspacePath
-        // }, null, 2));
-
-        // Session naming is now handled automatically via MCP URL parameters
-        // No need to configure per-session context
-      } else {
-        // Refresh credentials every turn for all providers so key changes in settings apply immediately.
-        const freshApiKey = this.svc.getApiKeyForProvider(session.provider, effectiveWorkspacePath);
-        const turnEffortLevel = resolveEffortLevel((session.metadata as any)?.effortLevel, getDefaultEffortLevel());
-        const turnConfig: any = {
-          apiKey: freshApiKey,
-          maxTokens: (session.providerConfig as any)?.maxTokens,
-          temperature: (session.providerConfig as any)?.temperature,
-          ...(turnEffortLevel && { effortLevel: turnEffortLevel }),
-        };
-        const fullTurnModel = session.model || session.providerConfig?.model;
-        if (fullTurnModel) {
-          const modelForProvider = extractModelForProvider(fullTurnModel, session.provider as AIProviderType);
-          if (modelForProvider !== null) {
-            turnConfig.model = modelForProvider;
-          }
+      // Refresh credentials every turn for all providers so key changes in settings apply immediately.
+      const freshApiKey = this.svc.getApiKeyForProvider(session.provider, effectiveWorkspacePath);
+      const turnEffortLevel = resolveEffortLevel((session.metadata as any)?.effortLevel, getDefaultEffortLevel());
+      const turnConfig: any = {
+        apiKey: freshApiKey,
+        maxTokens: (session.providerConfig as any)?.maxTokens,
+        temperature: (session.providerConfig as any)?.temperature,
+        ...(turnEffortLevel && { effortLevel: turnEffortLevel }),
+      };
+      const fullTurnModel = session.model || session.providerConfig?.model;
+      if (fullTurnModel) {
+        const modelForProvider = extractModelForProvider(fullTurnModel, session.provider as AIProviderType);
+        if (modelForProvider !== null) {
+          turnConfig.model = modelForProvider;
         }
-        // OpenCode session role. This is the last initialize() before the turn
-        // and OpenCode's initialize() replaces the whole config, so the role has
-        // to be re-supplied here or it is erased exactly the way the model was
-        // in #730.
-        const turnAgentRole = resolveOpenCodeAgentRole(session);
-        if (turnAgentRole) {
-          turnConfig.agentRole = turnAgentRole;
-        }
-        await setup.stage('initialize', () => provider.initialize(turnConfig));
       }
+      await setup.stage('initialize', () => provider.initialize(turnConfig));
 
       // Attach @ mentioned files for non-agent providers
       const { enhancedMessage, attachedFiles } = await setup.stage('mentions', () => attachMentionedFiles(message, workspacePath, provider));
@@ -1474,10 +1320,7 @@ export class MessageStreamingHandler {
         // Session metadata
         sessionType: documentContext?.sessionType ?? session.sessionType,
         // Whether the session already has a caller-assigned name (e.g. a
-        // spawn_session child titled by its parent). claude-code reads this only
-        // on its FIRST turn to decide whether to self-name in-band; it then
-        // freezes that decision so the appended system prompt stays cache-stable
-        // (see ClaudeCodeProvider.buildSystemPrompt). This is the raw, mutable
+        // spawn_session child titled by its parent). This is the raw, mutable
         // flag — it flips true once any session self-names — so downstream must
         // not gate per-turn behavior on it.
         hasBeenNamed: session.hasBeenNamed,
@@ -1514,9 +1357,10 @@ export class MessageStreamingHandler {
         ),
       };
 
-      // Update MCP document state for Claude Code provider so it knows which tools to show
+      // Update the MCP document state so Alran Code's MCP tools know the open
+      // document, and map the workspace to this window so tools route to it.
       // Always update with workspacePath, even if no file is open, so global-scoped tools are available
-      if (isClaudeCode && effectiveWorkspacePath) {
+      if (effectiveWorkspacePath) {
         const { updateDocumentState, registerWorkspaceWindow } = await import('../../mcp/httpServer');
         updateDocumentState({
           filePath: contextWithSession?.filePath,
@@ -1550,14 +1394,6 @@ export class MessageStreamingHandler {
         }
       }
 
-      if (session.provider === 'openai-codex' && effectiveWorkspacePath) {
-        try {
-          await setup.stage('codex-exports', () => getAgentWorkflowService(effectiveWorkspacePath).ensureCodexExports());
-        } catch (workflowError) {
-          if (workflowError instanceof TurnSetupCancelledError) throw workflowError;
-          logger.main.error('[AIService] Failed to sync Codex workflow exports:', workflowError);
-        }
-      }
 
       const { isToolLoopSession, toolLoopTools, toolLoopSystemPrompt } = resolveToolLoopTurnConfig(session, effectiveWorkspacePath);
 
@@ -1882,46 +1718,27 @@ export class MessageStreamingHandler {
                   // Tool vocabularies are per-provider (see
                   // PROVIDER_EDIT_TOOL_NAMES) so they cannot cross-talk.
                   const isProviderEdit = isProviderEditTool(session.provider, trackToolName);
-                  const isCodexAcpEdit = isProviderEdit && session.provider === 'openai-codex-acp';
                   if (isProviderEdit) {
                     const editFilePath = extractFilePath(trackArgs);
                     const watcherEntry = this.svc.hooklessWatcher.getEntry(session.id);
-                    // Only create the pre-edit tag for paths inside the workspace —
-                    // OpenCode occasionally hands back paths the model invented outside
-                    // the workspace (e.g. `/foo.txt`), and the diff workflow only needs
-                    // to track edits to files we're actually watching.
+                    // Only create the pre-edit tag for paths inside the workspace: a
+                    // model can name a path outside it (e.g. `/foo.txt`), and the diff
+                    // workflow only needs to track edits to files we're watching.
                     const isInWorkspace = editFilePath
                       ? path.resolve(editFilePath).startsWith(path.resolve(effectiveWorkspacePath) + path.sep)
                       : false;
                     if (editFilePath && watcherEntry && isInWorkspace) {
                       try {
-                        // Codex ApplyPatch is unique: by the time the ACP tool_call event
-                        // arrives, Codex has already written the file. So both the
-                        // FileSnapshotCache and disk read return the *post*-write content,
-                        // not the baseline. For type:'add' (new file) we know the baseline
-                        // is empty by definition -- force it so the diff renders correctly.
-                        // (For type:'update' the true baseline would require reverse-applying
-                        // the unified_diff; not handled here yet.)
-                        const codexApplyPatchType = isCodexAcpEdit && trackToolName === 'ApplyPatch'
-                          ? extractApplyPatchEntryType(trackArgs, editFilePath)
-                          : null;
-
-                        let beforeContent: string;
-                        if (codexApplyPatchType === 'add') {
-                          beforeContent = '';
-                        } else {
-                          let cached = await watcherEntry.cache.getBeforeState(editFilePath);
-                          if (cached === null) {
-                            // File not in cache -- read from disk (file hasn't been modified yet
-                            // because OpenCode sends running state before executing the tool)
-                            cached = await readFileContentOrNull(editFilePath) ?? '';
-                          }
-                          beforeContent = cached;
+                        // The tool announces its arguments before it writes, so the
+                        // cache (or disk) still holds the file's content before the edit.
+                        let beforeContent = await watcherEntry.cache.getBeforeState(editFilePath);
+                        if (beforeContent === null) {
+                          beforeContent = await readFileContentOrNull(editFilePath) ?? '';
                         }
                         const editToolUseId = toolUseId || `${session.provider}-edit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
                         const tagId = `ai-edit-pending-${session.id}-${editToolUseId}`;
-                        // OpenCode / Codex-ACP edit tools fire on the
-                        // `running` status of the actual write tool, so
+                        // Alran Code's edit tools are announced on the
+                        // `in_progress` update of the actual write tool, so
                         // this is the authoritative pre-edit moment for
                         // their attribution -- override any speculative
                         // bash-watcher tag written earlier this turn.
@@ -2036,10 +1853,9 @@ export class MessageStreamingHandler {
               // tool_call arrives at item.completed, the diff record is
               // already correctly populated.
 
-              // Agent providers (claude-code, codex, opencode) render tool calls
-              // through the canonical transcript pipeline. The legacy addMessage +
-              // streamResponse toolCalls path below is only for chat providers
-              // (claude, openai, lmstudio) that don't have canonical transcripts.
+              // Agent providers render tool calls through the canonical
+              // transcript pipeline. The legacy addMessage + streamResponse
+              // toolCalls path below is only for providers without one.
               // Running both paths creates duplicate tool call entries.
               if (!isAgentProvider(session.provider)) {
                 // Save tool call as a separate message in the session
@@ -2161,7 +1977,7 @@ export class MessageStreamingHandler {
           case 'stream_edit_start':
             // Create pre-edit tag BEFORE streaming content (for non-agentic providers)
             // This enables diff visualization and persistence across app restarts
-            if (documentContext?.filePath && session.provider !== 'claude-code') {
+            if (documentContext?.filePath) {
               // Generate a tool use ID based on session and timestamp
               const streamToolUseId = `stream-${Date.now()}`;
               await tagFileBeforeEdit(effectiveWorkspacePath, documentContext.filePath, session.id, streamToolUseId);
@@ -2217,16 +2033,6 @@ export class MessageStreamingHandler {
 
           case 'error':
             hadError = true;  // Mark that an error occurred to skip auto /context
-            if (isClaudeCode) {
-              console.error('[CLAUDE-CODE-SERVICE] ERROR FROM PROVIDER:', chunk.error || 'Unknown error');
-              console.error('[CLAUDE-CODE-SERVICE] Error context:', {
-                chunksSoFar: chunkCount,
-                textChunksSoFar: textChunks,
-                responseLengthSoFar: fullResponse.length,
-                timeElapsed: Date.now() - startTime,
-                isAuthError: chunk.isAuthError || false
-              });
-            }
             console.error(`${logPrefix} Provider error:`, chunk.error || 'Unknown error');
 
             // Track stream interruption due to error. errorCategory lets us
@@ -2304,8 +2110,6 @@ export class MessageStreamingHandler {
 
             // Capture token usage if available
             const tokenUsage = chunk.usage;
-            // Capture modelUsage for claude-code provider (provides per-model breakdown with input/output tokens)
-            const modelUsage = chunk.modelUsage;
             // Context fill from last assistant message (actual tokens in context window)
             const contextFillTokens: number | undefined = chunk.contextFillTokens;
             // Context window for providers that emit per-turn context snapshots (e.g., OpenAI Codex)
@@ -2365,47 +2169,7 @@ export class MessageStreamingHandler {
             });
 
             // Update session token usage if available
-            // For claude-code: use modelUsage for cumulative tokens and contextWindow
-            // For other providers: use tokenUsage from chunk.usage
-            if (session.provider === 'claude-code' && modelUsage) {
-              // Prefer the REAL per-model context window the CLI reports in
-              // modelUsage — the registry value is only a static seed and was
-              // wrong for models that changed window across CLI versions (the
-              // #825 "265k / 200k (132%)" bug). modelUsage also carries subagent
-              // entries (e.g. Haiku 200k) and iteration order isn't guaranteed,
-              // so resolveClaudeCodeParentContextWindow deterministically picks
-              // the PARENT model's window by matching the session's family.
-              // Fall back to the registry seed before the first result arrives.
-              const reportedContextWindow = resolveClaudeCodeParentContextWindow(sessionModelId, modelUsage);
-              const contextWindowForDisplay = reportedContextWindow || selectedModelContextWindow || session.tokenUsage?.contextWindow;
-              const updatedUsage = accumulateClaudeCodeTurnUsage(session.tokenUsage, {
-                usage: tokenUsage,
-                modelUsage,
-                contextFillTokens,
-                contextCompacted,
-                contextWindow: contextWindowForDisplay,
-              });
-
-              await this.svc.sessionManager.updateSessionTokenUsage(session.id, updatedUsage);
-
-              // Send IPC event to update UI immediately
-              safeSend(event, 'ai:tokenUsageUpdated', {
-                sessionId: session.id,
-                tokenUsage: updatedUsage
-              });
-
-              // Push context usage to mobile sync
-              if (contextFillTokens !== undefined && contextWindowForDisplay) {
-                const syncProvider = getSyncProvider();
-                if (syncProvider) {
-                  await publishContextUsage(syncProvider, session.id, { tokens: contextFillTokens, contextWindow: contextWindowForDisplay });
-                }
-              }
-
-              // Update local session reference for next iteration
-              session.tokenUsage = updatedUsage;
-            } else if (tokenUsage && session.provider !== 'claude-code') {
-              // For non-claude-code providers, use tokenUsage from chunk
+            if (tokenUsage) {
               const reportsCurrentContext = agentCapabilitiesForProviderType(
                 session.provider,
               ).contextReporting === 'context-window';
@@ -2454,9 +2218,7 @@ export class MessageStreamingHandler {
                 content: fullResponse,
                 timestamp: Date.now(),
                 ...(edits.length > 0 && { edits }),  // Include edits if any
-                // CRITICAL: Don't include tokenUsage from chunk.usage for claude-code provider
-                // Token usage for claude-code comes ONLY from /context command below
-                ...(tokenUsage && session.provider !== 'claude-code' && { tokenUsage })
+                ...(tokenUsage && { tokenUsage })
               };
               await this.svc.sessionManager.addMessage(assistantMessage, session.id);
             } else if (edits.length > 0) {
@@ -2466,9 +2228,7 @@ export class MessageStreamingHandler {
                 content: '',  // Empty content since the action was just edits
                 timestamp: Date.now(),
                 edits,
-                // CRITICAL: Don't include tokenUsage from chunk.usage for claude-code provider
-                // Token usage for claude-code comes ONLY from /context command below
-                ...(tokenUsage && session.provider !== 'claude-code' && { tokenUsage })
+                ...(tokenUsage && { tokenUsage })
               };
               await this.svc.sessionManager.addMessage(assistantMessage, session.id);
             } else if (hasStreamingContent) {
@@ -2484,9 +2244,7 @@ export class MessageStreamingHandler {
                   content: '[Content streamed to editor]',
                   isActive: false
                 },
-                // CRITICAL: Don't include tokenUsage from chunk.usage for claude-code provider
-                // Token usage for claude-code comes ONLY from /context command below
-                ...(tokenUsage && session.provider !== 'claude-code' && { tokenUsage })
+                ...(tokenUsage && { tokenUsage })
               };
               await this.svc.sessionManager.addMessage(assistantMessage, session.id);
             } else if (toolCalls.length > 0) {
@@ -2495,9 +2253,7 @@ export class MessageStreamingHandler {
                 role: 'assistant',
                 content: '[Tool calls executed]',
                 timestamp: Date.now(),
-                // CRITICAL: Don't include tokenUsage from chunk.usage for claude-code provider
-                // Token usage for claude-code comes ONLY from /context command below
-                ...(tokenUsage && session.provider !== 'claude-code' && { tokenUsage })
+                ...(tokenUsage && { tokenUsage })
               };
               await this.svc.sessionManager.addMessage(assistantMessage, session.id);
             }
@@ -2517,35 +2273,8 @@ export class MessageStreamingHandler {
             }
 
             // Track Claude Code session initialization if this is the first message
-            if (session.provider === 'claude-code' && session.messages.length === 0) {
-              const initData = (provider as any).getInitData?.();
-              if (initData) {
-                const configuredProvider = detectConfiguredAIProvider();
-                this.svc.analytics.sendEvent('claude_code_session_started', {
-                  mcpServerCount: initData.mcpServerCount,
-                  slashCommandCount: initData.slashCommandCount,
-                  agentCount: initData.agentCount,
-                  skillCount: initData.skillCount,
-                  pluginCount: initData.pluginCount,
-                  toolCount: initData.toolCount,
-                  helperMethod: initData.helperMethod,
-                  ...(configuredProvider && { configuredProvider })
-                });
-              }
-            }
 
             // Track Codex session initialization if this is the first message
-            if (session.provider === 'openai-codex' && session.messages.length === 0) {
-              const initData = (provider as any).getInitData?.();
-              if (initData) {
-                this.svc.analytics.sendEvent('codex_session_started', {
-                  model: initData.model,
-                  mcpServerCount: initData.mcpServerCount,
-                  isResumedThread: initData.isResumedThread,
-                  ...(initData.permissionMode && { permissionMode: initData.permissionMode })
-                });
-              }
-            }
 
             // Send complete response
             safeSend(event, 'ai:streamResponse', {
@@ -2554,7 +2283,7 @@ export class MessageStreamingHandler {
               lastTextSection: lastTextSection.trim() || prevTextSection,
               isComplete: true,
               error: providerError,
-              autoContextPending: session.provider === 'claude-code'
+              autoContextPending: false
             });
 
             // Mark session as complete so UI shows agent is ready.
@@ -2565,12 +2294,8 @@ export class MessageStreamingHandler {
             // (we're inside the generator's for-await, before the finally block
             // clears it). willResumeAfterCompletion() only checks the pending
             // re-trigger flag.
-            const hasTeammates = session.provider === 'claude-code'
-              && typeof (provider as any).hasActiveTeammates === 'function'
-              && (provider as any).hasActiveTeammates();
-            const willResume = session.provider === 'claude-code'
-              && typeof (provider as any).willResumeAfterCompletion === 'function'
-              && (provider as any).willResumeAfterCompletion();
+            const hasTeammates = false;
+            const willResume = false;
             const queuedChainAlreadyActive = this.svc.sessionsProcessingQueue.has(session.id);
             let queuedContinuationScheduled = false;
             if (!hasTeammates && !willResume && !queuedChainAlreadyActive) {
@@ -2603,9 +2328,6 @@ export class MessageStreamingHandler {
               endedSessionAtComplete = true;
               // The stream stays open a few seconds for the next-prompt suggestion, which would hold the
               // post-loop publish back; the phone hears the turn ended now (the later publish repeats it).
-              if (syncProvider && session.provider === 'claude-code' && (provider as any).willAwaitPromptSuggestion?.() === true) {
-                void publishTurnNotExecuting(syncProvider, session.id);
-              }
               // Stop file watcher after a brief delay to let pending
               // watcher events drain through WorkspaceFileEditAttributionService.
               // The manager cancels the scheduled stop if a new turn starts
@@ -2826,19 +2548,7 @@ export class MessageStreamingHandler {
     } catch (error) {
       await sessionInbox.end(inboxTurn, false).catch(err => logger.main.error('[AIService] Inbox retirement failed:', err));
       const errorTime = Date.now() - startTime;
-      const isClaudeCode = session?.provider === 'claude-code';
-      const logPrefix = isClaudeCode ? '[CLAUDE-CODE-SERVICE]' : '[AIService]';
-
-      if (isClaudeCode) {
-        console.error('[CLAUDE-CODE-SERVICE] ====== CRITICAL ERROR ======');
-        console.error('[CLAUDE-CODE-SERVICE] Error caught in stream handler:', error);
-        console.error('[CLAUDE-CODE-SERVICE] Error type:', error instanceof Error ? error.constructor.name : typeof error);
-        console.error('[CLAUDE-CODE-SERVICE] Error message:', error instanceof Error ? error.message : String(error));
-        console.error('[CLAUDE-CODE-SERVICE] Error stack:', error instanceof Error ? error.stack : 'No stack');
-        console.error('[CLAUDE-CODE-SERVICE] Context:', {
-          errorTime
-        });
-      }
+      const logPrefix = '[AIService]';
 
       console.error(`${logPrefix} Error after ${errorTime}ms:`, error);
 
@@ -2871,12 +2581,8 @@ export class MessageStreamingHandler {
         // Skip if teammates are still active or lead is resuming - deferred to teammates:allCompleted.
         // NOTE: Use willResumeAfterCompletion() not isLeadBusy() — we're inside the
         // generator's for-await so leadQuery is still set (same issue as 'complete' handler).
-        const hasTeammatesOnError = session.provider === 'claude-code'
-          && typeof (provider as any).hasActiveTeammates === 'function'
-          && (provider as any).hasActiveTeammates();
-        const willResumeOnError = session.provider === 'claude-code'
-          && typeof (provider as any).willResumeAfterCompletion === 'function'
-          && (provider as any).willResumeAfterCompletion();
+        const hasTeammatesOnError = false;
+        const willResumeOnError = false;
         const queuedChainAlreadyActiveOnError = this.svc.sessionsProcessingQueue.has(session.id);
         let queuedContinuationScheduledOnError = false;
         if (!hasTeammatesOnError && !willResumeOnError && !queuedChainAlreadyActiveOnError) {

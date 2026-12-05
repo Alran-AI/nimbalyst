@@ -302,7 +302,7 @@ async function createOwnedWorkstream(
   const workstreamId = randomUUID();
   await AISessionsRepository.create({
     id: workstreamId,
-    provider: optionalString(args, 'provider') ?? 'claude-code',
+    provider: optionalString(args, 'provider') ?? 'alran-code',
     title: name,
     workspaceId: scope.workspacePath,
     sessionType: 'workstream',

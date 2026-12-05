@@ -43,10 +43,9 @@ import { isProviderCredentialKey, SAVED_CREDENTIAL } from '../../shared/provider
  * outlive the user's actual entitlements). Kept here as a local constant so
  * SettingsService doesn't have to import runtime utilities.
  */
-// Catalogs discovered from the CLI at runtime rather than curated in
-// modelConstants -- `grok models` and `cursor-agent --list-models` both reflect
-// the signed-in account, so a static list would be wrong for most users.
-const DYNAMIC_MODEL_PROVIDERS = new Set(['openai-codex', 'copilot-cli', 'grok-build', 'cursor-agent']);
+// Alran Code's catalog is discovered from the agent at runtime and reflects the
+// member's account, so a persisted list would go stale.
+const DYNAMIC_MODEL_PROVIDERS = new Set(['alran-code']);
 
 /**
  * Strip fields that must never reach disk from a provider config:

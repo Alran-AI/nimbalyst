@@ -435,7 +435,7 @@ async function runGitCommitProposal(
       try {
         await AgentMessagesRepository.create({
           sessionId: targetSessionId,
-          source: "claude-code",
+          source: "alran-code",
           direction: "output",
           content: JSON.stringify({
             type: "alran_tool_use",
@@ -502,7 +502,7 @@ async function runGitCommitProposal(
         const session = await AISessionsRepository.get(targetSessionId);
         await TranscriptMigrationRepository.getService().processNewMessages(
           targetSessionId,
-          session?.provider ?? "claude-code"
+          session?.provider ?? "alran-code"
         );
       } catch (err) {
         console.warn("[MCP Server] processNewMessages after commit proposal failed:", err);

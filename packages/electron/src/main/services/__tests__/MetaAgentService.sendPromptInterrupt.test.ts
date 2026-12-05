@@ -148,14 +148,6 @@ describe('send_prompt interrupt', () => {
     expect(result.interruptSkippedReason).toBe('waiting-for-input');
   });
 
-  it('does not interrupt a terminal-backed CLI session', async () => {
-    const h = setup({ status: 'running', provider: 'claude-code-cli' });
-    const result = await send(h, true);
-
-    expect(h.interruptCurrentTurn).not.toHaveBeenCalled();
-    expect(result.interruptSkippedReason).toBe('terminal-session');
-  });
-
   it('skips the interrupt on an idle session and uses the normal idle drive', async () => {
     const h = setup({ status: 'idle' });
     const result = await send(h, true);

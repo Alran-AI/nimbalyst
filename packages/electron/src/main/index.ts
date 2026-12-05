@@ -112,7 +112,6 @@ import { registerSuperLoopHandlers } from './ipc/SuperLoopHandlers';
 import { getSuperLoopService } from './services/SuperLoopService';
 import {
     type AppTheme,
-    dismissClaudeCodeWindowsWarning,
     dismissCommunityPopup,
     dismissDiscordInvitation,
     getCompletedSessionsWithTools,
@@ -164,7 +163,6 @@ import {
   getExternalAttachmentStagingDirectory,
   resolveWorkspaceAttachmentStagingDirectory,
 } from './services/attachments/attachmentStagingRoot';
-import { cliManager } from './services/CLIManager';
 import { initEnhancedPath, getEnhancedPath, getShellEnvironment } from './services/shellEnvironment';
 import { registerWorkspaceWindow, registerExtensionTools, shutdownHttpServer, startMcpHttpServer, updateDocumentState, getActiveExtensionShortNames } from './mcp/httpServer';
 import { writeMcpEndpointDescriptor, removeMcpEndpointDescriptor, type EndpointWorkspace } from './mcp/mcpEndpointDescriptor';
@@ -2167,12 +2165,6 @@ app.whenReady().then(ownerOnly('app initialisation', async () => {
         dismissDiscordInvitation();
     });
 
-    // Set up IPC handler for Windows Claude Code warning dismissal
-    safeOn('dismiss-claude-code-windows-warning', (event) => {
-        logger.main.info('User dismissed Windows Claude Code warning permanently');
-        dismissClaudeCodeWindowsWarning();
-    });
-
     // Rosetta warning: x64 build running on Apple Silicon via translation
     safeHandle('platform:should-show-rosetta-warning', async () => {
         return shouldShowRosettaWarning();
@@ -2858,13 +2850,6 @@ app.on('before-quit', ownerOnly('quit cleanup', async (event) => {
                 console.error('[QUIT] Error cleaning up MCP config service:', error);
             }
         }
-
-        // Clean up CLI manager
-        const t8 = Date.now();
-        console.log(`[QUIT] [${t8}] Cleaning up CLI manager`);
-        cliManager.cleanup();
-        const t9 = Date.now();
-        console.log(`[QUIT] [${t9}] CLI manager cleanup complete (${t9-t8}ms)`);
 
         if (canWriteLogs && debugLog) {
             try {

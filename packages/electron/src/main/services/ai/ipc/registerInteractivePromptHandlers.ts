@@ -174,7 +174,7 @@ export function registerInteractivePromptHandlers(ctx: AIServiceContext): void {
       const { AgentMessagesRepository } = await import('@alran/runtime/storage/repositories/AgentMessagesRepository');
       AgentMessagesRepository.create({
         sessionId: resolvedSessionId,
-        source: 'claude-code',
+        source: 'alran-code',
         direction: 'output' as const,
         createdAt: new Date(),
         content: JSON.stringify({

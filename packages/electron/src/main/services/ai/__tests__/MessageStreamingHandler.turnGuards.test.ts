@@ -4,7 +4,6 @@ import { EventEmitter } from "events";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  claim: vi.fn(),
   pushChange: vi.fn(),
   providerFactory: {
     getProvider: vi.fn(),
@@ -60,10 +59,6 @@ vi.mock("@alran/runtime/ai/server/effortLevels", () => ({
 
 vi.mock("@alran/runtime/storage/repositories/AISessionsRepository", () => ({
   AISessionsRepository: { get: vi.fn() },
-}));
-
-vi.mock("@alran/runtime/ai/modelConstants", () => ({
-  resolveClaudeCodeParentContextWindow: vi.fn(),
 }));
 
 vi.mock("@alran/runtime/types/MCPServerConfig", () => ({
@@ -215,13 +210,8 @@ vi.mock("../../tutorial/tutorialAnalytics", () => ({
   captureTutorialMilestone: vi.fn(),
 }));
 
-vi.mock("../../externalSessions/ExternalSessionService", () => ({
-  claimExternalSessionForLocalExecution: mocks.claim,
-}));
-
 import { MessageStreamingHandler } from "../MessageStreamingHandler";
 import { logger } from "../../../utils/logger";
-import { resolveClaudeCodeParentContextWindow } from "@alran/runtime/ai/modelConstants";
 import { resetPushOutcomeWarnings } from "@alran/runtime/sync/pushOutcome";
 
 /**
@@ -298,7 +288,6 @@ async function runTurn(options: {
     },
     getSettingsStore: vi.fn(),
     getApiKeyForProvider: vi.fn(() => undefined),
-    buildClaudeCodeRuntimeConfig: vi.fn(),
     tryDispatchNextQueuedPrompt: vi.fn(async () => false),
     requestQueueDrive: vi.fn(),
     createToolHandler: vi.fn(() => vi.fn()),
@@ -315,65 +304,21 @@ async function runTurn(options: {
   );
 }
 
-describe("MessageStreamingHandler external ownership", () => {
+describe("MessageStreamingHandler turn guards", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.providerFactory.getProvider.mockReturnValue(null);
-    mocks.claim.mockResolvedValue(undefined);
   });
   it("refuses to run a turn on a workstream container before any provider or transcript side effect", async () => {
     const provider = new RecordingProvider();
     const addMessage = vi.fn();
     await expect(runTurn({
-      session: openCodeSession({ id: "ws", provider: "claude-code", sessionType: "workstream" }),
+      session: openCodeSession({ id: "ws", provider: "alran-code", sessionType: "workstream" }),
       provider,
       sessionManager: { addMessage },
     })).rejects.toThrow(/workstream/);
     expect(addMessage).not.toHaveBeenCalled();
     expect(mocks.providerFactory.createProvider).not.toHaveBeenCalled();
     expect(provider.requestConfigs).toEqual([]);
-  });
-  it("aborts before user raw/provider side effects when the durable claim fails, then permits retry", async () => {
-    const provider = new RecordingProvider();
-    const addMessage = vi.fn();
-    const session = openCodeSession({
-      provider: "claude-code",
-      providerConfig: { imported: true },
-    });
-    mocks.claim.mockRejectedValueOnce(new Error("takeover database failure"));
-    await expect(
-      runTurn({ session, provider, sessionManager: { addMessage } })
-    ).rejects.toThrow("takeover database failure");
-    expect(addMessage).not.toHaveBeenCalled();
-    expect(mocks.providerFactory.createProvider).not.toHaveBeenCalled();
-    expect(provider.requestConfigs).toHaveLength(0);
-    await runTurn({ session, provider, sessionManager: { addMessage } });
-    expect(mocks.claim).toHaveBeenCalledTimes(2);
-    expect(addMessage).toHaveBeenCalledOnce();
-    expect(provider.requestConfigs).toHaveLength(1);
-  });
-  it("awaits takeover before writing user raw messages", async () => {
-    const provider = new RecordingProvider();
-    const addMessage = vi.fn();
-    let release!: () => void;
-    mocks.claim.mockImplementationOnce(
-      () =>
-        new Promise<void>((resolve) => {
-          release = resolve;
-        })
-    );
-    const running = runTurn({
-      session: openCodeSession({
-        provider: "openai-codex-acp",
-        providerConfig: { imported: true },
-      }),
-      provider,
-      sessionManager: { addMessage },
-    });
-    await vi.waitFor(() => expect(mocks.claim).toHaveBeenCalledOnce());
-    expect(addMessage).not.toHaveBeenCalled();
-    release();
-    await running;
-    expect(addMessage).toHaveBeenCalledOnce();
   });
 });

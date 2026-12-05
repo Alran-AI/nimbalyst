@@ -987,21 +987,9 @@ async function getAvailableModelsForMobile(): Promise<{ models: Array<{ id: stri
     const apiKeys = getProviderCredentials().availableKeys();
     const providerSettings = aiStore.get('providerSettings', {}) as Record<string, { enabled?: boolean; models?: string[]; baseUrl?: string }>;
 
-    // Build enabled provider set to avoid fetching from disabled providers (e.g., LMStudio network call)
-    const enabledSet = new Set<string>();
-    if (providerSettings['claude']?.enabled === true && !!apiKeys['anthropic']) enabledSet.add('claude');
-    if (providerSettings['claude-code']?.enabled !== false) enabledSet.add('claude-code');
-    if (providerSettings['openai']?.enabled === true && !!apiKeys['openai']) enabledSet.add('openai');
-    if (providerSettings['openai-codex']?.enabled === true) enabledSet.add('openai-codex');
-    if (providerSettings['openai-codex-acp']?.enabled === true) enabledSet.add('openai-codex-acp');
-    if (providerSettings['lmstudio']?.enabled === true) enabledSet.add('lmstudio');
-
-    const modelsConfig = {
-      ...apiKeys,
-      lmstudio_url: providerSettings['lmstudio']?.baseUrl || 'http://127.0.0.1:8234'
-    };
-    // Mobile syncs one account-wide model list, not a per-project one, and
-    // `enabledSet` above never includes opencode -- the only project-scoped lane.
+    // Alran Code is the only provider and needs no key from settings.
+    const enabledSet = new Set<string>(['alran-code']);
+    const modelsConfig = { ...apiKeys };
     const allModels = await ModelRegistry.getAllModels(modelsConfig, undefined, enabledSet as Set<any>);
     // Filter to enabled models (model-level filtering for specific model selection)
     const enabledModels = allModels.filter(model => {
@@ -1016,7 +1004,7 @@ async function getAvailableModelsForMobile(): Promise<{ models: Array<{ id: stri
     });
 
     const models = enabledModels.map(m => ({ id: m.id, name: m.name, provider: m.provider }));
-    const defaultModel = getDefaultAIModel() || 'claude-code:opus-1m';
+    const defaultModel = getDefaultAIModel() || 'alran-code:default';
     return { models, defaultModel };
   } catch (err) {
     logger.main.warn('[SyncManager] Failed to fetch models for mobile sync:', err);

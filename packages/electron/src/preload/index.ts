@@ -1,7 +1,6 @@
 import type { OrganizationDirectoryResult } from '../shared/organizationDirectory';
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import { createIpcSubscriber } from './ipcSubscriptions.ts';
-import {ClaudeForWindowsInstallation} from "../main/services/CLIManager.ts";
 import type { GhCliStatus } from '../main/services/GhCliDetector.ts';
 import type { ProjectMoveJob } from '../main/ipc/ProjectMigrationHandlers.ts';
 import type { GitStatusChangedPayload } from '../main/services/GitStatusRefreshCoordinator.ts';
@@ -561,7 +560,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // AI operations (new unified interface)
   aiHasApiKey: () => ipcRenderer.invoke('ai:hasApiKey'),
   aiInitialize: (provider?: string, apiKey?: string) => ipcRenderer.invoke('ai:initialize', provider, apiKey),
-  aiCreateSession: (provider: 'claude' | 'claude-code' | 'claude-code-cli' | 'openai' | 'openai-codex' | 'opencode' | 'copilot-cli' | 'lmstudio', documentContext?: any, workspacePath?: string, modelId?: string, sessionType?: string, worktreeId?: string) => {
+  aiCreateSession: (provider: 'alran-code', documentContext?: any, workspacePath?: string, modelId?: string, sessionType?: string, worktreeId?: string) => {
     // console.log('[Preload] aiCreateSession called:', { provider, workspacePath, sessionType, worktreeId });
     return ipcRenderer.invoke('ai:createSession', provider, documentContext, workspacePath, modelId, sessionType, worktreeId);
   },
@@ -619,16 +618,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('ai:mcp-status:changed', handler);
     return () => ipcRenderer.removeListener('ai:mcp-status:changed', handler);
   },
-
-  // CLI management
-  cliCheckInstallation: (tool: string) => ipcRenderer.invoke('cli:checkInstallation', tool),
-  cliGetInstallStrategy: (tool: string) => ipcRenderer.invoke('cli:getInstallStrategy', tool),
-  cliInstall: (tool: string, options: any) => ipcRenderer.invoke('cli:install', tool, options),
-  cliUninstall: (tool: string) => ipcRenderer.invoke('cli:uninstall', tool),
-  cliUpgrade: (tool: string) => ipcRenderer.invoke('cli:upgrade', tool),
-  cliCheckNpmAvailable: () => ipcRenderer.invoke('cli:checkNpmAvailable'),
-  cliInstallNodeJs: () => ipcRenderer.invoke('cli:installNodeJs'),
-  cliCheckClaudeCodeWindowsInstallation: (): Promise<ClaudeForWindowsInstallation> => ipcRenderer.invoke('cli:checkClaudeCodeWindowsInstallation'),
 
   // AI event listeners (new)
   onAIStreamResponse: (callback: (data: any) => void) => {
@@ -848,7 +837,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   ai: {
     hasApiKey: () => ipcRenderer.invoke('ai:hasApiKey'),
     initialize: (provider?: string, apiKey?: string) => ipcRenderer.invoke('ai:initialize', provider, apiKey),
-    createSession: (provider: 'claude' | 'claude-code' | 'claude-code-cli' | 'openai' | 'openai-codex' | 'lmstudio', documentContext?: any, workspacePath?: string, modelId?: string, sessionType?: string, worktreeId?: string) =>
+    createSession: (provider: 'alran-code', documentContext?: any, workspacePath?: string, modelId?: string, sessionType?: string, worktreeId?: string) =>
       ipcRenderer.invoke('ai:createSession', provider, documentContext, workspacePath, modelId, sessionType, worktreeId),
     sendMessage: (message: string, documentContext?: any, sessionId?: string, workspacePath?: string) =>
       ipcRenderer.invoke('ai:sendMessage', message, documentContext, sessionId, workspacePath),

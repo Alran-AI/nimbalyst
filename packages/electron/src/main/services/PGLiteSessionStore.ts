@@ -469,10 +469,8 @@ export async function getSessionMessagesForSyncBatch(
   return result;
 }
 
-/** Provider variants use the same on-disk resume identity. */
+/** Provider variants use the same on-disk resume identity; Alran Code has one. */
 export function providerSessionAliases(provider: string): [string, string] {
-  if (provider === 'claude-code' || provider === 'claude-code-cli') return ['claude-code', 'claude-code-cli'];
-  if (provider === 'openai-codex' || provider === 'openai-codex-acp') return ['openai-codex', 'openai-codex-acp'];
   return [provider, provider];
 }
 
@@ -940,8 +938,6 @@ export function createPGLiteSessionStore(db: PGliteLike, ensureDbReady?: EnsureR
           // Replaces the legacy `metadata.pendingAskUserQuestion` flag,
           // which nothing was writing.
           hasPendingInteractivePrompt: !!metadata.hasPendingPrompt,
-          externalSource: metadata.externalSource === 'claude-code' || metadata.externalSource === 'openai-codex'
-            ? metadata.externalSource : undefined,
           externalLastActivityAt: typeof metadata.externalLastActivityAt === 'number' && Number.isFinite(metadata.externalLastActivityAt)
             ? metadata.externalLastActivityAt : undefined,
           ...(metadata.userWorkstream === true && { userWorkstream: true }),

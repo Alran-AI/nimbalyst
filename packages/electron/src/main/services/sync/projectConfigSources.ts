@@ -48,7 +48,7 @@ export const projectConfigSources: Pick<ProjectConfigSyncDependencies, 'discover
   discoverCommands: async workspacePath => {
     const watch = watches.get(workspacePath);
     const service = getAgentWorkflowService(workspacePath);
-    const commands = await service.listEntries({ provider: getDefaultAIModel()?.split(':')[0] || 'claude-code' });
+    const commands = await service.listEntries({ provider: getDefaultAIModel()?.split(':')[0] || 'alran-code' });
     // Only register gitignore bypasses here; bounded watcher setup is independent
     // of the publish path and never scales with the number of command files.
     watchCommandFiles(commands.map(command => command.filePath), watch);

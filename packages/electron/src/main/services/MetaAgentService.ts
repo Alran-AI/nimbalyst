@@ -532,10 +532,8 @@ export class MetaAgentService {
     const provider = (args.provider ||
       parsed?.provider ||
       parentProvider ||
-      'claude-code') as AIProviderType;
-    // Provider and model MUST agree. Otherwise a child is persisted with, e.g.,
-    // provider=claude-code + an antigravity-gemini model, gets routed to the
-    // Claude Code provider, is rejected ("requires a claude-code:* identifier"),
+      'alran-code') as AIProviderType;
+    // Provider and model MUST agree, or the child is rejected by its provider
     // and dies with no output. Only reuse the parent model when it actually
     // belongs to the resolved provider; otherwise use that provider default.
     const parentModelProvider = parentModel
@@ -629,8 +627,7 @@ export class MetaAgentService {
         args.toolScope === 'read' || args.toolScope === 'write' ? args.toolScope : undefined;
 
       // Reasoning effort: every turn reads it back out of session metadata
-      // (MessageStreamingHandler for codex/others, buildClaudeCodeRuntimeConfig
-      // for claude-code). Clamp to the resolved model's ceiling so the child's
+      // (MessageStreamingHandler). Clamp to the resolved model's ceiling so the child's
       // effort selector displays the same level the provider will actually run
       // at, rather than a level the transport would silently lower. Writing
       // nothing leaves the child on the app-wide default.
@@ -661,9 +658,8 @@ export class MetaAgentService {
         createdBySessionId: metaSessionId,
         parentSessionId,
         // When the meta-agent (or any caller of spawn_session) supplies an
-        // explicit title, treat the session as already named. claude-code reads
-        // this flag (via documentContext.hasBeenNamed) to set hasOutOfBandNaming
-        // and suppress in-band self-naming, so the child keeps the parent's title.
+        // explicit title, treat the session as already named so it keeps that
+        // title instead of naming itself.
         hasBeenNamed: callerProvidedTitle,
         metadata: childMetadata,
       }), preferredParentId, besideCallerParentId);
@@ -963,7 +959,7 @@ export class MetaAgentService {
     const heldForNextTurn = idle && !interrupt && (messageKind === 'report' || messageKind === 'status');
     const idleEnoughToDrive = idle && !heldForNextTurn;
     const interruptSkippedReason = interrupt
-      ? this.reasonToSkipInterrupt(status, session.provider)
+      ? this.reasonToSkipInterrupt(status)
       : null;
     const shouldInterrupt = interrupt && !interruptSkippedReason;
 
@@ -1018,16 +1014,11 @@ export class MetaAgentService {
    * - `waiting_for_input`: the session is parked on an interactive prompt.
    *   Interrupting aborts the question instead of answering it; the caller
    *   wants respond_to_prompt.
-   * - `claude-code-cli`: a terminal-backed session drains its queue through the
-   *   CLI flush path, not the provider queue driver. The transcript hides the
-   *   lightning bolt for these for the same reason.
    * - Already idle: there is no turn in the way, so the ordinary drive applies.
    */
   private reasonToSkipInterrupt(
     status: SessionStatusValue,
-    provider: string | undefined,
   ): string | null {
-    if (provider === 'claude-code-cli') return 'terminal-session';
     if (status === 'waiting_for_input') return 'waiting-for-input';
     if (status === 'idle' || status === 'interrupted' || status === 'error') return 'session-not-running';
     return null;

@@ -69,13 +69,11 @@ export function registerAskUserQuestionAnswerHandler(
 
       if (!reservePromptAnswer(resolvedSessionId, "question", questionId, { answers })) return { success: false, error: "Question already answered or delivery is unknown." };
 
-      // External/agentless providers (e.g. claude-code-cli) have NO in-process
-      // provider instance holding the pending question — the MCP server handler is
-      // blocked on the IPC response channel instead (see interactiveToolHandlers
-      // handleAskUserQuestion). So a missing provider is NOT fatal: skip the
-      // provider-level resolve and fall through to the MCP-channel emit / DB
-      // fallback / auto-resume below. (Previously this returned early, so a CLI
-      // session's answered widget never reached the waiting MCP handler — NIM-806.)
+      // Alran Code asks through the MCP server, so no in-process provider holds
+      // the pending question: the MCP handler is blocked on the IPC response
+      // channel instead (see interactiveToolHandlers handleAskUserQuestion). A
+      // missing provider is therefore NOT fatal: skip the provider-level resolve
+      // and fall through to the MCP-channel emit / DB fallback / auto-resume below.
       const provider = ProviderFactory.getProvider(
         session.provider as AIProviderType,
         resolvedSessionId
@@ -146,7 +144,7 @@ export function registerAskUserQuestionAnswerHandler(
         );
         AgentMessagesRepository.create({
           sessionId: resolvedSessionId,
-          source: "claude-code",
+          source: "alran-code",
           direction: "output" as const,
           createdAt: new Date(),
           content: JSON.stringify({
@@ -203,20 +201,7 @@ export function registerAskUserQuestionAnswerHandler(
         });
 
         // The auto-resume is an in-process recovery: it re-enters the provider
-        // with the answer so the SDK resumes from its stored providerSessionId.
-        // `claude-code-cli` has nothing of the sort to resume -- sendMessageHandler
-        // submits into a live CLI composer, so this would type "[Resuming after
-        // answering a question]" into whatever that terminal is doing now, as if
-        // the user had written it. The answer is already durable: the response row
-        // above settles the waiting MCP handler through its DB poll (see
-        // interactiveToolHandlers), and the tool_result just persisted completes
-        // the widget.
-        if (session.provider === "claude-code-cli") {
-          logger.main.info(
-            `[AIService] No live handler for AskUserQuestion on ${session.provider}; leaving the answer for the MCP handler rather than auto-resuming: ${resolvedSessionId}`
-          );
-          return { success: true };
-        }
+        // with the answer so the agent resumes from its stored provider session.
 
         const answerText = Object.entries(answers)
           .map(([question, answer]) => `${question}: ${answer}`)

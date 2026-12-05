@@ -1498,15 +1498,6 @@ export async function createApplicationMenu() {
                             }
                         },
                         {
-                            label: 'Show Windows Warning',
-                            click: async () => {
-                                const focused = getFocusedWindow();
-                                if (focused) {
-                                    focused.webContents.send('show-windows-claude-code-warning');
-                                }
-                            }
-                        },
-                        {
                             label: 'Show Commands Toast',
                             click: async () => {
                                 const focused = getFocusedWindow();

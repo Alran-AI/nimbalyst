@@ -12,7 +12,7 @@ export const remoteSessions = new RemoteSessionMirror({
   preparePrompt: async (prompt, workspace) => {
     const invocation = /^\/([\w:.-]+)(?:\s+([\s\S]*))?$/.exec(prompt.trim());
     if (!invocation) return prompt;
-    const workflow = (await getAgentWorkflowService(workspace).listEntries({provider: 'claude-code'})).find(entry => entry.name === invocation[1] && entry.content);
+    const workflow = (await getAgentWorkflowService(workspace).listEntries({provider: 'alran-code'})).find(entry => entry.name === invocation[1] && entry.content);
     if (!workflow?.content) return prompt;
     // The selected workflow is sent as encrypted prompt text, never installed
     // as ambient settings or executed on this viewing machine.

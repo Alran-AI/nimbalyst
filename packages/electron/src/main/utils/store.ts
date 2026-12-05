@@ -168,7 +168,7 @@ interface AppStoreSchema {
   // Width of the tray sessions panel. Height is fixed (the list scrolls), and
   // the position is always recomputed from the tray icon, so only width persists.
   trayPanelWidth?: number;
-  // Default AI model for new sessions (format: "provider:model" e.g., "claude-code:sonnet")
+  // Default AI model for new sessions (format: "provider:model", e.g. "alran-code:default")
   defaultAIModel?: string;
   // Defaults for the composer's effort / extended-thinking selectors. Both are
   // written as a side effect of changing the selector, so the choice sticks
@@ -324,8 +324,6 @@ interface AppStoreSchema {
   preferredTerminalShell?: PreferredTerminalShell;
   // Last known app version (for migrations)
   lastKnownVersion?: string;
-  // One-shot migration flag: plain fable default bumped to fable-1m (NIM-827)
-  fableDefaultMigratedTo1m?: boolean;
   // Gutter icon visibility/order preferences (GLOBAL). Moved off per-project
   // workspace state so the preference applies across all projects.
   hiddenGutterItems?: string[];
@@ -1794,20 +1792,6 @@ export function getLaunchCount(): number {
   return getAppStore().get('launchCount', 0);
 }
 
-export function isClaudeCodeWindowsWarningDismissed(): boolean {
-  return getAppStore().get('claudeCodeWindowsWarningDismissed', false);
-}
-
-export function dismissClaudeCodeWindowsWarning(): void {
-  getAppStore().set('claudeCodeWindowsWarningDismissed', true);
-}
-
-export function shouldShowClaudeCodeWindowsWarning(): boolean {
-  const isWindows = process.platform === 'win32';
-  const dismissed = isClaudeCodeWindowsWarningDismissed();
-  return isWindows && !dismissed;
-}
-
 export function isRosettaWarningDismissed(): boolean {
   return getAppStore().get('rosettaWarningDismissed', false);
 }
@@ -3035,24 +3019,6 @@ export function isDeveloperFeatureAvailable(tag: DeveloperFeatureTag): boolean {
 // ============================================================================
 
 /**
- * Compare two semantic version strings.
- * Returns true if versionA <= versionB.
- */
-function versionLessThanOrEqual(versionA: string, versionB: string): boolean {
-  const parseVersion = (v: string) => {
-    const parts = v.split('.').map(Number);
-    return { major: parts[0] || 0, minor: parts[1] || 0, patch: parts[2] || 0 };
-  };
-
-  const a = parseVersion(versionA);
-  const b = parseVersion(versionB);
-
-  if (a.major !== b.major) return a.major < b.major;
-  if (a.minor !== b.minor) return a.minor < b.minor;
-  return a.patch <= b.patch;
-}
-
-/**
  * Run app migrations based on version changes.
  * Should be called once during app startup.
  */
@@ -3131,23 +3097,6 @@ export function runMigrations(currentVersion: string): void {
   // (versions before we started tracking lastKnownVersion)
   const isUpgradingFromOldVersion = !lastKnownVersion;
 
-  // One-shot, version-independent migration (NIM-827): plain `fable` defaults
-  // become `fable-1m`. Claude Code windows plain `fable` at 200k and gates the
-  // 1M window behind `fable[1m]`; the original Fable picker row predated
-  // `fable-1m`, so users who picked it were silently on 200k and hit "Prompt
-  // is too long" as soon as a large skill loaded. Flag-guarded (not
-  // version-gated) so it also fires on dev builds where the version doesn't
-  // change; a user who later deliberately re-picks plain Fable stays on it.
-  if (!getAppStore().get('fableDefaultMigratedTo1m')) {
-    const currentDefault = getAppStore().get('defaultAIModel');
-    if (currentDefault === 'claude-code:fable' || currentDefault === 'claude-code-cli:fable') {
-      const migrated = `${currentDefault}-1m`;
-      logger.store.info(`[Migrations] Migrating default model from ${currentDefault} to ${migrated}`);
-      getAppStore().set('defaultAIModel', migrated);
-    }
-    getAppStore().set('fableDefaultMigratedTo1m', true);
-  }
-
   // One-shot, version-independent migration: gutter icon visibility moved from
   // per-project workspace state (hiddenGutterButtons) to a single global app
   // setting (hiddenGutterItems). Union every project's hidden set so a user who
@@ -3212,17 +3161,6 @@ export function runMigrations(currentVersion: string): void {
   }
 
   logger.store.info('[Migrations] Running migrations from', lastKnownVersion || '(unknown/<=0.52.10)', 'to', currentVersion);
-
-  // Migration: Auto-switch users from claude-code:opus to claude-code:opus-1m (1M context)
-  // Only runs once — on first upgrade to a version with this migration.
-  // New users get opus-1m by default; this migrates existing users who had opus selected.
-  if (isUpgradingFromOldVersion || versionLessThanOrEqual(lastKnownVersion, '0.56.7')) {
-    const currentDefault = getAppStore().get('defaultAIModel');
-    if (currentDefault === 'claude-code:opus') {
-      logger.store.info('[Migrations] Migrating default model from claude-code:opus to claude-code:opus-1m');
-      getAppStore().set('defaultAIModel', 'claude-code:opus-1m');
-    }
-  }
 
   // Update last known version
   getAppStore().set('lastKnownVersion', currentVersion);

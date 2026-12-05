@@ -485,7 +485,7 @@ export class SettingsControlService {
     if (!args.providerModel || !args.providerModel.includes(':')) {
       return {
         ok: false,
-        message: `providerModel must be in the form "provider:model" (e.g. "claude-code:sonnet"). Got "${args.providerModel}".`,
+        message: `providerModel must be in the form "provider:model" (e.g. "alran-code:default"). Got "${args.providerModel}".`,
       };
     }
     storeSetDefaultAIModel(args.providerModel);

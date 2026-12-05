@@ -373,7 +373,7 @@ export class RemoteSessionMirror {
         if (response.success && response.sessionId) { this.refreshedAt = 0; resolve(response.sessionId); }
         else reject(new Error(response.error || 'The remote session could not be created.'));
       });
-      void provider.sendCreateSessionRequest!({requestId, projectId: workspace, targetDeviceId: host, provider: 'claude-code', model: options.model, parentSessionId: options.parentSessionId, initialPrompt, timestamp: Date.now()})
+      void provider.sendCreateSessionRequest!({requestId, projectId: workspace, targetDeviceId: host, provider: 'alran-code', model: options.model, parentSessionId: options.parentSessionId, initialPrompt, timestamp: Date.now()})
         .catch(error => { clearTimeout(timer); off(); reject(error); });
     });
   }

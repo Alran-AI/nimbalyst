@@ -232,8 +232,8 @@ export function registerMobileCreateSessionHandler(
 
       // Create the session using the SessionManager
       // Use mobile's provider/model selection if provided, otherwise fall back to desktop defaults
-      const resolvedProvider = (request.provider || 'claude-code') as import('@alran/runtime/ai/server/types').AIProviderType;
-      const resolvedModel = request.model || getDefaultAIModel() || 'claude-code:opus-1m';
+      const resolvedProvider = (request.provider || 'alran-code') as import('@alran/runtime/ai/server/types').AIProviderType;
+      const resolvedModel = request.model || getDefaultAIModel() || 'alran-code:default';
       const resolvedSessionType = (request.sessionType || 'session') as import('@alran/runtime/ai/server/types').SessionType;
       const resolvedAgentRole = (request.agentRole || 'standard') as import('@alran/runtime/ai/server/types').AgentRole;
       const { AISessionsRepository } = await import('@alran/runtime/storage/repositories/AISessionsRepository');
@@ -418,13 +418,13 @@ export function registerMobileCreateWorktreeHandler(
       // Step 2: Create session with worktreeId (same as AgentMode + sessions:create)
       const { AISessionsRepository } = await import('@alran/runtime/storage/repositories/AISessionsRepository');
       const { randomUUID } = await import('crypto');
-      const defaultModel = getDefaultAIModel() || 'claude-code:opus-1m';
+      const defaultModel = getDefaultAIModel() || 'alran-code:default';
       const sessionId = randomUUID();
       const sessionTitle = `Worktree: ${worktree.name}`;
 
       await AISessionsRepository.create({
         id: sessionId,
-        provider: 'claude-code',
+        provider: 'alran-code',
         model: defaultModel,
         title: sessionTitle,
         workspaceId: request.projectId,
@@ -451,7 +451,7 @@ export function registerMobileCreateWorktreeHandler(
       const publishOutcome = await publishSessionRow(syncProvider, {
         id: sessionId,
         title: sessionTitle,
-        provider: 'claude-code',
+        provider: 'alran-code',
         model: defaultModel,
         mode: 'agent',
         sessionType: 'session',

@@ -6,7 +6,7 @@ import { remoteSessions } from '../remoteSessions';
 export function registerRemoteSessionHandlers(): void {
   safeHandle('ai:remoteWorkspaceContext', async (_event, id: string, workspace: string) => {
     const context = await remoteSessions.workspaceContext(id, workspace) as {files: string[]; commands: Array<{name: string}>};
-    const explicit = (await getAgentWorkflowService(workspace).listEntries({provider: 'claude-code'})).filter(entry => entry.content);
+    const explicit = (await getAgentWorkflowService(workspace).listEntries({provider: 'alran-code'})).filter(entry => entry.content);
     return {...context, commands: [...explicit, ...context.commands.filter(command => !explicit.some(entry => entry.name === command.name))]};
   });
   safeHandle('ai:remoteHosts', (_event, workspace: string) => remoteSessions.hosts(workspace));

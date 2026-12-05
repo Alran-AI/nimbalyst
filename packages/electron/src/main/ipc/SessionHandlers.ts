@@ -242,7 +242,7 @@ export async function registerSessionHandlers() {
             }
 
             // When model is updated, extract and sync the provider from the model ID
-            // Model IDs follow the format "provider:model-name" (e.g., "claude-code:opus", "openai:gpt-4o")
+            // Model IDs follow the format "provider:model-name" (e.g., "alran-code:default")
             let providerType: AIProviderType | undefined;
             if (updates.model) {
                 const modelId = ModelIdentifier.tryParse(updates.model);
@@ -554,7 +554,7 @@ export async function registerSessionHandlers() {
     }) => {
         console.log('[SessionHandlers] sessions:create-child called with:', JSON.stringify(payload));
         try {
-            const { parentSessionId, workspacePath, worktreeId, provider: rawProvider = 'claude-code', model: providedModel } = payload;
+            const { parentSessionId, workspacePath, worktreeId, provider: rawProvider = 'alran-code', model: providedModel } = payload;
             const remoteParent = await remoteSessions.get(parentSessionId, workspacePath);
             if (remoteParent) {
                 const host = remoteParent.metadata?.remoteHostDeviceId as string;
@@ -877,7 +877,7 @@ export async function registerSessionHandlers() {
             const {
                 id,
                 workspaceId,
-                provider = 'claude-code',
+                provider = 'alran-code',
                 model = 'opus',
                 title = 'Test Session',
                 agentRole = 'standard',

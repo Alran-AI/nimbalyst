@@ -700,7 +700,7 @@ export function initVoiceModeService() {
       // Load session to get context by calling the renderer to fetch it
       let sessionContext = 'New session with no prior messages.';
       let hasExistingSession = false; // For analytics
-      let linkedSessionProvider = 'claude-code';
+      let linkedSessionProvider = 'alran-code';
       try {
         // Request session data from the renderer
         const session = await window.webContents.executeJavaScript(`

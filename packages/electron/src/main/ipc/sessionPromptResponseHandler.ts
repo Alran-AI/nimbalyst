@@ -172,7 +172,7 @@ export function registerSessionPromptResponseHandler(): void {
         if (TranscriptMigrationRepository.hasService()) {
           try {
             const session = await AISessionsRepository.get(sessionId);
-            const provider = session?.provider ?? "claude-code";
+            const provider = session?.provider ?? "alran-code";
             await TranscriptMigrationRepository.getService().processNewMessages(
               sessionId,
               provider

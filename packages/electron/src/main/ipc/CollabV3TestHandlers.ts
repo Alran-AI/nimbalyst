@@ -172,7 +172,7 @@ export function registerCollabV3TestHandlers(): void {
       }
       const fakeMessage: AgentMessage = {
         sessionId: payload?.sessionId ?? 'sess-hang-repro',
-        source: 'claude-code',
+        source: 'alran-code',
         direction: 'output',
         content: 'irrelevant for repro',
         providerMessageId:
