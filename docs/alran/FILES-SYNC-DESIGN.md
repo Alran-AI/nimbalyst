@@ -1,6 +1,6 @@
 # Alran files on Ottili Files: sync design (for approval, not built)
 
-Status: approved by the owner on 2026-12-04; being built. Platform gaps checked on 2026-12-05 (below).
+Status: approved by the owner on 2026-12-04; being built. Platform gaps checked on 2026-12-05 (below); change feed and upload precondition built in Ottili-ONE/ottili-platform#122, project binding through project metadata in Alran (`services/platform/platformProjects.ts`).
 
 ## Rule
 

@@ -1,6 +1,6 @@
 # Alran in the browser on the Ottili Platform: handover
 
-Updated: 2026-12-05 11:15 (Europe/Berlin). Branch `feat/alran-renderer-browser-20261204`, worktree `/ottili/work/worktrees/nimbalyst/alran-renderer-browser-20261204`.
+Updated: 2026-12-05 12:05 (Europe/Berlin). Branch `feat/alran-renderer-browser-20261204`, worktree `/ottili/work/worktrees/nimbalyst/alran-renderer-browser-20261204`.
 
 ## Goal (owner, 2026-12-04)
 
@@ -13,7 +13,13 @@ The real Nimbalyst renderer, named Alran, runs in the browser and is coupled ful
 - [x] Agent harness: Alran Code is the only agent in the runtime, main process and UI; Settings > Agent lists Alran Code only and the chat uses "Alran Code default" (`t2-settings-alran-code-only.png`). Stored models and sessions of removed agents fall back to Alran Code.
 - [ ] Agent mode: start a real Alran Code run in the browser, see the transcript, answer a permission (not yet proven after the harness change)
 - [ ] Chat histories on the Platform (agent-governance sessions, turns, events; permissions via /v2/alran/sessions/{id}/permissions)
-- [ ] Files mode: project files from Ottili Files (FILES-SYNC-DESIGN.md approved; gap check recorded there; Platform additions not built yet)
+- [~] Files mode on Ottili Files (task 4). Done and used in the running app as `owner`:
+  - Project Manager lists the company's Platform projects (`t4-project-manager-platform-projects.png`); opening one binds it to its Files folder (`metadata.alran.files_root_folder_id`) and builds `/home/alran/projects/<project-id>`.
+  - A file written in Ottili Files appears in the working copy and the file tree (`t4-files-pulled-from-ottili-files.png`).
+  - A file written in the app (terminal) is stored as a version in Ottili Files (`t4-file-written-in-app.png`, checked through the Files API).
+  - Concurrent edits on different lines are merged three-way and stored as a new version; a conflicting state keeps a conflict copy next to the file (`t4-concurrent-edit-merged.png`).
+  - Platform side: change feed and `base_version` precondition, Ottili-ONE/ottili-platform#122 (draft).
+  Open in task 4: `history:*` from Files versions, browser uploads to Files, lazy large files (files over 32 MB stay local and are reported), git bundle, project name instead of the id in the window title and recent list, a sync status surface in the UI.
 - [ ] Settings on the Platform (alran-workspace), persisting across reload and instance restart
 - [ ] Memory (/v2/agent-memory)
 - [ ] Plugin and Skill Library
@@ -33,6 +39,9 @@ Unit test gate (2026-12-05): `pnpm typecheck` passes and the full vitest suite p
 - Inventory of every `window.electronAPI` call: `docs/alran/ELECTRONAPI-INVENTORY.md`.
 
 ## How to run (local)
+
+Platform for development (gateway on 127.0.0.1:36933, real services incl. Files and Projects, data in `alran_live_*`): `ALRAN_PLATFORM_DIR=<platform checkout with #121 and #122> OTTILI_PG_ADMIN_URL=... ALRAN_DEV_USERS=... node packages/electron/web-host/dev/local-platform.mjs --runtime sandbox --persist alran_live --gateway-port 36933`. The integration checkout used here is `/ottili/work/worktrees/ottili-platform/alran-live-20261205` (branch `integration/alran-live-20261205`). Restarting it ends every Platform session; members sign in again.
+
 
 ```
 cd packages/electron
