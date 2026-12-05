@@ -58,7 +58,7 @@ import type {
   BackendModuleContribution,
   ExtensionManifest,
 } from '@alran/extension-sdk';
-import { resolveClaudeConfigDir } from '@alran/runtime/ai/server/providers/claudeCode/claudeConfigDir';
+import { resolveClaudeConfigDir } from '../utils/claudeConfigDir';
 import { runExtensionCommand } from './extensionExec';
 
 /**

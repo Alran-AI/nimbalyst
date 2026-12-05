@@ -61,10 +61,6 @@ import { setupSessionFileHandlers } from './ipc/SessionFileHandlers';
 import { setupCanvasRevisionProvenanceHandlers } from './ipc/CanvasRevisionProvenanceHandlers';
 import { registerSlashCommandHandlers } from './ipc/SlashCommandHandlers';
 import { registerActionPromptHandlers } from './ipc/ActionPromptHandlers';
-import { registerClaudeCodeHandlers } from './ipc/ClaudeCodeHandlers';
-import { registerCodexAuthHandlers } from './ipc/CodexAuthHandlers';
-import { initializeClaudeCodeSessionHandlers } from './ipc/ClaudeCodeSessionHandlers';
-import { getExternalSessionService, stopExternalSessionService } from './services/externalSessions/ExternalSessionService';
 import { registerNotificationHandlers } from './ipc/NotificationHandlers';
 import { registerPermissionHandlers } from './ipc/PermissionHandlers';
 import { registerGitStatusHandlers } from './ipc/GitStatusHandlers';
@@ -127,7 +123,6 @@ import {
     getSessionSyncConfig,
     addToRecentItems,
     getTheme,
-    hasCheckedClaudeCodeInstallation,
     getLaunchCount,
     getOnboardingState,
     incrementLaunchCount,
@@ -152,9 +147,6 @@ import { shouldShowFirstLaunchOnboarding } from './utils/firstLaunchOnboarding';
 import { getAIProviderOverridesWithWorktreeFallback } from './utils/aiSettingsMerge';
 import { registerMCPConfigHandlers } from './ipc/MCPConfigHandlers';
 import { registerMcpSessionStatusHandlers } from './ipc/McpSessionStatusHandlers';
-import { getOpenCodeConfigService, registerOpenCodeConfigHandlers } from './ipc/OpenCodeConfigHandlers';
-import { createOpenCodeModelCatalogCacheKey } from './services/OpenCodeModelCatalogService';
-import { registerClaudeCodePluginHandlers } from './ipc/ClaudeCodePluginHandlers';
 import { registerExportHandlers } from './ipc/ExportHandlers';
 import { registerSemanticSearchHandlers } from './ipc/SemanticSearchHandlers';
 import { SemanticCatalogService } from './services/SemanticCatalogService';
@@ -162,7 +154,6 @@ import { registerShareHandlers } from './ipc/ShareHandlers';
 import { MCPConfigService, loadTrustGatedMcpServers } from './services/MCPConfigService';
 import { compressImage, shouldCompress } from './services/ImageCompressor';
 import { setMcpConfigServiceGetter } from './mcpConfigServiceRef';
-import { ClaudeCliLauncherConfig } from './services/ai/claudeCliLauncherSingleton';
 import { registerDatabaseBrowserHandlers } from './ipc/DatabaseBrowserHandlers';
 import { registerDatabaseBrowserSqliteHandlers } from './ipc/DatabaseBrowserSqliteHandlers';
 import { registerMigrationHandlers } from './ipc/MigrationHandlers';
@@ -224,13 +215,6 @@ import { initVoiceModeSettingsHandler } from './services/voice/VoiceModeSettings
 import { initDictationService } from './services/dictation/DictationService';
 import { registerWalkthroughHandlers } from './ipc/WalkthroughHandlers';
 import { registerDataModelHandlers } from './ipc/DataModelHandlers';
-import { registerClaudeUsageHandlers } from './ipc/ClaudeUsageHandlers';
-import { claudeUsageService } from './services/ClaudeUsageService';
-import { registerCodexUsageHandlers } from './ipc/CodexUsageHandlers';
-import { codexUsageService } from './services/CodexUsageService';
-import { registerGeminiUsageHandlers } from './ipc/GeminiUsageHandlers';
-import { geminiUsageService } from './services/GeminiUsageService';
-import { codexAuthService } from './services/CodexAuthService';
 import { registerExtensionHandlers, getClaudePluginPaths, initializeExtensionFileTypes } from './ipc/ExtensionHandlers';
 import { registerExtensionPermissionHandlers } from './ipc/ExtensionPermissionHandlers';
 import { registerTrackerImporterHandlers } from './ipc/TrackerImporterHandlers';
@@ -238,30 +222,10 @@ import { installExtensionAgentBridge } from './extensions/extensionAgentBridge';
 import { getAgentWorkflowService } from './services/AgentWorkflowService';
 import { queueMarketplaceInstallRequest, registerExtensionMarketplaceHandlers, runExtensionAutoUpdate } from './ipc/ExtensionMarketplaceHandlers';
 import { getRegisteredExtensions } from './extensions/RegisteredFileTypes';
-import {
-  ClaudeCodeProvider,
-  OpenAICodexProvider,
-  OpenAICodexACPProvider,
-  OpenCodeProvider,
-  CopilotCLIProvider,
-  GrokBuildProvider,
-  CursorAgentProvider,
-  GeminiAntigravityProvider,
-  configureOpenCodeModelCatalog,
-} from '@alran/runtime/ai/server';
 import { configureMcpServers } from '@alran/runtime/ai/server';
 import { matchesAllowPattern } from '@alran/runtime/ai/server/permissions/toolPermissionHelpers';
-import { resolveCodexPreEditHookScriptPath } from './services/ai/codexPreEditHookPath';
-import {configureCodexShellTracking} from './services/ai/codexShellTrackingHost';
-import {configureClaudeShellTracking, registerClaudeShellSession, releaseClaudeShellSession} from './services/ai/claudeShellTrackingHost';
 import {setShellWindowLifecycle} from './services/ai/HooklessAgentFileWatcher';
-import { createGrokAskUserQuestionHandler } from './services/ai/grokAskUserQuestionHandler';
-import { executeGeminiTool } from './services/ai/geminiToolExecutor';
 import { sessionFileTracker } from './services/SessionFileTracker';
-import {
-  refreshHeadlessAgentAvailability,
-  setHeadlessAgentEnhancedPathLoader,
-} from './services/ai/headlessAgentAvailability';
 import {
   headlessAgentMcpConfigService,
   type HeadlessAgentMcpTarget,
@@ -343,14 +307,13 @@ import { registerCollabConversionClient } from './services/CollabConversionClien
 import { registerCollabV3TestHandlers } from './ipc/CollabV3TestHandlers';
 import { registerHeapSnapshotHandlers } from './ipc/HeapSnapshotHandlers';
 import { getPermissionService } from './services/PermissionService';
+import { wireAlranCodeProvider } from './services/ai/alranCodeProviderWiring';
 import { ClaudeSettingsManager } from './services/ClaudeSettingsManager';
-import { setClaudeModelPickerSource } from '@alran/runtime/ai/claudeCustomModels';
 import { TrayManager } from './tray/TrayManager';
 import { pathToFileURL } from 'url';
 import { registerLinuxAppImageProtocolHandler } from './services/LinuxProtocolRegistration';
 import { installWindowOpenGuard } from './window/windowOpenGuard';
 import { openConsoleDeepLink } from './services/consoleLinks/consoleLinkHandlers';
-import { resolveClaudeConfigDir } from '@alran/runtime/ai/server/providers/claudeCode/claudeConfigDir';
 import { parseConversationDeepLink } from '../shared/conversationDeepLinks';
 import {
     FEEDBACK_REQUEST_DEEP_LINK_HOST,
@@ -549,31 +512,6 @@ async function checkForRestartContinuation(aiService: AIService): Promise<void> 
  * This only runs once ever - on the very first launch of the app.
  * We check for the ~/.claude/ directory which is created when Claude CLI is installed.
  */
-function checkClaudeCodeInstallationOnFirstLaunch(): void {
-    // Only run this check once ever
-    if (hasCheckedClaudeCodeInstallation()) {
-        return;
-    }
-
-    try {
-        // Check for the user-level Claude config directory
-        const claudeSettingsDir = resolveClaudeConfigDir();
-        const hasClaudeInstalled = existsSync(claudeSettingsDir);
-
-        logger.main.info(`First launch Claude Code check: hasClaudeInstalled=${hasClaudeInstalled}`);
-
-        // Send analytics event
-        analytics.sendEvent('first_launch_claude_check', {
-            hasClaudeInstalled,
-        });
-    } catch (error) {
-        logger.main.error('Error checking Claude Code installation:', error);
-    } finally {
-        // Mark the check as done regardless of outcome
-        markClaudeCodeInstallationChecked();
-    }
-}
-
 // AI service instance
 let aiService: AIService | null = null;
 let runtimeSessionStore: SessionStore | null = null;
@@ -1629,7 +1567,6 @@ app.whenReady().then(ownerOnly('app initialisation', async () => {
     FeatureUsageService.getInstance().recordUsage(FEATURES.APP_LAUNCH);
 
     // Check if Claude Code is installed (only on very first launch)
-    checkClaudeCodeInstallationOnFirstLaunch();
 
     // Fire user_created event on very first launch (launchCount === 1)
     if (launchCount === 1) {
@@ -1754,19 +1691,9 @@ app.whenReady().then(ownerOnly('app initialisation', async () => {
     registerProjectSelectionHandlers();
     registerMultiProjectRailHandlers();
     registerProjectAppearanceHandlers();
-    registerClaudeCodeHandlers();
-    registerCodexAuthHandlers();
-    initializeClaudeCodeSessionHandlers();  // Initialize Claude Code session import
-    getExternalSessionService().initialize(); // Explicit opt-in only; waits for first usable before watching.
     registerAnalyticsHandlers();
     registerFeatureUsageHandlers();
     registerNotificationHandlers();
-    registerClaudeUsageHandlers();
-    claudeUsageService.initialize();
-    registerCodexUsageHandlers();
-    codexUsageService.initialize();
-    registerGeminiUsageHandlers();
-    geminiUsageService.initialize();
     registerPermissionHandlers();
     registerGitStatusHandlers();
     registerShellCommandHandlers();
@@ -1786,8 +1713,6 @@ app.whenReady().then(ownerOnly('app initialisation', async () => {
     registerSuperLoopHandlers();
     registerMCPConfigHandlers();
     registerMcpSessionStatusHandlers();
-    registerOpenCodeConfigHandlers();
-    registerClaudeCodePluginHandlers();
     const activeSqlite = database.getActiveSQLiteDatabase();
     if (database.getEngine() === 'sqlite' && activeSqlite) {
         const userDataPath = process.env.ALRAN_USER_DATA_PATH || app.getPath('userData');
@@ -1855,18 +1780,12 @@ app.whenReady().then(ownerOnly('app initialisation', async () => {
         logger.main.error('[TrayManager] Failed to initialize:', error);
     }
 
-    // Inject MCP config loader into ClaudeCodeProvider
-    // This allows the runtime package to load merged user + workspace MCP configs
+    // User and workspace MCP configs, merged and watched; Alran Code reads
+    // them through the trust-gated loader its wiring installs.
     mcpConfigService = new MCPConfigService();
-
-    // Start watching user-level MCP config for changes
     mcpConfigService.startWatchingUserConfig();
-
-    // Register change callback to notify all windows when MCP config changes
     mcpConfigService.onChange((scope, workspacePath) => {
         logger.mcp.info('[MCP] Config changed:', { scope, workspacePath });
-
-        // Notify all windows
         BrowserWindow.getAllWindows().forEach(window => {
             if (!window.isDestroyed()) {
                 window.webContents.send('mcp-config-changed', { scope, workspacePath });
@@ -1874,731 +1793,12 @@ app.whenReady().then(ownerOnly('app initialisation', async () => {
         });
     });
 
-    // NIM-2372: Claude Code discovers its own MCP config again (no more
-    // `--strict-mcp-config`), so Alran's off-toggle has to be expressed in the
-    // CLI's own vocabulary. Both Claude loaders project it before handing back the
-    // enabled set. Servers skipped for a pending OAuth are deliberately NOT
-    // included — they're unauthorized, not user-disabled.
-    const syncClaudeDisabledServers = async (
-        workspacePath: string | undefined,
-        allServers: Record<string, MCPServerConfig>
-    ): Promise<void> => {
-        await mcpConfigService?.projectClaudeCodeDisabledServers(workspacePath, allServers);
-    };
-
-    // Servers the loader below withheld on its most recent pass, per workspace.
-    // The session status surface reads these so an unauthorized server shows up
-    // as "needs authorization" instead of vanishing with only a log line
-    // (GH #1057). Keyed by workspace because one main process serves several.
-    const claudeAgentWithheldServerNames = new Map<string, string[]>();
-    const withheldNamesKey = (workspacePath?: string) => workspacePath ?? '';
-
-    ClaudeCodeProvider.setMCPConfigLoader(async (workspacePath?: string) => {
-        if (!mcpConfigService) {
-            throw new Error('MCP config service not initialized');
-        }
-        const mergedConfig = await mcpConfigService.getMergedConfig(workspacePath);
-        const allServers = mergedConfig.mcpServers || {};
-
-        // Filter to servers enabled for Claude Agent and process for runtime
-        // (On Windows, converts npm/npx/etc commands to .cmd equivalents)
-        const enabledServers: Record<string, any> = {};
-        const withheldServers: string[] = [];
-        for (const [name, config] of Object.entries(allServers)) {
-            if (isMCPServerEnabledForProvider(config as MCPServerConfig, MCP_PROVIDER_IDS.CLAUDE_AGENT)) {
-                // Claude Code speaks HTTP natively, so a server with no OAuth is
-                // passed through instead of being routed through the gateway.
-                // A server Alran holds a credential for still goes through
-                // it -- the config alone cannot tell those two apart (NIM-2433).
-                const claudeHttp = await mcpConfigService.resolveMcpRemoteOptions(
-                    config as MCPServerConfig,
-                    { nativeHttpSupported: true }
-                );
-                const isAuthorized = await mcpConfigService.isOAuthAuthorized(config as MCPServerConfig, claudeHttp);
-                if (!isAuthorized) {
-                    logger.mcp.info(`[MCP] Skipping unauthorized OAuth server for Claude Agent: ${name}`);
-                    withheldServers.push(name);
-                    continue;
-                }
-                enabledServers[name] = mcpConfigService.processServerConfigForRuntime(config as any, claudeHttp);
-            }
-        }
-        claudeAgentWithheldServerNames.set(withheldNamesKey(workspacePath), withheldServers);
-        await syncClaudeDisabledServers(workspacePath, allServers);
-        return enabledServers;
+    wireAlranCodeProvider({
+        getMcpConfigService: () => mcpConfigService,
+        securityLogger: process.env.NODE_ENV === 'development'
+            ? (message: string, data?: unknown) => logger.agentSecurity.info(message, data)
+            : undefined,
     });
-
-    ClaudeCodeProvider.setMcpWithheldNamesLoader(
-        (workspacePath?: string) => claudeAgentWithheldServerNames.get(withheldNamesKey(workspacePath)) ?? []
-    );
-    OpenAICodexProvider.setMCPConfigLoader(async (workspacePath?: string) => {
-        if (!mcpConfigService) {
-            throw new Error('MCP config service not initialized');
-        }
-        const mergedConfig = await mcpConfigService.getMergedConfig(workspacePath);
-        const allServers = mergedConfig.mcpServers || {};
-
-        // Filter to servers enabled for Codex and process for runtime
-        const enabledServers: Record<string, any> = {};
-        for (const [name, config] of Object.entries(allServers)) {
-            if (isMCPServerEnabledForProvider(config as MCPServerConfig, MCP_PROVIDER_IDS.CODEX)) {
-                // Codex speaks Streamable HTTP natively. Rewriting a server that is
-                // also present in ~/.codex/config.toml to a stdio entry
-                // makes Codex deep-merge `command` with the persisted `url`, which
-                // is an invalid mixed-transport configuration.
-                const codexHttp = await mcpConfigService.resolveMcpRemoteOptions(
-                    config as MCPServerConfig,
-                    { nativeHttpSupported: true }
-                );
-                const isAuthorized = await mcpConfigService.isOAuthAuthorized(config as MCPServerConfig, {
-                    ...codexHttp,
-                    useMcpRemoteForNativeOAuth: true,
-                });
-                if (!isAuthorized) {
-                    logger.mcp.info(`[MCP] Skipping unauthorized OAuth server for Codex: ${name}`);
-                    continue;
-                }
-                enabledServers[name] = mcpConfigService.processServerConfigForRuntime(
-                    config as MCPServerConfig,
-                    { ...codexHttp, useMcpRemoteForNativeOAuth: true }
-                );
-            }
-        }
-        return enabledServers;
-    });
-    // Codex ACP shares the Codex MCP enablement filter -- it's the same Codex
-    // CLI under the hood, just with a different transport.
-    OpenAICodexACPProvider.setMCPConfigLoader(async (workspacePath?: string) => {
-        if (!mcpConfigService) {
-            throw new Error('MCP config service not initialized');
-        }
-        const mergedConfig = await mcpConfigService.getMergedConfig(workspacePath);
-        const allServers = mergedConfig.mcpServers || {};
-
-        const enabledServers: Record<string, any> = {};
-        for (const [name, config] of Object.entries(allServers)) {
-            if (isMCPServerEnabledForProvider(config as MCPServerConfig, MCP_PROVIDER_IDS.CODEX)) {
-                const isAuthorized = await mcpConfigService.isOAuthAuthorized(config as MCPServerConfig, {
-                    useMcpRemoteForNativeOAuth: true,
-                });
-                if (!isAuthorized) {
-                    logger.mcp.info(`[MCP] Skipping unauthorized OAuth server for Codex ACP: ${name}`);
-                    continue;
-                }
-                enabledServers[name] = mcpConfigService.processServerConfigForRuntime(config as any, {
-                    useMcpRemoteForNativeOAuth: true,
-                });
-            }
-        }
-        return enabledServers;
-    });
-    /**
-     * Filter the merged MCP config down to the servers enabled for one
-     * provider, dropping any OAuth server the user has not authorized.
-     *
-     * Extracted because the per-provider loaders below were four copies of the
-     * same twenty lines with the provider id and a log string swapped.
-     */
-    const loadEnabledMcpServersFor = async (
-        providerId: MCPProviderId,
-        displayName: string,
-        workspacePath?: string,
-    ): Promise<Record<string, any>> => {
-        if (!mcpConfigService) {
-            // Never throw from here: the runtime's config service treats a
-            // throwing loader as permission to load `<workspace>/.mcp.json`
-            // itself, without the trust gate below.
-            logger.mcp.warn(`[MCP] MCP config service not initialized; ${displayName} gets no servers`);
-            return {};
-        }
-        // The trust read is passed as a thunk so it runs inside the loader's
-        // fail-closed catch: a throw out of the permission store here would
-        // otherwise reach the runtime's ungated fallback loader.
-        // getPermissionMode resolves worktrees to the project that owns trust,
-        // matching the path the turn's own permission check uses.
-        return loadTrustGatedMcpServers({
-            service: mcpConfigService,
-            providerId,
-            displayName,
-            workspacePath,
-            getTrustMode: () =>
-                workspacePath ? getPermissionService().getPermissionMode(workspacePath) : null,
-        });
-    };
-
-    CopilotCLIProvider.setMCPConfigLoader(async (workspacePath?: string) => {
-        if (!mcpConfigService) {
-            throw new Error('MCP config service not initialized');
-        }
-        const mergedConfig = await mcpConfigService.getMergedConfig(workspacePath);
-        const allServers = mergedConfig.mcpServers || {};
-
-        const enabledServers: Record<string, any> = {};
-        for (const [name, config] of Object.entries(allServers)) {
-            if (isMCPServerEnabledForProvider(config as MCPServerConfig, MCP_PROVIDER_IDS.COPILOT)) {
-                const isAuthorized = await mcpConfigService.isOAuthAuthorized(config as MCPServerConfig, {
-                    useMcpRemoteForNativeOAuth: true,
-                });
-                if (!isAuthorized) {
-                    logger.mcp.info(`[MCP] Skipping unauthorized OAuth server for Copilot: ${name}`);
-                    continue;
-                }
-                enabledServers[name] = mcpConfigService.processServerConfigForRuntime(config as any, {
-                    useMcpRemoteForNativeOAuth: true,
-                });
-            }
-        }
-        return enabledServers;
-    });
-
-    // Cursor reads MCP servers from a config file, not from a command-line
-    // list or a session/new payload. So its loader writes the filtered set to
-    // disk before returning it -- the returned value still feeds the provider's
-    // mcpServerCount, but the file is what the CLI acts on. Only
-    // `alran:`-prefixed entries are touched, and any server carrying a
-    // resolved credential is withheld rather than written into the user's
-    // repository; see HeadlessAgentMcpConfigService.
-    const syncHeadlessAgentMcpConfig = async (
-        target: HeadlessAgentMcpTarget,
-        providerId: MCPProviderId,
-        displayName: string,
-        workspacePath?: string,
-    ): Promise<Record<string, any>> => {
-        const servers = await loadEnabledMcpServersFor(providerId, displayName, workspacePath);
-        try {
-            const { path: written, cleanedWorkspacePath } = await headlessAgentMcpConfigService.sync(
-                target,
-                servers,
-                workspacePath,
-            );
-            if (written) {
-                logger.mcp.info(`[MCP] Wrote ${Object.keys(servers).length} server(s) for ${displayName}: ${written}`);
-            }
-            if (cleanedWorkspacePath) {
-                logger.mcp.info(
-                    `[MCP] Removed Alran MCP entries an earlier version wrote inside the workspace: ${cleanedWorkspacePath}`,
-                );
-            }
-        } catch (error) {
-            // A turn with no MCP servers is far better than a turn that cannot
-            // start, so this never throws into the provider.
-            logger.mcp.warn(`[MCP] Could not write ${displayName} MCP config:`, error);
-        }
-        return servers;
-    };
-
-    // Grok gets its servers inline through ACP `session/new`, so it writes
-    // nothing to disk. `~/.grok/mcp.json` used to be written here for the old
-    // `grok -p` transport; it is mode 0644 and holds resolved credentials, so
-    // once ACP delivery landed the write was redundant exposure.
-    GrokBuildProvider.setMCPConfigLoader(
-        (workspacePath?: string) => loadEnabledMcpServersFor(MCP_PROVIDER_IDS.GROK, 'Grok', workspacePath),
-    );
-    CursorAgentProvider.setMCPConfigLoader(
-        (workspacePath?: string) => syncHeadlessAgentMcpConfig('cursor-agent', MCP_PROVIDER_IDS.CURSOR, 'Cursor', workspacePath),
-    );
-
-    // Claude CLI (subscription) launcher shares the Claude Agent MCP filter —
-    // the genuine CLI hits the identical MCP handlers as the SDK path (NIM-806).
-    ClaudeCliLauncherConfig.setMcpConfigLoader(async (workspacePath?: string) => {
-        if (!mcpConfigService) {
-            throw new Error('MCP config service not initialized');
-        }
-        const mergedConfig = await mcpConfigService.getMergedConfig(workspacePath);
-        const allServers = mergedConfig.mcpServers || {};
-
-        const enabledServers: Record<string, any> = {};
-        for (const [name, config] of Object.entries(allServers)) {
-            if (isMCPServerEnabledForProvider(config as MCPServerConfig, MCP_PROVIDER_IDS.CLAUDE_AGENT)) {
-                // Same as the Agent path: the CLI speaks HTTP natively, but a
-                // server Alran holds a credential for still needs the gateway.
-                const claudeHttp = await mcpConfigService.resolveMcpRemoteOptions(
-                    config as MCPServerConfig,
-                    { nativeHttpSupported: true }
-                );
-                const isAuthorized = await mcpConfigService.isOAuthAuthorized(config as MCPServerConfig, claudeHttp);
-                if (!isAuthorized) {
-                    logger.mcp.info(`[MCP] Skipping unauthorized OAuth server for Claude CLI: ${name}`);
-                    continue;
-                }
-                enabledServers[name] = mcpConfigService.processServerConfigForRuntime(config as any, claudeHttp);
-            }
-        }
-        await syncClaudeDisabledServers(workspacePath, allServers);
-        return enabledServers;
-    });
-
-    // Inject extension plugins loader into ClaudeCodeProvider
-    // This allows extensions to provide Claude SDK plugins with custom commands/agents
-    // Uses main-process-native implementation that reads extension manifests directly
-    ClaudeCodeProvider.setExtensionPluginsLoader(async (workspacePath?: string) => {
-        if (!workspacePath) {
-            return getClaudePluginPaths(workspacePath);
-        }
-        return getAgentWorkflowService(workspacePath).getClaudeProviderPluginPaths();
-    });
-
-    // ScheduleWakeup handler: the CLI emits ScheduleWakeup tool calls but its tool_result is
-    // informational only. Re-queue the prompt at fire time via SessionWakeupScheduler.
-    // Lives here in main because runtime is cross-platform (Capacitor/mobile too) and must
-    // not import Electron-only services.
-    ClaudeCodeProvider.setScheduleWakeupHandler(async ({ sessionId, workspacePath, delaySeconds, prompt, reason }) => {
-        const fireAt = new Date(Date.now() + delaySeconds * 1000);
-        await createSessionWakeup(getSessionWakeupsStore(), { sessionId, workspacePath, prompt, reason, fireAt });
-
-        console.log(`[CLAUDE-CODE] ScheduleWakeup -> session=${sessionId} fireAt=${fireAt.toISOString()} delay=${delaySeconds}s`);
-    });
-
-    // Inject Claude Code settings loader
-    // This allows user/project commands to be enabled/disabled via settings
-    ClaudeCodeProvider.setClaudeCodeSettingsLoader(async () => {
-        return getClaudeCodeSettings();
-    });
-
-    // Inject env vars loader to pass ~/.claude/settings.json env vars to the SDK
-    // This ensures experimental flags (e.g., CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS)
-    // are passed directly via the SDK env option for maximum reliability
-    ClaudeCodeProvider.setClaudeSettingsEnvLoader(async () => {
-        const settingsManager = ClaudeSettingsManager.getInstance();
-        return settingsManager.getUserLevelEnv();
-    });
-    // Custom gateway models from Claude settings `modelPicker` for the picker.
-    setClaudeModelPickerSource((workspacePath) => ClaudeSettingsManager.getInstance().getModelPicker(workspacePath));
-    OpenAICodexProvider.setClaudeSettingsEnvLoader(async () => {
-        const settingsManager = ClaudeSettingsManager.getInstance();
-        return settingsManager.getUserLevelEnv();
-    });
-    OpenAICodexACPProvider.setClaudeSettingsEnvLoader(async () => {
-        const settingsManager = ClaudeSettingsManager.getInstance();
-        return settingsManager.getUserLevelEnv();
-    });
-
-    // Inject shell environment loader to pass the user's full login shell env vars
-    // (AWS credentials, NODE_EXTRA_CA_CERTS, etc.) to the Claude Code subprocess.
-    // Without this, Dock/Finder-launched Alran has a minimal environment.
-    ClaudeCodeProvider.setShellEnvironmentLoader(() => getShellEnvironment());
-    OpenAICodexProvider.setShellEnvironmentLoader(() => getShellEnvironment());
-    OpenAICodexACPProvider.setShellEnvironmentLoader(() => getShellEnvironment());
-    OpenCodeProvider.setShellEnvironmentLoader(() => getShellEnvironment());
-    CopilotCLIProvider.setShellEnvironmentLoader(() => getShellEnvironment());
-    GrokBuildProvider.setShellEnvironmentLoader(() => getShellEnvironment());
-    CursorAgentProvider.setShellEnvironmentLoader(() => getShellEnvironment());
-
-    // Inject enhanced PATH loader so agents can access system tools
-    // (docker, homebrew, nvm, etc.) that are missing from Electron's GUI PATH.
-    // For Claude Code this is critical: the SDK spawns stdio MCP subprocesses
-    // (`npx`, `uvx`, ...) using options.env.PATH and fails with "Executable not
-    // found in $PATH: npx" otherwise when Alran is launched from Dock.
-    ClaudeCodeProvider.setEnhancedPathLoader(() => getEnhancedPath());
-    OpenAICodexProvider.setEnhancedPathLoader(() => getEnhancedPath());
-    OpenAICodexACPProvider.setEnhancedPathLoader(() => getEnhancedPath());
-    OpenCodeProvider.setEnhancedPathLoader(() => getEnhancedPath());
-    CopilotCLIProvider.setEnhancedPathLoader(() => getEnhancedPath());
-    GrokBuildProvider.setEnhancedPathLoader(() => getEnhancedPath());
-    CursorAgentProvider.setEnhancedPathLoader(() => getEnhancedPath());
-
-    // Gemini executes its tools in this process. The provider ships in the
-    // runtime package, which cannot import from main, so the executor is
-    // injected rather than imported.
-    GeminiAntigravityProvider.setToolExecutor(executeGeminiTool);
-    // The Antigravity language server enforces a supported-build floor against
-    // --override_ide_version and rejects anything below it. Reading the value
-    // from settings means a user hit by a vendor-side bump can raise it without
-    // waiting for a Alran release; the baked-in default is what works today.
-    GeminiAntigravityProvider.setServerConfigLoader(() => {
-      const settings = (getAiSettingsStore().get('providerSettings', {}) as Record<string, {
-        overrideIdeVersion?: unknown;
-        spawnPortCandidates?: unknown;
-      }>)['antigravity-gemini-agent'] ?? {};
-      return {
-        overrideIdeVersion: typeof settings.overrideIdeVersion === 'string'
-          ? settings.overrideIdeVersion
-          : undefined,
-        spawnPortCandidates: Array.isArray(settings.spawnPortCandidates)
-          ? settings.spawnPortCandidates.filter(
-            (port): port is number => typeof port === 'number' && Number.isFinite(port) && port > 0,
-          )
-          : undefined,
-      };
-    });
-
-    // Grok, Cursor and Gemini default to on when their tool is present and
-    // usable. Deliberately fire-and-forget: subprocess spawns must not sit on
-    // the startup path, and until this resolves all three read as unavailable,
-    // so the providers appear a beat after launch rather than blocking it.
-    // Nothing is written to settings -- see headlessAgentAvailability.ts.
-    setHeadlessAgentEnhancedPathLoader(() => getEnhancedPath());
-    void refreshHeadlessAgentAvailability().catch((error) => {
-      logger.ai.warn('[AI] Headless agent availability probe failed:', error);
-    });
-
-    configureOpenCodeModelCatalog({
-      loadCache: (workspacePath) => getOpenCodeModelCatalogCache(workspacePath),
-      saveCache: (cache) => setOpenCodeModelCatalogCache(cache),
-      getCacheKey: (workspacePath) => {
-        const shellEnvironment = getShellEnvironment();
-        return createOpenCodeModelCatalogCacheKey({
-          enhancedPath: getEnhancedPath(),
-          configPath: getOpenCodeConfigService().getConfigPath(),
-          workspacePath,
-          xdgDataHome: shellEnvironment?.XDG_DATA_HOME ?? process.env.XDG_DATA_HOME,
-          configuredApiKey: getProviderApiKeyFromSettings('opencode'),
-        });
-      },
-      getRetainedModelIds: async () => {
-        // The model the user picked in settings stays in the catalog even if
-        // discovery stops reporting its provider as connected, so a revoked or
-        // not-yet-added credential never silently erases the selection (#916).
-        try {
-          const config = await getOpenCodeConfigService().readConfig();
-          return config?.model ? [config.model] : [];
-        } catch {
-          return [];
-        }
-      },
-      getEnvironment: () => ({
-        ...(getShellEnvironment() ?? {}),
-        PATH: getEnhancedPath(),
-      }),
-    });
-
-    // Inject SDK module loader for packaged builds where dynamic import('@openai/codex-sdk')
-    // can't resolve the package from within app.asar.
-    // Note: @openai/codex-sdk is ESM-only, so requiring the package directory fails.
-    if (app.isPackaged) {
-      const sdkEntryCandidates = [
-        path.join(
-          process.resourcesPath,
-          'app.asar.unpacked',
-          'node_modules',
-          '@openai',
-          'codex-sdk',
-          'dist',
-          'index.js'
-        ),
-        path.join(
-          process.resourcesPath,
-          'node_modules',
-          '@openai',
-          'codex-sdk',
-          'dist',
-          'index.js'
-        ),
-        path.join(
-          process.resourcesPath,
-          'app.asar.unpacked',
-          '@openai',
-          'codex-sdk',
-          'dist',
-          'index.js'
-        ),
-      ];
-      OpenAICodexProvider.setSdkModuleLoader(async () => {
-        let lastError: unknown = null;
-        for (const entryPath of sdkEntryCandidates) {
-          if (!existsSync(entryPath)) {
-            continue;
-          }
-
-          try {
-            const sdkModule = await import(pathToFileURL(entryPath).href);
-            if ((sdkModule as any).Codex) {
-              return sdkModule as any;
-            }
-            if ((sdkModule as any).default?.Codex) {
-              return (sdkModule as any).default;
-            }
-          } catch (error) {
-            lastError = error;
-          }
-        }
-
-        const lastMessage = lastError instanceof Error ? lastError.message : String(lastError ?? 'unknown');
-        throw new Error(
-          `[OpenAICodexProvider] Failed to load @openai/codex-sdk from packaged resources. ` +
-          `Checked: ${sdkEntryCandidates.join(', ')}. Last error: ${lastMessage}`
-        );
-      });
-    }
-
-    // Inject additional directories loader. Adds the parent project root and
-    // sibling worktrees so agents can read shared configs, traverse the .git
-    // common dir from a worktree, and (for Codex) escape its workspace-write
-    // sandbox when an orchestrator session needs to edit sibling worktrees.
-    // Issue #37 problem 1.
-    // Claude opts out of sibling worktrees: the Claude CLI loads .claude/commands
-    // skills from every additional directory, so N worktrees = N duplicate
-    // copies of every project skill in the system prompt (~7K tokens wasted per
-    // session). Claude has no Codex-style sandbox; cross-worktree file access
-    // still works through the normal permission flow.
-    const withAttachmentStagingDirectory = (workspacePath: string, directories: string[]) => {
-      const attachmentDirectory = getExternalAttachmentStagingDirectory(workspacePath);
-      return attachmentDirectory
-        ? [...new Set([...directories, attachmentDirectory])]
-        : directories;
-    };
-    ClaudeCodeProvider.setAdditionalDirectoriesLoader((workspacePath: string) =>
-      withAttachmentStagingDirectory(
-        workspacePath,
-        getAdditionalDirectoriesForWorkspace(workspacePath, { includeSiblingWorktrees: false }),
-      ));
-    OpenAICodexProvider.setAdditionalDirectoriesLoader((workspacePath: string) =>
-      withAttachmentStagingDirectory(workspacePath, getAdditionalDirectoriesForWorkspace(workspacePath)));
-    // #1177: replaces the CLI's own git-status block, which we suppress because
-    // it is rebuilt from the live working tree on every resumed turn and busts
-    // the prompt cache. The provider resolves this once per session and freezes
-    // it.
-    ClaudeCodeProvider.setGitContextLoader((workspacePath: string) => getAgentGitContext(workspacePath));
-    // Document history for the agent tool hooks. The runtime used to import
-    // HistoryManager by a relative path out of its own package, which dragged
-    // the desktop app into every graph that touched session execution.
-    ClaudeCodeProvider.setHistoryManager({
-      createSnapshot: async (filePath, content, snapshotType, message, metadata) => {
-        await historyManager.createSnapshot(filePath, content, snapshotType as any, message, metadata);
-      },
-      getPendingTags: async (filePath) => {
-        const tags = await historyManager.getPendingTags(filePath);
-        return tags.map((tag) => ({ id: tag.id, createdAt: tag.createdAt, sessionId: tag.sessionId }));
-      },
-      tagFile: async (workspacePath, filePath, tagId, content, metadata) => {
-        await historyManager.createTag(
-          workspacePath,
-          filePath,
-          tagId,
-          content,
-          metadata?.sessionId || 'unknown',
-          metadata?.toolUseId || ''
-        );
-      },
-      updateTagStatus: async (filePath, tagId, status) => {
-        await historyManager.updateTagStatus(filePath, tagId, status as any);
-      },
-    });
-    ClaudeCodeProvider.setAttachmentStagingLoader((workspacePath: string) => ({
-      root: resolveWorkspaceAttachmentStagingDirectory(workspacePath),
-      mode: getAttachmentStagingConfig().mode,
-    }));
-    ClaudeCodeProvider.setAttachmentDenyRulesLoader(async (workspacePath: string) => {
-      const effective = await ClaudeSettingsManager.getInstance().getEffectiveSettings(workspacePath);
-      return effective.permissions.deny;
-    });
-
-    // Wire the Codex PreToolUse hook (LEGACY -- only consulted by the SDK
-    // transport, which is no longer the default). The hook script ships
-    // under packages/electron/resources/ and is invoked synchronously by
-    // Codex before every apply_patch, snapshotting each affected path's
-    // pre-edit content to a per-session sidecar dir under userData. The
-    // provider reads from the sidecar at item.started time, bypassing the
-    // race where Codex emits item.started after the patch is already on
-    // disk. The new app-server transport recovers pre-edit content from the
-    // diff text in item/completed and does not need this hook.
-    OpenAICodexProvider.setPreEditHookScriptPathResolver(resolveCodexPreEditHookScriptPath);
-    configureCodexShellTracking();
-    configureClaudeShellTracking();
-    setShellWindowLifecycle({ register: registerClaudeShellSession, release: releaseClaudeShellSession });
-    OpenAICodexProvider.setPreEditSidecarDirResolver((sessionId: string) => {
-      if (!sessionId) return undefined;
-      const safeId = sessionId.replace(/[^A-Za-z0-9_-]/g, '_');
-      return join(app.getPath('userData'), 'codex-pre-edit-snapshots', safeId);
-    });
-
-    // Codex transport selection. Default to 'app-server' for new sessions
-    // unless the user has explicitly opted into the legacy 'sdk' transport
-    // via the `openaiCodex.transport` app setting (the documented escape
-    // hatch). Captured at provider-construct time per session so a settings
-    // change takes effect on the next codex session without an app restart.
-    OpenAICodexProvider.setCodexTransportResolver(() => {
-      const setting = getAppSetting<{ transport?: 'sdk' | 'app-server' }>('openaiCodex')?.transport;
-      return setting === 'sdk' ? 'sdk' : 'app-server';
-    });
-
-    // Pre-flight auth gate for the codex app-server transport. Reuses the
-    // long-lived codexAuthService child (no extra spawn per turn). Returning a
-    // permissive `{ requiresOpenaiAuth: false }` on failure means the provider
-    // falls through to its normal createSession path -- the child will surface
-    // any real auth issue mid-stream as before, so we never block a turn on a
-    // gate that itself broke.
-    //
-    // We force `refreshToken: true` so codex re-reads ~/.codex/auth.json (and
-    // refreshes the OAuth token if expired) before answering. Without this the
-    // long-lived child can stay cached on a "not signed in" view it loaded
-    // before the user completed the browser flow. We treat `account === null`
-    // as the only valid "not signed in" signal -- `requiresOpenaiAuth` can be
-    // true on signed-in-but-no-codex-access plans, which is a different state
-    // and should surface as a 401 mid-turn, not as a sign-in prompt.
-    OpenAICodexProvider.setCodexAuthGate(async () => {
-      try {
-        const status = await codexAuthService.getStatus(true);
-        return { requiresOpenaiAuth: status.account === null };
-      } catch (err) {
-        console.warn('[CODEX] codexAuthService.getStatus() failed in auth gate:', err);
-        return { requiresOpenaiAuth: false };
-      }
-    });
-
-    // Wire shared permission infrastructure for all agent providers.
-    // Both Claude Code and OpenAI Codex use the same pattern storage,
-    // trust checking, and security logging, just via different setter names.
-    const claudeSettingsManager = ClaudeSettingsManager.getInstance();
-    const permissionService = getPermissionService();
-
-    const patternSaver = async (workspacePath: string, pattern: string) => {
-      await claudeSettingsManager.addAllowedTool(workspacePath, pattern);
-    };
-    // Claude Code allow patterns are prefix-wildcards, not exact strings:
-    // `Bash(git:*)` covers `Bash(git status:*)`, `WebFetch` covers any
-    // `WebFetch(domain:...)`, and `mcp__server` covers every tool under
-    // that server. The old `.includes(pattern)` check only ever matched
-    // exact strings, so a user with broad allows in `~/.claude/settings.json`
-    // still saw a permission dialog for every distinct subcommand. The
-    // wildcard-aware `matchesAllowPattern` brings Alran's pre-screen
-    // in line with Claude Code's own pattern semantics. Fixes #152.
-    const patternChecker = async (workspacePath: string, pattern: string) => {
-      const effectiveSettings = await claudeSettingsManager.getEffectiveSettings(workspacePath);
-      return effectiveSettings.permissions.allow.some((allow) =>
-        matchesAllowPattern(pattern, allow),
-      );
-    };
-    // NOTE: For worktree sessions, AIService pre-resolves the worktree path to the parent
-    // project (worktreeProjectPath) and passes it via documentContext.permissionsPath.
-    // Providers then use permissionsPath for trust checks, ensuring this
-    // checker receives the parent project path, not the worktree path.
-    const trustChecker = (workspacePath: string) => {
-      const mode = permissionService.getPermissionMode(workspacePath);
-      return {
-        trusted: mode !== null,
-        mode,
-        allowAllUsesClassifier: permissionService.getAllowAllUsesClassifier(workspacePath),
-      };
-    };
-
-    if (process.env.NODE_ENV === 'development') {
-      const securityLogger = (message: string, data?: any) => {
-        logger.agentSecurity.info(message, data);
-      };
-      ClaudeCodeProvider.setSecurityLogger(securityLogger);
-      OpenAICodexProvider.setSecurityLogger(securityLogger);
-      OpenCodeProvider.setSecurityLogger(securityLogger);
-      OpenAICodexACPProvider.setSecurityLogger(securityLogger);
-      GrokBuildProvider.setSecurityLogger(securityLogger);
-      CursorAgentProvider.setSecurityLogger(securityLogger);
-    }
-
-    ClaudeCodeProvider.setClaudeSettingsPatternSaver(patternSaver);
-    ClaudeCodeProvider.setClaudeSettingsPatternChecker(patternChecker);
-    // Project-local rules only: "Always" approvals land there, while committed
-    // project settings stay under the CLI's auto-mode filter.
-    ClaudeCodeProvider.setClaudeLocalAllowRuleChecker(async (workspacePath, pattern) => {
-      const local = await claudeSettingsManager.getLocalPatterns(workspacePath);
-      return (local?.allow ?? []).some((allow) => matchesAllowPattern(pattern, allow));
-    });
-    ClaudeCodeProvider.setTrustChecker(trustChecker);
-
-    OpenAICodexProvider.setPermissionPatternSaver(patternSaver);
-    OpenAICodexProvider.setPermissionPatternChecker(patternChecker);
-    OpenAICodexProvider.setTrustChecker(trustChecker);
-
-    OpenCodeProvider.setPermissionPatternSaver(patternSaver);
-    OpenCodeProvider.setPermissionPatternChecker(patternChecker);
-    OpenCodeProvider.setTrustChecker(trustChecker);
-
-    OpenAICodexACPProvider.setPermissionPatternSaver(patternSaver);
-    OpenAICodexACPProvider.setPermissionPatternChecker(patternChecker);
-    OpenAICodexACPProvider.setTrustChecker(trustChecker);
-
-    GrokBuildProvider.setPermissionPatternSaver(patternSaver);
-    GrokBuildProvider.setPermissionPatternChecker(patternChecker);
-    GrokBuildProvider.setTrustChecker(trustChecker);
-
-    // Grok's native `ask_user_question` tool reaches the user through the
-    // ordinary AskUserQuestion widget. Without a handler the ACP request
-    // returns `cancelled` and Grok answers itself, which is the bug that
-    // started this workstream.
-    GrokBuildProvider.setAskUserQuestionHandler(createGrokAskUserQuestionHandler());
-
-    // Cursor's one-shot headless transport still gates the whole turn; Grok's
-    // ACP transport uses the same trust check plus per-tool permission events.
-    CursorAgentProvider.setTrustChecker(trustChecker);
-
-    // ACP exposes pre/post file-write hooks. Wire them so Codex ACP edits
-    // produce the same FilesEditedSidebar entries and pre-edit baselines as
-    // Claude Code edits, even when Codex routes the write through
-    // fs/write_text_file (which doesn't always emit a session/tool_call).
-    OpenAICodexACPProvider.setOnBeforeFileWrite(async (filePath, sessionId) => {
-      if (!sessionId) return;
-      try {
-        const session = await AISessionsRepository.get(sessionId);
-        const workspacePath = session?.workspacePath;
-        if (!workspacePath) return;
-
-        const beforeContent = (await readFileContentOrNull(filePath)) ?? '';
-        const toolUseId = `codex-acp-write-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-        const tagId = `ai-edit-pending-${sessionId}-${toolUseId}`;
-
-        await historyManager.createTag(
-          workspacePath,
-          filePath,
-          tagId,
-          beforeContent,
-          sessionId,
-          toolUseId,
-        );
-
-        await sessionFileTracker.trackToolExecution(
-          sessionId,
-          workspacePath,
-          'Write',
-          { path: filePath },
-          undefined,
-          toolUseId,
-          findWindowByWorkspace(workspacePath),
-        );
-      } catch (error) {
-        const errorStr = String(error);
-        if (!errorStr.includes('unique') && !errorStr.includes('UNIQUE') && !errorStr.includes('duplicate')) {
-          logger.ai.error('[CodexACP] onBeforeFileWrite hook failed:', error);
-        }
-      }
-    });
-
-    OpenAICodexACPProvider.setOnTurnFilesEdited(async (filePaths, sessionId) => {
-      if (!sessionId || filePaths.size === 0) return;
-      try {
-        const session = await AISessionsRepository.get(sessionId);
-        const workspacePath = session?.workspacePath;
-        if (!workspacePath) return;
-        // The turn-end snapshot pass is handled by the watcher pipeline; the
-        // hook just emits a renderer notification so the FilesEditedSidebar
-        // refreshes after a multi-file turn completes.
-        const window = findWindowByWorkspace(workspacePath);
-        if (window && !window.isDestroyed()) {
-          window.webContents.send('session-files:updated', sessionId);
-        }
-      } catch (error) {
-        logger.ai.error('[CodexACP] onTurnFilesEdited hook failed:', error);
-      }
-    });
-
-    // Inject image compressor
-    // Compresses images to fit within Claude API 5MB base64 limit
-    ClaudeCodeProvider.setImageCompressor(async (buffer, mimeType, options) => {
-      // A small or animated image gains nothing from a re-encode, so decoding it
-      // only creates a way to fail. Skipping keeps those attachments off Jimp
-      // entirely. #1389
-      if (!shouldCompress(buffer, mimeType)) {
-        return { buffer, mimeType, wasCompressed: false };
-      }
-      const result = await compressImage(buffer, mimeType, options);
-      return {
-        buffer: result.buffer,
-        mimeType: result.mimeType,
-        wasCompressed: result.wasCompressed
-      };
-    });
-
-    // Inject extension file types loader
-    // Allows planning mode to permit editing extension-registered file types
-    ClaudeCodeProvider.setExtensionFileTypesLoader(getRegisteredExtensions);
 
     registerMockupHandlers();
     registerDataModelHandlers();
@@ -3309,7 +2509,6 @@ const shutdownForRestart = createRestartShutdown({
         if (sessionSaveInterval) clearInterval(sessionSaveInterval);
         sessionSaveInterval = null;
     },
-    stopExternalSessions: stopExternalSessionService,
     saveSessionState,
     // The normal quit cleanup below never runs on restart. Without this the
     // process groups of extension-started commands outlive the app and keep
@@ -3350,7 +2549,6 @@ app.on('before-quit', ownerOnly('quit cleanup', async (event) => {
 
     // If auto-updater is updating, don't prevent quit
     if (AutoUpdaterService.isUpdatingApp()) {
-        void stopExternalSessionService(); // Revoke immediately, including the updater's early-exit path.
         console.log('[QUIT] Auto-updater is updating, allowing quit');
         return;
     }
@@ -3430,7 +2628,6 @@ app.on('before-quit', ownerOnly('quit cleanup', async (event) => {
     });
 
     // Revoke source readers and drain their commits before database shutdown.
-    await stopExternalSessionService();
 
     // Live collaboration backups are debounced. Flush the latest decrypted
     // snapshots before renderer teardown so a quick quit cannot drop them.
@@ -3594,12 +2791,6 @@ app.on('before-quit', ownerOnly('quit cleanup', async (event) => {
         await shutdownTerminalHandlers();
         console.log(`[QUIT] Terminal sessions shutdown`);
 
-        // Tear down the codex auth app-server child if it was lazily started.
-        try {
-            codexAuthService.shutdown();
-        } catch (e) {
-            console.warn('[QUIT] codexAuthService shutdown failed:', e);
-        }
     } catch (error) {
         console.error('[QUIT] Error shutting down session state manager:', error);
         if (canWriteLogs && debugLog) {

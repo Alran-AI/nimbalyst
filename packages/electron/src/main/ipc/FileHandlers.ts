@@ -21,7 +21,7 @@ import { addGitignoreBypass, removeGitignoreBypass } from '../file/WorkspaceEven
 import { pushFileToIndex } from '../services/DocSyncService';
 import { pushNewDocumentToSync } from '../file/WorkspaceWatcher';
 import { getDialogDefaultPath, rememberDialogSelection } from '../utils/dialogPaths';
-import { resolveClaudeConfigDir } from '@alran/runtime/ai/server/providers/claudeCode/claudeConfigDir';
+import { resolveClaudeConfigDir } from '../utils/claudeConfigDir';
 import {
     FileSaveFailureTelemetryDeduper,
     classifyFileSaveError,

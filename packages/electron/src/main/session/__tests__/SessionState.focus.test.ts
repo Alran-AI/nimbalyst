@@ -133,7 +133,6 @@ describe('restoreSessionState window activation', () => {
       });
     }
     mocks.saveSessionState.mockImplementation((state) => mocks.getSessionState.mockReturnValue(state));
-    const drain = deferred();
     const backups = deferred();
     const app = new EventEmitter();
     const handlers: Promise<void>[] = [];
@@ -147,18 +146,16 @@ describe('restoreSessionState window activation', () => {
       }
     });
     const flushPendingBackups = vi.fn(() => backups.promise);
-    const stopExternalSessions = vi.fn(() => drain.promise);
     const commands = deferred();
     const stopCommandTerminals = vi.fn(() => commands.promise);
     const shutdown = createRestartShutdown({
-      beginRestart: vi.fn(), stopExternalSessions, saveSessionState, stopCommandTerminals, flushPendingBackups, quit,
+      beginRestart: vi.fn(), saveSessionState, stopCommandTerminals, flushPendingBackups, quit,
     });
     app.on('before-quit', (event) => { handlers.push(shutdown(event)); });
 
     quit();
     quit(); // Another request while the first is waiting must not tear down windows.
     const projectsDuringDrain = mocks.windowStates.size;
-    drain.resolve();
     // The restart waits for extension-started commands to stop as well.
     await vi.advanceTimersByTimeAsync(0);
     expect(flushPendingBackups).not.toHaveBeenCalled();
@@ -175,18 +172,16 @@ describe('restoreSessionState window activation', () => {
     expect(projectsDuringDrain).toBe(3);
     expect(projectsDuringBackup).toBe(3);
     expect(mocks.windowStates.size).toBe(0);
-    expect(stopExternalSessions).toHaveBeenCalledOnce();
     expect(stopCommandTerminals).toHaveBeenCalledOnce();
     expect(mocks.saveSessionState).toHaveBeenCalledOnce();
     expect(quit).toHaveBeenCalledTimes(3); // Two requests and the final permitted quit.
   });
 
-  it.each(['saveSessionState', 'stopExternalSessions', 'stopCommandTerminals', 'flushPendingBackups'] as const)(
+  it.each(['saveSessionState', 'stopCommandTerminals', 'flushPendingBackups'] as const)(
     'keeps windows open when %s fails and allows an explicit retry',
     async (failedStep) => {
       const deps = {
         beginRestart: vi.fn(),
-        stopExternalSessions: vi.fn(async () => undefined),
         saveSessionState: vi.fn(async () => undefined),
         stopCommandTerminals: vi.fn(async () => undefined),
         restartAborted: vi.fn(),

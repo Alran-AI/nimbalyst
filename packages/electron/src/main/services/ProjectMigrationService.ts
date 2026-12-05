@@ -30,7 +30,7 @@ import {
   invalidateWorkspaceStoreCache,
   store as appStore,
 } from '../utils/store';
-import { resolveClaudeConfigDir } from '@alran/runtime/ai/server/providers/claudeCode/claudeConfigDir';
+import { resolveClaudeConfigDir } from '../utils/claudeConfigDir';
 
 // Re-export the workspace key generation logic
 function workspaceKey(workspacePath: string): string {

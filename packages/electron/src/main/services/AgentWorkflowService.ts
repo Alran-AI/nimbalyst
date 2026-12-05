@@ -19,7 +19,7 @@ import {
 import { usesCodexStyleAgentWorkflows } from '../../shared/agentWorkflowProviders';
 import { createTtlCache } from '../utils/asyncCache';
 import { logger } from '../utils/logger';
-import { resolveClaudeConfigDir } from '@alran/runtime/ai/server/providers/claudeCode/claudeConfigDir';
+import { resolveClaudeConfigDir } from '../utils/claudeConfigDir';
 
 export type AgentWorkflowKind = 'command' | 'skill';
 export type AgentWorkflowInvocation = 'explicit' | 'implicit' | 'both';

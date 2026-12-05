@@ -10,7 +10,7 @@ import { parseActionPromptsFile } from '../ActionPromptParser';
 import { MARKER_FILE, loadTypeDefs } from '@alran/local-wiki';
 import { LOCAL_WIKI_CONFIG_FILE, localWikiFolderWithin, resolveLocalWikiLocation } from '../localWiki/localWikiLocation';
 import type { SyncedWikiType } from '@alran/runtime/sync/types';
-import { resolveClaudeConfigDir } from '@alran/runtime/ai/server/providers/claudeCode/claudeConfigDir';
+import { resolveClaudeConfigDir } from '../../utils/claudeConfigDir';
 import type { ProjectConfigSyncDependencies } from './projectConfigSync';
 
 interface SourceWatch {

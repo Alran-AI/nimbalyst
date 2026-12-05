@@ -21,7 +21,7 @@ import { watch, FSWatcher } from 'fs';
 import { logger } from '../utils/logger';
 import { resolveWorkspacePathForPermissions } from './PermissionService';
 import { resolveProjectPath } from '../utils/workspaceDetection';
-import { resolveClaudeConfigDir } from '@alran/runtime/ai/server/providers/claudeCode/claudeConfigDir';
+import { resolveClaudeConfigDir } from '../utils/claudeConfigDir';
 import { resolveClaudeModelPicker, type ClaudeModelPickerConfig } from '@alran/runtime/ai/claudeCustomModels';
 
 const log = logger.main;
