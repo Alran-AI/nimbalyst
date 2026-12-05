@@ -492,6 +492,8 @@ if (isMain) {
     // (a stored Platform session file, read on every call so a renewed session is picked up).
     aiUrl: process.env.ALRAN_AI_URL || null,
     aiCredential: process.env.ALRAN_AI_SESSION_FILE ? () => readAiCredential(process.env.ALRAN_AI_SESSION_FILE) : null,
+    // Comma-separated subject ids allowed to use that credential; unset means every member.
+    aiMembers: process.env.ALRAN_AI_MEMBERS ? process.env.ALRAN_AI_MEMBERS.split(',').map((id) => id.trim()).filter(Boolean) : null,
     log: (line) => console.log(line),
   });
   const { server } = createAlranHost({

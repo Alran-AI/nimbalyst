@@ -67,7 +67,7 @@ describe('platform gate', () => {
   async function startGate(
     sessions: ReturnType<typeof createSessionStore>,
     member = { companyId: 'co1', subjectId: 'alice' },
-    ai: { aiUrl?: string; aiCredential?: () => { token: string; companyId: string | null } } = {},
+    ai: { aiUrl?: string; aiCredential?: () => { token: string; companyId: string | null }; aiMembers?: string[] } = {},
   ) {
     const { port } = upstream.address() as { port: number };
     const gate = createPlatformGate({ platformUrl: `http://127.0.0.1:${port}`, sessions, ...ai });
@@ -133,6 +133,32 @@ describe('platform gate', () => {
     expect(res.status).toBe(503);
     expect(JSON.parse(res.body).code).toBe('ai_not_configured');
     expect(seen).toEqual([]);
+  });
+});
+
+describe('platform gate AI member limit', () => {
+  it('lets only the named members use the host AI credential', async () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'alran-gate-ai-'));
+    const hits: string[] = [];
+    const upstream = http.createServer((req, res) => { hits.push(req.url ?? ''); res.writeHead(200); res.end('{}'); });
+    await new Promise<void>((r) => upstream.listen(0, '127.0.0.1', () => r()));
+    const { port } = upstream.address() as { port: number };
+    const sessions = createSessionStore();
+    sessions.create({ sessionId: 's-owner', companyId: 'co1', subjectId: 'owner' });
+    sessions.create({ sessionId: 's-member', companyId: 'co1', subjectId: 'member' });
+    const gate = createPlatformGate({ platformUrl: `http://127.0.0.1:${port}`, sessions, aiUrl: `http://127.0.0.1:${port}/v1`, aiCredential: () => ({ token: 't', companyId: null }), aiMembers: ['owner'] });
+    const owner = await gate.listen(path.join(dir, 'owner.sock'), { companyId: 'co1', subjectId: 'owner' });
+    const member = await gate.listen(path.join(dir, 'member.sock'), { companyId: 'co1', subjectId: 'member' });
+    try {
+      expect((await request(path.join(dir, 'owner.sock'), 'POST', '/ai/v1/chat/completions')).status).toBe(200);
+      const refused = await request(path.join(dir, 'member.sock'), 'POST', '/ai/v1/chat/completions');
+      expect(refused.status).toBe(503);
+      expect(hits).toEqual(['/v1/chat/completions']);
+    } finally {
+      await owner.close(); await member.close();
+      await new Promise<void>((r) => upstream.close(() => r()));
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

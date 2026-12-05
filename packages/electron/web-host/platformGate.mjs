@@ -58,7 +58,7 @@ export function allowedPlatformPath(rawPath) {
  * @param {string} options.platformUrl the Platform gateway origin
  * @param {{ findLive(companyId: string, subjectId: string): { sessionId: string } | null }} options.sessions
  */
-export function createPlatformGate({ platformUrl, sessions, aiUrl = null, aiCredential = null, log = () => {} }) {
+export function createPlatformGate({ platformUrl, sessions, aiUrl = null, aiCredential = null, aiMembers = null, log = () => {} }) {
   const upstream = new URL(platformUrl);
   const transport = upstream.protocol === 'https:' ? https : http;
   const aiUpstream = aiUrl ? new URL(aiUrl.replace(/\/+$/, '')) : null;
@@ -103,7 +103,8 @@ export function createPlatformGate({ platformUrl, sessions, aiUrl = null, aiCred
     const server = http.createServer((req, res) => {
       const aiPath = aiUpstreamPath(req.url);
       if (aiPath !== null && (req.method === 'POST' || req.method === 'GET')) {
-        if (!aiUpstream || !aiCredential) {
+        // `aiMembers` (subject ids) limits whose calls the host credential pays for.
+        if (!aiUpstream || !aiCredential || (aiMembers !== null && !aiMembers.includes(member.subjectId))) {
           req.resume();
           return problem(res, 503, 'ai_not_configured', 'Model calls are not configured on this Alran host');
         }
