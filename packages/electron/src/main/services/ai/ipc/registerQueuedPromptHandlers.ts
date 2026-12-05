@@ -1,7 +1,6 @@
 import { safeHandle } from '../../../utils/ipcRegistry';
 import { logger } from '../../../utils/logger';
 import { getTerminalSessionManager } from '../../TerminalSessionManager';
-import { AnalyticsService } from '../../analytics/AnalyticsService.ts';
 import { type DriveReason } from '.././QueueDriveService';
 import { getFileExtensionForAnalytics, safeSend } from '.././aiServiceUtils';
 import { type AIServiceContext } from './AIServiceContext';

@@ -43,7 +43,6 @@ import {
   categorizeTeamAnalyticsError,
   toStableAnalyticsCategory,
 } from '../../shared/analytics/teamAnalytics';
-import { trackTeamAnalyticsEvent } from '../utils/teamAnalytics';
 import type { CollabDocumentOpenSource } from '../utils/collabDocumentOpener';
 
 export interface CollaborativeDocumentLocalOrigin {

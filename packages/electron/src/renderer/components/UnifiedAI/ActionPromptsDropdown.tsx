@@ -92,19 +92,11 @@ export function ActionPromptsDropdown({ open, onOpenChange, workspacePath, onIns
       if (isLauncher && onLaunchNewSession) {
         void onLaunchNewSession(action);
         menu.setIsOpen(false);
-        try {
-        } catch {
-          // analytics is best-effort
-        }
         return;
       }
 
       onInsert(action.body, { model: action.config?.model, effort: action.config?.effort });
       menu.setIsOpen(false);
-      try {
-      } catch {
-        // analytics is best-effort
-      }
     },
     [onInsert, onLaunchNewSession, menu, actions.length]
   );

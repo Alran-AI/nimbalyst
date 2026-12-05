@@ -20,7 +20,6 @@ import { runForcedMigration } from './bootMigration';
 import { resolveDatabaseUserDataPath } from './userDataPath';
 import { SQLiteDatabaseProxy } from './sqlite/SQLiteDatabaseProxy';
 import { logger } from '../utils/logger';
-import { AnalyticsService } from '../services/analytics/AnalyticsService';
 import type { SessionStore } from '@alran/runtime';
 import { repositoryManager } from '../services/RepositoryManager';
 import { scheduleDatabaseRetention } from '../services/databaseRetentionMaintenance';
@@ -188,10 +187,6 @@ export async function initializeDatabase(): Promise<SessionStore> {
     // backend but only fires on failure, and `pglite_legacy_dir_present` only
     // fires *after* a migration. `pglite_dir_size_bytes` is what tells us how
     // long a forced migration would take for the heavy tail.
-    try {
-    } catch (heartbeatErr) {
-      logger.main.warn('[Database] backend heartbeat failed', heartbeatErr);
-    }
 
     if (cutover.outcome === 'held') {
       // `journal_unreadable` holds without touching any data: the reconciler

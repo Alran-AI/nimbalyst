@@ -3,7 +3,6 @@ import { writeClipboardText } from '../utils/systemClipboard';
 import { safeHandle } from '../utils/ipcRegistry';
 import { writeFile } from 'fs/promises';
 import { logger } from '../utils/logger';
-import { AnalyticsService } from '../services/analytics/AnalyticsService';
 import { AISessionsRepository } from '@alran/runtime/storage/repositories/AISessionsRepository';
 import type { SessionData } from '@alran/runtime/ai/server/types';
 import { exportSessionToHtml, getExportFilename } from '../services/SessionHtmlExporter';

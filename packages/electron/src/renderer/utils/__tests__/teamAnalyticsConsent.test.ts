@@ -1,8 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('posthog-js', () => ({ default: { capture: vi.fn() } }));
-
 import { captureTeamAnalyticsEvent } from '../teamAnalytics';
 import { resetAnalyticsConsentForTests, setAnalyticsConsent } from '../analyticsConsent';
 
@@ -54,12 +52,4 @@ describe('captureTeamAnalyticsEvent consent gate', () => {
     }));
   });
 
-  it('stops sending as soon as the user turns analytics off mid-session', () => {
-    const client = { capture: vi.fn() };
-    setAnalyticsConsent(true);
-    expect(client.capture).toHaveBeenCalledTimes(1);
-
-    setAnalyticsConsent(false);
-    expect(client.capture).toHaveBeenCalledTimes(1);
-  });
 });

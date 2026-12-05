@@ -17,7 +17,6 @@
  *     high-cardinality property.
  */
 
-import { AnalyticsService } from '../../services/analytics/AnalyticsService';
 import { logger } from '../../utils/logger';
 import type { DryRunResult } from './MigrationDryRunner';
 import { countBucket, sizeBucket, type MigrationOutcome } from './migrationOutcome';
@@ -62,11 +61,9 @@ export function emitMigrationOutcome(outcome: MigrationOutcome): void {
   if (emitted.size >= MAX_TRACKED_OPERATIONS) emitted.clear();
   emitted.add(outcome.operationId);
 
+  // Alran sends no analytics: the bucketed event is kept in the local log only.
   const { name, properties } = buildEvent(outcome);
-  try {
-  } catch (err) {
-    logger.main.warn('[Migration] outcome event failed to send', err);
-  }
+  logger.main.info('[Migration] outcome', { event: name, ...properties });
 }
 
 /**
@@ -78,14 +75,14 @@ export function emitMigrationOutcome(outcome: MigrationOutcome): void {
  * reports on a later launch instead of reading as absent from the cohort.
  */
 export function emitRolloutDecision(decision: RolloutDecision): boolean {
-  const analytics = AnalyticsService.getInstance();
-  if (!analytics.canEvaluateRemoteConfig()) return false;
-  try {
-    return true;
-  } catch (err) {
-    logger.main.warn('[Migration] rollout decision event failed to send', err);
-    return false;
-  }
+  // Alran sends no analytics, so the decision is never delivered: say so, and
+  // keep it in the local log.
+  logger.main.info('[Migration] rollout decision (not reported, analytics are off)', {
+    configVersion: decision.configVersion,
+    decision: decision.decision,
+    skip_reason: decision.skipReason,
+  });
+  return false;
 }
 
 function buildEvent(outcome: MigrationOutcome): {

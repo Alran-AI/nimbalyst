@@ -19,7 +19,6 @@
  * paths and error text stay in the local log.
  */
 
-import { AnalyticsService } from '../../services/analytics/AnalyticsService';
 import { logger } from '../../utils/logger';
 import type { RecoveryDomainEvent } from './types';
 
@@ -32,13 +31,6 @@ export type RecoveryTrigger = 'settings' | 'failure-dialog' | 'backup-restore';
 
 export function emitRecoveryEvent(event: RecoveryDomainEvent, trigger: RecoveryTrigger): void {
   logger.main.info('[Recovery] domain event', { ...event, trigger });
-
-  const { name, properties } = buildRecoveryEvent(event);
-  try {
-  } catch (err) {
-    // A recovery must never fail because telemetry did.
-    logger.main.warn('[Recovery] outcome event failed to send', err);
-  }
 }
 
 export function buildRecoveryEvent(event: RecoveryDomainEvent): {

@@ -5,7 +5,6 @@
  */
 import { dialog } from 'electron';
 import { logger } from '../utils/logger';
-import { AnalyticsService } from '../services/analytics/AnalyticsService';
 import { startTutorialProject } from '../window/WorkspaceManagerWindow.ts';
 
 /**

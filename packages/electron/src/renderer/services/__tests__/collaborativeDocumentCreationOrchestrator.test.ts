@@ -2,9 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { asTeamMemberId } from '@alran/runtime/auth/jwtScopes';
 import { createPersonalCollabScope } from '@alran/collab-client/core';
 
-const { trackTeamAnalyticsEvent } = vi.hoisted(() => ({
-  trackTeamAnalyticsEvent: vi.fn(),
-}));
 
 vi.mock('@alran/runtime/store', () => ({
   store: { get: vi.fn(), set: vi.fn() },
@@ -42,7 +39,6 @@ vi.mock('../CollaborativeDocumentTypeCatalog', () => ({
 vi.mock('../../utils/logger', () => ({
   logger: { ui: { warn: vi.fn() } },
 }));
-vi.mock('../../utils/teamAnalytics', () => ({ trackTeamAnalyticsEvent }));
 
 import type {
   CollaborativeDocumentTypeCatalog,
@@ -193,7 +189,6 @@ function makeHarness(options: {
 }
 
 describe('CollaborativeDocumentCreationOrchestrator', () => {
-  beforeEach(() => trackTeamAnalyticsEvent.mockClear());
 
   it('creates a personal page by registering it locally, without credentials or a room seed', async () => {
     const harness = makeHarness();
@@ -218,7 +213,6 @@ describe('CollaborativeDocumentCreationOrchestrator', () => {
       editorId: 'builtin.lexical',
     });
     expect(harness.published.map((row) => row.documentId)).toEqual([document.documentId]);
-    expect(trackTeamAnalyticsEvent).not.toHaveBeenCalledWith('collab_document_created', expect.anything());
   });
 
   it('fails a personal page main refused to save, with the reason, and opens nothing', async () => {
@@ -321,12 +315,6 @@ describe('CollaborativeDocumentCreationOrchestrator', () => {
       { metadataVersion: 2, fileExtension: '.md', editorId: 'builtin.lexical' },
       { parentKind: 'page' },
     );
-    expect(trackTeamAnalyticsEvent).toHaveBeenCalledWith('collab_document_created', expect.objectContaining({
-      source: 'new_document',
-      actorType: 'user',
-      documentType: 'markdown',
-      editorCategory: 'lexical',
-    }));
   });
 
   it('tells the seed to tolerate an in-flight row when registration was not acked', async () => {
@@ -423,11 +411,6 @@ describe('CollaborativeDocumentCreationOrchestrator', () => {
     });
     expect(harness.events).toEqual(['resolve-config', 'register', 'seed', 'rollback', 'cleanup']);
     expect(harness.documents).toEqual([]);
-    expect(trackTeamAnalyticsEvent).toHaveBeenCalledWith('collab_operation_failed', expect.objectContaining({
-      operation: 'create_document',
-      source: 'new_document',
-      errorCategory: expect.any(String),
-    }));
   });
 
   it('retries idempotently with the same operation and document id', async () => {

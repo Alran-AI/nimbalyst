@@ -45,7 +45,6 @@ import {
   withDatabaseOperationLock,
   type DatabaseOperationKind,
 } from '../database/databaseOperationLock';
-import { AnalyticsService } from '../services/analytics/AnalyticsService';
 import { randomUUID } from 'crypto';
 import { beginDatabaseMaintenance, databaseRequiresRestart } from '../database/databaseMaintenance';
 import * as fs from 'fs';

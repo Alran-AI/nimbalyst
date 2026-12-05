@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * One operation, one terminal analytics event.
+ * One operation, one terminal outcome event (written to the local log; Alran sends no analytics).
  *
  * Before this mapper existed the same migration could be reported three times:
  * `MigrationOrchestrator` emitted `migration_completed` from inside the worker,
@@ -16,11 +16,21 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const sendEvent = vi.fn();
-const canEvaluateRemoteConfig = vi.fn(() => true);
-vi.mock('../../../services/analytics/AnalyticsService', () => ({
-  AnalyticsService: { getInstance: () => ({ sendEvent, canEvaluateRemoteConfig }) },
+const info = vi.hoisted(() => vi.fn());
+vi.mock('../../../utils/logger', () => ({
+  logger: { main: { info, warn: vi.fn(), error: vi.fn() } },
 }));
+
+/** The outcome events written to the local log, as [name, properties]. */
+const sendEvent = {
+  get mock() {
+    return {
+      calls: info.mock.calls
+        .filter(([message]) => message === '[Migration] outcome')
+        .map(([, { event, ...properties }]) => [event, properties]),
+    };
+  },
+};
 
 import {
   buildMigrationDryRunCompletedProperties,
@@ -76,8 +86,7 @@ const failed: MigrationOutcome = {
 };
 
 beforeEach(() => {
-  sendEvent.mockClear();
-  canEvaluateRemoteConfig.mockReturnValue(true);
+  info.mockClear();
   resetMigrationEventDedupeForTests();
 });
 
@@ -87,7 +96,7 @@ describe('emitMigrationOutcome', () => {
     emitMigrationOutcome(completed);
     emitMigrationOutcome({ ...completed, kind: 'failed', phase: 'cutover' } as MigrationOutcome);
 
-    expect(sendEvent).toHaveBeenCalledTimes(1);
+    expect(sendEvent.mock.calls).toHaveLength(1);
     expect(sendEvent.mock.calls[0][0]).toBe('migration_completed');
   });
 
@@ -102,7 +111,7 @@ describe('emitMigrationOutcome', () => {
   it('emits a refusal with its reason code and bounded facts only', () => {
     emitMigrationOutcome(refused);
 
-    expect(sendEvent).toHaveBeenCalledTimes(1);
+    expect(sendEvent.mock.calls).toHaveLength(1);
     const [name, props] = sendEvent.mock.calls[0];
     expect(name).toBe('migration_refused');
     expect(props).toMatchObject({
@@ -194,23 +203,11 @@ describe('emitRolloutDecision', () => {
     skipReason: 'none',
   } as const;
 
-  it('reports undelivered so autoMigrate retries instead of writing its dedupe marker', () => {
-    // An install whose PostHog client is not up yet (or is opted out) would
-    // otherwise be marked as reported and vanish from the cohort denominator.
-    canEvaluateRemoteConfig.mockReturnValue(false);
-
+  it('reports undelivered, since Alran sends no analytics, and keeps the decision in the local log', () => {
     expect(emitRolloutDecision(decision)).toBe(false);
-    expect(sendEvent).not.toHaveBeenCalled();
-  });
-
-  it('emits the ramp-gate contract properties when the client can deliver', () => {
-    expect(emitRolloutDecision(decision)).toBe(true);
-    expect(sendEvent).toHaveBeenCalledWith('migration_rollout_decision', {
+    expect(info).toHaveBeenCalledWith(expect.stringContaining('rollout decision'), expect.objectContaining({
       configVersion: 'sqlite-ramp-1',
-      evaluated_channel: 'alpha',
-      source_bytes_bucket: 'lt_256mib',
       decision: 'attempt_auto',
-      skip_reason: 'none',
-    });
+    }));
   });
 });

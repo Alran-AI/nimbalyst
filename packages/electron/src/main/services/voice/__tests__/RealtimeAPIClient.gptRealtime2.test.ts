@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
 // Hoisted so the mock factories (also hoisted) can reference them safely.
-const { FakeWS, sendEvent } = vi.hoisted(() => {
+const { FakeWS } = vi.hoisted(() => {
   // Controllable fake WebSocket. Every constructed socket is recorded in
   // `sockets` so a test can drive its lifecycle (open/error/close/message).
   class FakeWS {
@@ -30,14 +30,11 @@ const { FakeWS, sendEvent } = vi.hoisted(() => {
       return this.sent.map((s) => JSON.parse(s));
     }
   }
-  return { FakeWS, sendEvent: vi.fn() };
+  return { FakeWS };
 });
 
 vi.mock('electron', () => ({
   ipcMain: { on: vi.fn(), once: vi.fn(), removeListener: vi.fn(), removeAllListeners: vi.fn() },
-}));
-vi.mock('../../analytics/AnalyticsService', () => ({
-  AnalyticsService: { getInstance: () => ({ sendEvent }) },
 }));
 vi.mock('ws', () => ({ default: FakeWS }));
 
@@ -69,7 +66,6 @@ function attachFakeSocket(client: RealtimeAPIClient): any[] {
 
 beforeEach(() => {
   FakeWS.sockets = [];
-  sendEvent.mockClear();
 });
 
 afterEach(() => {
@@ -213,32 +209,7 @@ describe('session config (gpt-realtime-2)', () => {
     expect(sent.filter((e) => e.type === 'response.create')).toHaveLength(2);
   });
 
-  it('emits a voice-mismatch analytics event when the server voice diverges', () => {
-    const client = makeClient('gpt-realtime-2');
-    attachFakeSocket(client);
 
-    (client as any).handleServerEvent({
-      type: 'session.updated',
-      session: { audio: { output: { voice: 'alloy' } } },
-    });
-
-    expect(sendEvent).toHaveBeenCalledWith(
-      'voice_voice_mismatch',
-      expect.objectContaining({ requested: 'cedar', server: 'alloy' }),
-    );
-  });
-
-  it('does not emit a mismatch event when the server voice matches', () => {
-    const client = makeClient('gpt-realtime-2');
-    attachFakeSocket(client);
-
-    (client as any).handleServerEvent({
-      type: 'session.updated',
-      session: { audio: { output: { voice: 'cedar' } } },
-    });
-
-    expect(sendEvent).not.toHaveBeenCalledWith('voice_voice_mismatch', expect.anything());
-  });
 });
 
 describe('language pinning (voice-language fix)', () => {
@@ -365,10 +336,6 @@ describe('model fallback', () => {
     await connectPromise;
     expect(client.getModel()).toBe('gpt-realtime');
     expect(client.supportsAsyncFunctionCalls()).toBe(false);
-    expect(sendEvent).toHaveBeenCalledWith(
-      'voice_model_fallback',
-      expect.objectContaining({ from: 'gpt-realtime-2', to: 'gpt-realtime' }),
-    );
 
     client.disconnect();
   });

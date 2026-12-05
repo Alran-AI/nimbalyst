@@ -52,10 +52,6 @@ vi.mock('../../utils/logger', () => ({
   logger: { main: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } },
 }));
 
-const sendEvent = vi.hoisted(() => vi.fn());
-vi.mock('../../services/analytics/AnalyticsService', () => ({
-  AnalyticsService: { getInstance: () => ({ sendEvent }) },
-}));
 
 /** Stands in for the SQLite worker proxy; the only thing rollback asks of it. */
 const closeLiveSqlite = vi.fn(async () => {});
@@ -106,7 +102,6 @@ describe('migration IPC channels', () => {
     handlers.clear();
     resetDatabaseOperationLockForTests();
     resetDatabaseMaintenanceForTests();
-    sendEvent.mockClear();
     relaunch.mockClear();
     quit.mockClear();
     closeLiveSqlite.mockClear();
@@ -207,7 +202,6 @@ describe('migration IPC channels', () => {
       throw new Error(cancelled ? 'Dry run cancelled. The active database is unchanged.' : 'source read failed');
     } });
     expect((await invoke('db:migration:dry-run')).success).toBe(false);
-    expect(sendEvent.mock.calls.filter(call => call[0] === 'migration_dry_run_failed')).toHaveLength(cancelled ? 0 : 1);
     if (cancelled) expect(logger.main.info).toHaveBeenCalledWith(expect.stringContaining('cancelled'));
   });
 

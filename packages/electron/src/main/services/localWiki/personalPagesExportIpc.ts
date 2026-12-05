@@ -6,7 +6,6 @@
 import { getDatabase } from '../../database/initialize';
 import { safeHandle } from '../../utils/ipcRegistry';
 import { logger } from '../../utils/logger';
-import { AnalyticsService } from '../analytics/AnalyticsService';
 import type { PersonalPagesDb } from '../personalPages/personalPagesStore';
 import type { LocalWikiService } from './LocalWikiService';
 import {

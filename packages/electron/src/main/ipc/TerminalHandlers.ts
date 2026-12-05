@@ -18,7 +18,6 @@ import type { ChatAttachment } from '@alran/runtime/ai/server/types';
 import { ShellDetector } from '../services/ShellDetector';
 import { safeHandle } from '../utils/ipcRegistry';
 import { ulid } from 'ulid';
-import { AnalyticsService } from '../services/analytics/AnalyticsService';
 import {
   createTerminalInstance,
   deleteTerminalInstance,

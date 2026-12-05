@@ -13,7 +13,6 @@
  * in as VoiceToolDispatchContext.
  */
 
-import { AnalyticsService } from '../../analytics/AnalyticsService';
 import type { RealtimeFunctionTool } from '../voiceToolBridge';
 
 /**

@@ -17,7 +17,6 @@
 import type { MobilePushOptions, MobilePushResult } from '@alran/runtime/sync/types';
 
 import { getSyncProvider } from '../SyncManager';
-import { AnalyticsService } from '../analytics/AnalyticsService';
 import { logger } from '../../utils/logger';
 
 /**

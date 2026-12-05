@@ -4,7 +4,6 @@ import { existsSync, promises as fs, readFileSync, unlinkSync, writeFileSync } f
 import * as path from 'path';
 import { safeHandle } from '../utils/ipcRegistry';
 import { logger } from '../utils/logger';
-import { AnalyticsService } from '../services/analytics/AnalyticsService';
 import { AISessionsRepository } from '@alran/runtime';
 import type { SessionData } from '@alran/runtime/ai/server/types';
 import { exportSessionToHtml } from '../services/SessionHtmlExporter';

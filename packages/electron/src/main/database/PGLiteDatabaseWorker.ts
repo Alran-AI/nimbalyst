@@ -1229,11 +1229,6 @@ class ActiveDatabaseFacade implements AppDatabase {
 
     const suppressedSinceLastReport = this.errorTelemetryLimiter.admit(properties);
     if (suppressedSinceLastReport === null) return;
-    try {
-    } catch (analyticsError) {
-      // Telemetry must never turn a database failure into a second one.
-      logger.main.warn('[Database] failed to report database_error', analyticsError);
-    }
   }
 }
 

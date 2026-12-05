@@ -6,7 +6,6 @@ import { applyRemoteTrackerPersonalState } from '../../ipc/TrackerPersonalStateH
 import { logger } from '../../utils/logger';
 import { findWindowByWorkspace } from '../../window/WindowManager';
 import { getSyncProvider } from '../SyncManager';
-import { AnalyticsService } from '../analytics/AnalyticsService.ts';
 import { handleMobileVoiceToolCall } from '../voice/mobileVoiceToolHandler';
 import { initMobileSessionControlHandler } from './MobileSessionControlHandler';
 import { ingestMobileQueuedPrompts } from './mobileQueuedPromptIngest';

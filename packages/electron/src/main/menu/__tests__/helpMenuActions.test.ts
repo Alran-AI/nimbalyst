@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 
 describe('launchTutorialFromMenu', () => {
-    it('starts the tutorial project and tracks the menu access', async () => {
+    it('starts the tutorial project from the menu', async () => {
         startTutorialProject.mockResolvedValue({
             success: true,
             workspacePath: '/Users/test/Documents/Alran Tutorial',
@@ -41,10 +41,6 @@ describe('launchTutorialFromMenu', () => {
         await launchTutorialFromMenu();
 
         expect(startTutorialProject).toHaveBeenCalledOnce();
-        expect(sendEvent).toHaveBeenCalledWith('help_accessed', {
-            helpType: 'tutorial',
-            context: 'menu',
-        });
         expect(showErrorBox).not.toHaveBeenCalled();
     });
 

@@ -1,4 +1,3 @@
-import { AnalyticsService } from './AnalyticsService';
 import { sendTeamAnalyticsEvent } from './TeamAnalytics';
 import { toStableAnalyticsCategory } from '../../../shared/analytics/teamAnalytics';
 import { AnalyticsEmissionThrottle } from '../../../shared/analytics/analyticsThrottle';

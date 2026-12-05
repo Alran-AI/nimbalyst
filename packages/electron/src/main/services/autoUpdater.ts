@@ -5,7 +5,6 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { getReleaseChannel, store } from '../utils/store';
 import { safeHandle, safeOn } from '../utils/ipcRegistry';
-import { AnalyticsService } from './analytics/AnalyticsService';
 import { hasActiveStreamingSessions } from '../ipc/SessionStateHandlers';
 import { getSessionStateManager } from '@alran/runtime/ai/server/SessionStateManager';
 import { getDatabase } from '../database/initialize';

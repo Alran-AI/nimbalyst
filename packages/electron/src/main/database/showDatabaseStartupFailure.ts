@@ -197,10 +197,6 @@ export async function showDatabaseStartupFailure(
     // NIM-3624: this dialog was previously invisible in telemetry, so
     // there was no way to see how many users it sent to delete their
     // database. Report that it was shown and what the user did.
-    try {
-    } catch {
-      // Analytics failure shouldn't block error handling
-    }
   } else {
     dialog.showErrorBox(
       "Alran - Database Initialization Failed",

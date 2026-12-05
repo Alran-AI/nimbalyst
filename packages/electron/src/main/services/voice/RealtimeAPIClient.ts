@@ -9,7 +9,6 @@ import type { VoiceStartupTiming } from '../../../shared/voiceStartupTiming';
 import WebSocket from 'ws';
 import { ipcMain } from 'electron';
 import { redactVoiceDiagnostic } from './voiceDiagnostics';
-import { AnalyticsService } from '../analytics/AnalyticsService';
 import type { RealtimeFunctionTool } from './voiceToolBridge';
 import { VoiceBargeInPolicy, buildTurnDetection, type NoiseReductionType, type VadDetectionType } from './voiceBargeInPolicy';
 import {
@@ -500,8 +499,6 @@ export class RealtimeAPIClient implements VoiceEngineRegistrar {
         this.usedModelFallback = true;
         this.model = FALLBACK_MODEL;
         console.warn(`[RealtimeAPIClient] ${PRIMARY_MODEL} unavailable, falling back to ${FALLBACK_MODEL}`, { error: redactVoiceDiagnostic(error, this.apiKey) });
-        try {
-        } catch { /* analytics is best-effort */ }
         await this.openSocket();
         return;
       }
@@ -655,8 +652,6 @@ export class RealtimeAPIClient implements VoiceEngineRegistrar {
         // the per-response voice override.
         if (serverVoice && serverVoice !== this.voice) {
           console.warn(`[RealtimeAPIClient] Voice mismatch: requested=${this.voice} server=${serverVoice}`);
-          try {
-          } catch { /* analytics is best-effort */ }
         }
         break;
       }

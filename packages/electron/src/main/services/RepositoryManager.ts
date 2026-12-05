@@ -25,7 +25,6 @@ import { createPendingSubmissionStore, type PendingSubmissionStore } from './ai/
 import { runAgentMessagesBackfill } from './AgentMessagesBackfill';
 import { healArchivedWorkstreamChildren } from './healArchivedWorkstreamChildren';
 import { migrateSessionTrees } from './sessionTreeMigration';
-import { AnalyticsService } from './analytics/AnalyticsService';
 import { app } from 'electron';
 import * as path from 'path';
 import { runWhenFirstUsable } from './startupMaintenanceGate';

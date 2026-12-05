@@ -32,7 +32,6 @@ import { handleExtensionTool } from '../../mcp/tools/extensionToolHandler';
 import { handleBackendTool, isBackendTool } from '../../mcp/tools/backendToolHandler';
 import { safeHandle } from '../../utils/ipcRegistry';
 import Store from '../../utils/privateSettingsStore';
-import { AnalyticsService } from '../analytics/AnalyticsService';
 import { AISessionsRepository } from '@alran/runtime';
 import { searchSessionsForVoice } from './sessionSearch';
 import { getSessionSummaryForVoice } from './sessionSummary';

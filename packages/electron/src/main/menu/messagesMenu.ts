@@ -1,6 +1,5 @@
 import { KeyboardShortcuts } from './KeyboardShortcuts';
 import { sendOrgWindowCommand } from '../window/TeamManagementWindow';
-import { AnalyticsService } from '../services/analytics/AnalyticsService';
 import type { OrgWindowCommand } from '../../shared/orgWindowCommands';
 
 /**

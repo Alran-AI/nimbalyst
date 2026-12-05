@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   TEAM_ANALYTICS_CONTRACT_VERSION,
@@ -24,13 +21,6 @@ describe('Teams analytics contract', () => {
     expect(TEAM_ANALYTICS_CONTRACT_VERSION).toBe(1);
   });
 
-  it('keeps every contract event in the PostHog catalog', () => {
-    const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../../..');
-    const catalog = readFileSync(resolve(repositoryRoot, 'docs/POSTHOG_EVENTS.md'), 'utf8');
-    for (const event of Object.keys(TEAM_ANALYTICS_EVENT_SCHEMAS)) {
-      expect(catalog, `missing ${event} from docs/POSTHOG_EVENTS.md`).toContain(`\`${event}\``);
-    }
-  });
 
   it('accepts documented categorical properties', () => {
     expect(validateTeamAnalyticsEvent('team_organization_created', {
