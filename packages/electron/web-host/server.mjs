@@ -45,7 +45,8 @@ import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer, WebSocket } from 'ws';
-import { createInstanceManager } from './instances.mjs';
+import { createInstanceManager, instanceLimits } from './instances.mjs';
+import { createEgressProxy } from './egressProxy.mjs';
 import { createPlatformGate } from './platformGate.mjs';
 
 export const COOKIE_NAME = 'alran_sid';
@@ -445,6 +446,7 @@ export function createAlranHost(options) {
       try {
         hostSocket = await instances.ensure({ companyId: row.companyId, subjectId: row.subjectId, displayName: null });
       } catch (error) {
+        console.error(`alran-web: instance for ${row.companyId}/${row.subjectId} did not start`, error);
         return browser.close(1011, String(error?.message ?? error).slice(0, 120));
       }
       const query = new URLSearchParams();
@@ -496,6 +498,27 @@ if (isMain) {
     aiMembers: process.env.ALRAN_AI_MEMBERS ? process.env.ALRAN_AI_MEMBERS.split(',').map((id) => id.trim()).filter(Boolean) : null,
     log: (line) => console.log(line),
   });
+  const instances = createInstanceManager({
+    root: path.resolve(process.env.ALRAN_HOST_ROOT ?? path.join(here, '..', '..', '..', '.alran-host-data')),
+    runDir: process.env.ALRAN_HOST_RUN_DIR ?? '/run/alran-host',
+    appRoot: path.resolve(here, '..', '..', '..'),
+    bwrap: process.env.ALRAN_HOST_SANDBOX === 'none' ? null : (process.env.ALRAN_HOST_BWRAP ?? '/usr/bin/bwrap'),
+    idleSeconds: Number(process.env.ALRAN_HOST_IDLE_SECONDS ?? 900),
+    platformGate: gate,
+    egressProxy: createEgressProxy({ log: (line) => console.log(line) }),
+    limits: instanceLimits(process.env),
+    log: (line) => console.log(line),
+  });
+  // A stopped door stops its member instances cleanly; none outlives it.
+  let stopping = false;
+  for (const signal of ['SIGTERM', 'SIGINT']) {
+    process.on(signal, () => {
+      if (stopping) return;
+      stopping = true;
+      console.log(`alran-web: ${signal}, stopping ${instances.instances.size} member instance(s)`);
+      instances.closeAll().finally(() => process.exit(0));
+    });
+  }
   const { server } = createAlranHost({
     sessions,
     platformUrl: process.env.ALRAN_PLATFORM_URL,
@@ -506,15 +529,7 @@ if (isMain) {
       ? { cert: readFileSync(process.env.ALRAN_TLS_CERT), key: readFileSync(process.env.ALRAN_TLS_KEY) }
       : null,
     devPasswordLogin: process.env.ALRAN_DEV_PASSWORD_LOGIN === '1',
-    instances: createInstanceManager({
-      root: path.resolve(process.env.ALRAN_HOST_ROOT ?? path.join(here, '..', '..', '..', '.alran-host-data')),
-      runDir: process.env.ALRAN_HOST_RUN_DIR ?? '/run/alran-host',
-      appRoot: path.resolve(here, '..', '..', '..'),
-      bwrap: process.env.ALRAN_HOST_SANDBOX === 'none' ? null : (process.env.ALRAN_HOST_BWRAP ?? '/usr/bin/bwrap'),
-      idleSeconds: Number(process.env.ALRAN_HOST_IDLE_SECONDS ?? 900),
-      platformGate: gate,
-      log: (line) => console.log(line),
-    }),
+    instances,
   });
   server.listen(port, host, () => {
     console.log(`alran-web: ${process.env.ALRAN_TLS_CERT ? 'https' : 'http'}://${host}:${port} -> ${process.env.ALRAN_PLATFORM_URL}`);

@@ -263,7 +263,19 @@ hostContext.on('quit', (code: number) => {
 });
 
 try { fs.unlinkSync(socketPath); } catch { /* not there */ }
-const httpServer = createServer((_req, res) => { res.writeHead(404).end(); });
+// Only the web host can reach this socket (mode 0600). `POST /quit` is its clean stop: the app runs
+// its quit handlers (database shutdown) instead of being killed with its sandbox.
+const httpServer = createServer((req, res) => {
+  if (req.method === 'POST' && req.url === '/quit') {
+    res.writeHead(202).end();
+    console.log('[alran-host] stop requested by the web host');
+    app.quit();
+    return;
+  }
+  res.writeHead(404).end();
+});
+process.once('SIGTERM', () => app.quit());
+process.once('SIGINT', () => app.quit());
 const server = new WebSocketServer({ server: httpServer, path: '/tab', maxPayload: MAX_FRAME });
 httpServer.listen(socketPath, () => fs.chmodSync(socketPath, 0o600));
 server.on('connection', (socket, request) => {
