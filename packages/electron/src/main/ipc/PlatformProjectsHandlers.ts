@@ -10,6 +10,7 @@ import { getPlatformMember } from '../services/platform/PlatformAccount';
 import { listPlatformProjects, openPlatformProject } from '../services/platform/platformProjects';
 import { getProjectSyncStatus, onProjectSyncStatus, startProjectSync } from '../services/platform/projectSyncManager';
 import { startSessionMirror } from '../services/platform/sessionMirrorManager';
+import { startPlatformSettingsSync } from '../services/platform/settingsSyncManager';
 import { openWorkspaceWindow } from '../window/WorkspaceManagerWindow';
 
 function failure(error: unknown) {
@@ -59,6 +60,9 @@ export function registerPlatformProjectsHandlers(): void {
     if (typeof workspacePath !== 'string' || workspacePath.length === 0) throw new Error('platform-projects:sync-status requires workspacePath');
     return getProjectSyncStatus(workspacePath);
   });
+
+  // The member's settings the Platform knows (theme, default model) follow them across sandboxes.
+  startPlatformSettingsSync((message) => logger.main.info(message));
 
   // Every window learns when a project's sync state changes; each shows only its own projects.
   onProjectSyncStatus((status) => {
