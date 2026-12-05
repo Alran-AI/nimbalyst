@@ -1,26 +1,16 @@
 /**
- * Canonical-event parser for the headless NDJSON agents (Grok Build, Cursor
- * Agent).
+ * Canonical-event parser for Alran Code (`source = 'alran-code'`).
  *
- * Both providers persist their CLI's records verbatim, plus a Codex-shaped
- * `item.completed` at the end of a turn carrying the full assistant text.
- * Cursor and historical Grok rows are flat records; Grok rows written after
- * its ACP transport move are JSON-RPC envelopes around `params.update`. Those
- * shapes intentionally coexist under `source = 'grok-build'` forever.
+ * The provider persists Alran Code's ACP `session/update` envelopes verbatim
+ * (with the tool name copied onto each `tool_call_update`, see
+ * `enrichToolCallUpdate`), plus a Codex-shaped `item.completed` at the end of a
+ * turn carrying the full assistant text. This parser runs the same record
+ * mapper the live protocol uses and projects its `ProtocolEvent`s onto
+ * canonical descriptors, so the two cannot drift.
  *
- * The wire vocabulary this parser must read is exactly the one the protocol
- * adapters already decode — so rather than re-implementing it (and drifting
- * from it), this parser runs the shared Grok/Cursor record mappers and projects
- * their `ProtocolEvent`s onto canonical descriptors.
- *
- * The alternative — a second hand-written decoder per agent — is precisely how
- * `CodexACPRawParser` and `CopilotRawParser` ended up duplicating their
- * protocols' event shapes.
- *
- * A third shape shares the same source: the host's own `alran_tool_use` /
+ * A second shape shares the source: the host's own `alran_tool_use` /
  * `alran_tool_result` rows, which carry durable interactive prompts
- * (ToolPermission, AskUserQuestion) into the transcript. They come from
- * Alran, not the agent, so no record mapper knows them.
+ * (ToolPermission, AskUserQuestion) into the transcript.
  */
 
 import type { RawMessage } from '../TranscriptTransformer';
@@ -31,61 +21,27 @@ import type {
 } from './IRawMessageParser';
 import type { ProtocolEvent, ToolResult } from '../../protocols/ProtocolInterface';
 import {
-  mapGrokAcpSessionUpdate,
-  mapGrokRecord,
-  readGrokACPUpdateEnvelope,
-} from '../../protocols/headless/GrokBuildRecordMapper';
-import { mapCursorRecord } from '../../protocols/headless/CursorAgentRecordMapper';
+  mapAlranCodeAcpSessionUpdate,
+  readAlranCodeACPUpdateEnvelope,
+} from '../../protocols/headless/AlranCodeRecordMapper';
 
-export type HeadlessAgentKind = 'grok-build' | 'cursor-agent';
-
-export type NonRenderingHeadlessAgentRecord =
-  | 'textDelta'
-  | 'reasoningDelta'
-  | 'grokAcpTextDelta'
-  | 'grokAcpReasoningDelta'
-  | 'availableCommands';
+export type NonRenderingAlranCodeRecord = 'acpTextDelta' | 'acpReasoningDelta';
 
 /**
- * REPORT which provider records this parser currently renders as nothing.
- *
- * This function must never be consulted by `parseOutput`. It describes the
- * parser's behaviour; it does not produce it. If it short-circuited the read
- * path, then adding a `text` branch to `projectEvent` would leave that branch
- * silently dead while the prune lane went on deleting the frames it was
- * written to render -- verification trusting the source it verifies, which is
- * exactly what `.claude/rules/destructive-data-paths.md` forbids.
- *
- * The coupling is instead proven by test: `rawMessagePrune.test.ts` runs the
- * real parser over each shape named here and asserts it yields no descriptors.
- * Teach the parser to render one of these and that test goes red in the same
- * commit, which is the signal the prune lane's safety argument depends on.
- *
- * Grok and Cursor do not share delta shapes: Grok uses `text` / `thought`,
- * while Cursor uses `assistant` / `thinking` with a `delta` subtype. Only
- * Grok's record stream has an `available_commands` catalog.
+ * REPORT which Alran Code records this parser renders as nothing. It is never
+ * consulted by `parseOutput`; `rawMessagePrune.test.ts` proves the coupling by
+ * running the real parser over each shape named here.
  */
-export function classifyNonRenderingHeadlessAgentRecord(
+export function classifyNonRenderingAlranCodeRecord(
   record: Record<string, unknown>,
-  kind: HeadlessAgentKind,
-): NonRenderingHeadlessAgentRecord | null {
-  if (kind === 'grok-build') {
-    const acpUpdate = readGrokACPUpdateEnvelope(record);
-    if (acpUpdate?.sessionUpdate === 'agent_message_chunk') return 'grokAcpTextDelta';
-    if (acpUpdate?.sessionUpdate === 'agent_thought_chunk') return 'grokAcpReasoningDelta';
-    if (record.type === 'text') return 'textDelta';
-    if (record.type === 'thought') return 'reasoningDelta';
-    if (record.type === 'available_commands') return 'availableCommands';
-    return null;
-  }
-
-  if (record.type === 'assistant') return 'textDelta';
-  if (record.type === 'thinking' && record.subtype === 'delta') return 'reasoningDelta';
+): NonRenderingAlranCodeRecord | null {
+  const acpUpdate = readAlranCodeACPUpdateEnvelope(record);
+  if (acpUpdate?.sessionUpdate === 'agent_message_chunk') return 'acpTextDelta';
+  if (acpUpdate?.sessionUpdate === 'agent_thought_chunk') return 'acpReasoningDelta';
   return null;
 }
 
-export class HeadlessAgentRawParser implements IRawMessageParser {
-  constructor(private readonly kind: HeadlessAgentKind) {}
+export class AlranCodeRawParser implements IRawMessageParser {
 
   async parseMessage(
     msg: RawMessage,
@@ -130,10 +86,8 @@ export class HeadlessAgentRawParser implements IRawMessageParser {
 
     // Alran's own interactive-prompt rows (ToolPermission, AskUserQuestion).
     // These are not agent output: the host writes them so a durable prompt
-    // widget has a tool call to render from. Both headless agents raise real
-    // permission prompts, and Grok's ACP transport raises native questions, so
-    // without this branch the widget the user is supposed to answer never
-    // reaches the transcript at all.
+    // widget has a tool call to render from. Without this branch the
+    // permission widget the member must answer never reaches the transcript.
     if (record.type === 'alran_tool_use') {
       return parseAlranToolUse(record, msg, context);
     }
@@ -141,15 +95,17 @@ export class HeadlessAgentRawParser implements IRawMessageParser {
       return parseAlranToolResult(record);
     }
 
-    // New Grok rows are raw ACP JSON-RPC envelopes. Historical Grok rows are
-    // flat streaming-json records under the same source, so dispatch from the
-    // frame's own structure and keep both paths permanently.
-    if (this.kind === 'grok-build') {
-      const acpUpdate = readGrokACPUpdateEnvelope(record);
-      if (acpUpdate) {
-        return mapGrokAcpSessionUpdate(acpUpdate, '')
-          .flatMap((event) => projectEvent(event, msg));
+    const acpUpdate = readAlranCodeACPUpdateEnvelope(record);
+    if (acpUpdate) {
+      const descriptors: CanonicalEventDescriptor[] = [];
+      for (const event of mapAlranCodeAcpSessionUpdate(acpUpdate, '')) {
+        // A call is announced by its in-progress frame and again by its
+        // terminal frame; only the first becomes a tool_call_started.
+        const id = event.type === 'tool_call' ? event.toolCall?.id : undefined;
+        if (id && (context.hasToolCall(id) || await context.findByProviderToolCallId(id))) continue;
+        descriptors.push(...projectEvent(event, msg));
       }
+      return descriptors;
     }
 
     // The turn-final assistant message, stored by the provider in the Codex
@@ -159,14 +115,7 @@ export class HeadlessAgentRawParser implements IRawMessageParser {
       return parseItemCompleted(record.item, msg);
     }
 
-    const events = this.kind === 'grok-build'
-      // The workspace path only matters for absolutizing tool arguments at
-      // stream time; by the time a raw message is re-parsed the path is
-      // already absolute, and '' leaves an absolute path untouched.
-      ? mapGrokRecord(record, '')
-      : mapCursorRecord(record);
-
-    return events.flatMap((event) => projectEvent(event, msg));
+    return [];
   }
 }
 
@@ -287,8 +236,8 @@ function parseItemCompleted(item: unknown, msg: RawMessage): CanonicalEventDescr
 /**
  * The file a tool call targets, for the transcript's file-link affordance.
  *
- * The two agents spell it differently — Grok's edit tools use `file_path`,
- * Cursor's use `path` — and both also use `target_file` for reads.
+ * Edit and Write use `file_path` (the mapper normalizes Write's `path`); other
+ * tools may use `path` or `target_file`.
  */
 function readTargetFilePath(args: Record<string, unknown> | undefined): string | null {
   for (const key of ['file_path', 'path', 'target_file'] as const) {
