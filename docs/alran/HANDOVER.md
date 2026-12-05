@@ -38,7 +38,7 @@ Order 0.1, 0.2, 0.3, 0.4, then the rest. Each item has an evidence file here.
 - [x] 0.1 Sandbox isolation: own uid, namespaces, no capabilities, resource limits, own disk, egress only through the proxy (`STAGE0-1-SANDBOX.md`).
 - [x] 0.2 Idle shutdown keeps running agent sessions alive and stops afterwards (`STAGE0-2-IDLE.md`). `ALRAN_HOST_IDLE_SECONDS` is 900.
 - [x] 0.3 Identity: authorship and the Account panel use the Ottili member; the name is saved in the Ottili profile (`STAGE0-3-IDENTITY.md`). Also fixed: the welcome dialog came back on every reload.
-- [ ] 0.4 Errors: `onAuthStateChange is not a function`, "Sync pending", the agent calling itself "Alran Code Terminal", raw `proj_` ids (also in the trust dialog).
+- [x] 0.4 Errors: `onAuthStateChange` gone, tracker items without a shared tracker show "lokal" instead of "Sync pending", the agent names itself Alran in the web app, Platform projects show their name instead of the `proj_` id (`STAGE0-4-ERRORS.md`). The trust dialog was not seen live (unit test only).
 - [ ] 0.5 Memory and start time per instance
 - [ ] 0.6 Task contract proposal (document only, for the owner)
 - [ ] 0.7 Merge into main, remove packages/web
