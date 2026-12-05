@@ -18,4 +18,9 @@ export const de: Record<MessageKey, string> = {
   'account.signOut': 'Von der Ottili Platform abmelden',
   'account.signingOut': 'Wird abgemeldet...',
   'account.signOutFailed': 'Abmelden fehlgeschlagen (HTTP {status})',
+  'tracker.sync.label': 'Sync',
+  'tracker.sync.synced': 'synchronisiert',
+  'tracker.sync.pending': 'ausstehend',
+  'tracker.sync.local': 'lokal',
+  'tracker.sync.localHint': 'Nicht geteilt: Dieses Projekt hat noch keinen geteilten Tracker. Der Eintrag bleibt in diesem Projekt.',
 };

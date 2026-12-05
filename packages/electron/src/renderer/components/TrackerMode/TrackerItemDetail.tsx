@@ -54,6 +54,9 @@ import { TrackerCommentsSection } from './TrackerCommentsSection';
 import { TrackerLinksSection } from './TrackerLinksSection';
 import { resolveTrackerContentFocus } from './trackerContentFocus';
 import { TrackerCollabAvatars, TrackerCollabSyncDot } from './trackerCollabChrome';
+import { trackerSyncBadge } from './trackerSyncBadge';
+import { trackerSyncConnectionAtom } from '../../store/atoms/trackerSync';
+import { t } from '../../i18n';
 import { formatTrackerActivity } from './trackerActivityPresentation';
 import { createCollectionItem } from './createCollectionItem';
 import { TabEditor } from '../TabEditor/TabEditor';
@@ -193,6 +196,8 @@ export const TrackerItemDetail: React.FC<TrackerItemDetailProps> = ({
   // Read directly from per-item atom -- only re-renders when THIS item changes,
   // not when any other item in the workspace updates.
   const item = useAtomValue(trackerItemByIdAtom(itemId));
+  const trackerSyncConnection = useAtomValue(trackerSyncConnectionAtom);
+  const syncBadge = item?.syncStatus ? trackerSyncBadge(item.syncStatus, trackerSyncConnection, workspacePath) : null;
   // Whether the tracker store has finished its initial load — lets us show a
   // loading state vs. an "unavailable" state when `item` is absent.
   const trackerDataLoaded = useAtomValue(trackerDataLoadedAtom);
@@ -1345,18 +1350,19 @@ export const TrackerItemDetail: React.FC<TrackerItemDetailProps> = ({
                 <div className="text-nim-muted font-mono">{item.issueKey}</div>
               </div>
             )}
-            {item.syncStatus && (
+            {syncBadge && (
               <div>
-                <span className="text-nim-faint">Sync</span>
+                <span className="text-nim-faint">{t('tracker.sync.label')}</span>
                 <div className="text-nim-muted">
                   <span
-                    className="inline-block px-1.5 py-0.5 rounded text-[10px] font-medium"
+                    className="tracker-sync-badge inline-block px-1.5 py-0.5 rounded text-[10px] font-medium"
+                    title={syncBadge.title}
                     style={{
-                      backgroundColor: item.syncStatus === 'synced' ? '#22c55e20' : item.syncStatus === 'pending' ? '#eab30820' : '#6b728020',
-                      color: item.syncStatus === 'synced' ? '#22c55e' : item.syncStatus === 'pending' ? '#eab308' : '#6b7280',
+                      backgroundColor: syncBadge.tone === 'synced' ? '#22c55e20' : syncBadge.tone === 'pending' ? '#eab30820' : '#6b728020',
+                      color: syncBadge.tone === 'synced' ? '#22c55e' : syncBadge.tone === 'pending' ? '#eab308' : '#6b7280',
                     }}
                   >
-                    {item.syncStatus}
+                    {syncBadge.label}
                   </span>
                 </div>
               </div>

@@ -16,6 +16,11 @@ export const en = {
   'account.signOut': 'Sign out of Ottili Platform',
   'account.signingOut': 'Signing out...',
   'account.signOutFailed': 'Sign-out failed (HTTP {status})',
+  'tracker.sync.label': 'Sync',
+  'tracker.sync.synced': 'synced',
+  'tracker.sync.pending': 'pending',
+  'tracker.sync.local': 'local',
+  'tracker.sync.localHint': 'Not shared: this project has no shared tracker yet. The item stays on this project.',
 } as const;
 
 export type MessageKey = keyof typeof en;
