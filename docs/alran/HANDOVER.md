@@ -19,7 +19,8 @@ The real Nimbalyst renderer, named Alran, runs in the browser and is coupled ful
   - A file written in the app (terminal) is stored as a version in Ottili Files (`t4-file-written-in-app.png`, checked through the Files API).
   - Concurrent edits on different lines are merged three-way and stored as a new version; a conflicting state keeps a conflict copy next to the file (`t4-concurrent-edit-merged.png`).
   - Platform side: change feed and `base_version` precondition, Ottili-ONE/ottili-platform#122 (draft).
-  Open in task 4: `history:*` from Files versions, browser uploads to Files, lazy large files (files over 32 MB stay local and are reported), git bundle, project name instead of the id in the window title and recent list, a sync status surface in the UI.
+  - File history lists every stored Ottili Files version of a synced file next to the local snapshots and opens its content from Files (`t12-history-files-versions.png`; `filesHistory.ts`). Files versions are read-only in the dialog.
+  Open in task 4: browser uploads to Files, lazy large files (files over 32 MB stay local and are reported), git bundle, project name instead of the id in the window title and recent list, a sync status surface in the UI.
 - [ ] Settings on the Platform (alran-workspace), persisting across reload and instance restart
 - [ ] Memory (/v2/agent-memory)
 - [ ] Plugin and Skill Library

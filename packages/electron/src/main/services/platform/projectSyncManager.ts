@@ -6,6 +6,7 @@
  * change feed. Status (conflicts, files kept local, failures) is kept per project for the UI.
  */
 import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
 import * as ottiliFiles from './ottiliFiles';
 import { ProjectSync, type SyncNotice } from './projectSync';
 import { ProjectSyncQueue } from './projectSyncQueue';
@@ -103,4 +104,15 @@ export function getProjectSyncStatus(workspacePath: string): ProjectSyncStatus |
 
 export function isPlatformProjectWorkspace(workspacePath: string): boolean {
   return running.has(workspacePath);
+}
+
+/** The Ottili Files id of a synced file, by its absolute path in an open project's working copy. */
+export function locateSyncedFile(absPath: string): { workspacePath: string; fileId: string } | null {
+  for (const [workspacePath, state] of running) {
+    const rel = path.relative(workspacePath, absPath);
+    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) continue;
+    const entry = state.sync.state.files[rel.split(path.sep).join('/')];
+    return entry && entry.fileId ? { workspacePath, fileId: entry.fileId } : null;
+  }
+  return null;
 }

@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 
-export type SnapshotType = 'auto-save' | 'manual' | 'ai-diff' | 'pre-apply' | 'external-change' | 'ai-edit' | 'pre-edit' | 'incremental-approval' | 'auto';
+export type SnapshotType = 'auto-save' | 'manual' | 'ai-diff' | 'pre-apply' | 'external-change' | 'ai-edit' | 'pre-edit' | 'incremental-approval' | 'auto' | 'ottili-files';
 
 export interface SnapshotMetadata {
   type?: string;

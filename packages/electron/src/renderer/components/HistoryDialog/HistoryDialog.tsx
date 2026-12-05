@@ -59,7 +59,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
       return snapshots;
     }
 
-    const importantTypes = ['manual', 'external-change', 'ai-diff', 'pre-apply', 'pre-edit'];
+    const importantTypes = ['manual', 'external-change', 'ai-diff', 'pre-apply', 'pre-edit', 'ottili-files'];
     const minorTypes = ['auto-save', 'auto', 'incremental-approval'];
     const timeGroupInterval = 5 * 60 * 1000; // 5 minutes in milliseconds
 
@@ -433,6 +433,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
       : type === 'manual' ? 'Manual Save'
       : type === 'auto-save' ? 'Auto-save'
       : type === 'external-change' ? 'External Change'
+      : type === 'ottili-files' ? 'Ottili Files version'
       : type;
 
     const timeLabel = formatTimestamp(timestamp);
@@ -455,6 +456,8 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
         return 'task_alt';
       case 'external-change':
         return 'sync_alt';
+      case 'ottili-files':
+        return 'cloud_done';
       case 'auto':
         return 'schedule';
       default:
@@ -591,7 +594,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
                         <span className={`history-item-icon material-symbols-outlined text-lg shrink-0 ${isSelected ? 'text-white' : 'text-[var(--nim-text-muted)]'}`}>{getSnapshotIcon(snapshot.type)}</span>
                         <div className="history-item-info flex flex-col gap-0.5 min-w-0 flex-1">
                           <div className="history-item-type-row flex items-center justify-between gap-2">
-                            <span className={`history-item-type text-xs font-medium capitalize whitespace-nowrap ${isSelected ? 'text-white' : 'text-[var(--nim-text)]'}`}>{snapshot.type.replace('-', ' ')}</span>
+                            <span className={`history-item-type text-xs font-medium capitalize whitespace-nowrap ${isSelected ? 'text-white' : 'text-[var(--nim-text)]'}`}>{snapshot.type === 'ottili-files' ? `Ottili Files version ${snapshot.metadata?.version ?? ''}` : snapshot.type.replace('-', ' ')}</span>
                             <span className={`history-item-time text-[11px] whitespace-nowrap shrink-0 ${isSelected ? 'text-white' : 'text-[var(--nim-text-faint)]'}`}>{relativeTime}</span>
                           </div>
                           {isAIEdit && session && (
@@ -607,7 +610,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
                         </div>
                       </div>
                       <div className="history-item-actions flex items-center gap-2 shrink-0">
-                        <button
+                        {snapshot.metadata?.readOnly ? null : <button
                           className={`history-item-delete w-5 h-5 border-none bg-transparent cursor-pointer opacity-0 transition-all duration-200 rounded flex items-center justify-center shrink-0 group-hover:opacity-60 hover:!opacity-100 hover:bg-[var(--nim-error-light)] [.history-item:hover_&]:opacity-60`}
                           data-testid={`history-item-delete-${index}`}
                           onClick={(e) => {
@@ -617,7 +620,7 @@ export function HistoryDialog({ isOpen, onClose, filePath, onRestore, theme = 'l
                           title="Delete snapshot"
                         >
                           <span className={`material-symbols-outlined text-base ${isSelected ? 'text-white' : 'text-[var(--nim-text-muted)]'} [.history-item-delete:hover_&]:text-[var(--nim-error)]`}>delete</span>
-                        </button>
+                        </button>}
                       </div>
                     </div>
                   </div>

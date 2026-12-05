@@ -320,6 +320,7 @@ export function WorkspaceHistoryDialog({
       : type === 'manual' ? 'Manual Save'
       : type === 'auto-save' ? 'Auto-save'
       : type === 'external-change' ? 'External Change'
+      : type === 'ottili-files' ? 'Ottili Files version'
       : type;
 
     const timeLabel = formatTimestamp(timestamp);
@@ -342,6 +343,8 @@ export function WorkspaceHistoryDialog({
         return 'task_alt';
       case 'external-change':
         return 'sync_alt';
+      case 'ottili-files':
+        return 'cloud_done';
       case 'auto':
         return 'schedule';
       default:

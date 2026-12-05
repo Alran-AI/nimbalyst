@@ -22,7 +22,7 @@ vi.mock('../../../file/WorkspaceEventBus', () => ({
   unsubscribe: () => undefined,
 }));
 
-import { startProjectSync, stopProjectSync } from '../projectSyncManager';
+import { locateSyncedFile, startProjectSync, stopProjectSync } from '../projectSyncManager';
 
 let root: string;
 beforeEach(async () => {
@@ -44,5 +44,16 @@ describe('startProjectSync', () => {
     ]);
     expect(remote.listCalls).toBe(1);
     expect(bus.subscriptions).toBe(1);
+  });
+
+  it('finds the Files id of a synced file by its path, and nothing outside the working copy', async () => {
+    await fs.mkdir(path.join(root, '.alran-sync'), { recursive: true });
+    await fs.writeFile(path.join(root, '.alran-sync', 'manifest.json'), JSON.stringify({
+      cursor: 0, folders: { fld_root: '' }, files: { 'notes/plan.md': { fileId: 'fil_plan', version: 3, digest: 'sha256:c' } },
+    }));
+    await startProjectSync({ project: { project_id: 'proj_X' } as never, rootFolderId: 'fld_root', workingCopy: root }, 'owner', () => undefined);
+    expect(locateSyncedFile(path.join(root, 'notes', 'plan.md'))).toEqual({ workspacePath: root, fileId: 'fil_plan' });
+    expect(locateSyncedFile(path.join(root, 'notes', 'other.md'))).toBeNull();
+    expect(locateSyncedFile(path.join(path.dirname(root), 'elsewhere.md'))).toBeNull();
   });
 });

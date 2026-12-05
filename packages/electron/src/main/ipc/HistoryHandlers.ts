@@ -1,6 +1,8 @@
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import { HistoryManager } from '../HistoryManager';
+import { HistoryManager, type Snapshot } from '../HistoryManager';
+import { listFilesVersions, loadFilesVersion } from '../services/platform/filesHistory';
+import { logger } from '../utils/logger';
 import { safeHandle, safeOn } from '../utils/ipcRegistry';
 import { getAppSetting } from '../utils/store';
 import { BrowserWindow, type IpcMainInvokeEvent } from 'electron';
@@ -93,12 +95,32 @@ export async function registerHistoryHandlers() {
 
     // List snapshots
     safeHandle('history:list-snapshots', async (event, filePath: string) => {
-        return await historyManager.listSnapshots(filePath);
+        const local = await historyManager.listSnapshots(filePath);
+        let stored: Snapshot[] = [];
+        try {
+            stored = await listFilesVersions(filePath);
+        } catch (error) {
+            logger.main.warn('[HistoryHandlers] Ottili Files versions not listed:', error);
+        }
+        if (stored.length === 0) return local;
+        return [...local, ...stored].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
     });
 
     // Load snapshot
     safeHandle('history:load-snapshot', async (event, filePath: string, timestamp: string) => {
-        return await historyManager.loadSnapshot(filePath, timestamp);
+        let filesError: unknown = null;
+        try {
+            const stored = await loadFilesVersion(filePath, timestamp);
+            if (stored !== null) return stored;
+        } catch (error) {
+            filesError = error;
+        }
+        try {
+            return await historyManager.loadSnapshot(filePath, timestamp);
+        } catch (error) {
+            // Not a local snapshot either: the Files failure is the one that explains it.
+            throw filesError ?? error;
+        }
     });
 
     // Delete snapshot

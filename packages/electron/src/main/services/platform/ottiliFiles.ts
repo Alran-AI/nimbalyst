@@ -119,6 +119,20 @@ export async function listChanges(rootFolderId: string, after: number, limit = 5
   return platformJson<ChangePage>('GET', `/v2/files/changes?${query}`);
 }
 
+export interface FileVersionRecord {
+  version: number;
+  digest: string;
+  byte_size: number;
+  created_by: string | null;
+  created_at: string;
+  quarantined_at: string | null;
+}
+
+/** One file with every stored version (oldest first, as the Platform keeps them). */
+export async function readFile(fileId: string): Promise<FileRecord & { versions: FileVersionRecord[] }> {
+  return platformJson<FileRecord & { versions: FileVersionRecord[] }>('GET', `/v2/files/${enc(fileId)}`);
+}
+
 export async function createFile(name: string, folderId: string): Promise<FileRecord> {
   return platformJson<FileRecord>('POST', '/v2/files', { name, folder_id: folderId }, mutation());
 }
