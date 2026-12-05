@@ -31,13 +31,27 @@ interface Running {
 
 const SUBSCRIBER = 'alran-ottili-files-sync';
 const running = new Map<string, Running>();
+/** Starts in progress: a second start of the same working copy waits for the first. */
+const starting = new Map<string, Promise<void>>();
 
-export async function startProjectSync(
+export function startProjectSync(
   opened: OpenedProject,
   memberLabel: string,
   log: (message: string) => void,
 ): Promise<void> {
-  if (running.has(opened.workingCopy)) return;
+  if (running.has(opened.workingCopy)) return Promise.resolve();
+  const pending = starting.get(opened.workingCopy);
+  if (pending) return pending;
+  const start = startOnce(opened, memberLabel, log).finally(() => starting.delete(opened.workingCopy));
+  starting.set(opened.workingCopy, start);
+  return start;
+}
+
+async function startOnce(
+  opened: OpenedProject,
+  memberLabel: string,
+  log: (message: string) => void,
+): Promise<void> {
   await fs.mkdir(opened.workingCopy, { recursive: true });
   const sync = new ProjectSync({
     root: opened.workingCopy,

@@ -173,9 +173,12 @@ export class ProjectSync {
 
   private async save(): Promise<void> {
     const target = this.stateFile('manifest.json');
-    await fs.writeFile(`${target}.tmp`, JSON.stringify(this.manifest));
-    await fs.rename(`${target}.tmp`, target);
+    // A temp name of its own per write: two writers never rename each other's file away.
+    const temp = `${target}.${process.pid}.${(this.saves += 1)}.tmp`;
+    await fs.writeFile(temp, JSON.stringify(this.manifest));
+    await fs.rename(temp, target);
   }
+  private saves = 0;
 
   private async readLocal(rel: string): Promise<Buffer | null> {
     try {
