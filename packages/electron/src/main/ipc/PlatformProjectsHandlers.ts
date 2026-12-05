@@ -9,6 +9,7 @@ import { isPlatformConnected } from '../services/platform/platformClient';
 import { getPlatformMember } from '../services/platform/PlatformAccount';
 import { listPlatformProjects, openPlatformProject } from '../services/platform/platformProjects';
 import { getProjectSyncStatus, startProjectSync } from '../services/platform/projectSyncManager';
+import { startSessionMirror } from '../services/platform/sessionMirrorManager';
 import { openWorkspaceWindow } from '../window/WorkspaceManagerWindow';
 
 function failure(error: unknown) {
@@ -44,6 +45,8 @@ export function registerPlatformProjectsHandlers(): void {
       const member = getPlatformMember();
       await startProjectSync(opened, member?.displayName ?? member?.subjectId ?? 'member', (message) =>
         logger.main.warn(`[ProjectSync ${projectId}] ${message}`));
+      // The agent sessions recorded on the Platform are back before the window lists them.
+      await startSessionMirror(opened, (message) => logger.main.info(`[Sessions ${projectId}] ${message}`));
       await openWorkspaceWindow(opened.workingCopy);
       return { success: true as const, workspacePath: opened.workingCopy };
     } catch (error) {

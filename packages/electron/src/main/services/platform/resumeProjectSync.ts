@@ -8,6 +8,7 @@ import { isPlatformConnected } from './platformClient';
 import { getPlatformMember } from './PlatformAccount';
 import { openPlatformProject } from './platformProjects';
 import { isPlatformProjectWorkspace, startProjectSync } from './projectSyncManager';
+import { startSessionMirror } from './sessionMirrorManager';
 
 const PROJECT_ID = /^proj_[0-9ABCDEFGHJKMNPQRSTVWXYZ]{20}$/;
 
@@ -25,5 +26,6 @@ export async function resumeProjectSync(workspacePath: string, homeDir: string, 
   const opened = await openPlatformProject(projectId, homeDir);
   const member = getPlatformMember();
   await startProjectSync(opened, member?.displayName ?? member?.subjectId ?? 'member', log);
+  await startSessionMirror(opened, log);
   return true;
 }

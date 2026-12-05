@@ -70,7 +70,8 @@ export interface SyncNotice {
   detail?: string;
 }
 
-const STATE_DIR = '.alran-sync';
+export const SYNC_STATE_DIR = '.alran-sync';
+const STATE_DIR = SYNC_STATE_DIR;
 const BASE_TEXT_LIMIT = 1024 * 1024;
 const DEFAULT_IGNORES = ['.alran-sync', '.git', 'node_modules', '.DS_Store', 'Thumbs.db', '.alran-worktrees'];
 
