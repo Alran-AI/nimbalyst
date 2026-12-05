@@ -56,8 +56,11 @@ export function attributionModeForFileChangeFidelity(
  * linked only from the hook window (`claudeShellTracking.ts`), and neither the
  * fuzzy watcher matcher nor the command-text scraper writes rows for them.
  * Overlapping windows abstain instead of guessing (decided 2026-11-20).
+ *
+ * Empty: Alran Code runs its shell commands out of process, so the host has
+ * no hooks around them and it stays on the fuzzy watcher.
  */
-const SHELL_WINDOW_PROVIDERS: ReadonlySet<string> = new Set(['claude-code']);
+const SHELL_WINDOW_PROVIDERS: ReadonlySet<string> = new Set<string>();
 
 /**
  * Attribution mode for a provider, given its fidelity. `shellWindowAvailable`
@@ -89,58 +92,10 @@ export function attributionModeForProvider(
  */
 export const BUILTIN_FILE_CHANGE_FIDELITY: Readonly<Record<AIProviderType, FileChangeFidelity>> =
   Object.freeze({
-    claude: 'none',
-    openai: 'none',
-    lmstudio: 'none',
-
-    // The Agent SDK surfaces Edit/Write/MultiEdit tool calls with the path in
-    // their arguments, but no post-hoc authoritative change list.
-    'claude-code': 'tool-args',
-
-    // Driven by its PTY: the host observes no tool calls at all, so the
-    // watcher is all there is.
-    'claude-code-cli': 'none',
-
-    // App-server `fileChange` items carry `changes: [{ path, kind, diff }]`,
-    // with `move_path` distinguishing a rename from a write.
-    'openai-codex': 'structured',
-
-    // ACP drops the change item. `apply_patch` rawInput carries no path at all;
-    // `CodexACPRawParser` scrapes `locations[0].path` to keep tracking alive.
-    'openai-codex-acp': 'tool-args',
-
-    // `tool_call` with status='running' arrives before the write, carrying
-    // filePath in the arguments.
-    opencode: 'tool-args',
-
-    // The ACP parser handles neither `locations` nor `diff`.
-    'copilot-cli': 'none',
-
-    // Grok's `tool_call_update` carries a real `{type:'diff', path, oldText,
-    // newText}` block with an absolute path, emitted before the write lands —
-    // richer than most `'tool-args'` providers. It stops short of
-    // `'structured'` for one reason: Grok has no delete and no move tool, so
-    // every removal is an opaque `rm` inside `run_terminal_command`. Switching
-    // the watcher off would make deleted files disappear from the sidebar.
-    'grok-build': 'tool-args',
-
-    // `editToolCall.result.success` carries `path`, a unified `diffString`,
-    // and `beforeFullFileContent`/`afterFullFileContent` — an authoritative
-    // pre-edit baseline, which is more than the snapshot cache can infer. A
-    // typed `deleteToolCall` reports removals with the file's `prevContent`.
-    'cursor-agent': 'structured',
-
-    // Alran performs Gemini's writes itself, so `GeminiAntigravityProvider`
-    // emits a pre-edit baseline read microseconds before the write — a better
-    // baseline than any `'structured'` provider's. It still declares
-    // `'tool-args'`, and the distinction matters: Gemini's toolset is
-    // `read_file`, `list_files`, `search_files`, `write_file`, `run_command`.
-    // There is no delete and no move, so every removal is an opaque `rm` inside
-    // `run_command`. `'structured'` would switch the watcher off and make those
-    // removals — and anything a build step touches — silently disappear from
-    // the sidebar. Identical reasoning to `grok-build` above; the snapshots are
-    // additive on top, not a substitute for the watcher.
-    'antigravity-gemini-agent': 'tool-args',
+    // Alran Code's edit updates carry exact `{type:'diff', path, oldText,
+    // newText}` blocks, but deletes and moves happen inside `bash`, so the
+    // workspace watcher must stay on.
+    'alran-code': 'tool-args',
   });
 
 /**
@@ -154,38 +109,9 @@ export const BUILTIN_FILE_CHANGE_FIDELITY: Readonly<Record<AIProviderType, FileC
  */
 export const PROVIDER_EDIT_TOOL_NAMES: Readonly<Record<AIProviderType, readonly string[]>> =
   Object.freeze({
-    claude: Object.freeze([]),
-    openai: Object.freeze([]),
-    lmstudio: Object.freeze([]),
-
-    // Claude Code's pre-edit baseline comes from the SDK's own hooks, not from
-    // this table.
-    'claude-code': Object.freeze([]),
-    'claude-code-cli': Object.freeze([]),
-
-    // Codex app-server drives attribution from its structured change items.
-    'openai-codex': Object.freeze([]),
-
-    'openai-codex-acp': Object.freeze([
-      'Edit', 'Write', 'ApplyPatch', 'edit', 'write', 'apply_patch',
-    ]),
-    opencode: Object.freeze(['edit', 'write', 'create']),
-    'copilot-cli': Object.freeze([]),
-
-    // Grok's only file-writing tools. Deletes and moves go through
-    // `run_terminal_command` and are the watcher's problem.
-    'grok-build': Object.freeze(['search_replace', 'write']),
-
-    // Cursor drives its baseline from `beforeFullFileContent` in the tool
-    // result, so it needs no disk-snapshot tag.
-    'cursor-agent': Object.freeze([]),
-
-    // Empty on purpose despite `write_file` being a real edit tool. This table
-    // drives a disk-read snapshot taken when the tool call is *announced*;
-    // Gemini instead emits `pre_edit_snapshot` with `authoritative: true` from
-    // inside its write path, which is strictly better and would collide with a
-    // tag written from here for the same toolUseId.
-    'antigravity-gemini-agent': Object.freeze([]),
+    // Host names: the record mapper turns Alran Code's `write` and `edit` into
+    // `Write` and `Edit` before the call is announced.
+    'alran-code': Object.freeze(['Write', 'Edit']),
   });
 
 /**

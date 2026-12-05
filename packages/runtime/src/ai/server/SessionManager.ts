@@ -70,24 +70,6 @@ function stripSystemReminderTags(content: string): string {
     .trim();
 }
 
-function normalizeStoredModelIdentifier(
-  provider: string | null | undefined,
-  model: string | undefined
-): string | undefined {
-  if (!model) {
-    return model;
-  }
-
-  if (provider === 'claude-code' || model.startsWith('claude-code:')) {
-    const parsed = ModelIdentifier.parse(model);
-    if (provider === 'claude-code' && parsed.provider !== 'claude-code') {
-      throw new Error(`Claude Agent sessions require a claude-code:* model identifier. Received: ${model}`);
-    }
-    return parsed.combined;
-  }
-
-  return model;
-}
 
 // Separate ID counter for server-message view models. Starts far from the
 // optimistic counter range (-1, -2, ...) used in the renderer to avoid collisions.
@@ -878,7 +860,7 @@ export class SessionManager {
     }
     const sessionId = uuidv4();
     const workspace = workspacePath;
-    const normalizedModel = normalizeStoredModelIdentifier(provider, model);
+    const normalizedModel = model;
 
     await AISessionsRepository.create({
       id: sessionId,
@@ -1249,7 +1231,7 @@ export class SessionManager {
   }
 
   async updateSessionModel(sessionId: string, model: string): Promise<void> {
-    const normalizedModel = normalizeStoredModelIdentifier(undefined, model) ?? model;
+    const normalizedModel = model;
     console.log(`[SessionManager] updateSessionModel called: sessionId=${sessionId}, model=${normalizedModel}`);
     const parsedModel = ModelIdentifier.tryParse(normalizedModel);
     if (parsedModel) {
@@ -1264,7 +1246,7 @@ export class SessionManager {
   }
 
   async updateSessionProviderAndModel(sessionId: string, provider: string, model: string): Promise<void> {
-    const normalizedModel = normalizeStoredModelIdentifier(provider, model) ?? model;
+    const normalizedModel = model;
     console.log(`[SessionManager] updateSessionProviderAndModel called: sessionId=${sessionId}, provider=${provider}, model=${normalizedModel}`);
     await this.assertProviderSwitchAllowed(sessionId, provider);
     await AISessionsRepository.updateMetadata(sessionId, {

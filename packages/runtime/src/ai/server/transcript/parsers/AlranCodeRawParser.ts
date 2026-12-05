@@ -54,7 +54,7 @@ export class AlranCodeRawParser implements IRawMessageParser {
   }
 
   private parseInput(msg: RawMessage): CanonicalEventDescriptor[] {
-    const content = String(msg.content ?? '').trim();
+    const content = readPromptText(String(msg.content ?? '')).trim();
     if (!content) return [];
 
     if (
@@ -245,6 +245,21 @@ function readTargetFilePath(args: Record<string, unknown> | undefined): string |
     if (typeof value === 'string' && value) return value;
   }
   return null;
+}
+
+/**
+ * An input row's prompt. The provider stores the prompt as plain text; host
+ * paths that write the `{"prompt": ...}` envelope are read the same way, as
+ * `searchableTextExtractor` does.
+ */
+function readPromptText(content: string): string {
+  if (!content.startsWith('{')) return content;
+  try {
+    const parsed = JSON.parse(content) as { prompt?: unknown };
+    return typeof parsed?.prompt === 'string' ? parsed.prompt : content;
+  } catch {
+    return content;
+  }
 }
 
 function safeStringify(value: unknown): string {

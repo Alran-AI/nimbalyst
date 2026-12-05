@@ -8,9 +8,8 @@
  * the tool card must still render in sequence -- deleting it would make the
  * call look like it never returned. That reasoning applies to a row the
  * transcript renders. It does not apply to a row the transcript has no branch
- * for: a `thinking_tokens` progress tick or a superseded `item/agentMessage/
- * delta` produces no canonical event whether it is present, tombstoned, or
- * absent. For those, tombstoning is strictly worse than deleting -- it keeps
+ * for: a streamed message chunk superseded by its turn's final reply produces
+ * no canonical event whether it is present, tombstoned, or absent. For those, tombstoning is strictly worse than deleting -- it keeps
  * the row's fixed cost and reclaims only its (already tiny) content.
  *
  * That fixed cost is the whole point. On the measured install
@@ -30,8 +29,8 @@
  *     file decides for itself what renders. If a parser grows a branch for a
  *     frame, the entry disappears from the shared set and this function stops
  *     proposing it, in the same commit.
- *   - The headless classifier is the one predicate the read path cannot enforce
- *     structurally, because `HeadlessAgentRawParser` renders nothing for those
+ *   - The Alran Code classifier is a predicate the read path cannot enforce
+ *     structurally, because `AlranCodeRawParser` renders nothing for those
  *     frames by falling THROUGH its mapper rather than by consulting a set. It
  *     must never be wired into the parser to close that gap: a classifier the
  *     read path obeys would make a new `projectEvent` branch silently dead and
@@ -59,65 +58,31 @@
  * is not auditable.
  */
 import {
-  isStatusCodexAppServerFrame,
-  isSupersededCodexAppServerDelta,
-  isTransientClaudeCodeFrame,
-  readCodexAppServerDeltaItemId,
-} from './nonRenderingFrames';
-import { isNonRenderingAppServerItemStarted } from '../ai/server/transcript/parsers/CodexAppServerRawParser';
-import {
-  classifyNonRenderingHeadlessAgentRecord,
-  type HeadlessAgentKind,
-  type NonRenderingHeadlessAgentRecord,
-} from '../ai/server/transcript/parsers/HeadlessAgentRawParser';
+  classifyNonRenderingAlranCodeRecord,
+  type NonRenderingAlranCodeRecord,
+} from '../ai/server/transcript/parsers/AlranCodeRawParser';
 
 /**
  * Why a row was proposed for deletion. Reported per-run so a maintenance pass
  * is answerable after the fact ("what did it take, and on what grounds").
  */
 export type PruneReason =
-  /** Claude Agent SDK side-channel frame: progress ticks, hook lifecycle. */
-  | 'claudeCodeTransient'
-  /** Codex app-server notification that is pure status and supersedes nothing. */
-  | 'codexAppServerStatus'
   /**
-   * Codex `item/agentMessage/delta`, superseded by the `item/completed` for the
-   * SAME item id.
+   * Alran Code ACP assistant chunk, superseded by its OWN turn's
+   * `item.completed`.
    *
    * NOT SUFFICIENT ON ITS OWN -- see `PRUNE_REASON_SUPERSESSION_PROOF`.
    */
-  | 'codexAgentMessageDelta'
-  /**
-   * Codex `item/commandExecution/outputDelta`, superseded by the
-   * `item/completed` for the SAME item id, which carries the aggregated output.
-   *
-   * NOT SUFFICIENT ON ITS OWN -- see `PRUNE_REASON_SUPERSESSION_PROOF`.
-   */
-  | 'codexCommandOutputDelta'
-  /** Codex `item/started` for an item type that emits no descriptor at start. */
-  | 'codexItemStartedNonRendering'
-  /**
-   * Grok/Cursor text record superseded by its OWN turn's `item.completed`.
-   *
-   * NOT SUFFICIENT ON ITS OWN -- see `PRUNE_REASON_SUPERSESSION_PROOF`.
-   */
-  | 'headlessAgentTextDelta'
-  /** Grok ACP assistant chunk superseded by its OWN turn's `item.completed`. */
-  | 'grokAcpTextDelta'
-  /** Grok's repeated built-in tool/command catalog, which has no parser branch. */
-  | 'grokAvailableCommands';
+  | 'alranCodeTextDelta';
 
 /**
  * How a "superseded by a later row" reason must be PROVEN before it is acted
  * on. A reason absent from this map needs no proof: it renders nothing and
  * nothing supersedes it, so the row's own shape settles it.
  *
- *   - `codexItemCompleted` -- an `item/completed` row exists LATER in the same
- *     session whose `params.item.id` equals this delta's `params.itemId`. Codex
- *     stamps both, so the proof is exact per item.
  *   - `headlessTurnFinal` -- an `item.completed` row exists later in the same
- *     session and source, and BEFORE the next input row. The headless providers
- *     stamp no turn or item id on a delta, so the turn's own boundaries are the
+ *     session and source, and BEFORE the next input row. Alran Code stamps no
+ *     turn or item id on a chunk, so the turn's own boundaries are the
  *     finest identity available: an input row is where a turn begins, and this
  *     lane never deletes one (it selects `direction = 'output'` only), so the
  *     boundary cannot be destroyed by the pass that depends on it.
@@ -142,132 +107,45 @@ export type PruneReason =
  * the content a user scrolls back for. If a final reasoning record is ever
  * persisted, that is the commit that may reintroduce the reason.
  */
-export type PruneSupersessionProof = 'codexItemCompleted' | 'headlessTurnFinal';
+export type PruneSupersessionProof = 'headlessTurnFinal';
 
 export const PRUNE_REASON_SUPERSESSION_PROOF: ReadonlyMap<PruneReason, PruneSupersessionProof> =
   new Map<PruneReason, PruneSupersessionProof>([
-    ['codexAgentMessageDelta', 'codexItemCompleted'],
-    ['codexCommandOutputDelta', 'codexItemCompleted'],
-    ['headlessAgentTextDelta', 'headlessTurnFinal'],
-    ['grokAcpTextDelta', 'headlessTurnFinal'],
+    ['alranCodeTextDelta', 'headlessTurnFinal'],
   ]);
 
 /** Sources whose frame shapes this module knows. Anything else is never pruned. */
-const CLAUDE_CODE_SOURCE_PREFIX = 'claude-code';
-const CODEX_SOURCE_PREFIX = 'openai-codex';
-const GROK_BUILD_SOURCE_PREFIX = 'grok-build';
-const CURSOR_AGENT_SOURCE_PREFIX = 'cursor-agent';
+const ALRAN_CODE_SOURCE = 'alran-code';
 
 /**
- * Cheap structural prefilters, so the common case (a large assistant or
- * tool_result body) never pays a `JSON.parse`. A row that does not contain the
- * marker cannot be the shape we are looking for; one that does still has to
- * parse and prove it.
+ * Cheap structural prefilter, so the common case (a large assistant or tool
+ * body) never pays a `JSON.parse`.
  */
-const CLAUDE_CODE_PREFILTERS = ['"type":"system"', '"type":"tool_progress"',
-  '"type":"tool_use_summary"', '"type":"auth_status"', '"type":"rate_limit_event"'];
-const GROK_BUILD_PREFILTERS = [
-  '{"type":"text"',
-  '{"type":"thought"',
-  '{"type":"available_commands"',
-  '"method":"session/update"',
-];
-const CURSOR_AGENT_PREFILTERS = ['{"type":"assistant"', '{"type":"thinking"'];
+const ALRAN_CODE_PREFILTER = '"sessionUpdate":"agent_message_chunk"';
 
 /**
- * Reason per non-rendering headless record, or `null` for one this module
- * declines to propose at all.
- *
- * The reasoning entries are null on purpose and the parser still reports those
- * shapes, because the two questions differ: the parser answers "does this
- * render", which for a thought chunk is no, while this map answers "is it
- * safe to delete", which for a thought chunk is no as well -- nothing else
- * stores it. Keeping the parser's answer intact is what keeps the coupling test
- * meaningful; see `PRUNE_REASON_SUPERSESSION_PROOF`.
+ * Reason per non-rendering Alran Code record, or `null` for one this module
+ * declines to propose. Thought chunks are null on purpose: the turn-final row
+ * stores assistant text only, so a thought chunk is the sole copy of the
+ * agent's reasoning.
  */
-const HEADLESS_PRUNE_REASONS: Record<NonRenderingHeadlessAgentRecord, PruneReason | null> = {
-  textDelta: 'headlessAgentTextDelta',
-  reasoningDelta: null,
-  grokAcpTextDelta: 'grokAcpTextDelta',
-  grokAcpReasoningDelta: null,
-  availableCommands: 'grokAvailableCommands',
+const ALRAN_CODE_PRUNE_REASONS: Record<NonRenderingAlranCodeRecord, PruneReason | null> = {
+  acpTextDelta: 'alranCodeTextDelta',
+  acpReasoningDelta: null,
 };
 
 /**
  * Decide whether one row is safe to delete. Returns the reason, or null to keep.
  *
- * `source` selects the shape. Callers pass the row's `source` column verbatim;
- * prefix matching (not equality) so `claude-code-cli` and `openai-codex-acp`
- * get the same treatment as their base transports.
+ * `source` selects the shape. Callers pass the row's `source` column verbatim.
  */
 export function classifyPrunableRawMessage(content: string, source: string): PruneReason | null {
-  if (!content || !source) return null;
-
-  if (source.startsWith(CODEX_SOURCE_PREFIX)) {
-    if (!content.startsWith('{"method":')) return null;
-    const parsed = safeParse(content);
-    if (parsed === null) return null;
-
-    if (isSupersededCodexAppServerDelta(parsed)) {
-      return (parsed as { method?: unknown }).method === 'item/agentMessage/delta'
-        ? 'codexAgentMessageDelta'
-        : 'codexCommandOutputDelta';
-    }
-    if (isStatusCodexAppServerFrame(parsed)) return 'codexAppServerStatus';
-
-    const envelope = parsed as { method?: unknown; params?: { item?: { type?: unknown } } };
-    if (envelope.method === 'item/started'
-      && isNonRenderingAppServerItemStarted(envelope.params?.item?.type)) {
-      return 'codexItemStartedNonRendering';
-    }
-    return null;
-  }
-
-  if (source.startsWith(CLAUDE_CODE_SOURCE_PREFIX)) {
-    if (!CLAUDE_CODE_PREFILTERS.some((marker) => content.includes(marker))) return null;
-    const parsed = safeParse(content);
-    if (parsed === null) return null;
-    return isTransientClaudeCodeFrame(parsed) ? 'claudeCodeTransient' : null;
-  }
-
-  const headlessKind: HeadlessAgentKind | null = source.startsWith(GROK_BUILD_SOURCE_PREFIX)
-    ? 'grok-build'
-    : source.startsWith(CURSOR_AGENT_SOURCE_PREFIX)
-      ? 'cursor-agent'
-      : null;
-  if (headlessKind !== null) {
-    const prefilters = headlessKind === 'grok-build'
-      ? GROK_BUILD_PREFILTERS
-      : CURSOR_AGENT_PREFILTERS;
-    if (!prefilters.some((marker) => content.includes(marker))) return null;
-    const parsed = safeParse(content);
-    if (parsed === null) return null;
-    const classification = classifyNonRenderingHeadlessAgentRecord(
-      parsed as Record<string, unknown>,
-      headlessKind,
-    );
-    return classification === null ? null : HEADLESS_PRUNE_REASONS[classification];
-  }
-
-  return null;
-}
-
-/**
- * The item id whose `item/completed` a codex delta row's proof must match.
- *
- * Exported so the driver never has to know the frame's shape: every statement
- * about what a raw body contains stays in this module, which is the property
- * that lets a destructive path trust it. Returns null when the field is absent,
- * and the driver must then keep the row -- a delta that cannot name its item
- * cannot be shown to be superseded by one.
- *
- * Re-parses the body the classifier already parsed. That is a few hundred bytes
- * for the only rows that reach it -- historical delta frames, which codex
- * stopped writing when the write-path filter landed -- and it is worth more than
- * threading a parsed object through a pure per-row API.
- */
-export function readCodexDeltaItemId(content: string): string | null {
-  return readCodexAppServerDeltaItemId(safeParse(content));
+  if (!content || source !== ALRAN_CODE_SOURCE) return null;
+  if (!content.includes(ALRAN_CODE_PREFILTER)) return null;
+  const parsed = safeParse(content);
+  if (parsed === null) return null;
+  const classification = classifyNonRenderingAlranCodeRecord(parsed as Record<string, unknown>);
+  return classification === null ? null : ALRAN_CODE_PRUNE_REASONS[classification];
 }
 
 function safeParse(content: string): unknown | null {

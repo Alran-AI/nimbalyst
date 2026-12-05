@@ -10,18 +10,8 @@
  * - Combined format is always "provider:model"
  */
 
-import { AIProviderType, AI_PROVIDER_TYPES, isClaudeCodeFamily } from './types';
-import {
-  CLAUDE_CODE_ACCEPTED_VARIANT_INPUTS,
-  DEFAULT_MODELS,
-  normalizeClaudeCodeVariant,
-} from '../modelConstants';
-import { claudeCustomModelName, isClaudeCustomModelSegment } from '../claudeCustomModels';
-
-/**
- * Valid Claude Code model suffixes (e.g., -1m for 1M context window)
- */
-const CLAUDE_CODE_VALID_SUFFIXES = ['-1m'] as const;
+import { AIProviderType, AI_PROVIDER_TYPES } from './types';
+import { DEFAULT_MODELS } from '../modelConstants';
 
 export class ModelIdentifier {
   private constructor(
@@ -34,11 +24,9 @@ export class ModelIdentifier {
   /**
    * Provider ids contributed by installed extensions. These are not part of
    * the static AI_PROVIDER_TYPES union but are valid at runtime once an
-   * extension registers them. (`antigravity-gemini-agent` used to be the
-   * example here; it is a built-in provider now and needs no registration.) Populated per-process: main from the AgentProviderRegistry
-   * at extension load, renderer from agent-providers:list at app init. Without
-   * this, tryParse() returns null for an extension model id and provider
-   * derivation falls back to claude-code.
+   * extension registers them. Populated per-process: main from the
+   * AgentProviderRegistry at extension load, renderer from agent-providers:list
+   * at app init. Without this, tryParse() returns null for an extension model id.
    */
   private static EXTENSION_PROVIDERS = new Set<string>();
 
@@ -68,51 +56,9 @@ export class ModelIdentifier {
     return `${this.provider}:${this.model}`;
   }
 
-  /**
-   * The model part only, for passing to provider APIs.
-   * For claude-code, this returns the variant (opus/sonnet/haiku) possibly with suffix.
-   */
+  /** The model part only, for passing to the provider. */
   get modelForProvider(): string {
     return this.model;
-  }
-
-  /**
-   * For Claude Code models, returns the base variant without suffixes (e.g., 'sonnet' from 'sonnet-1m')
-   * For other providers, returns the model as-is.
-   */
-  get baseVariant(): string {
-    if (isClaudeCodeFamily(this.provider)) {
-      if (this.isCustomClaudeModel) return this.model;
-      // Strip known suffixes
-      let variant = this.model.toLowerCase();
-      for (const suffix of CLAUDE_CODE_VALID_SUFFIXES) {
-        if (variant.endsWith(suffix)) {
-          return variant.slice(0, -suffix.length);
-        }
-      }
-      return variant;
-    }
-    return this.model;
-  }
-
-  /**
-   * For Claude Code models, returns true if this is a variant with extended context (e.g., -1m)
-   */
-  get isExtendedContext(): boolean {
-    if (!isClaudeCodeFamily(this.provider) || this.isCustomClaudeModel) {
-      return false;
-    }
-    return this.model.toLowerCase().endsWith('-1m');
-  }
-
-  /** True for a user-defined gateway model (`claude-code:custom/<name>`). */
-  get isCustomClaudeModel(): boolean {
-    return isClaudeCodeFamily(this.provider) && isClaudeCustomModelSegment(this.model);
-  }
-
-  /** The gateway model name to send verbatim (`Fast`), or null for built-ins. */
-  get customClaudeModel(): string | null {
-    return isClaudeCodeFamily(this.provider) ? claudeCustomModelName(this.model) : null;
   }
 
   /**
@@ -171,43 +117,6 @@ export class ModelIdentifier {
       return new ModelIdentifier(provider, model);
     }
 
-    // Validate model for provider
-    if (isClaudeCodeFamily(provider)) {
-      // User-defined gateway models (`custom/<name>`) bypass variant validation
-      // and keep their case; see claudeCustomModels.ts.
-      if (isClaudeCustomModelSegment(model)) {
-        return new ModelIdentifier(provider, model);
-      }
-
-      const normalizedModel = model.toLowerCase();
-
-      // Strip known suffixes to get base variant
-      let baseVariant = normalizedModel;
-      let suffix = '';
-      for (const validSuffix of CLAUDE_CODE_VALID_SUFFIXES) {
-        if (normalizedModel.endsWith(validSuffix)) {
-          baseVariant = normalizedModel.slice(0, -validSuffix.length);
-          suffix = validSuffix;
-          break;
-        }
-      }
-
-      const normalizedVariant = normalizeClaudeCodeVariant(baseVariant);
-      if (!normalizedVariant) {
-        throw new Error(
-          `Invalid Claude Code variant: ${model}. Must be one of: ${CLAUDE_CODE_ACCEPTED_VARIANT_INPUTS.join(', ')} (optionally with -1m suffix)`
-        );
-      }
-
-      // Normalize to lowercase for consistency
-      return new ModelIdentifier(provider, normalizedVariant + suffix);
-    }
-
-    if (provider === 'openai-codex') {
-      // Codex accepts raw model IDs (e.g., gpt-5) and provider-prefixed IDs.
-      return new ModelIdentifier(provider, model || 'default');
-    }
-
     if (!model) {
       throw new Error(`Model is required for provider: ${provider}`);
     }
@@ -216,18 +125,11 @@ export class ModelIdentifier {
   }
 
   /**
-   * Check if this model identifier represents a Claude Code provider.
-   */
-  isClaudeCode(): boolean {
-    return this.provider === 'claude-code';
-  }
-
-  /**
    * Check if this model identifier represents an agent provider
    * (providers that support MCP and file system tools).
    */
   isAgentProvider(): boolean {
-    return this.provider === 'claude-code' || this.provider === 'openai-codex';
+    return this.provider === 'alran-code';
   }
 
   /**

@@ -125,9 +125,7 @@ export {
   normalizeClaudeCodeVariant,
   resolveClaudeCodeParentContextWindow,
 } from './ai/modelConstants';
-export { slimClaudeCodeChunkForStorage } from './ai/server/providers/claudeCode/toolChunkUtils';
 export {
-  capClaudeCodeChunkForStorage,
   capToolResultContent,
   capToolResultText,
   STORAGE_TOOL_RESULT_BUDGET_BYTES,

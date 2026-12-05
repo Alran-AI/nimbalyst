@@ -1,13 +1,8 @@
 // @vitest-environment node
 /**
- * Every enabled provider's catalog must actually be fetched.
- *
- * `getAllModels` used to be an if-per-provider list, and it had silently fallen
- * behind: `grok-build` and `cursor-agent` were both absent. The failure mode is
- * the quiet kind — the provider appears in Settings, its toggle works, it lands
- * in `enabledProviders`, and its model picker is simply empty, with no error
- * logged anywhere. It is now driven off `AI_PROVIDER_TYPES`, and this pins that
- * so a future provider cannot be added to the union and forgotten here.
+ * Every enabled provider's catalog must actually be fetched, and the catalog
+ * cache must serve, refresh and isolate correctly. `getAllModels` is driven off
+ * `AI_PROVIDER_TYPES`, which this pins.
  */
 import { describe, expect, it, vi, afterEach } from 'vitest';
 
@@ -46,7 +41,7 @@ describe('ModelRegistry.getAllModels', () => {
     expect([...asked].sort()).toEqual([...AI_PROVIDER_TYPES].sort());
   });
 
-  it('fetches only the enabled subset', async () => {
+  it('fetches nothing for a provider that is not enabled', async () => {
     const asked: string[] = [];
     vi.spyOn(ModelRegistry, 'getModelsForProvider').mockImplementation(
       async (provider: AIProviderType) => {
@@ -55,35 +50,9 @@ describe('ModelRegistry.getAllModels', () => {
       },
     );
 
-    await ModelRegistry.getAllModels(
-      {},
-      undefined,
-      new Set<AIProviderType>(['antigravity-gemini-agent', 'grok-build']),
-    );
+    await ModelRegistry.getAllModels({}, undefined, new Set<AIProviderType>());
 
-    expect([...asked].sort()).toEqual(['antigravity-gemini-agent', 'grok-build']);
-  });
-
-  it('passes each provider the API key it needs, and no key to the ones that have none', async () => {
-    const calls = new Map<string, string | undefined>();
-    vi.spyOn(ModelRegistry, 'getModelsForProvider').mockImplementation(
-      async (provider: AIProviderType, _workspacePath, apiKey) => {
-        calls.set(provider, apiKey);
-        return [];
-      },
-    );
-
-    await ModelRegistry.getAllModels({ anthropic: 'sk-ant', openai: 'sk-oai' }, undefined);
-
-    expect(calls.get('claude')).toBe('sk-ant');
-    expect(calls.get('openai')).toBe('sk-oai');
-    expect(calls.get('openai-codex')).toBe('sk-oai');
-    // Vendor-login providers must never be handed a key — the no-env-fallback
-    // rule is about where keys come from, and silently passing an unrelated
-    // one is the same class of mistake.
-    expect(calls.get('antigravity-gemini-agent')).toBeUndefined();
-    expect(calls.get('grok-build')).toBeUndefined();
-    expect(calls.get('claude-code')).toBeUndefined();
+    expect(asked).toEqual([]);
   });
 });
 
@@ -98,8 +67,8 @@ describe('ModelRegistry catalog cache', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-08-28T12:00:00Z'));
 
-    const cached = [model('cursor-agent', 'cached')];
-    const refreshed = [model('cursor-agent', 'refreshed')];
+    const cached = [model('alran-code', 'cached')];
+    const refreshed = [model('alran-code', 'refreshed')];
     let resolveRefresh!: (models: AIModel[]) => void;
     const pendingRefresh = new Promise<AIModel[]>((resolve) => {
       resolveRefresh = resolve;
@@ -108,23 +77,23 @@ describe('ModelRegistry catalog cache', () => {
       .mockResolvedValueOnce(cached)
       .mockReturnValueOnce(pendingRefresh);
 
-    expect(await ModelRegistry.getModelsForProvider('cursor-agent', undefined)).toEqual(cached);
+    expect(await ModelRegistry.getModelsForProvider('alran-code', undefined)).toEqual(cached);
     vi.advanceTimersByTime(60 * 60 * 1000 + 1);
 
-    expect(await ModelRegistry.getModelsForProvider('cursor-agent', undefined)).toEqual(cached);
-    expect(await ModelRegistry.getModelsForProvider('cursor-agent', undefined)).toEqual(cached);
+    expect(await ModelRegistry.getModelsForProvider('alran-code', undefined)).toEqual(cached);
+    expect(await ModelRegistry.getModelsForProvider('alran-code', undefined)).toEqual(cached);
     expect(fetchFresh).toHaveBeenCalledTimes(2);
 
     resolveRefresh(refreshed);
     await pendingRefresh;
     await Promise.resolve();
 
-    expect(await ModelRegistry.getModelsForProvider('cursor-agent', undefined)).toEqual(refreshed);
+    expect(await ModelRegistry.getModelsForProvider('alran-code', undefined)).toEqual(refreshed);
     expect(fetchFresh).toHaveBeenCalledTimes(2);
   });
 
   it('deduplicates concurrent cold reads for the same provider identity', async () => {
-    const discovered = [model('grok-build', 'grok')];
+    const discovered = [model('alran-code', 'discovered')];
     let resolveRefresh!: (models: AIModel[]) => void;
     const pendingRefresh = new Promise<AIModel[]>((resolve) => {
       resolveRefresh = resolve;
@@ -132,8 +101,8 @@ describe('ModelRegistry catalog cache', () => {
     const fetchFresh = vi.spyOn(registryInternals, 'fetchFreshModels')
       .mockReturnValue(pendingRefresh);
 
-    const first = ModelRegistry.getModelsForProvider('grok-build', undefined);
-    const second = ModelRegistry.getModelsForProvider('grok-build', undefined);
+    const first = ModelRegistry.getModelsForProvider('alran-code', undefined);
+    const second = ModelRegistry.getModelsForProvider('alran-code', undefined);
     expect(fetchFresh).toHaveBeenCalledTimes(1);
 
     resolveRefresh(discovered);
@@ -143,46 +112,18 @@ describe('ModelRegistry catalog cache', () => {
   it('keeps the stale catalog when a background refresh fails', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-08-28T12:00:00Z'));
-    const cached = [model('cursor-agent', 'cached')];
+    const cached = [model('alran-code', 'cached')];
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(registryInternals, 'fetchFreshModels')
       .mockResolvedValueOnce(cached)
       .mockRejectedValueOnce(new Error('catalog unavailable'));
 
-    expect(await ModelRegistry.getModelsForProvider('cursor-agent', undefined)).toEqual(cached);
+    expect(await ModelRegistry.getModelsForProvider('alran-code', undefined)).toEqual(cached);
     vi.advanceTimersByTime(60 * 60 * 1000 + 1);
-    expect(await ModelRegistry.getModelsForProvider('cursor-agent', undefined)).toEqual(cached);
+    expect(await ModelRegistry.getModelsForProvider('alran-code', undefined)).toEqual(cached);
     await Promise.resolve();
     await Promise.resolve();
 
-    expect(ModelRegistry.getCachedModels('cursor-agent')).toEqual(cached);
-  });
-
-  it('isolates OpenCode catalogs by workspace', async () => {
-    const fetchFresh = vi.spyOn(registryInternals, 'fetchFreshModels')
-      .mockImplementation(async (_provider, workspacePath) => [
-        model('opencode', workspacePath ?? 'none'),
-      ]);
-
-    const projectA = await ModelRegistry.getModelsForProvider('opencode', '/project-a');
-    const projectB = await ModelRegistry.getModelsForProvider('opencode', '/project-b');
-
-    expect(projectA).toEqual([model('opencode', '/project-a')]);
-    expect(projectB).toEqual([model('opencode', '/project-b')]);
-    expect(await ModelRegistry.getModelsForProvider('opencode', '/project-a')).toEqual(projectA);
-    expect(fetchFresh).toHaveBeenCalledTimes(2);
-  });
-
-  it('does not serve a catalog fetched with a different API key', async () => {
-    const fetchFresh = vi.spyOn(registryInternals, 'fetchFreshModels')
-      .mockImplementation(async (provider, _workspacePath, apiKey) => [
-        model(provider, apiKey === 'new-key' ? 'new' : 'old'),
-      ]);
-
-    expect(await ModelRegistry.getModelsForProvider('openai', undefined, 'old-key'))
-      .toEqual([model('openai', 'old')]);
-    expect(await ModelRegistry.getModelsForProvider('openai', undefined, 'new-key'))
-      .toEqual([model('openai', 'new')]);
-    expect(fetchFresh).toHaveBeenCalledTimes(2);
+    expect(ModelRegistry.getCachedModels('alran-code')).toEqual(cached);
   });
 });

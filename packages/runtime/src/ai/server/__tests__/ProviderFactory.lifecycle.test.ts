@@ -59,8 +59,8 @@ describe('ProviderFactory lifecycle cleanup', () => {
 
   it('is an idempotent no-op when a typed provider is not cached', () => {
     expect(() => {
-      ProviderFactory.destroyProvider('missing-session', 'openai-codex');
-      ProviderFactory.destroyProvider('missing-session', 'openai-codex');
+      ProviderFactory.destroyProvider('missing-session', 'alran-code');
+      ProviderFactory.destroyProvider('missing-session', 'alran-code');
     }).not.toThrow();
     expect(providerMap().size).toBe(0);
   });

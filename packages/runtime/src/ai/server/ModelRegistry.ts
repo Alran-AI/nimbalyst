@@ -8,7 +8,6 @@ import {
   AI_PROVIDER_TYPES,
   ModelIdentifier,
   assertExhaustiveProvider,
-  isClaudeCodeFamily,
 } from './types';
 
 interface ModelCatalogCacheEntry {
@@ -24,37 +23,18 @@ interface ModelCatalogRefresh {
 }
 
 /**
- * Which `apiKeys` entry (if any) a provider's catalog fetch needs.
- *
- * `null` means the provider authenticates through its own CLI or vendor app
- * login and Alran holds no key for it — which is most agent providers, and
- * is deliberate: reading a key from anywhere but explicit settings is the
- * standing no-env-fallback rule.
- *
- * Exhaustive on purpose. This table is what makes `getAllModels` total.
+ * Which `apiKeys` entry (if any) a provider's catalog fetch needs. `null` means
+ * the provider authenticates through its own login and Alran holds no key.
+ * Exhaustive on purpose: this table is what makes `getAllModels` total.
  */
 const PROVIDER_API_KEY_SOURCE: Readonly<Record<AIProviderType, string | null>> = Object.freeze({
-  claude: 'anthropic',
-  openai: 'openai',
-  'openai-codex': 'openai',
-  'openai-codex-acp': 'openai',
-
-  // Its base URL travels separately, as the fourth argument.
-  lmstudio: null,
-
-  'claude-code': null,
-  'claude-code-cli': null,
-  opencode: null,
-  'copilot-cli': null,
-  'grok-build': null,
-  'cursor-agent': null,
-  'antigravity-gemini-agent': null,
+  'alran-code': null,
 });
 
 export class ModelRegistry {
   /** Latest successful catalog by provider, for synchronous display-name reads. */
   private static cachedModels: Map<AIProviderType, AIModel[]> = new Map();
-  /** Request-scoped catalogs. OpenCode varies by workspace; LM Studio by URL. */
+  /** Request-scoped catalogs. */
   private static catalogCache: Map<string, ModelCatalogCacheEntry> = new Map();
   private static inFlightRefreshes: Map<string, ModelCatalogRefresh> = new Map();
   private static latestRequestIds: Map<string, number> = new Map();
@@ -64,11 +44,8 @@ export class ModelRegistry {
   /**
    * Get models for a specific provider (with caching).
    *
-   * `workspacePath` is required but accepts `undefined`: OpenCode resolves its
-   * provider set from project config, so omitting the workspace silently
-   * downgrades that lane to hardcoded presets. Making it a required positional
-   * turns "I forgot" into a compile error and leaves "I genuinely have no
-   * project here" as something a caller has to write down (#1382).
+   * `workspacePath` is required but accepts `undefined`, so a caller has to
+   * write down that it has no project here (#1382).
    */
   static async getModelsForProvider(
     provider: AIProviderType,
@@ -78,10 +55,7 @@ export class ModelRegistry {
   ): Promise<AIModel[]> {
     const cacheScope = this.getCacheScope(provider, workspacePath, baseUrl);
     const cached = this.catalogCache.get(cacheScope);
-    // Claude catalogs are a static list plus the user's Claude settings
-    // `modelPicker`; re-reading those small files on every request is what lets
-    // an edit show up without a restart or a file watcher.
-    const cacheMatchesRequest = cached?.apiKey === apiKey && !isClaudeCodeFamily(provider);
+    const cacheMatchesRequest = cached?.apiKey === apiKey;
 
     if (cached && cacheMatchesRequest) {
       if (Date.now() - cached.refreshedAt >= this.CACHE_DURATION) {
@@ -172,42 +146,10 @@ export class ModelRegistry {
     }
 
     switch (provider) {
-      case 'claude':
-        const { ClaudeProvider } = await import('./providers/ClaudeProvider');
-        return this.filterLatestClaudeModels(ClaudeProvider.getModels());
-      case 'claude-code':
-        const { ClaudeCodeProvider } = await import('./providers/ClaudeCodeProvider');
-        return ClaudeCodeProvider.getModels(workspacePath);
-      case 'claude-code-cli':
-        const { ClaudeCodeCliProvider } = await import('./providers/ClaudeCodeCliProvider');
-        return ClaudeCodeCliProvider.getModels(workspacePath);
-      case 'openai':
-        const { OpenAIProvider } = await import('./providers/OpenAIProvider');
-        return OpenAIProvider.getModels(apiKey);
-      case 'openai-codex':
-        const { OpenAICodexProvider } = await import('./providers/OpenAICodexProvider');
-        return OpenAICodexProvider.getModels(apiKey);
-      case 'openai-codex-acp':
-        const { OpenAICodexACPProvider } = await import('./providers/OpenAICodexACPProvider');
-        return OpenAICodexACPProvider.getModels(apiKey);
-      case 'opencode':
-        const { OpenCodeProvider } = await import('./providers/OpenCodeProvider');
-        return OpenCodeProvider.getModels(workspacePath);
-      case 'lmstudio':
-        const { LMStudioProvider } = await import('./providers/LMStudioProvider');
-        return LMStudioProvider.getModels(baseUrl || 'http://127.0.0.1:1234');
-      case 'copilot-cli':
-        const { CopilotCLIProvider } = await import('./providers/CopilotCLIProvider');
-        return CopilotCLIProvider.getModels();
-      case 'grok-build':
-        const { GrokBuildProvider } = await import('./providers/GrokBuildProvider');
-        return GrokBuildProvider.getModels();
-      case 'cursor-agent':
-        const { CursorAgentProvider } = await import('./providers/CursorAgentProvider');
-        return CursorAgentProvider.getModels();
-      case 'antigravity-gemini-agent':
-        const { GeminiAntigravityProvider } = await import('./providers/GeminiAntigravityProvider');
-        return GeminiAntigravityProvider.getModels();
+      case 'alran-code': {
+        const { AlranCodeProvider } = await import('./providers/AlranCodeProvider');
+        return AlranCodeProvider.getModels();
+      }
       default:
         return assertExhaustiveProvider(provider);
     }
@@ -218,13 +160,6 @@ export class ModelRegistry {
     workspacePath: string | undefined,
     baseUrl: string | undefined,
   ): string {
-    // Claude providers read project/local `.claude/settings*.json` for custom models.
-    if (provider === 'opencode' || isClaudeCodeFamily(provider)) {
-      return JSON.stringify([provider, workspacePath ?? null]);
-    }
-    if (provider === 'lmstudio') {
-      return JSON.stringify([provider, baseUrl ?? 'http://127.0.0.1:1234']);
-    }
     return JSON.stringify([provider]);
   }
 
@@ -243,13 +178,8 @@ export class ModelRegistry {
   ): Promise<AIModel[]> {
     const allModels: AIModel[] = [];
 
-    // Iterating AI_PROVIDER_TYPES against an exhaustive key table, rather than
-    // an if-per-provider list, because the list silently omitted providers.
-    // `grok-build` and `cursor-agent` were both missing: enabling either put it
-    // in Settings and in `enabledProviders` while its catalog was never
-    // fetched, so its models never reached the picker and nothing anywhere
-    // reported a problem. `Record<AIProviderType, ...>` makes the next addition
-    // a compile error instead.
+    // Iterating AI_PROVIDER_TYPES against an exhaustive key table makes a
+    // provider without a catalog source a compile error.
     const promises = AI_PROVIDER_TYPES
       .filter((provider) => !enabledProviders || enabledProviders.has(provider))
       .map((provider) => {
@@ -258,7 +188,7 @@ export class ModelRegistry {
           provider,
           workspacePath,
           key ? apiKeys[key] : undefined,
-          provider === 'lmstudio' ? apiKeys['lmstudio_url'] : undefined,
+          undefined,
         );
       });
 
@@ -283,44 +213,12 @@ export class ModelRegistry {
       return '';
     }
     switch (provider) {
-      case 'claude':
-        const { ClaudeProvider } = await import('./providers/ClaudeProvider');
-        return ClaudeProvider.getDefaultModel();
-      case 'openai':
-        const { OpenAIProvider } = await import('./providers/OpenAIProvider');
-        return OpenAIProvider.getDefaultModel();
-      case 'claude-code':
-        const { ClaudeCodeProvider } = await import('./providers/ClaudeCodeProvider');
-        return ClaudeCodeProvider.getDefaultModel();
-      case 'claude-code-cli':
-        const { ClaudeCodeCliProvider } = await import('./providers/ClaudeCodeCliProvider');
-        return ClaudeCodeCliProvider.getDefaultModel();
-      case 'openai-codex':
-        const { OpenAICodexProvider } = await import('./providers/OpenAICodexProvider');
-        return OpenAICodexProvider.getDefaultModel();
-      case 'openai-codex-acp':
-        const { OpenAICodexACPProvider } = await import('./providers/OpenAICodexACPProvider');
-        return OpenAICodexACPProvider.getDefaultModel();
-      case 'opencode':
-        const { OpenCodeProvider: OCP } = await import('./providers/OpenCodeProvider');
-        return OCP.DEFAULT_MODEL;
-      case 'lmstudio':
-        const { LMStudioProvider } = await import('./providers/LMStudioProvider');
-        return LMStudioProvider.getDefaultModel();
-      case 'copilot-cli':
-        const { CopilotCLIProvider: CLP } = await import('./providers/CopilotCLIProvider');
-        return CLP.getDefaultModel();
-      case 'grok-build':
-        const { GrokBuildProvider: GBP } = await import('./providers/GrokBuildProvider');
-        return GBP.getDefaultModel();
-      case 'cursor-agent':
-        const { CursorAgentProvider: CAP } = await import('./providers/CursorAgentProvider');
-        return CAP.getDefaultModel();
-      case 'antigravity-gemini-agent':
-        const { GeminiAntigravityProvider: GAP } = await import('./providers/GeminiAntigravityProvider');
-        return GAP.getDefaultModel();
+      case 'alran-code': {
+        const { AlranCodeProvider } = await import('./providers/AlranCodeProvider');
+        return AlranCodeProvider.getDefaultModel();
+      }
       default:
-        assertExhaustiveProvider(provider);
+        return assertExhaustiveProvider(provider);
     }
   }
 
@@ -378,48 +276,5 @@ export class ModelRegistry {
     } catch {
       return undefined;
     }
-  }
-
-  private static filterLatestClaudeModels(models: AIModel[]): AIModel[] {
-    const latestByVariant = new Map<string, { model: AIModel; releaseDate: number }>();
-    let parseFailed = false;
-
-    for (const model of models) {
-      const metadata = this.extractClaudeModelMetadata(model);
-      if (!metadata) {
-        parseFailed = true;
-        break;
-      }
-
-      const existing = latestByVariant.get(metadata.variant);
-      if (!existing || metadata.releaseDate > existing.releaseDate) {
-        latestByVariant.set(metadata.variant, { model, releaseDate: metadata.releaseDate });
-      }
-    }
-
-    if (parseFailed) {
-      console.warn('[ModelRegistry] Failed to parse Claude model metadata - returning full list');
-      return models;
-    }
-
-    return Array.from(latestByVariant.values()).map(entry => entry.model);
-  }
-
-  private static extractClaudeModelMetadata(model: AIModel): { variant: string; releaseDate: number } | null {
-    // Extract the model part using ModelIdentifier
-    const parsed = ModelIdentifier.tryParse(model.id);
-    const idPart = parsed ? parsed.model : model.id;
-    const normalized = idPart.toLowerCase();
-    const variantMatch = normalized.match(/(opus|sonnet|haiku)/);
-    const dateMatch = normalized.match(/(\d{8})$/);
-
-    if (!variantMatch || !dateMatch) {
-      return null;
-    }
-
-    return {
-      variant: variantMatch[1],
-      releaseDate: Number.parseInt(dateMatch[1], 10)
-    };
   }
 }

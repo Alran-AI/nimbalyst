@@ -3,18 +3,7 @@
  */
 
 import { AIProvider } from './AIProvider';
-import { ClaudeProvider } from './providers/ClaudeProvider';
-import { ClaudeCodeProvider } from './providers/ClaudeCodeProvider';
-import { ClaudeCodeCliProvider } from './providers/ClaudeCodeCliProvider';
-import { OpenAIProvider } from './providers/OpenAIProvider';
-import { OpenAICodexProvider } from './providers/OpenAICodexProvider';
-import { OpenAICodexACPProvider } from './providers/OpenAICodexACPProvider';
-import { LMStudioProvider } from './providers/LMStudioProvider';
-import { OpenCodeProvider } from './providers/OpenCodeProvider';
-import { CopilotCLIProvider } from './providers/CopilotCLIProvider';
-import { GrokBuildProvider } from './providers/GrokBuildProvider';
-import { CursorAgentProvider } from './providers/CursorAgentProvider';
-import { GeminiAntigravityProvider } from './providers/GeminiAntigravityProvider';
+import { AlranCodeProvider } from './providers/AlranCodeProvider';
 import { ExtensionAgentProvider } from './providers/ExtensionAgentProvider';
 import { ProviderConfig, AIProviderType, assertExhaustiveProvider } from './types';
 
@@ -32,12 +21,6 @@ export class ProviderFactory {
   ): AIProvider | null {
     const key = `${type}-${sessionId}`;
     const provider = this.providers.get(key) || null;
-    // console.log(`[ProviderFactory] getProvider(${key}): ${provider ? 'found' : 'not found'}, map size: ${this.providers.size}`);
-    // if (provider && type === 'claude-code') {
-    //   const instanceId = (provider as any)._instanceId;
-    //   const hasAbortController = !!(provider as any).abortController;
-    //   console.log(`[ProviderFactory] claude-code provider state: instanceId=${instanceId}, hasAbortController=${hasAbortController}`);
-    // }
     return provider;
   }
   
@@ -49,50 +32,14 @@ export class ProviderFactory {
     type: AIProviderType,
     sessionId: string
   ): AIProvider {
-    const startTime = Date.now();
     const key = `${type}-${sessionId}`;
     // console.log(`[ProviderFactory] Creating new ${type} provider for session ${sessionId}`);
 
     // Create new provider based on type
     let provider: AIProvider;
     switch (type) {
-      case 'claude':
-        provider = new ClaudeProvider();
-        break;
-      case 'claude-code':
-        // Use SDK version with dynamic loading
-        provider = new ClaudeCodeProvider();
-        break;
-      case 'claude-code-cli':
-        // Genuine `claude` CLI on the user's subscription (no API metering).
-        provider = new ClaudeCodeCliProvider();
-        break;
-      case 'openai':
-        provider = new OpenAIProvider();
-        break;
-      case 'openai-codex':
-        provider = new OpenAICodexProvider();
-        break;
-      case 'openai-codex-acp':
-        provider = new OpenAICodexACPProvider();
-        break;
-      case 'opencode':
-        provider = new OpenCodeProvider();
-        break;
-      case 'lmstudio':
-        provider = new LMStudioProvider();
-        break;
-      case 'copilot-cli':
-        provider = new CopilotCLIProvider();
-        break;
-      case 'grok-build':
-        provider = new GrokBuildProvider();
-        break;
-      case 'cursor-agent':
-        provider = new CursorAgentProvider();
-        break;
-      case 'antigravity-gemini-agent':
-        provider = new GeminiAntigravityProvider();
+      case 'alran-code':
+        provider = new AlranCodeProvider();
         break;
       default:
         assertExhaustiveProvider(type);
@@ -101,7 +48,6 @@ export class ProviderFactory {
     // Cache the provider
     this.providers.set(key, provider);
     this.providerOwners.set(key, sessionId);
-    // console.log(`[ProviderFactory] Created ${type} provider in ${Date.now() - startTime}ms`);
 
     return provider;
   }

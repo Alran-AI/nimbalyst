@@ -26,40 +26,24 @@ describe('providerFileTracking', () => {
     expect(attributionModeForFileChangeFidelity('none')).toBe('fuzzy');
   });
 
-  it('moves Claude Code Bash onto hook windows only when the host has a shell tracker', () => {
-    expect(attributionModeForProvider('claude-code', 'tool-args', true)).toBe('shell-window');
-    expect(attributionModeForProvider('claude-code', 'tool-args', false)).toBe('fuzzy');
-    // The PTY-driven CLI reports no tool calls, so it has no hooks to bracket commands.
-    expect(attributionModeForProvider('claude-code-cli', 'none', true)).toBe('fuzzy');
-    expect(attributionModeForProvider('opencode', 'tool-args', true)).toBe('fuzzy');
-    expect(attributionModeForProvider('openai-codex', 'structured', true)).toBe('disabled');
+  it('keeps the workspace watcher on for Alran Code, whose deletes and moves run inside bash', () => {
+    expect(fileChangeFidelityForProviderType('alran-code')).toBe('tool-args');
+    expect(attributionModeForProvider('alran-code', 'tool-args', true)).toBe('fuzzy');
   });
 
-  it('keeps per-provider edit vocabularies from cross-talking', () => {
-    // `create` is OpenCode's; `ApplyPatch` is Codex ACP's. Before this table
-    // existed the two lists were separate consts joined by an `||`, so a name
-    // added to one could not leak — that property has to survive the merge.
-    expect(isProviderEditTool('opencode', 'create')).toBe(true);
-    expect(isProviderEditTool('openai-codex-acp', 'create')).toBe(false);
-    expect(isProviderEditTool('openai-codex-acp', 'ApplyPatch')).toBe(true);
-    expect(isProviderEditTool('opencode', 'ApplyPatch')).toBe(false);
+  it('snapshots before Alran Code\'s write and edit tools, named as the host announces them', () => {
+    expect(isProviderEditTool('alran-code', 'Write')).toBe(true);
+    expect(isProviderEditTool('alran-code', 'Edit')).toBe(true);
+    expect(isProviderEditTool('alran-code', 'Bash')).toBe(false);
+    // The native names never reach this check: the mapper renames them first.
+    expect(isProviderEditTool('alran-code', 'write')).toBe(false);
   });
 
   it('fails closed for providers and tools it does not know', () => {
-    expect(isProviderEditTool('some-extension-agent', 'write')).toBe(false);
-    expect(isProviderEditTool(null, 'write')).toBe(false);
-    expect(isProviderEditTool('opencode', undefined)).toBe(false);
+    expect(isProviderEditTool('some-extension-agent', 'Write')).toBe(false);
+    expect(isProviderEditTool(null, 'Write')).toBe(false);
+    expect(isProviderEditTool('alran-code', undefined)).toBe(false);
     expect(fileChangeFidelityForProviderType('some-extension-agent')).toBe('none');
     expect(fileChangeFidelityForProviderType(null)).toBe('none');
-  });
-
-  it('grants structured fidelity only where an authoritative change item exists', () => {
-    // Guards the regression this refactor was for: `'disabled'` attribution is
-    // earned by reporting real change data, and every ACP-transport provider
-    // is stuck below that bar.
-    const structured = AI_PROVIDER_TYPES.filter(
-      (p) => BUILTIN_FILE_CHANGE_FIDELITY[p] === 'structured',
-    );
-    expect(structured).toEqual(['openai-codex', 'cursor-agent']);
   });
 });

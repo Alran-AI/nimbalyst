@@ -18,14 +18,7 @@
 import { TranscriptWriter } from './TranscriptWriter';
 import { InMemoryTranscriptEventStore } from './InMemoryTranscriptEventStore';
 import type { ITranscriptEventStore, TranscriptEvent } from './types';
-import { ClaudeCodeRawParser } from './parsers/ClaudeCodeRawParser';
-import { CodexRawParser } from './parsers/CodexRawParser';
-import { CodexRawParserDispatcher } from './parsers/CodexRawParserDispatcher';
-import { CodexACPRawParser } from './parsers/CodexACPRawParser';
-import { CopilotRawParser } from './parsers/CopilotRawParser';
-import { OpenCodeRawParser } from './parsers/OpenCodeRawParser';
-import { HeadlessAgentRawParser } from './parsers/HeadlessAgentRawParser';
-import { GeminiAntigravityRawParser } from './parsers/GeminiAntigravityRawParser';
+import { AlranCodeRawParser } from './parsers/AlranCodeRawParser';
 import { VoiceRawParser } from './parsers/VoiceRawParser';
 import type {
   IRawMessageParser,
@@ -137,7 +130,6 @@ export class TranscriptTransformer {
    * batches so a progress update arriving in a later batch than its empty
    * sibling thinking block is still recognized (#1801).
    */
-  private lastThinkingMessageIds = new Map<string, string>();
 
   constructor(
     private rawStore: IRawMessageStore,
@@ -274,14 +266,6 @@ export class TranscriptTransformer {
     const writer = new TranscriptWriter(this.transcriptStore, provider);
     const parser = this.createParser(provider);
 
-    // Incremental processing always resumes from a prior watermark, so
-    // suppress result chunk text to prevent duplicating assistant text
-    // that was processed in a previous batch.
-    if (afterId > 0 && parser instanceof ClaudeCodeRawParser) {
-      parser.setSuppressResultChunkText(true);
-      parser.setLastThinkingMessageId(this.lastThinkingMessageIds.get(sessionId));
-    }
-
     const startSequence = await this.transcriptStore.getNextSequence(sessionId);
     writer.seedSequence(startSequence);
 
@@ -339,8 +323,7 @@ export class TranscriptTransformer {
         }
         lastRawMessageId = msg.id;
       }
-      this.rememberLastThinkingMessageId(sessionId, parser);
-
+  
       // Advance the watermark per page: this page's events are already
       // written, so a failed read of the next page must not replay them.
       await this.metadataStore.updateTransformStatus(sessionId, {
@@ -543,33 +526,13 @@ export class TranscriptTransformer {
   // ---------------------------------------------------------------------------
 
   private createParser(provider: string): IRawMessageParser {
-    if (provider === 'copilot-cli') {
-      return new CopilotRawParser();
-    }
-    if (provider === 'openai-codex') {
-      // Dispatches per-message between the SDK parser (legacy default) and
-      // the app-server parser based on `metadata.transport`. Old sessions
-      // with no transport tag stay on the SDK parser; new app-server sessions
-      // route to the new parser. No CURRENT_VERSION bump required.
-      return new CodexRawParserDispatcher();
-    }
-    if (provider === 'openai-codex-acp') {
-      return new CodexACPRawParser();
-    }
-    if (provider === 'opencode') {
-      return new OpenCodeRawParser();
-    }
-    if (provider === 'grok-build' || provider === 'cursor-agent') {
-      return new HeadlessAgentRawParser(provider);
-    }
-    if (provider === 'antigravity-gemini-agent') {
-      return new GeminiAntigravityRawParser();
-    }
-
     if (provider === 'openai-realtime') {
       return new VoiceRawParser();
     }
-    return new ClaudeCodeRawParser();
+    // Alran Code is the only agent. Rows from any other source (none are
+    // written any more) fall through to the same parser, which renders plain
+    // text rows and ignores frames it does not know.
+    return new AlranCodeRawParser();
   }
 
   // ---------------------------------------------------------------------------
@@ -593,16 +556,6 @@ export class TranscriptTransformer {
     // Suppress per-event notifications when staging — `transformFromBeginning`
     // refires onEventWritten with real persisted ids after the flush.
     const suppressNotify = writeStore != null;
-
-    // When resuming from a prior batch, suppress result chunk text emission.
-    // The result chunk always echoes the assistant text. If the assistant chunk
-    // was processed in a prior batch, this fresh parser instance doesn't know
-    // and would emit a duplicate assistant_message. Only slash-command-only
-    // turns need result text, and those are always in the first batch.
-    if (isResume && parser instanceof ClaudeCodeRawParser) {
-      parser.setSuppressResultChunkText(true);
-      parser.setLastThinkingMessageId(this.lastThinkingMessageIds.get(sessionId));
-    }
 
     const startSequence = await targetStore.getNextSequence(sessionId);
     writer.seedSequence(startSequence);
@@ -649,16 +602,8 @@ export class TranscriptTransformer {
       }
       onPageTransformed?.(lastRawMessageId);
     }
-    this.rememberLastThinkingMessageId(sessionId, parser);
 
     return { lastRawMessageId, eventsWritten };
-  }
-
-  private rememberLastThinkingMessageId(sessionId: string, parser: IRawMessageParser): void {
-    if (!(parser instanceof ClaudeCodeRawParser)) return;
-    const messageId = parser.getLastThinkingMessageId();
-    if (messageId) this.lastThinkingMessageIds.set(sessionId, messageId);
-    else this.lastThinkingMessageIds.delete(sessionId);
   }
 
   // ---------------------------------------------------------------------------

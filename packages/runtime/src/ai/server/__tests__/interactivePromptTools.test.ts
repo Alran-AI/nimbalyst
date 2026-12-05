@@ -12,7 +12,6 @@ import {
   isInteractiveWidgetTool,
   partitionUnansweredQuestions,
 } from '../interactivePromptTools';
-import { applyToolResultToToolCall } from '../providers/claudeCode/toolChunkUtils';
 
 const MCP_ACK =
   'MCP tool "alran - AskUserQuestion (MCP)" is still running after 120s. '
@@ -36,37 +35,6 @@ describe('isBackgroundedToolAck', () => {
     expect(isBackgroundedToolAck(JSON.stringify({ cancelled: true }))).toBe(false);
     expect(isBackgroundedToolAck('')).toBe(false);
     expect(isBackgroundedToolAck(undefined)).toBe(false);
-  });
-});
-
-describe('applyToolResultToToolCall', () => {
-  it('leaves an interactive prompt pending on a background acknowledgement', () => {
-    const toolCall: any = { name: 'mcp__alran__AskUserQuestion', arguments: { questions: [] } };
-
-    const { isBackgroundAck } = applyToolResultToToolCall(toolCall, MCP_ACK, false);
-
-    expect(isBackgroundAck).toBe(true);
-    expect(toolCall.result).toBeUndefined();
-  });
-
-  it('still applies the acknowledgement to a non-interactive tool', () => {
-    const toolCall: any = { name: 'mcp__alran-trackers__tracker_list', arguments: {} };
-
-    const { isBackgroundAck } = applyToolResultToToolCall(toolCall, MCP_ACK, false);
-
-    expect(isBackgroundAck).toBeFalsy();
-    expect(toolCall.result).toBe(MCP_ACK);
-  });
-
-  it('applies the real answer once the prompt settles', () => {
-    const toolCall: any = { name: 'mcp__alran__AskUserQuestion', arguments: {} };
-    const answer = JSON.stringify({ answers: { 'Pick one': 'A' } });
-
-    applyToolResultToToolCall(toolCall, MCP_ACK, false);
-    const { isDuplicate } = applyToolResultToToolCall(toolCall, answer, false);
-
-    expect(isDuplicate).toBe(false);
-    expect(toolCall.result).toBe(answer);
   });
 });
 

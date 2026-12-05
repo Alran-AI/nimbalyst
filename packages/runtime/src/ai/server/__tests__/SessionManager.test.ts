@@ -135,13 +135,13 @@ describe('SessionManager (runtime server)', () => {
 
   it('persists inherited worktree, parent and manager together when creating a phone child', async () => {
     const insert = vi.spyOn(store, 'create');
-    const session = await manager.createSession('claude-code', undefined, 'ws', undefined, 'claude-code:opus', 'session', 'agent', 'wt', '/ws/wt', 'ws', 'standard', 'parent', undefined, 'parent');
+    const session = await manager.createSession('alran-code', undefined, 'ws', undefined, 'alran-code:default', 'session', 'agent', 'wt', '/ws/wt', 'ws', 'standard', 'parent', undefined, 'parent');
     expect(insert).toHaveBeenCalledWith(expect.objectContaining({ parentSessionId: 'parent', createdBySessionId: 'parent', worktreeId: 'wt', workspaceId: 'ws' }));
     expect(session).toMatchObject({ parentSessionId: 'parent', createdBySessionId: 'parent', worktreeId: 'wt' });
   });
 
   it('returns persisted tool messages when listing sessions', async () => {
-    const session = await manager.createSession('claude-code', { content: 'text' }, 'ws');
+    const session = await manager.createSession('alran-code', { content: 'text' }, 'ws');
 
     await manager.addMessage({ role: 'user', content: 'hello', timestamp: Date.now() }, session.id);
     await manager.addMessage({
@@ -167,48 +167,28 @@ describe('SessionManager (runtime server)', () => {
     // The transcript store is not under test; the row mapping is.
     vi.spyOn(manager as unknown as { loadCanonicalTranscript: () => Promise<unknown[]> }, 'loadCanonicalTranscript')
       .mockResolvedValue([]);
-    const named = await manager.createSession('openai-codex', { content: 'text' }, 'ws');
+    const named = await manager.createSession('alran-code', { content: 'text' }, 'ws');
     (await store.get(named.id))!.hasBeenNamed = 1 as unknown as boolean;
     expect((await manager.loadSession(named.id, 'ws'))?.hasBeenNamed).toBe(true);
 
-    const unnamed = await manager.createSession('openai-codex', { content: 'text' }, 'ws');
+    const unnamed = await manager.createSession('alran-code', { content: 'text' }, 'ws');
     (await store.get(unnamed.id))!.hasBeenNamed = 0 as unknown as boolean;
     expect((await manager.loadSession(unnamed.id, 'ws'))?.hasBeenNamed).toBe(false);
   });
 
-  it('blocks switching a started Claude Agent session to OpenAI Codex', async () => {
-    const session = await manager.createSession('claude-code', { content: 'text' }, 'ws');
+  it('allows switching Alran Code models after a session has started', async () => {
+    const session = await manager.createSession('alran-code', { content: 'text' }, 'ws');
     await manager.addMessage({ role: 'user', content: 'hello', timestamp: Date.now() }, session.id);
 
     await expect(
-      manager.updateSessionProviderAndModel(session.id, 'openai-codex', 'openai-codex:openai-codex-cli')
-    ).rejects.toThrow('Start a new session instead');
-  });
-
-  it('blocks switching a started Claude Agent session via model-only update', async () => {
-    const session = await manager.createSession('claude-code', { content: 'text' }, 'ws');
-    await manager.addMessage({ role: 'user', content: 'hello', timestamp: Date.now() }, session.id);
-
-    await expect(
-      manager.updateSessionModel(session.id, 'openai-codex:openai-codex-cli')
-    ).rejects.toThrow('Start a new session instead');
-  });
-
-  it('allows switching models within the same provider after a session has started', async () => {
-    const session = await manager.createSession('claude-code', { content: 'text' }, 'ws');
-    await manager.addMessage({ role: 'user', content: 'hello', timestamp: Date.now() }, session.id);
-
-    await expect(
-      manager.updateSessionProviderAndModel(session.id, 'claude-code', 'claude-code:opus')
+      manager.updateSessionProviderAndModel(session.id, 'alran-code', 'alran-code:m:alran:Alran-Werk:v:thinking')
     ).resolves.toBeUndefined();
   });
 
-  it('only blocks started provider switches when an agent provider is involved', () => {
-    expect(shouldBlockStartedSessionProviderSwitch('claude-code', 'openai-codex', true)).toBe(true);
-    expect(shouldBlockStartedSessionProviderSwitch('openai-codex', 'claude-code', true)).toBe(true);
-    expect(shouldBlockStartedSessionProviderSwitch('claude-code', 'claude', true)).toBe(true);
-    expect(shouldBlockStartedSessionProviderSwitch('claude', 'openai', true)).toBe(false);
-    expect(shouldBlockStartedSessionProviderSwitch('claude-code', 'openai-codex', false)).toBe(false);
+  it('blocks moving a started Alran Code session to any other provider', () => {
+    expect(shouldBlockStartedSessionProviderSwitch('alran-code', 'extension-agent', true)).toBe(true);
+    expect(shouldBlockStartedSessionProviderSwitch('alran-code', 'extension-agent', false)).toBe(false);
+    expect(shouldBlockStartedSessionProviderSwitch('alran-code', 'alran-code', true)).toBe(false);
   });
 
 });
@@ -243,7 +223,7 @@ describe('SessionManager.updateProviderSessionData clears', () => {
   });
 
   it('sends an explicit null so the column is actually written', async () => {
-    const session = await manager.createSession('claude-code', { content: 'text' }, 'ws');
+    const session = await manager.createSession('alran-code', { content: 'text' }, 'ws');
     await manager.updateProviderSessionData(session.id, 'claude-session-abc');
 
     await manager.updateProviderSessionData(session.id, undefined);
@@ -253,7 +233,7 @@ describe('SessionManager.updateProviderSessionData clears', () => {
   });
 
   it('leaves no provider session id behind for the next turn to resume', async () => {
-    const session = await manager.createSession('claude-code', { content: 'text' }, 'ws');
+    const session = await manager.createSession('alran-code', { content: 'text' }, 'ws');
     await manager.updateProviderSessionData(session.id, 'claude-session-abc');
 
     await manager.updateProviderSessionData(session.id, undefined);

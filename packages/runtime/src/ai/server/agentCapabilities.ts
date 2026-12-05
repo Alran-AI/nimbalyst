@@ -81,114 +81,19 @@ export const NO_AGENT_CAPABILITIES: AgentCapabilities = Object.freeze({
   contextReporting: 'none',
 });
 
-const TOKEN_COUNT_ONLY_CAPABILITIES: AgentCapabilities = Object.freeze({
-  slashCommands: false,
-  skills: false,
-  compaction: 'unsupported',
-  contextReporting: 'token-counts',
-});
-
 /**
  * Per-provider-type declarations for everything built in to Alran.
- *
- * Instances may narrow this further — `OpenAICodexProvider` reports
- * `compaction: 'unsupported'` when it is running the legacy SDK transport,
- * which has no compaction RPC.
  */
 export const BUILTIN_AGENT_CAPABILITIES: Readonly<Record<AIProviderType, AgentCapabilities>> = Object.freeze({
-  // Chat providers report cumulative request token counts, but none reports a
-  // distinct current-context snapshot. A model catalog window cannot turn
-  // cumulative spend into an honest fill percentage.
-  claude: TOKEN_COUNT_ONLY_CAPABILITIES,
-  openai: TOKEN_COUNT_ONLY_CAPABILITIES,
-  lmstudio: TOKEN_COUNT_ONLY_CAPABILITIES,
-
-  // The Claude Agent SDK reports its own commands and skills in the init
-  // payload and interprets `/compact` as a real command.
-  'claude-code': {
-    slashCommands: true,
-    skills: true,
-    compaction: 'slash-command',
-    contextReporting: 'context-window',
-  },
-
-  // The genuine CLI is driven by its PTY, not by this provider class:
-  // `sendMessage` throws, so there is nothing here to enumerate or compact.
-  // Its own TUI still handles `/`-commands the user types into the terminal;
-  // the host observation proxy independently supplies currentContext.
-  'claude-code-cli': {
+  // Alran Code sends `usage_update` with the current fill (`used`) and the
+  // model's window (`size`), so a percentage is honest. Its `/`-commands are
+  // advertised over ACP, but whether a prompt-text command is serviced has not
+  // been verified, so no slash-command catalog or `/compact` is offered.
+  'alran-code': {
     slashCommands: false,
     skills: false,
     compaction: 'unsupported',
     contextReporting: 'context-window',
-  },
-
-  // Codex: skills are real (skills/list over the app-server), slash commands
-  // are not — the app-server interprets none, so the catalog is deliberately
-  // empty rather than advertising TUI names that no-op (#1252). Compaction is
-  // `thread/compact/start`.
-  'openai-codex': {
-    slashCommands: false,
-    skills: true,
-    compaction: 'rpc',
-    contextReporting: 'context-window',
-  },
-
-  // Codex ACP sends usage_update with both used and size. Copilot's ACP parser
-  // handles no usage event at all. OpenCode's assistant message updates carry
-  // the fill, and its discovered model catalog supplies the window.
-  'openai-codex-acp': {
-    slashCommands: false,
-    skills: false,
-    compaction: 'unsupported',
-    contextReporting: 'context-window',
-  },
-  opencode: {
-    slashCommands: true,
-    skills: false,
-    compaction: 'rpc',
-    contextReporting: 'context-window',
-  },
-  'copilot-cli': {
-    slashCommands: false,
-    skills: false,
-    compaction: 'unsupported',
-    contextReporting: 'none',
-  },
-
-  // Grok headless emits `usage` events and a final `end` with cumulative
-  // input/output/cache token counts and cost — but no context-window size, so
-  // there is no honest percentage to draw. Its `/`-commands live in the TUI;
-  // the `available_commands` event names built-in *tools*, not commands a
-  // headless prompt can invoke, so offering them would be a no-op (#1252).
-  'grok-build': {
-    slashCommands: false,
-    skills: false,
-    compaction: 'unsupported',
-    contextReporting: 'token-counts',
-  },
-
-  // Cursor's stream-json `result` carries inputTokens/outputTokens/
-  // cacheReadTokens, again with no denominator. Headless `--print` exposes no
-  // command catalog and no compaction call.
-  'cursor-agent': {
-    slashCommands: false,
-    skills: false,
-    compaction: 'unsupported',
-    contextReporting: 'token-counts',
-  },
-
-  // Antigravity's `GetModelResponse` returns `{ response }` and nothing else --
-  // no input/output counts, no context fill, no denominator. Measured against
-  // the live server, not inferred from a manifest. The account-level quota RPC
-  // reports a remaining *fraction* per model, which is a rate-limit signal
-  // rather than a context measurement, so it belongs in the usage chip and not
-  // here. There is likewise no command catalog and no compaction call.
-  'antigravity-gemini-agent': {
-    slashCommands: false,
-    skills: false,
-    compaction: 'unsupported',
-    contextReporting: 'none',
   },
 });
 
@@ -210,25 +115,11 @@ export function agentCapabilitiesForProviderType(providerType?: string | null): 
  * Whether the provider's turns read `metadata.sessionDirective` (the frozen
  * system-prompt addition an extension sets when it creates a session, see
  * `providers/sessionDirective.ts`). Exhaustive for the same reason as
- * `BUILTIN_AGENT_CAPABILITIES`: a new provider must say yes or no, because a
- * directive stored on a session whose provider ignores it is silently lost.
- *
- * Chat providers never read it. `claude-code-cli` drives the genuine CLI
- * through its PTY, so no provider-built system prompt reaches it.
+ * `BUILTIN_AGENT_CAPABILITIES`: a directive stored on a session whose provider
+ * ignores it is silently lost.
  */
 const BUILTIN_SESSION_DIRECTIVE_SUPPORT: Readonly<Record<AIProviderType, boolean>> = Object.freeze({
-  claude: false,
-  openai: false,
-  lmstudio: false,
-  'claude-code-cli': false,
-  'claude-code': true,
-  'openai-codex': true,
-  'openai-codex-acp': true,
-  opencode: true,
-  'copilot-cli': true,
-  'grok-build': true,
-  'cursor-agent': true,
-  'antigravity-gemini-agent': true,
+  'alran-code': true,
 });
 
 /** Unknown ids (extension-contributed agents) fail closed, like `agentCapabilitiesForProviderType`. */

@@ -13,7 +13,7 @@ describe('searchableTextExtractor', () => {
   describe('hidden rows', () => {
     it('always returns meta + null for hidden rows', () => {
       const r = extractSearchable({
-        source: 'claude-code',
+        source: 'alran-code',
         direction: 'input',
         content: JSON.stringify({ prompt: 'hi' }),
         hidden: true,
@@ -22,10 +22,10 @@ describe('searchableTextExtractor', () => {
     });
   });
 
-  describe('claude-code input', () => {
+  describe('Alran Code input', () => {
     it('extracts user prompt from { prompt }', () => {
       const r = extractSearchable({
-        source: 'claude-code',
+        source: 'alran-code',
         direction: 'input',
         content: JSON.stringify({ prompt: 'Hello world' }),
       });
@@ -34,7 +34,7 @@ describe('searchableTextExtractor', () => {
 
     it('classifies [System: prompts as system with no searchable text', () => {
       const r = extractSearchable({
-        source: 'claude-code',
+        source: 'alran-code',
         direction: 'input',
         content: JSON.stringify({ prompt: '[System: status update]' }),
       });
@@ -43,7 +43,7 @@ describe('searchableTextExtractor', () => {
 
     it('classifies SYSTEM_REMINDER content as system', () => {
       const r = extractSearchable({
-        source: 'claude-code',
+        source: 'alran-code',
         direction: 'input',
         content: JSON.stringify({ prompt: '<SYSTEM_REMINDER>do X</SYSTEM_REMINDER>' }),
       });
@@ -52,7 +52,7 @@ describe('searchableTextExtractor', () => {
 
     it('classifies wakeup_resume prompts as system', () => {
       const r = extractSearchable({
-        source: 'claude-code',
+        source: 'alran-code',
         direction: 'input',
         content: JSON.stringify({ prompt: 'continue' }),
         metadata: { promptOrigin: 'wakeup_resume' },
@@ -62,7 +62,7 @@ describe('searchableTextExtractor', () => {
 
     it('classifies tool_result blocks as tool', () => {
       const r = extractSearchable({
-        source: 'claude-code',
+        source: 'alran-code',
         direction: 'input',
         content: JSON.stringify({
           type: 'user',
@@ -74,7 +74,7 @@ describe('searchableTextExtractor', () => {
 
     it('falls back to user for plain-text input', () => {
       const r = extractSearchable({
-        source: 'claude-code',
+        source: 'alran-code',
         direction: 'input',
         content: 'not json',
       });
@@ -82,241 +82,48 @@ describe('searchableTextExtractor', () => {
     });
   });
 
-  describe('claude-code output', () => {
-    it('extracts assistant text from { type: "text", content }', () => {
-      const r = extractSearchable({
-        source: 'claude-code',
-        direction: 'output',
-        content: JSON.stringify({ type: 'text', content: 'assistant says hi' }),
+  describe('Alran Code output', () => {
+    const update = (fields: Record<string, unknown>) => JSON.stringify({
+      jsonrpc: '2.0', method: 'session/update', params: { sessionId: 'mvs_1', update: fields },
+    });
+    const out = (content: string) => extractSearchable({ source: 'alran-code', direction: 'output', content });
+
+    it('indexes the turn-final reply as assistant text', () => {
+      const reply = JSON.stringify({
+        type: 'item.completed',
+        item: { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'Done.' }] },
       });
-      expect(r).toEqual({ searchableText: 'assistant says hi', messageKind: 'assistant' });
+      expect(out(reply)).toEqual({ searchableText: 'Done.', messageKind: 'assistant' });
     });
 
-    it('extracts assistant text from { type: "assistant", message.content[].text }', () => {
-      const r = extractSearchable({
-        source: 'claude-code',
-        direction: 'output',
-        content: JSON.stringify({
-          type: 'assistant',
-          message: { content: [{ type: 'text', text: 'here you go' }] },
-        }),
-      });
-      expect(r).toEqual({ searchableText: 'here you go', messageKind: 'assistant' });
+    it('files tool frames and host prompt rows under tool, without indexing their bodies', () => {
+      expect(out(update({ sessionUpdate: 'tool_call', toolCallId: 'c', name: 'bash' }))).toEqual({ searchableText: null, messageKind: 'tool' });
+      expect(out(update({ sessionUpdate: 'tool_call_update', toolCallId: 'c', status: 'completed', rawOutput: { content: [{ type: 'text', text: 'secret file body' }] } })))
+        .toEqual({ searchableText: null, messageKind: 'tool' });
+      expect(out(JSON.stringify({ type: 'alran_tool_use', id: 't', name: 'AskUserQuestion', input: {} })).messageKind).toBe('tool');
+      expect(out(JSON.stringify({ type: 'alran_tool_result', tool_use_id: 't', result: 'Yes' })).messageKind).toBe('tool');
     });
 
-    it('classifies assistant turn with only tool_use as tool', () => {
-      const r = extractSearchable({
-        source: 'claude-code',
-        direction: 'output',
-        content: JSON.stringify({
-          type: 'assistant',
-          message: { content: [{ type: 'tool_use', name: 'Bash', id: 'tu_1', input: {} }] },
-        }),
-      });
-      expect(r).toEqual({ searchableText: null, messageKind: 'tool' });
+    it('keeps streamed chunks and other updates as meta, since the reply row carries the text', () => {
+      expect(out(update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Do' } }))).toEqual({ searchableText: null, messageKind: 'meta' });
+      expect(out(update({ sessionUpdate: 'usage_update', used: 1, size: 2 })).messageKind).toBe('meta');
+      expect(out(JSON.stringify({ type: 'session/prompt_result', response: { stopReason: 'end_turn' } })).messageKind).toBe('meta');
     });
 
-    it('classifies tool_use_summary as meta', () => {
-      const r = extractSearchable({
-        source: 'claude-code',
-        direction: 'output',
-        content: JSON.stringify({ type: 'tool_use_summary', total: 5 }),
-      });
-      expect(r).toEqual({ searchableText: null, messageKind: 'meta' });
-    });
-
-    it('classifies system/init as system', () => {
-      const r = extractSearchable({
-        source: 'claude-code',
-        direction: 'output',
-        content: JSON.stringify({ type: 'system', subtype: 'init', session_id: 'x' }),
-      });
-      expect(r).toEqual({ searchableText: null, messageKind: 'system' });
-    });
-
-    it('classifies error chunks as system', () => {
-      const r = extractSearchable({
-        source: 'claude-code',
-        direction: 'output',
-        content: JSON.stringify({ type: 'error', error: 'rate limit' }),
-      });
-      expect(r).toEqual({ searchableText: 'rate limit', messageKind: 'system' });
-    });
-
-    it('keeps errored assistant echoes as meta, since the parser skips them', () => {
-      const r = extractSearchable({
-        source: 'claude-code',
-        direction: 'output',
-        content: JSON.stringify({
-          type: 'assistant',
-          error: 'rate_limit',
-          message: { content: [{ type: 'text', text: 'API Error' }] },
-        }),
-      });
-      expect(r).toEqual({ searchableText: null, messageKind: 'meta' });
-    });
-
-    it('keeps assistant frames with only empty thinking as meta', () => {
-      const r = extractSearchable({
-        source: 'claude-code',
-        direction: 'output',
-        content: JSON.stringify({ type: 'assistant', message: { content: [{ type: 'thinking', thinking: '' }] } }),
-      });
-      expect(r).toEqual({ searchableText: null, messageKind: 'meta' });
-    });
-
-    it('classifies a result frame without text as system', () => {
-      const r = extractSearchable({
-        source: 'claude-code',
-        direction: 'output',
-        content: JSON.stringify({ type: 'result', subtype: 'error_max_turns', num_turns: 30 }),
-      });
-      expect(r).toEqual({ searchableText: null, messageKind: 'system' });
-    });
-
-    it('classifies alran_tool_use as tool', () => {
-      const r = extractSearchable({
-        source: 'claude-code',
-        direction: 'output',
-        content: JSON.stringify({ type: 'alran_tool_use', name: 'Test', id: 't' }),
-      });
-      expect(r).toEqual({ searchableText: null, messageKind: 'tool' });
+    it('indexes an error row as system text and a plain-text row as assistant text', () => {
+      expect(out(JSON.stringify({ type: 'error', error: 'stream disconnected' }))).toEqual({ searchableText: 'stream disconnected', messageKind: 'system' });
+      expect(out('plain reply')).toEqual({ searchableText: 'plain reply', messageKind: 'assistant' });
     });
   });
 
-  describe('openai-codex output', () => {
-    it('renders todo_list items as searchable assistant text', () => {
-      const r = extractSearchable({
-        source: 'openai-codex',
-        direction: 'output',
-        content: JSON.stringify({
-          item: { type: 'todo_list', items: [{ text: 'a', completed: false }, { text: 'b', completed: true }] },
-        }),
-      });
-      expect(r.messageKind).toBe('assistant');
-      expect(r.searchableText).toContain('- [ ] a');
-      expect(r.searchableText).toContain('- [x] b');
-    });
-
-    it('extracts agent_message text via msg envelope', () => {
-      const r = extractSearchable({
-        source: 'openai-codex',
-        direction: 'output',
-        content: JSON.stringify({ msg: { type: 'agent_message', message: 'final answer' } }),
-      });
-      expect(r).toEqual({ searchableText: 'final answer', messageKind: 'assistant' });
-    });
-
-    it('classifies unrecognized payloads as meta', () => {
-      const r = extractSearchable({
-        source: 'openai-codex',
-        direction: 'output',
-        content: JSON.stringify({ msg: { type: 'tool_call_started' } }),
-      });
-      expect(r).toEqual({ searchableText: null, messageKind: 'meta' });
-    });
-
-    // App-server transport (production default) wraps notifications as
-    // { method, params } with assistant text at params.item.text. Regression
-    // guard for #692: these must classify as assistant, not meta.
-    it('extracts assistant text from app-server item/completed agentMessage', () => {
-      const r = extractSearchable({
-        source: 'openai-codex',
-        direction: 'output',
-        content: JSON.stringify({
-          method: 'item/completed',
-          params: { item: { type: 'agentMessage', text: 'final answer' } },
-        }),
-        metadata: { transport: 'app-server', eventType: 'item/completed' },
-      });
-      expect(r).toEqual({ searchableText: 'final answer', messageKind: 'assistant' });
-    });
-
-    it('extracts assistant text from app-server item/updated agentMessage', () => {
-      const r = extractSearchable({
-        source: 'openai-codex',
-        direction: 'output',
-        content: JSON.stringify({
-          method: 'item/updated',
-          params: { item: { type: 'agentMessage', text: 'streamed answer' } },
-        }),
-      });
-      expect(r).toEqual({ searchableText: 'streamed answer', messageKind: 'assistant' });
-    });
-
-    // Reasoning renders as thinking, but stays out of the index so the
-    // last-response readers never splice chain-of-thought into a reply.
-    it('classifies app-server reasoning as unindexed assistant', () => {
-      const r = extractSearchable({
-        source: 'openai-codex',
-        direction: 'output',
-        content: JSON.stringify({
-          method: 'item/completed',
-          params: { item: { type: 'reasoning', text: 'thinking out loud' } },
-        }),
-      });
-      expect(r).toEqual({ searchableText: null, messageKind: 'assistant' });
-    });
-  });
-
-  describe('openai-codex app-server message_kind', () => {
-    const appServer = (method: string, params: Record<string, unknown>, source = 'openai-codex') =>
-      extractSearchable({ source, direction: 'output', content: JSON.stringify({ method, params }) });
-
-    it.each([
-      ['commandExecution', { id: 'c1', type: 'commandExecution', command: 'ls', aggregatedOutput: 'a\nb' }],
-      ['mcpToolCall', { id: 'm1', type: 'mcpToolCall', server: 's', tool: 't', result: { content: [] } }],
-      ['fileChange', { id: 'f1', type: 'fileChange', changes: [] }],
-      ['generic tool-like', { id: 'w1', type: 'webSearch', query: 'q' }],
-    ])('item/completed for %s is tool', (_label, item) => {
-      expect(appServer('item/completed', { item })).toEqual({ searchableText: null, messageKind: 'tool' });
-    });
-
-    it('item/started for a rendering tool item is tool', () => {
-      const item = { id: 'm1', type: 'mcpToolCall', server: 's', tool: 't', arguments: { big: 'x' } };
-      expect(appServer('item/started', { item }).messageKind).toBe('tool');
-    });
-
-    it('item/started for an item whose card waits for item/completed is meta', () => {
-      const item = { id: 'c1', type: 'commandExecution', command: 'ls' };
-      expect(appServer('item/started', { item }).messageKind).toBe('meta');
-    });
-
-    it.each([
-      'turn/started',
-      'turn/completed',
-      'thread/started',
-      'thread/tokenUsage/updated',
-      'account/rateLimits/updated',
-      'mcpServer/startupStatus/updated',
-      'skills/changed',
-    ])('%s is system', (method) => {
-      expect(appServer(method, {})).toEqual({ searchableText: null, messageKind: 'system' });
-    });
-
-    it('error carries its message as searchable system text', () => {
-      expect(appServer('error', { error: { message: 'stream disconnected' } }))
-        .toEqual({ searchableText: 'stream disconnected', messageKind: 'system' });
-    });
-
-    it('superseded deltas stay meta', () => {
-      expect(appServer('item/agentMessage/delta', { itemId: 'a1', delta: 'hi' }).messageKind).toBe('meta');
-    });
-
-    it('applies to every codex-shaped source', () => {
-      const item = { id: 'c1', type: 'commandExecution', aggregatedOutput: 'out' };
-      expect(appServer('item/completed', { item }, 'copilot-cli').messageKind).toBe('tool');
-    });
-  });
-
-  describe('generic providers (claude/openai/lmstudio)', () => {
+  describe('other sources', () => {
     it('treats output content as assistant text by default', () => {
-      const r = extractSearchable({ source: 'claude', direction: 'output', content: 'plain text reply' });
+      const r = extractSearchable({ source: 'openai-realtime', direction: 'output', content: 'plain text reply' });
       expect(r).toEqual({ searchableText: 'plain text reply', messageKind: 'assistant' });
     });
 
     it('treats input content as user prompt by default', () => {
-      const r = extractSearchable({ source: 'openai', direction: 'input', content: 'ask me anything' });
+      const r = extractSearchable({ source: 'openai-realtime', direction: 'input', content: 'ask me anything' });
       expect(r).toEqual({ searchableText: 'ask me anything', messageKind: 'user' });
     });
   });
@@ -325,9 +132,9 @@ describe('searchableTextExtractor', () => {
     it('truncates extremely long searchable text', () => {
       const big = 'a'.repeat(600_000);
       const r = extractSearchable({
-        source: 'claude-code',
+        source: 'alran-code',
         direction: 'output',
-        content: JSON.stringify({ type: 'text', content: big }),
+        content: JSON.stringify({ type: 'item.completed', item: { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: big }] } }),
       });
       expect(r.messageKind).toBe('assistant');
       expect(r.searchableText?.length).toBe(500_000);

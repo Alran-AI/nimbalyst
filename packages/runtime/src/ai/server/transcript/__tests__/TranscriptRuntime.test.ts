@@ -29,96 +29,59 @@ function userInput(id: number, sessionId: string, text: string, createdAt = new 
   return {
     id,
     sessionId,
-    source: 'claude-code',
+    source: 'alran-code',
     direction: 'input',
     content: JSON.stringify({ prompt: text }),
     createdAt,
   };
 }
 
+/** An Alran Code ACP tool update row, as the provider persists it. */
+function acpToolRow(id: number, sessionId: string, toolCallId: string, status: 'in_progress' | 'completed', output = 'ok', createdAt = new Date('2026-01-01')): RawMessage {
+  return {
+    id,
+    sessionId,
+    source: 'alran-code',
+    direction: 'output',
+    createdAt,
+    content: JSON.stringify({
+      jsonrpc: '2.0',
+      method: 'session/update',
+      params: {
+        sessionId: 'mvs_1',
+        update: {
+          sessionUpdate: 'tool_call_update',
+          toolCallId,
+          name: 'x',
+          status,
+          rawInput: {},
+          ...(status === 'completed' ? { rawOutput: { content: [{ type: 'text', text: output }] } } : {}),
+        },
+      },
+    }),
+  };
+}
+
+/** The provider's turn-final assistant row. */
+function acpReply(id: number, sessionId: string, text: string, createdAt = new Date(id)): RawMessage {
+  return {
+    id,
+    sessionId,
+    source: 'alran-code',
+    direction: 'output',
+    createdAt,
+    content: JSON.stringify({
+      type: 'item.completed',
+      item: { type: 'message', role: 'assistant', content: [{ type: 'output_text', text }] },
+    }),
+  };
+}
+
 describe('TranscriptRuntime', () => {
-  describe('Codex commit proposal identity', () => {
-    for (const nativeFirst of [false, true]) {
-      it(`keeps one completed card across batches and replay (nativeFirst=${nativeFirst})`, async () => {
-        const rows: RawMessage[] = [];
-        const runtime = new TranscriptRuntime(makeRawStore(rows));
-        const append = async (content: unknown, metadata?: Record<string, unknown>) => {
-          rows.push({ id: rows.length + 1, sessionId: 'commit', source: 'openai-codex',
-            direction: 'output', content: JSON.stringify(content), metadata,
-            createdAt: new Date(1792862293000 + rows.length) });
-          await runtime.processNewMessages('commit', 'openai-codex');
-        };
-        // Reused raw IDs must still produce separate proposals in later turns.
-        for (const turn of [1, 2]) {
-          const id = 'item_0';
-          const args = { commitMessage: `commit ${turn}`, filesToStage: ['file.ts'] };
-          const enriched = { ...args, filesToStage: ['/repo/file.ts'], repoPath: '/repo',
-            targetWorktree: { path: '/repo', branch: 'feature' } };
-          const hostStart = { type: 'alran_tool_use', id,
-            name: 'developer_git_commit_proposal', input: enriched };
-          const item = { type: 'mcpToolCall', id, server: 'alran',
-            tool: 'developer_git_commit_proposal', arguments: args, status: 'inProgress' };
-          const metadata = { transport: 'app-server', editGroupId: `nimtc|item_0|1792862293286|${turn}` };
-          const start = { method: 'item/started', params: { turnId: `turn-${turn}`, item } };
-          if (nativeFirst) { await append(start, metadata); await append(hostStart); }
-          else { await append(hostStart); await append(start, metadata); }
-          const pending = await runtime.getViewMessages('commit', 'openai-codex');
-          expect(pending.filter(m => m.type === 'tool_call')).toHaveLength(turn);
-          expect(pending.at(-1)?.toolCall?.arguments).toEqual(enriched);
-          await append({ method: 'item/completed', params: { turnId: `turn-${turn}`, item: { ...item,
-            status: 'completed', result: { content: [{ type: 'text', text: `Commit hash: abc123${turn}` }] },
-          } } }, metadata);
-          const completed = await runtime.getViewMessages('commit', 'openai-codex');
-          expect(completed.filter(m => m.type === 'tool_call')).toHaveLength(turn);
-          expect(completed.at(-1)?.toolCall).toMatchObject({ status: 'completed', result: `Commit hash: abc123${turn}` });
-        }
-        await runtime.forceReparseSession('commit', 'openai-codex');
-        const replayed = await runtime.getViewMessages('commit', 'openai-codex');
-        expect(replayed.filter(m => m.type === 'tool_call')).toHaveLength(2);
-        expect(replayed.filter(m => m.type === 'tool_call').map(m => m.toolCall?.status)).toEqual(['completed', 'completed']);
-      });
-    }
-  });
-
-  // #1890: the host's row carries the resolved targetWorktree the widget needs
-  // to show the manual-approval card. It must reach the event whichever row
-  // the parser sees first, in one batch or across batches.
-  describe('Claude commit proposal host arguments', () => {
-    const id = 'toolu_commit';
-    const args = { commitMessage: 'commit', filesToStage: ['file.ts'] };
-    const enriched = { ...args, filesToStage: ['/wt/file.ts'], repoPath: '/wt',
-      targetWorktree: { path: '/wt', branch: 'feature' }, autoApproved: false };
-    const sdkStart = { type: 'assistant', message: { id: 'msg_1', model: 'claude-opus-4-6', content: [
-      { type: 'tool_use', id, name: 'mcp__alran-mcp__developer_git_commit_proposal', input: args },
-    ] } };
-    const hostStart = { type: 'alran_tool_use', id, name: 'developer_git_commit_proposal', input: enriched };
-    const cases: Array<[string, unknown[][]]> = [
-      ['SDK first, same batch', [[sdkStart, hostStart]]],
-      ['SDK first, earlier batch', [[sdkStart], [hostStart]]],
-      ['host first', [[hostStart], [sdkStart]]],
-    ];
-    for (const [name, batches] of cases) {
-      it(`exposes the host arguments on one card (${name})`, async () => {
-        const rows: RawMessage[] = [];
-        const runtime = new TranscriptRuntime(makeRawStore(rows));
-        for (const batch of batches) {
-          for (const content of batch) {
-            rows.push({ id: rows.length + 1, sessionId: 'c', source: 'claude-code', direction: 'output',
-              content: JSON.stringify(content), createdAt: new Date(1792862293000 + rows.length) });
-          }
-          await runtime.processNewMessages('c', 'claude-code');
-        }
-        const calls = (await runtime.getViewMessages('c', 'claude-code')).filter(m => m.type === 'tool_call');
-        expect(calls).toHaveLength(1);
-        expect(calls[0].toolCall?.arguments).toEqual(enriched);
-      });
-    }
-  });
-
   it('builds canonical events on first access for an unseen session', async () => {
     const raw = makeRawStore([userInput(1, 's1', 'hello world')]);
     const runtime = new TranscriptRuntime(raw);
-    const events = await runtime.getCanonicalEvents('s1', 'claude-code');
+    const events = await runtime.getCanonicalEvents('s1', 'alran-code');
     expect(events.length).toBe(1);
     expect(events[0].eventType).toBe('user_message');
     expect(events[0].searchableText).toBe('hello world');
@@ -128,17 +91,17 @@ describe('TranscriptRuntime', () => {
     const raw = makeRawStore([userInput(1, 's1', 'hi')]);
     const runtime = new TranscriptRuntime(raw);
     expect(await runtime.needsTransformation('s1')).toBe(true);
-    await runtime.getCanonicalEvents('s1', 'claude-code');
+    await runtime.getCanonicalEvents('s1', 'alran-code');
     expect(await runtime.needsTransformation('s1')).toBe(false);
   });
 
   it('forceReparseSession evicts the cache so the next read rebuilds', async () => {
     const raw = makeRawStore([userInput(1, 's1', 'first')]);
     const runtime = new TranscriptRuntime(raw);
-    await runtime.getCanonicalEvents('s1', 'claude-code');
+    await runtime.getCanonicalEvents('s1', 'alran-code');
     expect(await runtime.needsTransformation('s1')).toBe(false);
 
-    await runtime.forceReparseSession('s1', 'claude-code');
+    await runtime.forceReparseSession('s1', 'alran-code');
     expect(await runtime.needsTransformation('s1')).toBe(true);
   });
 
@@ -147,82 +110,40 @@ describe('TranscriptRuntime', () => {
     const raw = makeRawStore(messages);
     const runtime = new TranscriptRuntime(raw);
 
-    const initial = await runtime.getCanonicalEvents('s1', 'claude-code');
+    const initial = await runtime.getCanonicalEvents('s1', 'alran-code');
     expect(initial.length).toBe(1);
 
     messages.push(userInput(2, 's1', 'second message'));
 
-    const newEvents = await runtime.processNewMessages('s1', 'claude-code');
+    const newEvents = await runtime.processNewMessages('s1', 'alran-code');
     expect(newEvents.length).toBe(1);
     expect(newEvents[0].searchableText).toBe('second message');
 
-    const all = await runtime.getCanonicalEvents('s1', 'claude-code');
+    const all = await runtime.getCanonicalEvents('s1', 'alran-code');
     expect(all.map((e) => e.searchableText)).toEqual(['first message', 'second message']);
   });
 
   it('carries one store generation through callbacks, snapshots, projection and tool updates', async () => {
-    const messages: RawMessage[] = [
-      {
-        id: 1,
-        sessionId: 's1',
-        source: 'openai-codex',
-        direction: 'output',
-        createdAt: new Date(0),
-        metadata: { transport: 'app-server', editGroupId: 'nimtc|tool|0|1' },
-        content: JSON.stringify({
-          method: 'item/started',
-          params: {
-            threadId: 'thread',
-            turnId: 'turn',
-            item: {
-              id: 'tool',
-              type: 'mcpToolCall',
-              server: 'synthetic',
-              tool: 'tool',
-              arguments: {},
-            },
-          },
-        }),
-      },
-    ];
+    const messages: RawMessage[] = [acpToolRow(1, 's1', 'tool', 'in_progress')];
     const runtime = new TranscriptRuntime(makeRawStore(messages));
     const notifications: Array<{ id: number; transcriptGeneration?: number }> = [];
     runtime.setOnEventWritten((event) => notifications.push(event));
-    const initial = await runtime.getCanonicalEvents('s1', 'openai-codex');
+    const initial = await runtime.getCanonicalEvents('s1', 'alran-code');
     const generation = initial[0].transcriptGeneration;
     expect(generation).toEqual(expect.any(Number));
     expect(notifications[0]).toBe(initial[0]);
-    expect((await runtime.getViewMessages('s1', 'openai-codex'))[0].transcriptGeneration).toBe(
+    expect((await runtime.getViewMessages('s1', 'alran-code'))[0].transcriptGeneration).toBe(
       generation,
     );
-    messages.push({
-      ...messages[0],
-      id: 2,
-      content: JSON.stringify({
-        method: 'item/completed',
-        params: {
-          threadId: 'thread',
-          turnId: 'turn',
-          item: {
-            id: 'tool',
-            type: 'mcpToolCall',
-            server: 'synthetic',
-            tool: 'tool',
-            arguments: {},
-            status: 'completed',
-            result: 'done',
-          },
-        },
-      }),
-    });
-    await runtime.processNewMessages('s1', 'openai-codex');
-    const completed = await runtime.getCanonicalEvents('s1', 'openai-codex');
+    messages.push(acpToolRow(2, 's1', 'tool', 'completed', 'done'));
+    await runtime.processNewMessages('s1', 'alran-code');
+    const completed = await runtime.getCanonicalEvents('s1', 'alran-code');
     expect(completed).toHaveLength(1);
     expect(completed[0].payload.status).toBe('completed');
     expect(completed[0].transcriptGeneration).toBe(generation);
     expect(notifications.every((event) => event.transcriptGeneration === generation)).toBe(true);
-    await runtime.forceReparseSession('s1', 'openai-codex');
-    const rebuilt = await runtime.getCanonicalEvents('s1', 'openai-codex');
+    await runtime.forceReparseSession('s1', 'alran-code');
+    const rebuilt = await runtime.getCanonicalEvents('s1', 'alran-code');
     expect(rebuilt[0].transcriptGeneration).toBeGreaterThan(generation!);
   });
 
@@ -231,43 +152,30 @@ describe('TranscriptRuntime', () => {
     const raw = makeRawStore(sessions.map((sid, i) => userInput(i + 1, sid, `prompt ${sid}`)));
     const runtime = new TranscriptRuntime(raw, { cacheCap: 2 });
 
-    await runtime.getCanonicalEvents('s1', 'claude-code'); // MRU: [s1]
-    await runtime.getCanonicalEvents('s2', 'claude-code'); // MRU: [s1, s2]
+    await runtime.getCanonicalEvents('s1', 'alran-code'); // MRU: [s1]
+    await runtime.getCanonicalEvents('s2', 'alran-code'); // MRU: [s1, s2]
     expect(await runtime.needsTransformation('s1')).toBe(false);
     expect(await runtime.needsTransformation('s2')).toBe(false);
 
-    await runtime.getCanonicalEvents('s3', 'claude-code'); // MRU: [s2, s3], s1 evicted
+    await runtime.getCanonicalEvents('s3', 'alran-code'); // MRU: [s2, s3], s1 evicted
     expect(await runtime.needsTransformation('s1')).toBe(true);
     expect(await runtime.needsTransformation('s2')).toBe(false);
     expect(await runtime.needsTransformation('s3')).toBe(false);
   });
 
   // GitHub #1581: tool-call lookups scanned every staged event, so rebuilding a
-  // large Codex session on load was quadratic and froze the main process
-  // (~5s here before the fix, ~150ms after).
-  it('rebuilds a large Codex session in linear time', async () => {
+  // large session on load was quadratic and froze the main process.
+  it('rebuilds a large session in linear time', async () => {
     const messages: RawMessage[] = [];
-    const createdAt = new Date('2026-01-01');
-    const push = (method: string, item: Record<string, unknown>) =>
-      messages.push({
-        id: messages.length + 1,
-        sessionId: 's1',
-        source: 'openai-codex',
-        direction: 'output',
-        content: JSON.stringify({ method, params: { item, threadId: 't', turnId: 'u' } }),
-        createdAt,
-        metadata: { transport: 'app-server' },
-      });
     const toolCalls = 12_000;
     for (let i = 0; i < toolCalls; i++) {
-      const item = { type: 'mcpToolCall', id: `exec-${i}`, server: 'alran', tool: 'x', arguments: {} };
-      push('item/started', { ...item, status: 'inProgress', result: null });
-      push('item/completed', { ...item, status: 'completed', result: { content: [{ type: 'text', text: 'ok' }] } });
+      messages.push(acpToolRow(messages.length + 1, 's1', `exec-${i}`, 'in_progress'));
+      messages.push(acpToolRow(messages.length + 1, 's1', `exec-${i}`, 'completed'));
     }
     const runtime = new TranscriptRuntime(makeRawStore(messages));
 
     const start = performance.now();
-    const events = await runtime.getCanonicalEvents('s1', 'openai-codex');
+    const events = await runtime.getCanonicalEvents('s1', 'alran-code');
     const elapsed = performance.now() - start;
 
     expect(events).toHaveLength(toolCalls);
@@ -305,15 +213,15 @@ describe('TranscriptRuntime', () => {
       const { store, reads } = guardedStore(messages);
       const runtime = new TranscriptRuntime(store);
 
-      const events = await runtime.getCanonicalEvents('s1', 'claude-code');
+      const events = await runtime.getCanonicalEvents('s1', 'alran-code');
       expect(events.map((e) => e.searchableText)).toEqual(prompts(1, total));
       expect(reads).toEqual([RAW_MESSAGE_PAGE_SIZE, RAW_MESSAGE_PAGE_SIZE, 7]);
 
       const added = RAW_MESSAGE_PAGE_SIZE + 3;
       prompts(total + 1, added).forEach((text, i) => messages.push(userInput(total + i + 1, 's1', text)));
-      const newEvents = await runtime.processNewMessages('s1', 'claude-code');
+      const newEvents = await runtime.processNewMessages('s1', 'alran-code');
       expect(newEvents.map((e) => e.searchableText)).toEqual(prompts(total + 1, added));
-      expect(await runtime.processNewMessages('s1', 'claude-code')).toEqual([]);
+      expect(await runtime.processNewMessages('s1', 'alran-code')).toEqual([]);
     });
 
     it('resumes after the last finished page when a later page read fails', async () => {
@@ -321,16 +229,16 @@ describe('TranscriptRuntime', () => {
       const failure = { id: null as number | null };
       const { store } = guardedStore(messages, failure);
       const runtime = new TranscriptRuntime(store);
-      await runtime.getCanonicalEvents('s1', 'claude-code');
+      await runtime.getCanonicalEvents('s1', 'alran-code');
 
       const added = RAW_MESSAGE_PAGE_SIZE + 5;
       prompts(2, added).forEach((text, i) => messages.push(userInput(i + 2, 's1', text)));
       failure.id = 1 + RAW_MESSAGE_PAGE_SIZE;
-      await expect(runtime.processNewMessages('s1', 'claude-code')).rejects.toThrow('database closed');
+      await expect(runtime.processNewMessages('s1', 'alran-code')).rejects.toThrow('database closed');
 
-      const rest = await runtime.processNewMessages('s1', 'claude-code');
+      const rest = await runtime.processNewMessages('s1', 'alran-code');
       expect(rest.map((e) => e.searchableText)).toEqual(prompts(2 + RAW_MESSAGE_PAGE_SIZE, 5));
-      const all = await runtime.getCanonicalEvents('s1', 'claude-code');
+      const all = await runtime.getCanonicalEvents('s1', 'alran-code');
       expect(all.map((e) => e.searchableText)).toEqual(prompts(1, 1 + added));
     });
 
@@ -339,31 +247,23 @@ describe('TranscriptRuntime', () => {
     // arrive as new messages.
     it('completes tool calls whose result is on the next page', async () => {
       const messages: RawMessage[] = [];
-      const push = (method: string, item: Record<string, unknown>) => messages.push({
-        id: messages.length + 1, sessionId: 's1', source: 'openai-codex', direction: 'output',
-        content: JSON.stringify({ method, params: { item, threadId: 't', turnId: 'u' } }),
-        createdAt: new Date('2026-01-01'), metadata: { transport: 'app-server' },
-      });
       const calls = Math.ceil(RAW_MESSAGE_PAGE_SIZE * 0.6);
-      const item = (i: number) => ({ type: 'mcpToolCall', id: `exec-${i}`, server: 'alran', tool: 'x', arguments: {} });
       // Every start first, then every result, so later results land on page 2.
-      for (let i = 0; i < calls; i++) push('item/started', { ...item(i), status: 'inProgress', result: null });
-      for (let i = 0; i < calls; i++) {
-        push('item/completed', { ...item(i), status: 'completed', result: { content: [{ type: 'text', text: `ok ${i}` }] } });
-      }
+      for (let i = 0; i < calls; i++) messages.push(acpToolRow(messages.length + 1, 's1', `exec-${i}`, 'in_progress'));
+      for (let i = 0; i < calls; i++) messages.push(acpToolRow(messages.length + 1, 's1', `exec-${i}`, 'completed', `ok ${i}`));
 
       const { store, reads } = guardedStore(messages);
-      const rebuilt = await new TranscriptRuntime(store).getCanonicalEvents('s1', 'openai-codex');
+      const rebuilt = await new TranscriptRuntime(store).getCanonicalEvents('s1', 'alran-code');
       expect(reads.length).toBeGreaterThan(1);
       expect(rebuilt).toHaveLength(calls);
       expect(rebuilt.every((e) => e.payload.status === 'completed')).toBe(true);
 
       const live: RawMessage[] = [];
       const runtime = new TranscriptRuntime(guardedStore(live).store);
-      await runtime.getCanonicalEvents('s1', 'openai-codex');
+      await runtime.getCanonicalEvents('s1', 'alran-code');
       live.push(...messages);
-      await runtime.processNewMessages('s1', 'openai-codex');
-      const streamed = await runtime.getCanonicalEvents('s1', 'openai-codex');
+      await runtime.processNewMessages('s1', 'alran-code');
+      const streamed = await runtime.getCanonicalEvents('s1', 'alran-code');
       expect(streamed).toHaveLength(calls);
       expect(streamed.every((e) => e.payload.status === 'completed')).toBe(true);
     });
@@ -373,12 +273,8 @@ describe('TranscriptRuntime', () => {
   // store for the remaining pages. The rebuild split across two generations and
   // the cache kept only the tail: 602 of 1,101 messages, starting at "Reply 500".
   describe('eviction while a rebuild is paging', () => {
-    const codexRow = (id: number, sessionId: string, item: Record<string, unknown>, createdAt = new Date(id)): RawMessage => ({
-      id, sessionId, source: 'openai-codex', direction: 'output', createdAt, metadata: { transport: 'app-server' },
-      content: JSON.stringify({ method: 'item/completed', params: { threadId: 't', turnId: 'u', item } }),
-    });
-    const codexPrompt = (id: number, sessionId: string, text: string): RawMessage => ({
-      id, sessionId, source: 'openai-codex', direction: 'input', content: JSON.stringify({ prompt: text }), createdAt: new Date(0),
+    const prompt = (id: number, sessionId: string, text: string): RawMessage => ({
+      id, sessionId, source: 'alran-code', direction: 'input', content: text, createdAt: new Date(0),
     });
 
     /**
@@ -388,11 +284,11 @@ describe('TranscriptRuntime', () => {
      */
     function setup(cacheCap: number, others: string[]) {
       const raw: RawMessage[] = [
-        codexPrompt(1, 'A', 'Long request'),
-        ...Array.from({ length: 1100 }, (_, i) => codexRow(i + 2, 'A', i % 2 === 0
-          ? { type: 'agentMessage', id: `message-${i}`, text: `Reply ${i}` }
-          : { type: 'commandExecution', id: `tool-${i}`, command: `step ${i}`, status: 'completed', aggregatedOutput: 'ok' })),
-        ...others.map((sid, i) => codexPrompt(5000 + i, sid, `Prompt ${sid}`)),
+        prompt(1, 'A', 'Long request'),
+        ...Array.from({ length: 1100 }, (_, i) => (i % 2 === 0
+          ? acpReply(i + 2, 'A', `Reply ${i}`)
+          : acpToolRow(i + 2, 'A', `tool-${i}`, 'completed', 'ok', new Date(i + 2)))),
+        ...others.map((sid, i) => prompt(5000 + i, sid, `Prompt ${sid}`)),
       ];
       const hooks: { midRebuild: (() => Promise<unknown> | void) | null } = { midRebuild: null };
       const runtime = new TranscriptRuntime({
@@ -410,7 +306,7 @@ describe('TranscriptRuntime', () => {
       runtime.setOnEventWritten((e) => {
         if (e.sessionId === 'A') generationsWritten.set(e.transcriptGeneration!, (generationsWritten.get(e.transcriptGeneration!) ?? 0) + 1);
       });
-      const appendToA = () => raw.push(codexRow(1200, 'A', { type: 'agentMessage', id: 'tail', text: 'Newest' }, new Date(5000)));
+      const appendToA = () => raw.push(acpReply(1200, 'A', 'Newest', new Date(5000)));
       const cached = async (sessionIds: string[]) => {
         const out: string[] = [];
         for (const sid of sessionIds) if (!(await runtime.needsTransformation(sid))) out.push(sid);
@@ -421,15 +317,15 @@ describe('TranscriptRuntime', () => {
 
     it('keeps the rebuild in one generation when another session is touched mid-rebuild', async () => {
       const { runtime, hooks, generationsWritten, appendToA } = setup(1, ['B', 'C']);
-      const complete = (await runtime.getViewMessages('A', 'openai-codex')).length;
+      const complete = (await runtime.getViewMessages('A', 'alran-code')).length;
       expect(complete).toBe(1101);
-      await runtime.getCanonicalEvents('B', 'openai-codex'); // evicts A
+      await runtime.getCanonicalEvents('B', 'alran-code'); // evicts A
       generationsWritten.clear();
-      hooks.midRebuild = () => runtime.getCanonicalEvents('C', 'openai-codex');
+      hooks.midRebuild = () => runtime.getCanonicalEvents('C', 'alran-code');
       appendToA();
 
-      await runtime.processNewMessages('A', 'openai-codex');
-      const after = await runtime.getViewMessages('A', 'openai-codex');
+      await runtime.processNewMessages('A', 'alran-code');
+      const after = await runtime.getViewMessages('A', 'alran-code');
 
       expect(after).toHaveLength(complete + 1);
       expect(after[0]).toMatchObject({ type: 'user_message', text: 'Long request' });
@@ -441,45 +337,45 @@ describe('TranscriptRuntime', () => {
     it('evicts down to the cap once the rebuild finishes', async () => {
       const { runtime, hooks, appendToA, cached } = setup(1, ['B', 'C', 'D']);
       const all = ['A', 'B', 'C', 'D'];
-      await runtime.getViewMessages('A', 'openai-codex');
-      await runtime.getCanonicalEvents('B', 'openai-codex'); // evicts A
+      await runtime.getViewMessages('A', 'alran-code');
+      await runtime.getCanonicalEvents('B', 'alran-code'); // evicts A
       let cachedMidRebuild: string[] = [];
       let cEvents = 0;
       hooks.midRebuild = async () => {
-        cEvents = (await runtime.getCanonicalEvents('C', 'openai-codex')).length;
+        cEvents = (await runtime.getCanonicalEvents('C', 'alran-code')).length;
         cachedMidRebuild = await cached(all);
       };
       appendToA();
 
-      await runtime.processNewMessages('A', 'openai-codex');
+      await runtime.processNewMessages('A', 'alran-code');
 
       // C was read in full, then evicted once idle; A stayed although older.
       expect(cEvents).toBe(1);
       expect(cachedMidRebuild).toEqual(['A']);
       expect(await cached(all)).toEqual(['A']);
       // A is evictable again now that its rebuild finished.
-      await runtime.getCanonicalEvents('D', 'openai-codex');
+      await runtime.getCanonicalEvents('D', 'alran-code');
       expect(await cached(all)).toEqual(['D']);
-      expect(await runtime.getViewMessages('A', 'openai-codex')).toHaveLength(1102);
+      expect(await runtime.getViewMessages('A', 'alran-code')).toHaveLength(1102);
       expect(await cached(all)).toEqual(['A']);
     });
 
     it('waits for a running rebuild before a forced reparse evicts the session', async () => {
       const { runtime, hooks, generationsWritten, appendToA } = setup(1, ['B']);
-      await runtime.getViewMessages('A', 'openai-codex');
-      await runtime.getCanonicalEvents('B', 'openai-codex'); // evicts A
+      await runtime.getViewMessages('A', 'alran-code');
+      await runtime.getCanonicalEvents('B', 'alran-code'); // evicts A
       generationsWritten.clear();
       let reparse: Promise<boolean> | null = null;
-      hooks.midRebuild = () => { reparse = runtime.forceReparseSession('A', 'openai-codex'); };
+      hooks.midRebuild = () => { reparse = runtime.forceReparseSession('A', 'alran-code'); };
       appendToA();
 
-      await runtime.processNewMessages('A', 'openai-codex');
+      await runtime.processNewMessages('A', 'alran-code');
       expect([...generationsWritten.keys()]).toHaveLength(1);
       const [rebuildGeneration] = generationsWritten.keys();
       expect(await reparse).toBe(true);
       expect(await runtime.needsTransformation('A')).toBe(true);
 
-      const reparsed = await runtime.getViewMessages('A', 'openai-codex');
+      const reparsed = await runtime.getViewMessages('A', 'alran-code');
       expect(reparsed).toHaveLength(1102);
       expect(reparsed[0]).toMatchObject({ type: 'user_message', text: 'Long request' });
       expect(reparsed[0].transcriptGeneration).toBeGreaterThan(rebuildGeneration);
@@ -487,15 +383,15 @@ describe('TranscriptRuntime', () => {
 
     it('releases a session whose call failed, so a forced reparse and the next read still run', async () => {
       const { runtime, hooks, appendToA, cached } = setup(1, ['B']);
-      await runtime.getViewMessages('A', 'openai-codex');
-      await runtime.getCanonicalEvents('B', 'openai-codex'); // evicts A
+      await runtime.getViewMessages('A', 'alran-code');
+      await runtime.getCanonicalEvents('B', 'alran-code'); // evicts A
       hooks.midRebuild = () => { throw new Error('database closed'); };
       appendToA();
 
-      await expect(runtime.processNewMessages('A', 'openai-codex')).rejects.toThrow('database closed');
-      await runtime.forceReparseSession('A', 'openai-codex');
+      await expect(runtime.processNewMessages('A', 'alran-code')).rejects.toThrow('database closed');
+      await runtime.forceReparseSession('A', 'alran-code');
       expect(await cached(['A', 'B'])).toEqual([]);
-      expect(await runtime.getViewMessages('A', 'openai-codex')).toHaveLength(1102);
+      expect(await runtime.getViewMessages('A', 'alran-code')).toHaveLength(1102);
     });
 
     // Same window after the build: each read evicted the other session between
@@ -503,8 +399,8 @@ describe('TranscriptRuntime', () => {
     it('reads each session in full when two are built at once past the cap', async () => {
       const { runtime } = setup(1, ['B', 'C']);
       const [b, c] = await Promise.all([
-        runtime.getCanonicalEvents('B', 'openai-codex'),
-        runtime.getCanonicalEvents('C', 'openai-codex'),
+        runtime.getCanonicalEvents('B', 'alran-code'),
+        runtime.getCanonicalEvents('C', 'alran-code'),
       ]);
       expect(b.map((e) => e.searchableText)).toEqual(['Prompt B']);
       expect(c.map((e) => e.searchableText)).toEqual(['Prompt C']);
@@ -523,7 +419,7 @@ describe('InMemoryTranscriptEventStore tool-call lookups', () => {
     parentEventId: null,
     searchable: false,
     subagentId: null,
-    provider: 'openai-codex',
+    provider: 'alran-code',
     providerToolCallId,
   });
 

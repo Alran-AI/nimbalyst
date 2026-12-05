@@ -2,11 +2,8 @@
  * Protocol Adapters for Agent SDKs
  *
  * This module exports protocol adapters that normalize the differences
- * between various agent SDKs (Claude Agent SDK, OpenAI Codex SDK).
+ * the host expects from Alran Code's ACP transport.
  */
 
 export * from './ProtocolInterface';
-export { ClaudeSDKProtocol } from './ClaudeSDKProtocol';
-export { CodexSDKProtocol } from './CodexSDKProtocol';
-export { CodexACPProtocol } from './CodexACPProtocol';
-export * from './GrokACPProtocol';
+export * from './AlranCodeACPProtocol';
