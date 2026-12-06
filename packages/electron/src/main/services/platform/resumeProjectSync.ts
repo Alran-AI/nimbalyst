@@ -9,6 +9,7 @@ import { getPlatformMember } from './PlatformAccount';
 import { openPlatformProject } from './platformProjects';
 import { isPlatformProjectWorkspace, startProjectSync } from './projectSyncManager';
 import { startSessionMirror } from './sessionMirrorManager';
+import { startMemorySync } from './memorySyncManager';
 
 const PROJECT_ID = /^proj_[0-9ABCDEFGHJKMNPQRSTVWXYZ]{20}$/;
 
@@ -27,5 +28,6 @@ export async function resumeProjectSync(workspacePath: string, homeDir: string, 
   const member = getPlatformMember();
   await startProjectSync(opened, member?.displayName ?? member?.subjectId ?? 'member', log);
   await startSessionMirror(opened, log);
+  await startMemorySync(opened, log);
   return true;
 }

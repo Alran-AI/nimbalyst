@@ -10,6 +10,7 @@ import { getPlatformMember } from '../services/platform/PlatformAccount';
 import { listPlatformProjects, openPlatformProject } from '../services/platform/platformProjects';
 import { getProjectSyncStatus, onProjectSyncStatus, startProjectSync } from '../services/platform/projectSyncManager';
 import { startSessionMirror } from '../services/platform/sessionMirrorManager';
+import { startMemorySync } from '../services/platform/memorySyncManager';
 import { startPlatformSettingsSync } from '../services/platform/settingsSyncManager';
 import { openWorkspaceWindow } from '../window/WorkspaceManagerWindow';
 
@@ -48,6 +49,8 @@ export function registerPlatformProjectsHandlers(): void {
         logger.main.warn(`[ProjectSync ${projectId}] ${message}`));
       // The agent sessions recorded on the Platform are back before the window lists them.
       await startSessionMirror(opened, (message) => logger.main.info(`[Sessions ${projectId}] ${message}`));
+      // The project's agent memory and the Platform's memory for the project follow each other.
+      await startMemorySync(opened, (message) => logger.main.info(`[Memory ${projectId}] ${message}`));
       await openWorkspaceWindow(opened.workingCopy);
       return { success: true as const, workspacePath: opened.workingCopy };
     } catch (error) {
