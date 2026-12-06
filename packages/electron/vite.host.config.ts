@@ -25,6 +25,14 @@ export default defineConfig({
         copyFileSync(resolve(__dirname, 'src/web-host/electron/utilityParentPort.cjs'), resolve(options.dir ?? resolve(__dirname, 'out/web-host'), 'utilityParentPort.cjs'));
       },
     },
+    {
+      name: 'alran-host-backend-bootstrap',
+      // Extension backends fork this second bundle; see vite.host-backend.config.ts.
+      async closeBundle() {
+        const { build } = await import('vite');
+        await build({ configFile: resolve(__dirname, 'vite.host-backend.config.ts'), logLevel: 'warn' });
+      },
+    },
   ],
   resolve: {
     ...main.resolve,

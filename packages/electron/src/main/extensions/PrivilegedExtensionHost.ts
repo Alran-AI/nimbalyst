@@ -77,6 +77,7 @@ import type {
 import { serializeError } from './extensionBackendRpc';
 import { dispatchBrokerMethod } from './extensionBrokerDispatch';
 import { installExtensionHostWiring } from './extensionHostWiring';
+import { EXTENSION_BACKEND_BOOTSTRAP_FILE } from './extensionBackendBootstrapFile';
 
 /**
  * Authoritative map from broker method name to its required catalog permission.
@@ -940,14 +941,14 @@ export class PrivilegedExtensionHost extends EventEmitter {
   private resolveBootstrapPath(): string {
     const fs = require('fs') as typeof import('fs');
     const candidates = [
-      path.join(__dirname, 'extensionBackendBootstrap.js'),
-      path.join(__dirname, '..', 'extensionBackendBootstrap.js'),
+      path.join(__dirname, EXTENSION_BACKEND_BOOTSTRAP_FILE),
+      path.join(__dirname, '..', EXTENSION_BACKEND_BOOTSTRAP_FILE),
     ];
     for (const candidate of candidates) {
       if (fs.existsSync(candidate)) return candidate;
     }
     throw new Error(
-      `[PrivilegedExtensionHost] extensionBackendBootstrap.js not found. Tried: ${candidates.join(', ')}`
+      `[PrivilegedExtensionHost] ${EXTENSION_BACKEND_BOOTSTRAP_FILE} not found. Tried: ${candidates.join(', ')}`
     );
   }
 
