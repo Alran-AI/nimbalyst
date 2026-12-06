@@ -22,6 +22,7 @@
  * - Windows are opened/closed/focused
  */
 import { hasHostCapability } from '../utils/hostCapabilities';
+import { hideItemsWithoutHostCapability } from './menuHostCapabilities';
 import { Menu, BrowserWindow, app, dialog, nativeTheme } from 'electron';
 import { systemShell, openExternalInBackground } from '../utils/systemShell';
 import { basename, join } from 'path';
@@ -610,7 +611,7 @@ export async function createApplicationMenu() {
                 },
                 { type: 'separator' },
                 {
-                    label: 'Quit',
+                    id: 'file-quit', label: 'Quit',
                     accelerator: KeyboardShortcuts.file.quit,
                     click: async () => {
                         try {
@@ -1032,7 +1033,7 @@ export async function createApplicationMenu() {
                 { type: 'separator' },
                 // Full screen
                 {
-                    label: 'Toggle Full Screen',
+                    id: 'view-toggle-full-screen', label: 'Toggle Full Screen',
                     accelerator: KeyboardShortcuts.view.toggleFullScreen,
                     click: async () => {
                         const focused = getFocusedWindow();
@@ -1127,7 +1128,7 @@ export async function createApplicationMenu() {
                     }
                 },
                 {
-                    label: 'Team Quick Open',
+                    id: 'window-team-quick-open', label: 'Team Quick Open',
                     accelerator: KeyboardShortcuts.window.teamQuickOpen,
                     registerAccelerator: false, // Handled by renderer keyboard handler
                     click: () => {
@@ -1176,9 +1177,9 @@ export async function createApplicationMenu() {
                 //     }
                 // },
                 { type: 'separator' },
-                { label: 'Minimize', accelerator: KeyboardShortcuts.window.minimize, role: 'minimize' },
+                { id: 'window-minimize', label: 'Minimize', accelerator: KeyboardShortcuts.window.minimize, role: 'minimize' },
                 { type: 'separator' },
-                { label: 'Bring All to Front', role: 'front' },
+                { id: 'window-bring-all-to-front', label: 'Bring All to Front', role: 'front' },
                 { type: 'separator' },
                 ...createWindowListMenu()
             ]
@@ -1192,7 +1193,7 @@ export async function createApplicationMenu() {
                 },
                 { type: 'separator' },
                 {
-                    label: 'Toggle Developer Tools',
+                    id: 'developer-toggle-devtools', label: 'Toggle Developer Tools',
                     accelerator: KeyboardShortcuts.view.toggleDevTools,
                     click: async () => {
                         const focused = getFocusedWindow();
@@ -1248,7 +1249,7 @@ export async function createApplicationMenu() {
                 },
                 { type: 'separator' },
                 {
-                    label: 'Open Debug Log',
+                    id: 'developer-open-debug-log', label: 'Open Debug Log',
                     click: async () => {
                         const logPath = path.join(app.getPath('userData'), 'alran-debug.log');
 
@@ -1264,7 +1265,7 @@ export async function createApplicationMenu() {
                     }
                 },
                 {
-                    label: 'Open Main Log',
+                    id: 'developer-open-main-log', label: 'Open Main Log',
                     click: async () => {
                         const logPath = path.join(app.getPath('userData'), 'logs', 'main.log');
 
@@ -1379,7 +1380,7 @@ export async function createApplicationMenu() {
                     }
                 },
                 {
-                    label: 'Open User Data Directory',
+                    id: 'developer-open-user-data', label: 'Open User Data Directory',
                     click: async () => {
                         const userDataPath = app.getPath('userData');
                         systemShell.openPath(userDataPath).catch((err: any) => {
@@ -1906,6 +1907,7 @@ export async function createApplicationMenu() {
         });
     }
 
+    hideItemsWithoutHostCapability(template, hasHostCapability);
     Menu.setApplicationMenu(Menu.buildFromTemplate(template));
     // Windows/Linux hide the native strip behind the custom title bar, so the
     // renderer mirrors this menu — tell it the model changed.
