@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setLocale } from '../../renderer/i18n';
 import { offerWindow, openExternal, windowTabUrl } from '../electronBridge';
 
 afterEach(() => { vi.restoreAllMocks(); document.body.replaceChildren(); });
@@ -35,5 +36,18 @@ describe('offerWindow', () => {
     (bar?.querySelector('button') as HTMLButtonElement).click();
     expect(open).toHaveBeenLastCalledWith(windowTabUrl(9), '_blank');
     expect(document.querySelector('.alran-window-offer')).toBeNull();
+  });
+
+  it('words the bar in the browser language', () => {
+    vi.spyOn(window, 'open').mockReturnValue(null);
+    setLocale('de');
+    try {
+      offerWindow(11, 'Projektverwaltung');
+      const bar = document.querySelector('.alran-window-offer');
+      expect(bar?.textContent).toContain('Projektverwaltung wurde in einem neuen Fenster geöffnet.');
+      expect([...(bar?.querySelectorAll('button') ?? [])].map((b) => b.textContent)).toEqual(['Öffnen', 'Schließen']);
+    } finally {
+      setLocale('en');
+    }
   });
 });

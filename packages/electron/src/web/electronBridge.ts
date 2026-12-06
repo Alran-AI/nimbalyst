@@ -11,6 +11,7 @@
  *   - `sendSync` answers only from the boot snapshot the host sent before the renderer started.
  *     Any other synchronous channel throws: a WebSocket cannot block.
  */
+import { t } from '../renderer/i18n';
 import { decode, encode, type BootSnapshot, type ClientFrame, type HostFrame } from './wire';
 
 type Listener = (event: IpcRendererEvent, ...args: unknown[]) => void;
@@ -100,14 +101,14 @@ export function offerWindow(windowId: number, title: string): boolean {
   bar.setAttribute('role', 'status');
   bar.style.cssText = 'position:fixed;z-index:2147483647;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:8px 12px;border-radius:8px;font:13px system-ui,sans-serif;background:var(--nim-bg-secondary,#f5f5f5);color:var(--nim-text,#111);border:1px solid var(--nim-border,#ddd);box-shadow:0 4px 16px rgba(0,0,0,.15)';
   const text = document.createElement('span');
-  text.textContent = `${title} opened in a new window.`;
+  text.textContent = t('windowOffer.opened', { title });
   const open = document.createElement('button');
   open.type = 'button';
-  open.textContent = 'Open';
+  open.textContent = t('windowOffer.open');
   open.onclick = () => { window.open(url, '_blank'); bar.remove(); };
   const dismiss = document.createElement('button');
   dismiss.type = 'button';
-  dismiss.textContent = 'Dismiss';
+  dismiss.textContent = t('windowOffer.dismiss');
   dismiss.onclick = () => bar.remove();
   bar.append(text, open, dismiss);
   document.body.append(bar);

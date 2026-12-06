@@ -73,4 +73,7 @@ export const de: Record<MessageKey, string> = {
   'library.lastSynced': "Alran Code aktualisiert um {time}",
   'library.skillCountOne': '1 Skill',
   'library.removing': 'Wird entfernt...',
+  'windowOffer.opened': '{title} wurde in einem neuen Fenster geöffnet.',
+  'windowOffer.open': 'Öffnen',
+  'windowOffer.dismiss': 'Schließen',
 };

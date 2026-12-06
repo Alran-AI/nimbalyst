@@ -71,6 +71,9 @@ export const en = {
   'library.lastSynced': "Alran Code updated at {time}",
   'library.skillCountOne': '1 Skill',
   'library.removing': 'Removing...',
+  'windowOffer.opened': '{title} opened in a new window.',
+  'windowOffer.open': 'Open',
+  'windowOffer.dismiss': 'Dismiss',
 } as const;
 
 export type MessageKey = keyof typeof en;
