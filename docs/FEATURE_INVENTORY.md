@@ -585,7 +585,8 @@ Companion app; pairs with a desktop over encrypted sync. Voice mode is not inclu
 - Ottili identity in the workbench (name, avatar, tracker authorship) and Platform projects with Files sync, history and sync status
 - Built-in extensions and their backends (memory engine, run manager, crew runtime, knowledge curator, GitHub issues importer) run in each member's instance
 - A Platform project's agent memory is kept in step with the project's company memory on the Ottili Platform, so other Ottili agents recall what Alran agents learned and the reverse
-- Not yet in the browser: plugin and skill library, browser permissions, uploads of large files; see `docs/alran/HANDOVER.md`
+- Plugin and Skill Library in Settings: search the Ottili Platform library, enable or disable Plugins and Skills, and the member's instance installs them into Alran Code, with install state shown per item
+- Not yet in the browser: browser permissions, uploads of large files; see `docs/alran/HANDOVER.md`
 
 ## Onboarding & Help
 
