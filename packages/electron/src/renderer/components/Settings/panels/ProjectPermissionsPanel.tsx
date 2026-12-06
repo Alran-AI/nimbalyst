@@ -10,6 +10,7 @@
 
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { useAtom } from 'jotai';
+import { t } from '../../../i18n';
 import {
   workspacePermissionsAtomFamily,
   loadWorkspacePermissions,
@@ -240,7 +241,7 @@ export const ProjectPermissionsPanel: React.FC<ProjectPermissionsPanelProps> = (
     return (
       <div className="settings-panel-content flex flex-col p-6">
         <div className="settings-panel-empty text-center py-12 text-[var(--nim-text-muted)]">
-          <p>Open a workspace to configure agent permissions.</p>
+          <p>{t('permissions.noWorkspace')}</p>
         </div>
       </div>
     );
@@ -249,7 +250,7 @@ export const ProjectPermissionsPanel: React.FC<ProjectPermissionsPanelProps> = (
   if (loading) {
     return (
       <div className="settings-panel-content flex flex-col p-6">
-        <div className="settings-panel-loading text-center py-12 text-[var(--nim-text-muted)]">Loading permissions...</div>
+        <div className="settings-panel-loading text-center py-12 text-[var(--nim-text-muted)]">{t('permissions.loading')}</div>
       </div>
     );
   }
@@ -257,13 +258,10 @@ export const ProjectPermissionsPanel: React.FC<ProjectPermissionsPanelProps> = (
   return (
     <div className="settings-panel-content flex flex-col p-6">
       <div className="settings-panel-header mb-6">
-        <h2 className="text-xl font-semibold text-[var(--nim-text)] mb-2">Agent Permissions</h2>
-        <p className="text-sm text-[var(--nim-text-muted)] leading-relaxed">
-          Manage which commands the AI agent can run in this project.
-          Approved patterns are saved to <code className="text-xs bg-[var(--nim-bg-secondary)] px-1 py-0.5 rounded">.claude/settings.local.json</code> and shared with Claude Code CLI.
-        </p>
-        <p className="permissions-codex-rules-note text-sm text-[var(--nim-text-muted)] leading-relaxed mt-2">
-          Choosing Always for an OpenAI Codex command can also add that exact command to Codex&apos;s own rules in <code className="text-xs bg-[var(--nim-bg-secondary)] px-1 py-0.5 rounded">~/.codex/rules/default.rules</code>, which apply to every project. Remove the line there to revoke it in Codex.
+        <h2 className="text-xl font-semibold text-[var(--nim-text)] mb-2">{t('permissions.title')}</h2>
+        <p className="permissions-storage-note text-sm text-[var(--nim-text-muted)] leading-relaxed">
+          {t('permissions.description')}{' '}
+          {t('permissions.storedIn')} <code className="text-xs bg-[var(--nim-bg-secondary)] px-1 py-0.5 rounded">.claude/settings.local.json</code>
         </p>
       </div>
 

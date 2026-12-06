@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ProjectAppearancePanel } from '../panels/ProjectAppearancePanel';
 import { projectAppearanceAtom } from '../../../store/atoms/projectAppearance';
+import { workspaceDisplayNameAtom } from '../../../store/atoms/workspaceDisplayName';
 const workspacePath = '/projects/FileRocket';
 beforeEach(() => { (window as any).electronAPI = { invoke: vi.fn(), on: vi.fn() }; });
 afterEach(() => { cleanup(); projectAppearanceAtom.remove(workspacePath); });
@@ -41,4 +42,15 @@ it('falls back to initials when a stored thumbnail cannot load', () => {
   const view = mount({ initials: 'FR', imageUrl: 'nim-asset://local/missing' });
   fireEvent.error(view.getByTestId('project-appearance-preview').querySelector('img')!);
   expect(view.getByTestId('project-appearance-preview').textContent).toBe('FR');
+});
+it('names a Platform project by its resolved name, not by its id folder', () => {
+  const platformPath = '/data/projects/proj_ZR7BA4HR8N33EJARRKXX';
+  const store = createStore();
+  store.set(projectAppearanceAtom(platformPath), { snapshot: { revision: 0, appearance: {} } });
+  store.set(workspaceDisplayNameAtom(platformPath), 'Website');
+  const view = render(<Provider store={store}><ProjectAppearancePanel workspacePath={platformPath} /></Provider>);
+  expect(view.getByTestId('project-appearance-name').textContent).toBe('Website');
+  expect(view.getByTestId('project-appearance-preview').textContent).toBe('WE');
+  projectAppearanceAtom.remove(platformPath);
+  workspaceDisplayNameAtom.remove(platformPath);
 });
