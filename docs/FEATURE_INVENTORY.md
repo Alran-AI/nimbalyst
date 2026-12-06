@@ -583,7 +583,8 @@ Companion app; pairs with a desktop over encrypted sync. Voice mode is not inclu
 - Browser workbench served by `packages/electron/web-host`: members sign in with their Ottili account, and each member gets an own app instance on the server with the full desktop renderer; the Ottili Platform is the only backend (projects, Files, collaboration, Alran Code). Tailnet deployment only so far
 - Per-member isolation: own Unix user, namespaces, memory and process limits, and network only through the door's proxy; instances stop after idle time and resume where the member left off
 - Ottili identity in the workbench (name, avatar, tracker authorship) and Platform projects with Files sync, history and sync status
-- Not yet in the browser: built-in extension backends, memory, plugin and skill library, browser permissions, uploads of large files; see `docs/alran/HANDOVER.md`
+- Built-in extensions and their backends (memory engine, run manager, crew runtime, knowledge curator, GitHub issues importer) run in each member's instance
+- Not yet in the browser: memory on the Platform (`/v2/agent-memory`), plugin and skill library, browser permissions, uploads of large files; see `docs/alran/HANDOVER.md`
 
 ## Onboarding & Help
 

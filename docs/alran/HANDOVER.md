@@ -1,6 +1,6 @@
 # Alran in the browser on the Ottili Platform: handover
 
-Updated: 2026-12-05 22:30 (Europe/Berlin). Branch `feat/alran-renderer-browser-20261204`, worktree `/ottili/work/worktrees/nimbalyst/alran-renderer-browser-20261204`.
+Updated: 2026-12-06 01:50 (Europe/Berlin). Branch `feat/alran-renderer-browser-20261204`, worktree `/ottili/work/worktrees/nimbalyst/alran-renderer-browser-20261204`.
 
 ## Goal (owner, 2026-12-04)
 
@@ -27,7 +27,8 @@ The real Nimbalyst renderer, named Alran, runs in the browser and is coupled ful
 - [ ] Memory (/v2/agent-memory)
 - [ ] Plugin and Skill Library
 - [ ] Desktop-only features hidden or disabled by capability flag (partly: `nimbalystCollab` hides organization, mobile sync, shared links and Cloudflare sandboxes)
-- [ ] Built-in extensions built and served over HTTP; secondary windows as tabs; context menus in the browser
+- [x] Built-in extensions in the browser: 19 renderer extensions load over the IPC file bridge at startup without errors (Memory and Crew stay off until the member turns them on, as on the desktop). Every built-in extension backend (memory engine, crew runtime, knowledge curator, run manager, GitHub issues importer) starts in the member's instance: the host build now emits `extensionBackendBootstrap.js` next to `instance.cjs` (`vite.host-backend.config.ts`). Used as `alice`: Settings > Installed shows `memory-engine (utility-process) RUNNING` (`s1-extension-backend-running.png`); after turning Alran Memory on, Project > Memory shows the index built by the backend: coverage ready, chunks and tracker indexed, local keyword search, auto-refresh on file change (`s1-memory-backend-indexed.png`).
+- [ ] Secondary windows as tabs; context menus in the browser
 - [x] packages/web removed (e0d47dc91)
 - [x] App started, URL handed over (https://ottiliserver02.tailf3a9d6.ts.net:18490, Tailnet only)
 
@@ -74,7 +75,8 @@ Ottili Files bytes are in Hetzner Object Storage since 2026-12-05: bucket `ott`,
 
 ## Known gaps
 
-- Built-in extensions are not built (`dist/` missing) and extension modules are loaded from disk paths the browser cannot fetch: needs the extension build and an HTTP route for extension assets. The host build also lacks `extensionBackendBootstrap.js`, so every built-in extension backend (memory engine, crew runtime, knowledge curator, run manager, GitHub issues importer) fails to start in each instance.
+- Extensions that ship no `dist/` (canvas, feedback, planning are Claude-plugin-only; example-theme is alpha-only) have no renderer module; that is how they are built, not a browser gap. Extension asset paths beyond the entry module (PDF worker, Excalidraw chunks) are not checked in the browser yet.
+- Project > Appearance shows the project id folder instead of the Platform project name.
 - Secondary windows (team management, usage report, database browser) open as hidden windows in the instance; the browser has no tab for them yet.
 - Instance state (SQLite, settings store) lives in the member's sandbox directory; chat history and settings move to the Platform in tasks 5 and 6.
 - The instance reaches the Platform only through `platform.sock` in its run directory (`web-host/platformGate.mjs`): the door adds the member's own live session, refuses `/v2/auth/*` and path traversal, and strips cookies. The instance never holds a Platform credential.
