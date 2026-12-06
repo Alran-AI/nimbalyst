@@ -703,6 +703,12 @@ interface ElectronAPI {
     syncStatus(workspacePath: string): Promise<import('./store/atoms/platformSync').PlatformSyncStatus | null>;
   };
 
+  platformLibrary: {
+    list(query: import('../shared/platformLibrary').PlatformLibraryQuery): Promise<import('../shared/platformLibrary').PlatformLibraryPage>;
+    setEnabled(kind: import('../shared/platformLibrary').PlatformLibraryKind, name: string, enabled: boolean): Promise<import('../shared/platformLibrary').PlatformLibrarySelection>;
+    syncStatus(): Promise<import('../shared/platformLibrary').PlatformLibrarySyncStatus>;
+  };
+
   workspaceManager: {
     getRecentWorkspaces: () => Promise<any[]>;
     getWorkspaceStats: (workspacePath: string) => Promise<any>;

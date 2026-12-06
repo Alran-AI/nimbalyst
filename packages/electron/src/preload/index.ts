@@ -31,6 +31,7 @@ import type {
   FeedbackRequestRespondIpcRequest,
   FeedbackRequestServiceTarget,
 } from '../shared/feedbackRequest.ts';
+import type { PlatformLibraryKind, PlatformLibraryPage, PlatformLibraryQuery, PlatformLibrarySelection, PlatformLibrarySyncStatus } from '../shared/platformLibrary.ts';
 import type { TutorialEntryPoint, TutorialStartResult, TutorialStatusResult } from '../shared/tutorial.ts';
 
 // Alran is an IDE-like application with many concurrent IPC listeners:
@@ -886,6 +887,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
     list: () => ipcRenderer.invoke('platform-projects:list'),
     open: (projectId: string) => ipcRenderer.invoke('platform-projects:open', projectId),
     syncStatus: (workspacePath: string) => ipcRenderer.invoke('platform-projects:sync-status', workspacePath),
+  },
+
+  // The member's Plugin and Skill Library on the Ottili Platform, installed into Alran Code.
+  platformLibrary: {
+    list: (query: PlatformLibraryQuery) =>
+      ipcRenderer.invoke('platform-library:list', query) as Promise<PlatformLibraryPage>,
+    setEnabled: (kind: PlatformLibraryKind, name: string, enabled: boolean) =>
+      ipcRenderer.invoke('platform-library:set-enabled', kind, name, enabled) as Promise<PlatformLibrarySelection>,
+    syncStatus: () => ipcRenderer.invoke('platform-library:sync-status') as Promise<PlatformLibrarySyncStatus>,
   },
 
   tutorial: {

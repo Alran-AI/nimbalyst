@@ -145,6 +145,7 @@ import { getAIProviderOverridesWithWorktreeFallback } from './utils/aiSettingsMe
 import { registerMCPConfigHandlers } from './ipc/MCPConfigHandlers';
 import { registerMcpSessionStatusHandlers } from './ipc/McpSessionStatusHandlers';
 import { registerPlatformProjectsHandlers } from './ipc/PlatformProjectsHandlers';
+import { registerPlatformLibraryHandlers } from './ipc/PlatformLibraryHandlers';
 import { registerExportHandlers } from './ipc/ExportHandlers';
 import { registerSemanticSearchHandlers } from './ipc/SemanticSearchHandlers';
 import { SemanticCatalogService } from './services/SemanticCatalogService';
@@ -1699,6 +1700,7 @@ app.whenReady().then(ownerOnly('app initialisation', async () => {
     registerMCPConfigHandlers();
     registerMcpSessionStatusHandlers();
     registerPlatformProjectsHandlers();
+    registerPlatformLibraryHandlers();
     const activeSqlite = database.getActiveSQLiteDatabase();
     if (database.getEngine() === 'sqlite' && activeSqlite) {
         const userDataPath = process.env.ALRAN_USER_DATA_PATH || app.getPath('userData');
