@@ -20,6 +20,7 @@ import { BROWSER_CAPABILITIES } from '../web/capabilities';
 import { createWorkspaceManagerWindow } from '../main/window/WorkspaceManagerWindow';
 import { getSessionStateManager } from '@alran/runtime/ai/server/SessionStateManager';
 import { createIdleGuard } from './idleGuard';
+import { isLandingWindowUrl, isTabWindowUrl } from './windowRoles';
 import { getPlatformAccountState } from '../main/services/platform/PlatformAccount';
 
 const INSTANCE_ID = randomBytes(8).toString('hex');
@@ -60,13 +61,12 @@ setHostRequester((name, payload) => {
   return commandTab(tab, name, payload);
 });
 
-/** Windows a tab can render: created by the main process from the renderer entry, not helpers. */
 function isTabWindow(win: BrowserWindow): boolean {
-  const url = win.webContents.getURL();
-  if (!url) return false;
-  if (/island\.html|about\.html|animation-video\.html/.test(url)) return false;
-  if (/[?&]mode=(offscreen|headless|hidden)/.test(url)) return false;
-  return true;
+  return isTabWindowUrl(win.webContents.getURL());
+}
+
+function isLandingWindow(win: BrowserWindow): boolean {
+  return isLandingWindowUrl(win.webContents.getURL());
 }
 
 /** Created hidden and shown once its content is ready, which in the browser needs a tab. */
@@ -79,10 +79,12 @@ async function windowForTab(requested: string | null): Promise<BrowserWindow> {
     const win = BrowserWindow.fromId(Number(requested));
     if (win && !win.webContents.boundTab && isTabWindow(win) && (win.isVisible() || awaitsShow(win))) return win;
   }
+  // A tab that names no window lands on a project or the Project Manager; secondary windows are
+  // shown only by the tab opened for them (see windowRoles.ts).
   // At start-up the main process opens its windows (restored projects or the Project Manager)
   // once it has registered its handlers; wait for one instead of racing it.
   for (let i = 0; i < 600; i += 1) {
-    const free = BrowserWindow.getAllWindows().filter((w) => !w.webContents.boundTab && isTabWindow(w));
+    const free = BrowserWindow.getAllWindows().filter((w) => !w.webContents.boundTab && isLandingWindow(w));
     const visible = free.filter((w) => w.isVisible());
     if (visible.length > 0) return BrowserWindow.getFocusedWindow() && visible.includes(BrowserWindow.getFocusedWindow()!) ? BrowserWindow.getFocusedWindow()! : visible.at(-1)!;
     // A hidden window is taken only when nothing visible appears (it may be about to show).
@@ -93,7 +95,7 @@ async function windowForTab(requested: string | null): Promise<BrowserWindow> {
   // Nothing free: open the Project Manager, as Electron does when no window is left.
   createWorkspaceManagerWindow();
   for (let i = 0; i < 100; i += 1) {
-    const created = BrowserWindow.getAllWindows().find((w) => !w.webContents.boundTab && isTabWindow(w));
+    const created = BrowserWindow.getAllWindows().find((w) => !w.webContents.boundTab && isLandingWindow(w));
     if (created) return created;
     await new Promise((r) => setTimeout(r, 50));
   }
