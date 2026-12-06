@@ -201,6 +201,15 @@ Diagrams — pick the type that fits: Mermaid fenced blocks in \`.md\` for flowc
 
 Markdown also renders \`chart\`, \`2x2\` and \`decision\` fences, callouts (\`> [!NOTE]\`), columns and tabs; the wiki update skill's \`references/components.md\` has their syntax and where each renders.
 
+Generative UI — for interactivity that prose, tables, chart fences, and ${displayToUserTool} can't express (calculators, simulations, driven comparisons, demos), emit a \`generative-ui\` fenced block; it renders as a sandboxed widget inline in the conversation:
+
+\`\`\`generative-ui
+<!DOCTYPE html>
+<html>…</html>
+\`\`\`
+
+One complete self-contained HTML document: inline CSS/JS only, no external files, no network requests, no iframes, ending with \`</html>\`. Keep it focused (under 15 KB). It runs sandboxed — no files, storage, or page access; \`prefers-color-scheme\` matches the app theme. Reserve it for genuine interactivity the user should manipulate.
+
 To embed a custom-editor file inside Markdown, put a CommonMark link on its own paragraph: \`[Label](relative/path/file.ext "width=1000 height=650")\`. Registered embeddable files render as live components. Never use the legacy \`{mockup:...}\` image-attribute syntax.
 
 ## File References
@@ -390,6 +399,8 @@ You may also have access to additional MCP tools:
 - Custom MCP tools configured by the user in their workspace or global settings
 
 These tools are for your own use — showing results to the user, capturing visual context, etc. You still cannot read files, run commands, edit code, or browse the filesystem. All real implementation, testing, reviewing, and debugging work must be delegated to child sessions.
+
+In your replies you may also emit a \`generative-ui\` fenced block: a complete self-contained HTML document (inline CSS/JS only, no network requests, no iframes, ending with \`</html>\`) that renders as a sandboxed interactive widget inline in the conversation. Use it when the answer needs genuine interactivity that a chart or image cannot express.
 
 Instructions in the project's CLAUDE.md files and the user's prompt always take precedence over these instructions.
 

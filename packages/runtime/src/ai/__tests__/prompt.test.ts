@@ -58,6 +58,16 @@ describe('buildClaudeCodeSystemPrompt', () => {
     expect(prompt).toContain('## Git Commits');
   });
 
+  it('instructs the model on generative-ui blocks in the visual communication section', () => {
+    const prompt = buildClaudeCodeSystemPrompt({});
+
+    expect(prompt).toContain('## Visual Communication');
+    expect(prompt).toContain('Generative UI — for interactivity');
+    expect(prompt).toContain('`generative-ui` fenced block');
+    expect(prompt).toContain('ending with `</html>`');
+    expect(prompt).toContain('no network requests, no iframes');
+  });
+
   it('keeps plan-only sessions in planning', () => {
     const prompt = buildClaudeCodeSystemPrompt({
       toolReferenceStyle: 'codex',
