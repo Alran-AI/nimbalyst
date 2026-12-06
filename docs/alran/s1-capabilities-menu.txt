@@ -1,0 +1,149 @@
+File
+  New File...
+  Launch New Session...
+  New Tracker Item...
+  New Browser Tab
+  New Extension Project...
+  Open...
+  Open Project...
+  Recent Projects
+    proj_ZR7BA4HR8N33EJARRKXX
+    Clear Recent Projects
+  Settings...
+  Save
+  Close Tab
+  Reopen Closed Tab
+  Close Project
+Edit
+  Undo
+  Redo
+  Cut
+  Copy
+  Copy as Markdown
+  Paste
+  Select All
+  Find...
+  Find Next
+  Find Previous
+  View Local History...
+  View Folder History...
+  Approve Current Action
+  Reject Current Action
+View
+  Files Mode
+  Agent Mode
+  Toggle AI Chat Panel
+  Toggle Bottom Panel
+  Toggle Expanded Tab
+  Navigate Back
+  Navigate Forward
+  Next Tab
+  Previous Tab
+  Actual Size
+  Zoom In
+  Zoom Out
+  Theme
+    Light
+    Dark
+    Crystal Dark
+    System
+Window
+  Project Manager
+  Switch Project
+  Quick Open
+  Session Quick Open
+  Prompt Quick Open
+  Content Search
+  Memory Search
+  AI Usage Report
+  Open Projects (disabled)
+  proj_ZR7BA4HR8N33EJARRKXX
+Developer
+  For assisting the development of Alran (disabled)
+  New Extension Project...
+  Reload
+  Force Reload
+  Developer Dashboard
+  Diff Ergonomics Test Harness
+  Refresh File Tree
+  Rotate Logs
+  Show Dialogs
+    Show Onboarding (New User)
+    Show Onboarding (Existing User)
+    Show Discord Invitation
+    Show Extension Project Intro
+    Show Worktree Onboarding
+    Show Commands Toast
+    Show Trust Toast
+    Show Figma MCP Migration Toast
+    Reset Worktree Onboarding
+    Show Database Recovery Dialog
+    Show Splash Screen
+    Show Update Error Toast
+  Show Walkthroughs
+    Agent Mode Introduction
+    Files Mode Introduction
+    AI Sessions Button
+    Context Window
+    Reviewing AI Changes
+    File Tree Tools
+    Layout Controls
+    Model Selection
+    Plan Mode
+    Attach Files
+    Session Quick Open
+    Agent Mode Welcome
+    Git Commit Modes
+    File Scope Modes
+    Session Kanban Board
+    GitHub Mode
+    Reset All Walkthroughs
+  Show Tips
+    Files Visual Editors
+    Files Agent Context
+    Quick Open Shortcut
+    Mobile Keep-Awake Suggestion
+    Worktree Session Suggestion
+    Tracker Mode Suggestion
+    Session Launch Shortcut
+    Keyboard Shortcuts Suggestion
+    Theme Exploration Suggestion
+    Excalidraw Discovery
+    Agent-driven Diagrams
+    MockupLM Discovery
+    DataModelLM Discovery
+    Spreadsheet Mode Discovery
+    Animation Discovery
+    Project Canvas Discovery
+    Teams Multiplayer Workspace
+    Shared Session Links
+    Shared Document Links
+    CLAUDE.md Workspace Rules
+    Auto-Commit Mode
+    Document History
+    Content Search Shortcut
+    Mobile Pairing
+    Scheduled Wakeups
+    Action Prompts
+    Lightning Interrupt
+    Session Cleanup
+    Alran Coach
+    Reset All Tips
+Help
+  Launch Tutorial
+  Welcome
+  Documentation
+  Install Chrome Extension
+  Keyboard Shortcuts
+  Send Feedback...
+  Browse Issues on GitHub
+  GitHub Discussions
+  Community
+    Join Discord
+    YouTube
+    LinkedIn
+    X (Twitter)
+    TikTok
+    Instagram
+  About Alran
+  Check for Updates...
