@@ -584,7 +584,8 @@ Companion app; pairs with a desktop over encrypted sync. Voice mode is not inclu
 - Per-member isolation: own Unix user, namespaces, memory and process limits, and network only through the door's proxy; instances stop after idle time and resume where the member left off
 - Ottili identity in the workbench (name, avatar, tracker authorship) and Platform projects with Files sync, history and sync status
 - Built-in extensions and their backends (memory engine, run manager, crew runtime, knowledge curator, GitHub issues importer) run in each member's instance
-- Not yet in the browser: memory on the Platform (`/v2/agent-memory`), plugin and skill library, browser permissions, uploads of large files; see `docs/alran/HANDOVER.md`
+- A Platform project's agent memory is kept in step with the project's company memory on the Ottili Platform, so other Ottili agents recall what Alran agents learned and the reverse
+- Not yet in the browser: plugin and skill library, browser permissions, uploads of large files; see `docs/alran/HANDOVER.md`
 
 ## Onboarding & Help
 
