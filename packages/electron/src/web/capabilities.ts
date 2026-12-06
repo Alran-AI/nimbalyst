@@ -34,6 +34,11 @@ export const BROWSER_CAPABILITIES = Object.freeze({
   nimbalystCollab: false,
   /** Importing agent logs from other tools on the local disk. */
   externalSessionImport: false,
+  /**
+   * Claude Code plugin marketplaces. An instance runs Alran Code, whose Plugins and Skills come from the member's
+   * library on the Ottili Platform (Settings, Plugins & Skills).
+   */
+  claudeCodePlugins: false,
 });
 
 export type BrowserCapability = keyof typeof BROWSER_CAPABILITIES;

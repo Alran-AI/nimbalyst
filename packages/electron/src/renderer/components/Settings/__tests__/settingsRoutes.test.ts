@@ -117,13 +117,16 @@ describe('settings route registry', () => {
     (globalThis as { ALRAN_WEB_CAPABILITIES?: Record<string, boolean> }).ALRAN_WEB_CAPABILITIES = {
       voiceMode: false,
       databaseTools: false,
+      claudeCodePlugins: false,
     };
     try {
       const browser = getSettingsRoutesForScope('application', context).map((route) => route.id);
       expect(browser).not.toContain('voice-mode');
       expect(browser).not.toContain('dictation');
       expect(browser).not.toContain('database');
+      expect(browser).not.toContain('claude-plugins');
       expect(browser).toContain('alran-code');
+      expect(browser).toContain('library');
     } finally {
       delete (globalThis as { ALRAN_WEB_CAPABILITIES?: unknown }).ALRAN_WEB_CAPABILITIES;
     }
@@ -155,13 +158,13 @@ describe('settings route registry', () => {
     }
   });
 
-  it('offers Alran Code as the only agent route', () => {
+  it('offers Alran Code as the only agent, with its Plugin and Skill Library', () => {
     const agentRoutes = getSettingsRoutesForScope('application', {
       developerMode: true,
       teamsConfigured: true,
     }).filter((route) => route.group === 'Agent');
 
-    expect(agentRoutes.map((route) => route.id)).toEqual(['alran-code']);
+    expect(agentRoutes.map((route) => route.id)).toEqual(['alran-code', 'library']);
   });
 
   it('requires explicit project context', () => {

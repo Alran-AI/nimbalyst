@@ -34,6 +34,7 @@ import { MCPServersPanel } from '../GlobalSettings/panels/MCPServersPanel';
 import { ToolsMcpPanel } from './panels/ToolsMcpPanel';
 import { CloudflareSandboxesPanel } from './panels/CloudflareSandboxesPanel';
 import { ClaudeCodePluginsPanel } from '../GlobalSettings/panels/ClaudeCodePluginsPanel';
+import { PlatformLibraryPanel } from './panels/PlatformLibraryPanel';
 import { ProjectPermissionsPanel } from './panels/ProjectPermissionsPanel';
 import { InstalledExtensionsPanel } from './panels/InstalledExtensionsPanel';
 import { PrivilegedExtensionsPanel } from './panels/PrivilegedExtensionsPanel';
@@ -545,6 +546,8 @@ export function SettingsView({
             onNavigateToCategory={setSelectedCategory}
           />
         );
+      case 'library':
+        return <PlatformLibraryPanel />;
       case 'claude-plugins':
         return (
           <ClaudeCodePluginsPanel

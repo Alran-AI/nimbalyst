@@ -14,6 +14,7 @@ export type ApplicationSettingsCategory =
   | 'cloudflare-sandboxes'
   | 'beta-features'
   | 'alran-code'
+  | 'library'
   | 'marketplace'
   | 'installed-extensions'
   | 'privileged-extensions'
@@ -149,10 +150,11 @@ const builtinSettingsRouteDefinitions: readonly Omit<BuiltinSettingsRoute, 'sour
   { id: 'database', scope: 'application', group: 'Application', label: 'Database', icon: 'database', isAvailable: developerOrPglite, capability: 'databaseTools' },
   { id: 'beta-features', scope: 'application', group: 'Application', label: 'Beta Features', icon: 'biotech', isAvailable: () => false },
   { id: 'alran-code', scope: 'application', group: 'Agent', label: 'Alran Code', icon: 'smart_toy' },
+  { id: 'library', scope: 'application', group: 'Agent', label: 'Plugins & Skills', icon: 'extension' },
   { id: 'marketplace', scope: 'application', group: 'Extensions', label: 'Marketplace', icon: 'storefront' },
   { id: 'installed-extensions', scope: 'application', group: 'Extensions', label: 'Installed', icon: 'extension' },
   { id: 'privileged-extensions', scope: 'application', group: 'Extensions', label: 'Privileged Capabilities', icon: 'shield_lock' },
-  { id: 'claude-plugins', scope: 'application', group: 'Extensions', label: 'Claude Plugins', icon: 'widgets' },
+  { id: 'claude-plugins', scope: 'application', group: 'Extensions', label: 'Claude Plugins', icon: 'widgets', capability: 'claudeCodePlugins' },
   { id: 'mcp-servers', scope: 'application', group: 'Extensions', label: 'MCP Servers', icon: 'dns' },
   { id: 'tools-mcp', scope: 'application', group: 'Extensions', label: 'Tools & Token Cost', icon: 'data_usage' },
 
