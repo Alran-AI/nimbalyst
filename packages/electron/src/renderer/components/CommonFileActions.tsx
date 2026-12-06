@@ -22,6 +22,7 @@ import { personalPageSupportsType } from '../services/personalPageTypes';
 import { isCollabUri } from '@alran/collab-protocol';
 import { getCollaborativeDocumentTypeCatalog } from '../services/CollaborativeDocumentTypeCatalog';
 import { askShareToTeam, shareFileToTeam } from '../services/shareToTeamFlow';
+import { hasCapability } from '../utils/webCapabilities';
 
 interface CommonFileActionsProps {
   filePath: string;
@@ -97,20 +98,24 @@ export function CommonFileActions({
   }, [filePath, fileName, isDirectory, shareability]);
 
   const Item = useButtons ? 'button' : 'div';
+  // The browser build has no desktop apps or file browser on the member's machine to hand the file to.
+  const desktopApps = hasCapability('desktopApps');
 
   return (
     <>
       {/* Open in Default App */}
-      <Item
-        className={menuItemClass}
-        onClick={() => { actions.openInDefaultApp(); onClose(); }}
-      >
-        {showIcons && <MaterialSymbol icon="launch" size={iconSize} />}
-        <span>Open in Default App</span>
-      </Item>
+      {desktopApps && (
+        <Item
+          className={menuItemClass}
+          onClick={() => { actions.openInDefaultApp(); onClose(); }}
+        >
+          {showIcons && <MaterialSymbol icon="launch" size={iconSize} />}
+          <span>Open in Default App</span>
+        </Item>
+      )}
 
       {/* Open in External Editor (conditional) */}
-      {actions.hasExternalEditor && (
+      {desktopApps && actions.hasExternalEditor && (
         <Item
           className={menuItemClass}
           onClick={() => { actions.openInExternalEditor(); onClose(); }}
@@ -121,13 +126,15 @@ export function CommonFileActions({
       )}
 
       {/* Show in system file browser */}
-      <Item
-        className={menuItemClass}
-        onClick={() => { actions.revealInFinder(); onClose(); }}
-      >
-        {showIcons && <MaterialSymbol icon="folder_open" size={iconSize} />}
-        <span>{getShowInFileBrowserLabel()}</span>
-      </Item>
+      {desktopApps && (
+        <Item
+          className={menuItemClass}
+          onClick={() => { actions.revealInFinder(); onClose(); }}
+        >
+          {showIcons && <MaterialSymbol icon="folder_open" size={iconSize} />}
+          <span>{getShowInFileBrowserLabel()}</span>
+        </Item>
+      )}
 
       {/* Copy Path */}
       {!isCollabUri(filePath) && (

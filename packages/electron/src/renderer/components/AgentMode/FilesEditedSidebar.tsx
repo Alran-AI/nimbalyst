@@ -52,6 +52,7 @@ import {
 import { registerSessionWorkspace, registerWorktreePath, loadInitialSessionFileState } from '../../store/listeners/fileStateListeners';
 import { workspaceRootPathsAtom } from '../../store/atoms/fileTree';
 import { isPathInWorkspace } from '../../../shared/pathUtils';
+import { hasCapability } from '../../utils/webCapabilities';
 import { FilesScopeDropdown } from './FilesScopeDropdown';
 import { GitOperationsPanel } from './GitOperationsPanel';
 import { TodoPanel } from './TodoPanel';
@@ -222,6 +223,7 @@ export const FilesEditedSidebar: React.FC<FilesEditedSidebarProps> = React.memo(
 
   // File action atoms
   const hasExternalEditor = useAtomValue(hasExternalEditorAtom);
+  const desktopApps = hasCapability('desktopApps');
   const externalEditorName = useAtomValue(externalEditorNameAtom);
   const openInExternalEditor = useSetAtom(openInExternalEditorAtom);
   const revealInFinder = useSetAtom(revealInFinderAtom);
@@ -641,8 +643,8 @@ export const FilesEditedSidebar: React.FC<FilesEditedSidebarProps> = React.memo(
             hideControls
             onOpenInFiles={handleOpenInFiles}
             onCopyPath={handleCopyPath}
-            onRevealInFinder={handleRevealInFinder}
-            onOpenInExternalEditor={hasExternalEditor ? handleOpenInExternalEditor : undefined}
+            onRevealInFinder={desktopApps ? handleRevealInFinder : undefined}
+            onOpenInExternalEditor={desktopApps && hasExternalEditor ? handleOpenInExternalEditor : undefined}
             externalEditorName={externalEditorName}
             showCheckboxes={true}
             selectedFiles={worktreeId ? worktreeStagedFiles : stagedFiles}

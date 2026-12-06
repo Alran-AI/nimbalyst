@@ -138,6 +138,20 @@ describe('CommonFileActions Copy to Wiki catalog eligibility', () => {
     expect(screen.queryByRole('button', { name: 'Show in Finder' })).toBeNull();
   });
 
+  it('offers no desktop app or file browser hand-off in the browser build, but keeps Copy Path', () => {
+    mocks.resolveShareability.mockReturnValue({ state: 'unsupported', reason: 'Unsupported' });
+    const capabilities = globalThis as { ALRAN_WEB_CAPABILITIES?: Record<string, boolean> };
+    capabilities.ALRAN_WEB_CAPABILITIES = { desktopApps: false };
+    try {
+      renderActions('index.ts');
+      expect(screen.queryByRole('button', { name: 'Open in Default App' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Show in Explorer' })).toBeNull();
+      screen.getByRole('button', { name: 'Copy Path' });
+    } finally {
+      delete capabilities.ALRAN_WEB_CAPABILITIES;
+    }
+  });
+
   it('inspects markdown embeds before opening the share dialog', async () => {
     const markdownDescriptor = {
       ...spreadsheetDescriptor,

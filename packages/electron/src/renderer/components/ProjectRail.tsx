@@ -49,6 +49,7 @@ import { requestConfirmation } from '../dialogs/requestConfirmation';
 import { errorNotificationService } from '../services/ErrorNotificationService';
 import { useProjectRailDrag } from './hooks/useProjectRailDrag';
 import { addProjectToRail, removeProjectFromRail, PROJECT_LIMIT_WARNING } from '../store/actions/railProjects';
+import { hasCapability } from '../utils/webCapabilities';
 import './ProjectRail.css';
 
 const REVEAL_LABEL = getShowInFileBrowserLabel();
@@ -620,14 +621,16 @@ export function ProjectRail() {
             >
               Open in new window
             </button>
-            <button
-              type="button"
-              role="menuitem"
-              className="project-rail-context-menu-item"
-              onClick={() => handleRevealInFinder(menu.project)}
-            >
-              {REVEAL_LABEL}
-            </button>
+            {hasCapability('desktopApps') && (
+              <button
+                type="button"
+                role="menuitem"
+                className="project-rail-context-menu-item"
+                onClick={() => handleRevealInFinder(menu.project)}
+              >
+                {REVEAL_LABEL}
+              </button>
+            )}
             <div className="project-rail-context-menu-divider" />
             <button
               type="button"
